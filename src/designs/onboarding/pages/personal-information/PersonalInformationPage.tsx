@@ -18,6 +18,7 @@ const countries = Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ").flatMap((a) =>
   .sort((a, b) => a.name.localeCompare(b.name));
 let draft = { ...initial };
 let draftPhoto = "";
+export function getPersonalName() { return draft.name; }
 const accountEmail = "alex.morgan@example.com";
 
 export function PersonalInformationPage() { return <PersonalInformation variant="a" />; }
