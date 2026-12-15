@@ -1,0 +1,113 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, GraduationCap, Layers, Plus, Star } from "lucide-react";
+import { OnboardingLayout } from "../../layouts/OnboardingLayout";
+import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
+import { EmptyState } from "../../../../design-system/components/EmptyState";
+import { InfoNote } from "../../../../design-system/components/InfoNote";
+import { Tabs } from "../../../../design-system/components/Tabs";
+import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../design-system/forms/FormControls";
+import { MonthYearField, RadioCardGroup, RepeatableFieldList, SwitchField, TagInput } from "../../../../design-system/forms/AdvancedFields";
+import type { MonthYear, RepeatableItem } from "../../../../design-system/forms/AdvancedFields";
+import "./professional-background.css";
+
+type Experience = {
+  company: string; job: string; employment: string; location: string;
+  start: MonthYear; end: MonthYear; current: boolean; mode: string; skills: string[];
+  summary: string; responsibilities: RepeatableItem[]; achievements: RepeatableItem[];
+};
+function blank(): Experience {
+  return { company: "", job: "", employment: "", location: "", start: { month: "", year: "" }, end: { month: "", year: "" }, current: false, mode: "", skills: [], summary: "", responsibilities: [], achievements: [] };
+}
+let savedEntries: Experience[] = [];
+let noExperienceDraft = false;
+let unsaved: Experience | null = null;
+const tabs = [
+  { id: "experience", label: "Experience", icon: <BriefcaseBusiness size={20} /> },
+  { id: "skills", label: "Skills", icon: <Star size={20} /> },
+  { id: "education", label: "Education", icon: <GraduationCap size={20} /> },
+  { id: "additional", label: "Additional", icon: <Layers size={20} /> },
+];
+const base = "/designs/onboarding/";
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const formatDate = (date: MonthYear) => months[Number(date.month) - 1] + " " + date.year;
+
+export function ProfessionalBackgroundPage() {
+  const navigate = useNavigate();
+  const [tab, setTab] = useState("experience");
+  const [editing, setEditing] = useState(unsaved !== null);
+  const [entry, setEntry] = useState<Experience>(() => unsaved ?? blank());
+  const [entries, setEntries] = useState(savedEntries);
+  const [noExperience, setNoExperience] = useState(noExperienceDraft);
+  const [attempted, setAttempted] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [pendingTab, setPendingTab] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(unsaved !== null);
+  function update<K extends keyof Experience>(key: K, value: Experience[K]) {
+    const next = { ...entry, [key]: value }; setEntry(next); unsaved = next; setDirty(true);
+  }
+  function open() { const next = blank(); setEntry(next); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); setNotice(""); }
+  function discard() { unsaved = null; setDirty(false); setEditing(false); setAttempted(false); }
+  function changeTab(next: string) {
+    if (next === tab) return;
+    if (editing && dirty) { setPendingTab(next); return; }
+    discard(); setTab(next);
+  }
+  const startMissing = !entry.start.month || !entry.start.year;
+  const endMissing = !entry.end.month || !entry.end.year;
+  const invalidDates = !entry.current && !startMissing && !endMissing && Number(entry.end.year) * 12 + Number(entry.end.month) < Number(entry.start.year) * 12 + Number(entry.start.month);
+  function save() {
+    setAttempted(true);
+    if (!entry.company.trim() || !entry.job.trim() || startMissing || (!entry.current && endMissing) || invalidDates) return;
+    const clean = { ...entry, company: entry.company.trim(), job: entry.job.trim(), end: entry.current ? { month: "", year: "" } : entry.end, responsibilities: entry.responsibilities.filter(v => v.value.trim()), achievements: entry.achievements.filter(v => v.value.trim()) };
+    savedEntries = [clean, ...entries]; setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false); discard(); setNotice("Work experience saved in this preview.");
+  }
+  function cancel() { if (dirty) setPendingTab("cancel"); else discard(); }
+  function next() {
+    const i = tabs.findIndex(item => item.id === tab);
+    if (i < tabs.length - 1) changeTab(tabs[i + 1].id); else navigate(base + "career-preferences");
+  }
+  return <OnboardingLayout active={3} completed={2}>
+    <div className="pb-page">
+      <OnboardingStepHeader step={3} title="Professional Background" description="Build your career profile with your experience, skills, education and achievements." />
+      <div className="pb-body">
+        <Tabs id="background" items={tabs} value={tab} onChange={changeTab} />
+        <section className="pb-panel" id="background-panel" role="tabpanel" aria-labelledby={"background-tab-" + tab} data-design-id="professional-background-panel">
+          {tab === "experience" ? editing ? <form id="experience-form" className="pb-form" noValidate onSubmit={e => { e.preventDefault(); save(); }}>
+            <div className="pb-form-heading"><span><BriefcaseBusiness size={24} /></span><div><h2>Add Work Experience</h2><p>Tell us about your role and contributions.</p></div></div>
+            <div className="pb-pair">
+              <TextField label="Company name" required value={entry.company} onChange={e => update("company", e.target.value)} placeholder="Enter company name" error={attempted && !entry.company.trim() ? "Enter the company name." : undefined} designId="experience-company" />
+              <TextField label="Job title" required value={entry.job} onChange={e => update("job", e.target.value)} placeholder="Enter job title" error={attempted && !entry.job.trim() ? "Enter your job title." : undefined} designId="experience-job" />
+              <SelectField label="Employment type" optional value={entry.employment} onChange={e => update("employment", e.target.value)} designId="experience-employment"><option value="">Select employment type</option>{["Full-time", "Part-time", "Internship", "Contract", "Freelance", "Self-employed", "Apprenticeship", "Other"].map(v => <option key={v}>{v}</option>)}</SelectField>
+              <TextField label="Location" optional value={entry.location} onChange={e => update("location", e.target.value)} placeholder="e.g. Bengaluru, India" designId="experience-location" />
+            </div>
+            <div className="pb-date-row">
+              <MonthYearField label="Start date" required value={entry.start} onChange={v => update("start", v)} error={attempted && startMissing ? "Select the start date." : undefined} designId="experience-start" />
+              <MonthYearField label="End date" required disabled={entry.current} value={entry.end} onChange={v => update("end", v)} error={!entry.current ? invalidDates ? "End date cannot be before start date." : attempted && endMissing ? "Select the end date." : undefined : undefined} designId="experience-end" />
+              <div className="pb-current"><strong>Current role</strong><SwitchField label="I currently work here" checked={entry.current} onChange={v => update("current", v)} designId="experience-current" /></div>
+            </div>
+            <RadioCardGroup label="Work mode" options={["Remote", "Hybrid", "On-site"]} optional value={entry.mode} onChange={v => update("mode", v)} />
+            <TagInput label="Tech stack" optional values={entry.skills} onChange={v => update("skills", v)} />
+            <hr />
+            <TextAreaField label="Work summary" optional rows={4} value={entry.summary} onChange={e => update("summary", e.target.value)} placeholder="Provide a brief overview of your role, team and the work you performed." designId="experience-summary" />
+            <RepeatableFieldList label="Responsibilities" itemLabel="responsibility" values={entry.responsibilities} onChange={v => update("responsibilities", v)} placeholder="Describe a key responsibility" />
+            <RepeatableFieldList label="Achievements / Impact" itemLabel="achievement" values={entry.achievements} onChange={v => update("achievements", v)} placeholder="Describe an achievement or impact"><InfoNote tone="info" designId="achievement-tip">Include measurable impact where possible, such as improving performance, reducing costs or leading a team.</InfoNote></RepeatableFieldList>
+            <InfoNote designId="experience-profile-note">You can always add or update more work details — including internal promotions — from <strong>My Profile</strong>.</InfoNote>
+          </form> : <>
+            <div className="pb-section-heading"><div><h2>Work Experience</h2><p>Add your work experience, including internships and freelance work.</p></div>{entries.length > 0 && <button className="ob-form-next pb-add" type="button" onClick={open}><Plus size={18} /> Add experience</button>}</div>
+            {notice && <p role="status" className="pb-success">{notice}</p>}
+            {entries.length ? <div className="pb-preview-list"><p className="pb-pending">Saved entries — temporary summary for reviewing the add flow. Final populated state is pending design approval.</p>{entries.map((item, index) => <div className="pb-preview-entry" key={index}><strong>{item.job}</strong><span>{item.company}</span><small>{formatDate(item.start)} – {item.current ? "Present" : formatDate(item.end)}</small></div>)}</div> : <EmptyState title={noExperience ? "Every career starts somewhere" : "No work experience added yet"} description={noExperience ? "You can build your profile with skills, education and projects." : "Add your first experience to build your professional background."}>
+              <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={18} /> Add experience</button>
+              <Checkbox checked={noExperience} onChange={e => { noExperienceDraft = e.target.checked; setNoExperience(e.target.checked); }}>I don't have work experience yet</Checkbox>
+            </EmptyState>}
+          </> : <div className="pb-pending-tab"><h2>{tabs.find(item => item.id === tab)?.label}</h2>{tab === "additional" && <p>Certifications · Projects · Publications · Awards and Honors · Volunteer Experience</p>}<EmptyState title="Design pending" description="This section will be designed in the next review." /></div>}
+        </section>
+      </div>
+      <footer className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
+        {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "career-setup"}><ArrowLeft size={18} /> Back</Link>}
+        <div>{editing ? <><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" type="submit" form="experience-form" data-design-id="save-experience">Save experience</button></> : <button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button>}</div>
+      </footer>
+      {pendingTab && <div className="pb-confirm" role="dialog" aria-modal="true" aria-labelledby="pb-discard-title"><div><h2 id="pb-discard-title">Discard unsaved changes?</h2><p>Your changes to this work experience haven't been saved.</p><div className="pb-confirm-actions"><button className="ob-form-back" type="button" onClick={() => { discard(); if (pendingTab !== "cancel") setTab(pendingTab); setPendingTab(null); }}>Discard changes</button><button className="ob-form-next" type="button" onClick={() => setPendingTab(null)}>Keep editing</button></div></div></div>}
+    </div>
+  </OnboardingLayout>;
+}
