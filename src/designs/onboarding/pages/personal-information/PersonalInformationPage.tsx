@@ -46,7 +46,7 @@ function PersonalInformation({ variant }: { variant: "a" | "b" }) {
         <div className="ob-personal-body" data-design-id="personal-information-form" data-design-name="Centered form container">
           <div className={cards ? "ob-personal-grid" : "ob-personal-single"}>
             <div className={cards ? "ob-photo-card" : undefined} data-design-id="profile-photo-card">
-              <ProfilePhoto photo={photo} onPhotoChange={(value) => { draftPhoto = value; setPhoto(value); }} />
+              <ProfilePhoto card={cards} photo={photo} onPhotoChange={(value) => { draftPhoto = value; setPhoto(value); }} />
               {cards && <div className="ob-live-preview" data-design-id="live-profile-preview" data-design-tokens="--surface-green-soft --border-default --primary-300">
                 <h3>PROFILE PREVIEW</h3>
                 <div className="ob-preview-tile">
