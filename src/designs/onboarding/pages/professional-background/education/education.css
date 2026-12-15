@@ -1,16 +1,14 @@
-.pb-edu-header { display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:16px; align-items:start; }
+.pb-edu-header { display:grid; grid-template-columns:56px minmax(0,1fr) auto; column-gap:16px; row-gap:4px; align-items:start; }
 .pb-edu-card { --edu-bg:var(--violet-300); --edu-fg:var(--violet-100); }
 .pb-edu-info { --edu-bg:var(--info-300); --edu-fg:var(--info-100); }
-.pb-edu-avatar { width:56px; height:56px; border-radius:12px; background:var(--edu-bg); color:var(--edu-fg); display:grid; place-items:center; }
+.pb-edu-avatar { grid-row:1 / span 2; width:56px; height:56px; border-radius:12px; background:var(--edu-bg); color:var(--edu-fg); display:grid; place-items:center; }
 .pb-edu-identity { min-width:0; overflow-wrap:anywhere; display:flex; flex-direction:column; gap:4px; }
 .pb-edu-identity h3 { font:600 18px/26px var(--font-heading); color:var(--text-primary); }
 .pb-edu-field { color:var(--text-secondary); font:400 14px/20px var(--font-body); }
 .pb-edu-institution { color:var(--text-primary); font:500 14px/20px var(--font-body); }
-.pb-edu-meta { margin-top:4px; align-self:start; }
+.pb-edu-meta { grid-column:2; margin-top:0; align-self:center; }
+.pb-edu-header > .rk-entry-toggle { grid-column:3; align-self:center; }
 .pb-edu-side { display:flex; flex-direction:column; align-items:flex-end; gap:10px; max-width:220px; }
-.pb-edu-score { min-width:104px; max-width:100%; padding:10px 16px; border:1px solid var(--border-default); border-radius:10px; background:var(--surface-card); text-align:center; overflow-wrap:anywhere; display:flex; flex-direction:column; gap:4px; }
-.pb-edu-score small { color:var(--text-secondary); font:400 12px/16px var(--font-body); }
-.pb-edu-score strong { color:var(--edu-fg); font:600 20px/26px var(--font-heading); }
 .pb-edu-details { display:flex; flex-direction:column; gap:24px; }
 .pb-edu-details section { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .pb-edu-details h4 { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-default); font:600 16px/24px var(--font-heading); color:var(--text-primary); }
