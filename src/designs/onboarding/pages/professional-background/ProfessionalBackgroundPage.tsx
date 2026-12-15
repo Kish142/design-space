@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, GraduationCap, Layers, ListChecks, MapPin, Plus, Star, Trophy } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
@@ -10,18 +10,12 @@ import { InfoNote } from "../../../../design-system/components/InfoNote";
 import { Tabs } from "../../../../design-system/components/Tabs";
 import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../design-system/forms/FormControls";
 import { MonthYearField, RadioCardGroup, RepeatableFieldList, SwitchField, TagInput } from "../../../../design-system/forms/AdvancedFields";
-import type { MonthYear, RepeatableItem } from "../../../../design-system/forms/AdvancedFields";
+import type { MonthYear } from "../../../../design-system/forms/AdvancedFields";
+import { useTestData } from "../../../../test-data/store";
+import { blankExperience as blank, sampleExperiences, parseExperienceData } from "./fixtures";
+import type { Experience } from "./fixtures";
 import "./professional-background.css";
 
-type Experience = {
-  id: string;
-  company: string; job: string; employment: string; location: string;
-  start: MonthYear; end: MonthYear; current: boolean; mode: string; skills: string[];
-  summary: string; responsibilities: RepeatableItem[]; achievements: RepeatableItem[];
-};
-function blank(): Experience {
-  return { id: crypto.randomUUID(), company: "", job: "", employment: "", location: "", start: { month: "", year: "" }, end: { month: "", year: "" }, current: false, mode: "", skills: [], summary: "", responsibilities: [], achievements: [] };
-}
 let savedEntries: Experience[] = [];
 let noExperienceDraft = false;
 let unsaved: Experience | null = null;
@@ -74,6 +68,26 @@ export function ProfessionalBackgroundPage() {
   const isEditingExisting = entries.some(item => item.id === entry.id);
   const [pendingTab, setPendingTab] = useState<string | null>(null);
   const [dirty, setDirty] = useState(unsaved !== null);
+  useEffect(() => useTestData.getState().register("onboarding/professional-background", {
+    run(action) {
+      setTab("experience"); setAttempted(false); setNotice(""); setDeleteTarget(null); setPendingTab(null);
+      if (action === "populate") {
+        const sample = { ...sampleExperiences()[0], id: editing ? entry.id : crypto.randomUUID() };
+        unsaved = sample; setEntry(sample); setEditing(true); setDirty(true); return;
+      }
+      savedEntries = action === "samples" ? sampleExperiences() : [];
+      setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false);
+      unsaved = null; setEntry(blank()); setEditing(false); setDirty(false);
+    },
+    importData(data) {
+      const imported = parseExperienceData(data);
+      savedEntries = imported.entries; setEntries(savedEntries);
+      noExperienceDraft = imported.noExperience; setNoExperience(noExperienceDraft);
+      unsaved = imported.draft; setEntry(imported.draft ?? blank()); setEditing(!!imported.draft); setDirty(!!imported.draft);
+      setTab("experience"); setAttempted(false); setNotice(""); setDeleteTarget(null); setPendingTab(null);
+    },
+    exportData() { return { entries, draft: editing ? entry : null, noExperience }; },
+  }), [entries, entry, editing, noExperience]);
   function update<K extends keyof Experience>(key: K, value: Experience[K]) {
     const next = { ...entry, [key]: value }; setEntry(next); unsaved = next; setDirty(true);
   }
