@@ -2,13 +2,15 @@ import type { DesignModule } from "../types";
 import { WelcomePage } from "./pages/welcome/WelcomePage";
 import { PersonalInformationPage, PersonalInformationDesignB } from "./pages/personal-information/PersonalInformationPage";
 
+import { CareerSetupDesignA, CareerSetupDesignB } from "./pages/career-setup/CareerSetupPage";
+
 export const onboarding: DesignModule = {
   id: "onboarding",
   title: "Onboarding",
   pages: [
     { id: "welcome", title: "Welcome", component: WelcomePage },
     { id: "personal-information", title: "Personal Information", defaultVariant: "a", variants: [{ id: "a", title: "Design A", component: PersonalInformationPage }, { id: "b", title: "Design B", component: PersonalInformationDesignB }] },
-    { id: "career-setup", title: "Career Setup" },
+    { id: "career-setup", title: "Career Setup", defaultVariant: "b", variants: [{ id: "a", title: "Design A", component: CareerSetupDesignA }, { id: "b", title: "Design B", component: CareerSetupDesignB }] },
     { id: "professional-background", title: "Professional Background" },
     { id: "career-preferences", title: "Career Preferences" },
     { id: "role-profiles", title: "Role Profiles" },
