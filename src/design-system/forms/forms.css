@@ -29,3 +29,38 @@ textarea.rk-control { height:auto; min-height:96px; padding:12px 14px; resize:ve
 .rk-checkbox { display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
 .rk-checkbox input { accent-color:var(--primary); }
 .rk-checkbox input:focus-visible { outline:2px solid var(--info-100); outline-offset:2px; }
+
+/* Shared advanced fields and native select affordance. */
+.rk-control:is(select),.rk-phone select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234D6056' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:36px; }
+.rk-phone select { width:100px; border-radius:7px 0 0 7px; padding-left:14px; cursor:pointer; }
+.rk-field legend { font:600 14px/20px var(--font-body); margin-bottom:8px; }
+.rk-field legend span { font-weight:400; color:var(--text-secondary); }
+.rk-field legend .rk-required { color:var(--error-100); }
+.rk-date-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.rk-switch-field { display:inline-flex; align-items:center; gap:12px; position:relative; cursor:pointer; font:400 14px/20px var(--font-body); }
+.rk-switch-field > input { position:absolute; width:42px; height:24px; opacity:0; cursor:pointer; }
+.rk-switch-track { width:42px; height:24px; padding:3px; border-radius:20px; background:var(--border-strong); display:flex; align-items:center; }
+.rk-switch-track > span { width:18px; height:18px; border-radius:50%; background:var(--surface-card); }
+.rk-switch-field input:checked + .rk-switch-track { background:var(--primary); justify-content:flex-end; }
+.rk-switch-field input:focus-visible + .rk-switch-track { outline:2px solid var(--info-100); outline-offset:3px; }
+.rk-radio-options { display:flex; flex-wrap:wrap; gap:12px; }
+.rk-radio-option { min-width:172px; min-height:44px; border:1px solid var(--form-border); border-radius:8px; padding:0 14px; display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:400 !important; }
+.rk-radio-option input { accent-color:var(--primary); }
+.rk-radio-option:has(input:checked) { background:var(--primary-300); border-color:var(--primary); color:var(--primary); }
+.rk-radio-option:has(input:focus-visible) { border-color:var(--info-100); box-shadow:inset 0 0 0 1px var(--info-100); }
+.rk-radio-option input:focus-visible { outline:none; }
+.rk-tag-input { display:flex; gap:12px; }
+.rk-inline-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:none; min-height:36px; border:1px solid var(--primary); border-radius:8px; padding:0 14px; color:var(--primary); background:var(--surface-card); font:600 14px/20px var(--font-body); cursor:pointer; }
+.rk-inline-button:disabled { opacity:.5; cursor:not-allowed; }
+.rk-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.rk-tag { display:inline-flex; align-items:center; gap:8px; background:var(--violet-300); color:var(--violet-100); border-radius:16px; padding:4px 12px; font:500 12px/20px var(--font-body); }
+.rk-tag button { display:grid; place-items:center; min-width:20px; min-height:24px; cursor:pointer; }
+.rk-repeat-row { display:flex; align-items:center; gap:8px; }
+.rk-grip { display:grid; place-items:center; width:28px; min-height:40px; border:1px solid var(--border-default); border-radius:6px; color:var(--text-secondary); cursor:grab; flex:none; }
+textarea.rk-repeat-input { min-height:44px; padding:10px 14px; flex:1; }
+.rk-reorder-buttons { display:flex; flex-direction:column; }
+.rk-reorder-buttons button,.rk-remove { display:grid; place-items:center; min-width:28px; min-height:24px; cursor:pointer; }
+.rk-reorder-buttons button:disabled { opacity:.3; cursor:default; }
+.rk-remove { min-width:36px; min-height:36px; border:1px solid var(--border-default); border-radius:6px; color:var(--error-100); }
+.rk-repeat-add { align-self:flex-start; }
+.rk-inline-button:focus-visible,.rk-tag button:focus-visible,.rk-remove:focus-visible,.rk-reorder-buttons button:focus-visible { outline:2px solid var(--info-100); outline-offset:2px; }
