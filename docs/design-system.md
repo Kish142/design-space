@@ -116,3 +116,7 @@ Use violet skills/technology icons, teal author icons, neutral description icons
 ### Additional expanded details — text-only headings
 
 All expanded content headings (including Credential ID, skills, authors, description, summary and contributions/impact) use bold 16px headings with a thin divider immediately underneath and content below. Remove decorative heading icons and the duplicate description separator. Keep outlined tags, green impact panel, list markers, category header icons and entry actions unchanged. No new tokens. Browser verification pending.
+
+### Additional accordion divider refinement
+
+Remove the outer accordion top divider for Additional saved entries only. Retain each inner heading's bottom divider and existing spacing. Experience and Education remain unchanged. Browser verification pending.
