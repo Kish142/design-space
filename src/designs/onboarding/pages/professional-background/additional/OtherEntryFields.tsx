@@ -22,12 +22,12 @@ export function OtherEntryFields({item,onChange,errors}:{item:OtherEntry;onChang
    {project?<div className="pb-pair"><TextField label="Project URL" optional type="url" value={item.url} error={errors.url||undefined} onChange={e=>update("url",e.target.value)} placeholder="https://..."/><TextField label="Repository URL" optional type="url" value={item.secondaryUrl} error={errors.secondaryUrl||undefined} onChange={e=>update("secondaryUrl",e.target.value)} placeholder="https://..."/></div>:<TextField label={publication?"Publication URL":award?"Award / reference URL":"Organization URL"} optional type="url" value={item.url} error={errors.url||undefined} onChange={e=>update("url",e.target.value)} placeholder="https://..."/>}
    {range&&<TagInput label={project?"Technologies / skills":"Related skills"} optional values={item.skills} onChange={v=>update("skills",v)} placeholder="Enter a skill"/>}
    <TextAreaField label={publication?"Abstract / summary":"Description"} optional rows={3} value={item.description} onChange={e=>update("description",e.target.value)} placeholder={project?"Describe the project and its purpose.":publication?"Summarize the published work.":award?"Describe the recognition and why it was awarded.":"Describe your volunteer work."}/>
-   {range&&<RepeatableFieldList label={project?"Key contributions / achievements":"Responsibilities / impact"} itemLabel={project?"contribution":"contribution"} values={item.highlights} onChange={v=>update("highlights",v)} placeholder="Describe your contribution or impact."/>}
+   {range&&<RepeatableFieldList label={project?"Key contributions / achievements":"Responsibilities / impact"} itemLabel="contribution" values={item.highlights} onChange={v=>update("highlights",v)} placeholder="Describe your contribution or impact."/>}
  </>;
 }
 export function OtherSavedCard({item,number,onEdit,onDelete}:{item:OtherEntry;number:number;onEdit:()=>void;onDelete:()=>void}){
- const project=item.group==="projects",publication=item.group==="publications",award=item.group==="awards",volunteer=item.group==="volunteer";
- const range=project||volunteer;
+ const project=item.group==="projects",publication=item.group==="publications",award=item.group==="awards";
+ const range=project||item.group==="volunteer";
  const start=complete(item.start)?format(item.start):"",end=item.current?"Present":complete(item.end)?format(item.end):"";
  const date=range?(start&&end?start+" – "+end:start?"Started "+start:item.current?"Present":end?"Ended "+end:""):start;
  const subtitle=[item.role,item.organization,item.type].filter(Boolean).join(" · ");
