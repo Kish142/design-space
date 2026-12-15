@@ -104,3 +104,7 @@ Projects, Publications, Awards & Honors, and Volunteer Experience now share the 
 ### Additional empty states
 
 All five categories use a spacious white empty-state panel (260px minimum height, 32px vertical padding), 64px tinted icon tile, 16px heading, 14px supporting copy, and a centered primary Add action inside the panel. The separate dashed Add row is reserved for populated categories. Existing tokens and dialogs are retained. Browser verification pending.
+
+### Additional empty-state icon removal
+
+Remove the decorative icon tile from all five empty-state panels. Retain centered text, primary Add action and generous existing spacing. Category header icons remain unchanged. Browser verification pending.
