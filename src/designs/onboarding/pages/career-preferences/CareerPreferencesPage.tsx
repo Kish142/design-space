@@ -74,7 +74,7 @@ function Vision({p}:{p:Preferences}) {
   const goal=goals.find(g=>g.name===p.goal);
   const has=!!goal||p.roles.length>0||p.industries.length>0||p.levels.length>0||p.modes.length>0||p.locations.length>0||!!p.relocation||p.priorities.length>0;
   return <aside className="cp-vision" data-design-id="career-vision" data-design-tokens="--primary-100 --success-100 --surface-card">
-    <header className="cp-vision-head"><Compass className="cp-vision-compass" size={48} aria-hidden="true"/><span className="cp-kicker">YOUR CAREER VISION</span><h2>Your next chapter.</h2><p>{has?"A clearer picture of where you want to go next.":"Every career starts with a direction."}</p><small><i/> Live preview</small></header>
+    <header className="cp-vision-head"><span className="cp-kicker">YOUR CAREER VISION</span><h2>Your next chapter.</h2><p>{has?"A clearer picture of where you want to go next.":"Every career starts with a direction."}</p><small><i/> Live preview</small></header>
     {!has?<div className="cp-vision-empty"><CompassArt/><h3>Shape your career vision</h3><p>Your goals and preferences will appear here as you make your selections.</p></div>:<div className="cp-vision-body">
       {goal&&<section className="cp-vision-goal"><h3>CAREER DIRECTION</h3><div className="cp-goal-row"><span className="cp-icon cp-success"><goal.icon size={24} aria-hidden="true"/></span><div><strong>{goal.name}</strong><p>{goal.description}</p></div></div></section>}
       {(p.roles.length>0||p.industries.length>0||p.levels.length>0)&&<section className="cp-vision-section"><h3>TARGET OPPORTUNITIES</h3>{p.roles.map(r=><strong key={r}>{r}</strong>)}{p.industries.length>0&&<p>{p.industries.join(" · ")}</p>}{p.levels.length>0&&<p>{p.levels.join(" · ")}</p>}</section>}
@@ -102,7 +102,7 @@ export function CareerPreferencesPage() {
   return <OnboardingLayout active={4} completed={complete?4:3}>
     <form className="cp-page" onSubmit={e=>{e.preventDefault();setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}setComplete(true);}}>
       <div className="cp-scroll">
-        <OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep illustration={<CompassArt className="ob-step-header-pattern"/>}/>
+        <OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep/>
         {complete?<section className="cp-complete" data-design-id="onboarding-complete"><span className="cp-icon cp-success"><CheckCircle size={32}/></span><h2>You're ready for your next chapter.</h2><p>Your onboarding preview is complete. Your preferences are available in this design session.</p><p>Dashboard navigation will be connected when the dashboard is implemented.</p><button type="button" className="ob-form-back" onClick={()=>setComplete(false)}>Review preferences</button></section>:<div className="cp-columns">
           <div className="cp-form">
             <section className="cp-card" data-design-id="career-direction"><div className="cp-direction-head"><div><h2>Career Direction</h2><p>What would you like to achieve next?</p></div><small>Optional</small></div>
