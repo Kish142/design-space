@@ -1,0 +1,28 @@
+.pb-edu-header { display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:16px; align-items:start; }
+.pb-edu-card { --edu-bg:var(--violet-300); --edu-fg:var(--violet-100); }
+.pb-edu-info { --edu-bg:var(--info-300); --edu-fg:var(--info-100); }
+.pb-edu-avatar { width:56px; height:56px; border-radius:12px; background:var(--edu-bg); color:var(--edu-fg); display:grid; place-items:center; }
+.pb-edu-identity { min-width:0; overflow-wrap:anywhere; display:flex; flex-direction:column; gap:4px; }
+.pb-edu-identity h3 { font:600 18px/26px var(--font-heading); color:var(--text-primary); }
+.pb-edu-field { color:var(--text-secondary); font:400 14px/20px var(--font-body); }
+.pb-edu-institution { color:var(--text-primary); font:500 14px/20px var(--font-body); }
+.pb-edu-meta { margin-top:4px; align-self:start; }
+.pb-edu-side { display:flex; flex-direction:column; align-items:flex-end; gap:10px; max-width:220px; }
+.pb-edu-score { min-width:104px; max-width:100%; padding:10px 16px; border:1px solid var(--border-default); border-radius:10px; background:var(--surface-card); text-align:center; overflow-wrap:anywhere; display:flex; flex-direction:column; gap:4px; }
+.pb-edu-score small { color:var(--text-secondary); font:400 12px/16px var(--font-body); }
+.pb-edu-score strong { color:var(--edu-fg); font:600 20px/26px var(--font-heading); }
+.pb-edu-details { display:flex; flex-direction:column; gap:24px; }
+.pb-edu-details section { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.pb-edu-details h4 { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-default); font:600 16px/24px var(--font-heading); color:var(--text-primary); }
+.pb-edu-details p { color:var(--text-secondary); font:400 14px/22px var(--font-body); white-space:pre-wrap; overflow-wrap:anywhere; }
+.pb-form-heading > .pb-edu-form-icon { color:var(--violet-100); background:var(--violet-300); }
+.pb-edu-form-section { display:flex; flex-direction:column; gap:20px; }
+.pb-edu-form-section h3 { font:600 16px/24px var(--font-heading); }
+.pb-edu-form-section h3 small,.pb-edu-additional-toggle small { font:400 12px/18px var(--font-body); color:var(--text-secondary); }
+.pb-edu-score-fields { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px; align-items:start; }
+.pb-edu-score-slash { padding-top:39px; color:var(--text-secondary); }
+.pb-edu-additional-toggle { display:flex; align-items:center; gap:10px; text-align:left; color:var(--text-primary); cursor:pointer; min-height:36px; }
+.pb-edu-additional-toggle > svg:first-child { color:var(--text-secondary); }
+.pb-edu-additional-toggle > svg:last-child { margin-left:auto; color:var(--text-secondary); transition:transform .2s; }
+.pb-edu-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:24px; border-top:1px solid var(--border-default); }
+.pb-edu-form-actions > div { display:flex; gap:16px; }
