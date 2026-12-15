@@ -24,3 +24,9 @@ Existing green, blue, amber and rose families reuse Success, Info, Warning and E
 | Teal/teal-300 | --teal-300 | #EAF8F6 | Career Library gradient |
 
 Card gradient: 45% tint mixed with white at start, full tint at end, 115 degrees. Wave uses two overlapping cubic Bézier paths, 35% and 65% opacity. Existing token values unchanged.
+
+## Design variants
+
+A page may register a `variants` array of { id, title, component } and a `defaultVariant` in its module index. Existing pages with one component require no changes. Use stable variant IDs; the workspace resolves an explicit valid `?variant=b` URL first, then the browser-local saved default, then the registered default, then the first variant. The sidebar opens the base page URL, so revisiting the page opens its default. Merely switching variants does not change the saved default; click Set as default to do so. Preferences are per page and browser origin, not shared with other team members. Inspector requests include the variant URL and selection is cleared when switching. Register only implemented variants; no empty C/D placeholders.
+
+Personal Information: A preserves the centered 900px single-column layout; B is the approved two-column proposal (360px photo card, flexible details card, 24px gap, equal natural desktop card heights, live name/photo preview and automatic initials fallback, blue info chip using info-300/info-100). Shared form logic and preview data are reused; the sample draft and uploaded photo are held in memory, not localStorage or a backend. The registered default is A until the reviewer explicitly selects another default. No new color tokens. The 900px form-width guidance in the UX playbook applies to A, not B.
