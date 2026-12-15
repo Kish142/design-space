@@ -39,3 +39,17 @@
 .ds-variant-bar small { font-size:10px; color:var(--text-secondary); }
 .ds-variant-default { margin-left:auto; color:var(--primary); }
 .ds-variant-default:disabled { color:var(--text-secondary); cursor:default; }
+
+.ds-test-data { position:relative; }
+.ds-toolbar .ds-test-trigger { color:var(--violet-100); background:var(--violet-300); border-color:var(--violet-200); }
+.ds-test-menu { position:absolute; right:0; top:calc(100% + 8px); width:280px; z-index:50; padding:12px; background:var(--surface-card); border:1px solid var(--border-default); border-radius:12px; box-shadow:0 8px 24px #00000014; display:flex; flex-direction:column; gap:4px; }
+.ds-test-menu > small { padding:4px 8px; color:var(--text-secondary); font-size:10px; font-weight:600; letter-spacing:.6px; }
+.ds-toolbar .ds-test-menu button { width:100%; border:0; text-align:left; align-items:flex-start; padding:10px 8px; gap:10px; }
+.ds-test-menu button:hover { background:var(--surface-muted); }
+.ds-test-menu button svg { flex:none; margin-top:2px; }
+.ds-test-menu button span { display:flex; flex-direction:column; gap:3px; }
+.ds-test-menu button strong { font-weight:600; font-size:13px; }
+.ds-test-menu button small { color:var(--text-secondary); font-size:12px; font-weight:400; }
+.ds-test-menu hr { border:0; border-top:1px solid var(--border-default); margin:4px 0; }
+.ds-test-menu .ds-test-reset,.ds-test-menu p { color:var(--error-100); }
+.ds-test-menu p { font-size:12px; padding:8px; background:var(--error-300); border-radius:8px; }
