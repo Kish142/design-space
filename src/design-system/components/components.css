@@ -18,7 +18,7 @@
 .rk-initials-warning { background:var(--warning-300); color:var(--warning-100); }
 .rk-initials-error { background:var(--error-300); color:var(--error-100); }
 .rk-initials-neutral { background:var(--surface-input); color:var(--text-secondary); }
-.rk-entry-card { padding:24px; border:1px solid var(--secondary-400); border-radius:12px; background-color:var(--secondary-300); background-image:var(--saved-card-gradient); background-size:100% 160px; background-repeat:no-repeat; box-shadow:inset 4px 0 0 var(--secondary); }
+.rk-surface-card { padding:24px; border:1px solid var(--secondary-400); border-radius:12px; background-color:var(--secondary-300); background-image:var(--saved-card-gradient); background-size:100% 160px; background-repeat:no-repeat; box-shadow:inset 4px 0 0 var(--secondary); }
 .rk-entry-grid { display:grid; grid-template-columns:56px minmax(0,1fr) auto; column-gap:16px; row-gap:4px; align-items:start; }
 .rk-entry-heading { min-width:0; overflow-wrap:anywhere; }
 .rk-entry-heading h3 { font:600 18px/26px var(--font-heading); color:var(--text-primary); }
