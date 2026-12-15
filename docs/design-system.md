@@ -136,3 +136,7 @@ All four setup steps use the common OnboardingStepHeader's warm ivory informatio
 ### Optional onboarding header note
 
 The warm ivory chip is now opt-in via OnboardingStepHeader's optional infoMessage prop. No onboarding page supplies a message for now, so the chip is hidden across all steps with no reserved space. Retain its styles and tokens for future contextual messages. Browser verification pending.
+
+### Onboarding completion — variants B and C
+
+Standalone full-frame completion page, no numbered step/sidebar. Design B (default): 650px branded green panel with original logo and AI Constellation, personalized greeting from personal draft, three informational next-move cards. Design C: dark green backdrop, success mark and adaptive career snapshot using actual in-session preferences; omit unanswered groups and display welcoming empty state when no core preferences exist. Rocket reused for career growth. Both share a primary Explore my workspace action and secondary Review preferences link. Career Preferences complete action validates compensation then navigates to completion; selected default variant follows existing workspace mechanism. C supports test-data samples/reset/import/export. Dashboard is not yet designed: primary action displays explicit prototype notice rather than pretending to navigate. No production persistence or AI requests, no new tokens/dependencies. Build, lint and browser verification pending.
