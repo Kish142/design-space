@@ -21,7 +21,9 @@ const sections=[
  {id:"awards",title:"Awards & Honors",description:"Achievements and recognition",Icon:Trophy,tone:"warning"},
  {id:"volunteer",title:"Volunteer Experience",description:"Community involvement and contributions",Icon:HandHeart,tone:"error"},
 ] as const;
-let saved:Entry[]=[];let storedDraft:Entry|null=null;let expandedIds:Group[]=[];let activeGroup:Group="certifications";
+let saved:Entry[]=[];
+export function getSavedAdditionalCount() { return saved.length; }
+let storedDraft:Entry|null=null;let expandedIds:Group[]=[];let activeGroup:Group="certifications";
 function status(c:Certification){
  if(c.noExpiry)return {label:"No expiration",tone:"info"};
  if(!complete(c.expiry))return null;
