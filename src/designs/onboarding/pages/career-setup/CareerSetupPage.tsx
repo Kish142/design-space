@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { ArrowLeft, ArrowRight, Check, CheckCircle, CloudUpload, FileText, FileUp, FilePenLine, Info, AlertCircle, X } from "lucide-react";
+import { AiIcon } from "../../../../design-system/icons/AiIcon";
+import { OnboardingLayout } from "../../layouts/OnboardingLayout";
+import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
+import { SelectionCard, Checkbox } from "../../../../design-system/forms/FormControls";
+import "./career-setup.css";
+
+type Method = "upload" | "manual";
+type Status = "idle" | "processing" | "success" | "error";
+type Variant = "a" | "b";
+const base = "/designs/onboarding/";
+const options = [
+  { id: "upload", title: "Upload your resume", description: "Already have a resume? Let ResKit extract your professional details and save you time.", short: "Import your existing professional details.", Icon: FileUp, benefits: ["Import experience, education and skills", "AI-assisted information extraction", "Review and edit before saving"], note: "Faster setup" },
+  { id: "manual", title: "Start from scratch", description: "Build your career profile step by step, with or without previous professional experience.", short: "Build your career profile step by step.", Icon: FilePenLine, benefits: ["Add your professional details manually", "Guided sections for your career background", "Build at your own pace"], note: "No resume required" },
+] as const;
+
+// Prototype only: file metadata is retained in memory; no document content leaves the browser.
+let draft: { method: Method | null; file: File | null; imported: boolean } = { method: null, file: null, imported: false };
+
+export function CareerSetupDesignA() { return <CareerSetup variant="a" />; }
+export function CareerSetupDesignB() { return <CareerSetup variant="b" />; }
+
+function CareerSetup({ variant }: { variant: Variant }) {
+  const navigate = useNavigate();
+  const [method, setMethod] = useState<Method | null>(draft.method);
+  const [file, setFile] = useState<File | null>(draft.file);
+  const [phase, setPhase] = useState<"choose" | "upload">("choose");
+  const [status, setStatus] = useState<Status>(draft.imported ? "success" : "idle");
+  const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const compact = variant === "b";
+  const uploadVisible = method === "upload" && (compact || phase === "upload");
+  const busy = status === "processing";
+  const showChoices = compact || phase === "choose";
+  useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
+
+  function cancelImport() {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    setStatus(draft.imported ? "success" : "idle");
+    setError("");
+  }
+  function choose(value: Method) {
+    if (busy) return;
+    setMethod(value);
+    draft = { ...draft, method: value };
+    setError("");
+  }
+  function selectFile(next?: File) {
+    if (!next || busy) return;
+    if (!/\.(pdf|docx)$/i.test(next.name) || next.size > 10 * 1024 * 1024 || next.size === 0) {
+      setError("Choose a non-empty PDF or DOCX file up to 10 MB.");
+      return;
+    }
+    setFile(next);
+    draft = { ...draft, file: next, imported: false };
+    setStatus("idle");
+    setError("");
+  }
+  function removeFile() {
+    cancelImport();
+    setFile(null);
+    draft = { ...draft, file: null, imported: false };
+    setStatus("idle");
+  }
+  function importResume() {
+    if (!file || busy) return;
+    setError("");
+    setStatus("processing");
+    draft = { ...draft, imported: false };
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      if (simulateFailure) {
+        setStatus("error");
+        setSimulateFailure(false);
+      } else {
+        draft = { ...draft, imported: true };
+        setStatus("success");
+      }
+    }, 1800);
+  }
+  function manual() {
+    cancelImport();
+    choose("manual");
+    setPhase("choose");
+  }
+  function next() {
+    if (busy || !method) return;
+    if (method === "manual" || (uploadVisible && status === "success")) {
+      navigate(base + "professional-background", { state: { method, demoImport: method === "upload" } });
+    } else if (!compact && phase === "choose") {
+      setPhase("upload");
+    } else {
+      importResume();
+    }
+  }
+  const nextLabel = uploadVisible && status !== "success" ? status === "error" ? "Retry import" : "Import resume" : "Continue";
+  const disabled = !method || busy || (uploadVisible && !file);
+  return (
+    <OnboardingLayout active={2} completed={1}>
+      <form className="cs-page" onSubmit={event => { event.preventDefault(); if (!disabled) next(); }}>
+        <OnboardingStepHeader step={2} title="Career Setup" description="Choose how you'd like to build your career profile." />
+        <div className="cs-body">
+          {showChoices && <>
+            <fieldset className="cs-methods" disabled={busy}>
+              <legend>How would you like to get started?</legend>
+              <p>Choose the method that works best for you.</p>
+              <div className={compact ? "cs-grid cs-compact" : "cs-grid"}>
+                {options.map(({ id, title, description, short, Icon, benefits, note }) => (
+                  <SelectionCard key={id} className="cs-method" name="career-method" value={id} checked={method === id} onChange={() => choose(id)} disabled={busy} designId={"career-method-" + id}>
+                    <span className={"cs-method-icon cs-" + id}><Icon size={compact ? 26 : 34} aria-hidden="true" /></span>
+                    <span className="cs-method-copy">
+                      <span className="cs-method-title">{title}</span>
+                      <span className="cs-description">{compact ? short : description}</span>
+                    </span>
+                    {!compact && <>
+                      <span className="cs-benefits">{benefits.map(item => <span key={item}><Check size={16} aria-hidden="true" />{item}</span>)}</span>
+                      <span className={"cs-note cs-" + id}>{note}</span>
+                    </>}
+                  </SelectionCard>
+                ))}
+              </div>
+            </fieldset>
+            {!uploadVisible && <p className="cs-chip" data-design-id="career-method-info"><Info size={16} />{method === "manual" ? "Continue to add your professional background manually." : "Both methods allow you to review and update your details."}</p>}
+          </>}
+          {uploadVisible && <section className="cs-upload-panel" data-design-id="resume-upload-panel" data-design-tokens="--surface-card --border-default">
+            <h2>{compact ? "Resume upload" : "Upload your resume"}</h2>
+            <p className="cs-description">Select one resume to import your professional background.</p>
+            <input ref={input} type="file" accept=".pdf,.docx" hidden onChange={event => { selectFile(event.target.files?.[0]); event.target.value = ""; }} />
+            {!file ? <div className={"cs-drop " + (dragging ? "cs-dragging" : "")} data-design-id="resume-dropzone" onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); selectFile(event.dataTransfer.files[0]); }}>
+              <CloudUpload size={40} aria-hidden="true" />
+              <strong>Drag and drop your resume here</strong>
+              <span>or browse files from your device</span>
+              <button type="button" className="cs-secondary" onClick={() => input.current?.click()}>Browse files</button>
+              <small>PDF or DOCX · Max 10 MB</small>
+            </div> : <div className="cs-file" data-design-id="selected-resume-file">
+              <span className="cs-file-icon"><FileText size={24} /></span>
+              <div><strong>{file.name}</strong><small>{Math.max(1, Math.round(file.size / 1024))} KB · {status === "success" ? "Import preview complete" : "Ready to import"}</small></div>
+              <button type="button" className="cs-icon-button" aria-label="Remove resume" disabled={busy} onClick={removeFile}><X size={20} /></button>
+            </div>}
+            {file && !busy && status !== "success" && <button type="button" className="cs-text-button" onClick={() => input.current?.click()}>Choose a different file</button>}
+            {error && <p className="cs-error" role="alert"><AlertCircle size={18} />{error}</p>}
+            {busy && <div className="cs-state" role="status" data-design-id="resume-processing">
+              <AiIcon size={28} /><div><strong>Extracting your career details</strong><p>Simulating resume extraction for this design preview.</p><div className="cs-progress"><span /></div></div>
+              <button type="button" className="cs-secondary" onClick={cancelImport}>Cancel</button>
+            </div>}
+            {status === "success" && <div className="cs-result" role="status" data-design-id="resume-import-success">
+              <div className="cs-state"><CheckCircle size={28} /><div><strong>Resume import preview complete</strong><p>Example results only. Review extracted information in the next step in the production flow.</p></div></div>
+              <div className="cs-counts">{[{ count: 3, label: "Experiences" }, { count: 2, label: "Education" }, { count: 12, label: "Skills" }].map(item => <div key={item.label}><strong>{item.count}</strong><small>{item.label}</small></div>)}</div>
+            </div>}
+            {status === "error" && <div className="cs-state cs-error" role="alert" data-design-id="resume-import-error"><AlertCircle size={24} /><div><strong>Couldn't extract your resume</strong><p>Try again, choose a different file, or enter your details manually.</p></div><button type="button" className="cs-secondary" onClick={manual}>Enter manually</button></div>}
+            <div className="cs-demo"><span>Prototype only · No real upload or AI processing.</span>{!busy && status !== "success" && <Checkbox checked={simulateFailure} onChange={event => setSimulateFailure(event.target.checked)}>Simulate import failure</Checkbox>}</div>
+          </section>}
+        </div>
+        <footer className="ob-form-footer cs-footer" data-design-id="onboarding-footer">
+          {!compact && phase === "upload" ? <button type="button" className="ob-form-back" onClick={() => { cancelImport(); setPhase("choose"); }}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "personal-information"}><ArrowLeft size={18} /> Back</Link>}
+          <button className="ob-form-next" type="submit" disabled={disabled} data-design-id="continue-button">{busy ? "Importing…" : nextLabel}<ArrowRight size={18} /></button>
+        </footer>
+      </form>
+    </OnboardingLayout>
+  );
+}

@@ -1,0 +1,20 @@
+.ob-layout { display:flex; width:100%; height:100%; background:var(--surface-card); color:var(--text-primary); }
+.ob-sidebar { width:300px; flex:none; padding:48px 24px 40px; display:flex; flex-direction:column; background:linear-gradient(155deg,var(--primary-100),var(--primary)); color:var(--text-inverse); }
+.ob-logo { width:132px; height:34px; margin-left:16px; }
+.ob-steps { display:flex; flex-direction:column; gap:12px; margin-top:40px; }
+.ob-step { min-height:44px; display:flex; gap:12px; align-items:center; padding:7px 12px; position:relative; font-size:14px; color:var(--text-inverse-secondary); border:1px solid transparent; border-radius:8px; }
+.ob-step:not(:last-child)::after { content:""; position:absolute; width:1px; height:26px; left:26px; top:36px; background:var(--primary-200); opacity:.5; }
+.ob-step.active { color:var(--text-inverse); font-weight:600; background:linear-gradient(90deg,color-mix(in srgb,var(--success-200) 12%,transparent),color-mix(in srgb,var(--success-200) 22%,transparent)); border-color:color-mix(in srgb,var(--primary-200) 50%,transparent); box-shadow:inset -4px 0 var(--success-200); }
+.ob-step-number { display:grid; place-items:center; width:28px; height:28px; border:1.5px solid var(--primary-200); border-radius:50%; font-size:12px; flex:none; }
+.ob-step.active .ob-step-number { border-color:var(--success-200); color:var(--success-200); }
+.ob-progress { margin-top:auto; padding:0 8px; font-size:12px; }
+.ob-progress-label { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
+.ob-track { height:6px; margin:12px 0; border-radius:6px; background:color-mix(in srgb,var(--primary-200) 35%,transparent); overflow:hidden; }
+.ob-track span { display:block; height:100%; background:var(--success-200); }
+.ob-progress p { color:var(--text-inverse-secondary); }
+.ob-content { width:1212px; height:100%; overflow:auto; background:radial-gradient(ellipse at top right,var(--surface-green-soft),transparent 52%),var(--surface-card); }
+.ob-header { display:flex; align-items:stretch; gap:16px; }
+.ob-accent { width:6px; min-height:106px; flex:none; border-radius:3px; background:linear-gradient(var(--primary),var(--primary-200)); }
+.ob-header h1 { font:600 40px/48px var(--font-heading); color:var(--primary); }
+.ob-header h2 { margin-top:6px; font:600 26px/34px var(--font-heading); }
+.ob-header p { margin-top:10px; font:400 16px/24px var(--font-body); color:var(--text-secondary); }

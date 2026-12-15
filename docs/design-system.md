@@ -1,0 +1,122 @@
+# ResKit design system
+
+Existing color values are mirrored in src/design-system/tokens.css from previously discussed ResKit variables. CSS names are normalized to lowercase; this does not rename Figma variables. Verify against the latest Figma token export before treating this as a canonical synchronized copy.
+
+Typography uses the existing Geist and Manrope style sizes. Line heights are implementation defaults (not verified Figma style metadata).
+
+No new product color tokens are introduced in this foundation. Workspace-specific layout dimensions and inspection outlines are not product tokens; the outline reuses info.
+
+When adding a product token, document its proposed Figma group/name, value, purpose and reason existing tokens are insufficient here before requesting Figma synchronization.
+
+Every design module owns its pages and local components. Register pages in the module index and modules in src/designs/registry.ts. Default desktop frame is 1512 by 982 CSS pixels. Use stable data-design-id, data-design-name and data-design-tokens attributes on inspectable elements. Token metadata is explicitly declared, not inferred by matching colors.
+
+## Pending Figma tokens — Welcome card palettes
+
+Existing green, blue, amber and rose families reuse Success, Info, Warning and Error values for decorative cards (not status indicators). The exported ResKit palette lacks violet and teal families. Add these decorative color variables to Figma only after review:
+
+| Proposed Figma name | CSS variable | Hex | Purpose |
+| --- | --- | --- | --- |
+| Violet/violet-100 | --violet-100 | #6D40CB | Interview Hub icon |
+| Violet/violet-200 | --violet-200 | #DDD2FA | Interview Hub icon tile and wave |
+| Violet/violet-300 | --violet-300 | #F3EFFB | Interview Hub gradient |
+| Teal/teal-100 | --teal-100 | #087A70 | Career Library icon |
+| Teal/teal-200 | --teal-200 | #BCEBE4 | Career Library icon tile and wave |
+| Teal/teal-300 | --teal-300 | #EAF8F6 | Career Library gradient |
+
+Card gradient: 45% tint mixed with white at start, full tint at end, 115 degrees. Wave uses two overlapping cubic Bézier paths, 35% and 65% opacity. Existing token values unchanged.
+
+## Design variants
+
+A page may register a `variants` array of { id, title, component } and a `defaultVariant` in its module index. Existing pages with one component require no changes. Use stable variant IDs; the workspace resolves an explicit valid `?variant=b` URL first, then the browser-local saved default, then the registered default, then the first variant. The sidebar opens the base page URL, so revisiting the page opens its default. Merely switching variants does not change the saved default; click Set as default to do so. Preferences are per page and browser origin, not shared with other team members. Inspector requests include the variant URL and selection is cleared when switching. Register only implemented variants; no empty C/D placeholders.
+
+Personal Information: A preserves the centered 900px single-column layout; B is the approved two-column proposal (360px photo card, flexible details card, 24px gap, equal natural desktop card heights, live name/photo preview and automatic initials fallback, blue info chip using info-300/info-100). Shared form logic and preview data are reused; the sample draft and uploaded photo are held in memory, not localStorage or a backend. The registered default is A until the reviewer explicitly selects another default. No new color tokens. The 900px form-width guidance in the UX playbook applies to A, not B.
+
+## Shared form controls
+
+Use src/design-system/forms/FormControls.tsx and forms.css for new product forms. FormField owns label, required/optional markers, helper text and error presentation; TextField, SelectField, TextAreaField, PhoneField, SelectionCard and Checkbox provide reusable controls. Page CSS owns layout and variant-specific geometry, not shared input appearance or focus styling. Use stable designId props for inspector metadata. Use native labels and keyboard interactions; keep a single visible focus boundary and retain keyboard focus cues. Text and photo data remain controlled by the page. Personal Information A/B and Career Setup A/B consume the shared controls. File upload and buttons remain separate existing components/markup pending further extraction. No new tokens.
+
+## Professional Background — approved first increment
+
+Professional Background uses the shared bordered Tabs component (Option C), shared EmptyState and EmptyStateIllustration, and the approved inline Add Work Experience form. Reuse the same empty-state SVG throughout the application; only the copy and actions change. AdvancedFields provides MonthYearField, SwitchField, RadioCardGroup, TagInput and RepeatableFieldList with drag-and-drop and keyboard-accessible move buttons. InfoNote supports neutral and info tones. Use the neutral note for the My Profile/internal promotions message. Personal Information now has Country and City directly after phone, without a separate Location heading. Native select controls use a shared chevron and calling-code spacing. No new color tokens.
+
+The preview saves experience entries in memory and shows a temporary summary only. Final populated/edit/import-review/delete designs, Skills, Education and Additional content remain pending review. No production API or resume extraction integration. Build and browser verification pending.
+
+## Approved saved experience cards
+
+Use shared InitialsAvatar, EntryCard and ConfirmDialog. The avatar uses the first two word initials and a deterministic existing color palette. The collapsed card shows job title, company, location and date range with inclusive calendar-month duration. Edit/delete are top-right; neutral View details is right-aligned with location and dates. Details expand independently and omit absent sections. Editing preserves entry identity; delete requires confirmation. Entries are sorted current-first, then by start date. All data remains in the in-memory design prototype. This supersedes the temporary saved-entry summary. Import review and other tabs remain pending. No new tokens or dependencies.
+
+## Refined experience card — approved gradient
+
+Shared EntryCard uses the approved solid extra-light ivory surface-light-ivory (#FCFAF5) background, without a gradient, in both collapsed and expanded states. Disclosure is transparent info-100 text, 12px semibold, 14px chevron, 4px gap and 24px minimum target height. Expanded experience uses a 284px role-information panel and flexible narrative column with 24px gap; when either column is absent, remaining content fills width. Role panel uses 80% surface-card mixed with transparent. Technology tags use info-300/info-100, 6px radius, 4px 10px padding; show six initially with independent expansion. Omit empty fields/sections and hide disclosure when all details are absent. Achievements use warning-300 and preserve original user-entered text (no metric extraction). Responsibilities use info accents. Surface tokens: surface-warm-ivory (#F8F5ED), surface-champagne (#F2E9D8), and retained surface-pearl (#F4F1F8); pending Figma synchronization. The previous ivory, champagne and pearl tokens are retained; EntryCard now uses the new surface-light-ivory (#FCFAF5) token, pending Figma synchronization. Narrative order is Role overview, Responsibilities, Achievements / Impact. All narrative headings have matching icon tiles and bottom separators (neutral border-default, warning-200 for impact). Persistent preview save/delete banners are removed. No new dependencies. Build/browser verification pending.
+
+## Skills — category cards and proficiency chips
+
+Skills tab uses light ivory category cards, category icon tiles, edit/add/delete actions, counts, wrapping ProficiencyChip components, and a 12-chip initial display with independent expansion. Numeric Lvl 1–5 badges use neutral, warning, info, violet, success palettes respectively; optional unspecified proficiency uses neutral without a badge. Inline multi-row form uses a native datalist for searchable category suggestions and custom names, shared text/select fields and optional level 0–5. Category names and skill names within each category are case-insensitive unique. Edit supports renaming and removing rows; category deletion requires confirmation. Drafts and saved categories are in memory. While editing, save/cancel before changing tabs; form actions replace normal footer. Test data adapter is active for Skills while that tab is mounted; JSON supports categories and draft. No new tokens or dependencies. Native datalist appearance varies by browser; build/browser verification pending.
+
+## Education — approved Design A
+
+Education cards use the existing extra-light ivory surface, 56px graduation icon, degree-first identity, institution, optional field/location, date range and the approved compact AcademicScore strip below edit/delete, with award icon, vertical separator, violet-300/100/200, 32px minimum height and content-driven width; disclosure aligns with the metadata row. Hide score when unspecified and disclosure when no coursework, activities or description exists. Reuse entry collapse styles, heading icon tiles, separators, shared fields and confirmation dialog. Inline add/edit includes institution, qualification, start/end (or current study), optional grade with selectable grading system and validated numeric scale/percentage, optional expandable academic details. Current-first, then latest completion date. Test data adapter active on Education tab; supports samples, draft, reset and validated JSON. Native confirmation for discarding form; save or cancel before switching tabs. In-memory preview only; no new tokens or dependencies. Build/browser verification pending.
+
+## Saved card surface — Dusty Cyan trial
+
+Replace extra-light ivory on shared EntryCard (including Education) and Skills category cards with surface-dusty-cyan (#F1F6F7). Keep primary green, existing borders, icons, semantic chips and academic score styling unchanged. Previous ivory tokens remain available. This is a trial surface; the broader Dusty Cyan secondary palette has not been introduced as brand tokens. Figma synchronization and browser verification pending.
+
+## Approved secondary palette — Mineral Blue
+
+Secondary (#476B77), Secondary-100 (#92B1BC), Secondary-200 (#D4E3E7), Secondary-300 (#EEF4F6). Use secondary-300 for saved Experience, Skills and Education cards, replacing the Dusty Cyan trial. Retain older surface tokens for compatibility. Primary forest green and existing semantic colors, borders, icons and academic score styles remain unchanged. Secondary darker tones are available for future supporting accents, not applied globally. Figma synchronization and build/browser verification pending.
+
+## Refined Mineral Blue surfaces
+
+Lighten secondary-300 to #F6FAFB; add secondary-400 (#D7E3E8) for saved card outlines and avatar-border (#D3E0E5) for initials and category/education icon tiles. Apply consistently across Experience, Skills and Education. Existing tile fills and typography remain unchanged. These values supersede the earlier secondary-300 value. Figma sync and browser verification pending.
+
+## Saved cards — gradient and layered content refinement
+
+Approved combination of B and C: shared saved cards use a subtle 125deg Mineral Blue gradient from secondary-gradient-start (#E6EFF2) to secondary-300 (#F6FAFB) at 55%, with a fixed 160px background image height to avoid stretching on expansion. Skills category cards additionally use an inset white chip panel, with 16px padding, 9px radius and secondary-400 outline, replacing the header divider. The Skills summary is a compact two-metric strip with icons, dynamic totals, labels and a vertical separator. Existing chips, card actions, borders and functionality remain unchanged. No new dependencies. Figma sync of new color and gradient style and browser/build verification pending.
+
+### Softer saved-card gradient
+
+Refine secondary-gradient-start from #E6EFF2 to #EDF4F6. Keep the existing #F6FAFB end, 125deg angle, 55% transition and fixed 160px background height. Applies to Experience, Skills and Education through the shared gradient token. Figma sync and browser verification pending.
+
+### Saved card accent edge trial
+
+Add a 4px inset left accent in the existing Mineral Blue secondary (#476B77) to shared entry cards and Skills category cards. Retain the thin outer border, soft gradient and rounded corners. Use an inset shadow for the accent so padding and card dimensions remain unchanged. Browser verification pending.
+
+## Reusable SurfaceCard
+
+`src/design-system/components/SurfaceCard.tsx` is the shared article wrapper for saved cards. It owns the visual surface through `.rk-surface-card`: 24px padding, 12px radius, secondary-400 outer border, secondary-300 base, saved-card-gradient (fixed 160px height), and inset 4px secondary left accent. Accepts normal article props, className and arbitrary children; section-specific layout remains with callers. EntryCard, Skills category cards and EducationCard use it. Future Additional expandable cards should compose SurfaceCard. No visual changes intended; build/browser verification pending.
+
+## Additional overview and Certifications
+
+Additional uses reusable ExpandableSectionCard (composes SurfaceCard) and AdditionalEntryCard (white inset entry, shared edit/delete actions and optional details). Five independent category disclosures with dynamic metrics; Certifications supports add/edit/delete, optional issue/expiration, no-expiration flag, credential URL/ID, skills and description. Expiration status is month-based: current month through two months ahead is expiring soon, past month expired. Missing dates have no status unless explicitly non-expiring. HTTP(S) links only. Sample credentials are fictional preview records, without invented URLs. Save expands Certifications. MonthYearField supports optional futureYears and disabledLabel without changing existing defaults. Test-data adapter is scoped to Additional. Projects, Publications, Awards & Honors and Volunteer Experience are visible placeholders pending individual design reviews. No new color tokens or dependencies. Build/browser verification pending.
+
+## Additional entry numbers and form dialogs
+
+AdditionalEntryCard accepts an optional number, rendered using reusable NumberAvatar (48px square, 10px radius, avatar-border, secondary-gradient-start fill, secondary text, Geist 20px semibold). Certifications are numbered from 01 within their own category; deletion renumbers by current list order. Add/Edit use reusable FormDialog, a native modal with 800px maximum width, 90vh maximum height, 16px radius, 35% black backdrop, fixed 110px minimum header with 135deg secondary-200 to secondary-300 gradient, title/description and close control only. Scrollable body, fixed footer, Escape and explicit Cancel/Close use the discard check. Background click does not dismiss. Overview stays mounted; save expands the category and updates counts. Other onboarding sections keep their inline forms. No new color tokens or dependencies. Browser/build verification pending.
+
+### FormDialog header — approved green variant
+
+Supersedes the Mineral Blue dialog header. Use a 135deg gradient from surface-green-soft (#F6FBF5) at the start to primary-300 (#E0F0E8) at the end, border-strong (#C9D5CE) bottom border and primary (#044635) close icon. Keep saved-card Mineral Blue styling and all dialog layout/behavior unchanged. Existing tokens only. Browser verification pending.
+
+## Completed Additional groups
+
+Projects, Publications, Awards & Honors, and Volunteer Experience now share the same overview, expandable SurfaceCard categories, numbered AdditionalEntryCard, green-header FormDialog, and delete confirmation as Certifications. Projects include title, role, type, associated organization, optional dates/ongoing, project and repository URLs, technologies, description and contributions. Publications include title, type, venue, authors, optional publication date, URL and summary. Awards include name, issuer, optional date, reference URL and description. Volunteer entries include organization and required role, cause, optional dates/current, URL, skills, description and impact. All categories support CRUD, date/order and HTTP(S) validation, optional details, dynamic counts and category-local numbering. Test data supports seven sample entries across five groups, populate last selected category, reset and validated JSON import/export; older certification-only JSON is supported. Prototype data remains in memory. No new tokens/dependencies. Build and browser testing pending.
+
+### Additional empty states
+
+All five categories use a spacious white empty-state panel (260px minimum height, 32px vertical padding), 64px tinted icon tile, 16px heading, 14px supporting copy, and a centered primary Add action inside the panel. The separate dashed Add row is reserved for populated categories. Existing tokens and dialogs are retained. Browser verification pending.
+
+### Additional empty-state icon removal
+
+Remove the decorative icon tile from all five empty-state panels. Retain centered text, primary Add action and generous existing spacing. Category header icons remain unchanged. Browser verification pending.
+
+### Expanded Additional details visual refinement
+
+Use violet skills/technology icons, teal author icons, neutral description icons, outlined Mineral Blue tags, and a soft green bordered contribution/impact panel with check-circle markers. Remove heading-level repetitive dividers and retain a single separator before non-leading descriptions. Scope all styling to Additional expanded details, reuse existing tokens, keep editing and shared components unchanged. Browser verification pending.
+
+### Additional expanded details — text-only headings
+
+All expanded content headings (including Credential ID, skills, authors, description, summary and contributions/impact) use bold 16px headings with a thin divider immediately underneath and content below. Remove decorative heading icons and the duplicate description separator. Keep outlined tags, green impact panel, list markers, category header icons and entry actions unchanged. No new tokens. Browser verification pending.
+
+### Additional accordion divider refinement
+
+Remove the outer accordion top divider for Additional saved entries only. Retain each inner heading's bottom divider and existing spacing. Experience and Education remain unchanged. Browser verification pending.
