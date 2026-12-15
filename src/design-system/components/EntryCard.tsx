@@ -16,7 +16,7 @@ export function EntryCard({ title, name, metadata, children, onEdit, onDelete }:
         <button type="button" aria-label={"Delete " + title} title="Delete" className="rk-entry-delete" onClick={onDelete} data-design-id="entry-delete"><Trash2 size={16} /></button>
       </div>
       <div className="rk-entry-meta">{metadata}</div>
-      {children && <button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(value => !value)} data-design-id="entry-details-toggle">{open ? "Hide details" : "View details"}<ChevronDown size={16} className={open ? "rk-chevron-open" : ""} /></button>}
+      {children && <button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(value => !value)} data-design-id="entry-details-toggle">{open ? "Hide details" : "View details"}<ChevronDown size={14} className={open ? "rk-chevron-open" : ""} /></button>}
     </div>
     {children && <div id={detailsId} className="rk-entry-collapse" inert={!open} data-open={open}><div><div className="rk-entry-details">{children}</div></div></div>}
   </article>;
