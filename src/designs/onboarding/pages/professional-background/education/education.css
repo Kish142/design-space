@@ -24,3 +24,5 @@
 .pb-edu-additional-toggle > svg:last-child { margin-left:auto; color:var(--text-secondary); transition:transform .2s; }
 .pb-edu-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:24px; border-top:1px solid var(--border-default); }
 .pb-edu-form-actions > div { display:flex; gap:16px; }
+
+.pb-edu-avatar { border:1px solid var(--avatar-border); }
