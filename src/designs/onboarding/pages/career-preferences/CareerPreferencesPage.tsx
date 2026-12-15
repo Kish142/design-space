@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Search, Rocket, ArrowLeftRight, Flag, RefreshCw, Compass, BriefcaseBusiness, MapPin, Monitor, Building2, Repeat, Wallet, Scale, GraduationCap, ShieldCheck, Clock, HeartHandshake, Users, Target, SlidersHorizontal, ChevronDown, Check, CheckCircle } from "lucide-react";
-import { Link } from "react-router";
+import { ArrowLeft, ArrowRight, Search, Rocket, ArrowLeftRight, Flag, RefreshCw, Compass, BriefcaseBusiness, MapPin, Monitor, Building2, Repeat, Wallet, Scale, GraduationCap, ShieldCheck, Clock, HeartHandshake, Users, Target, SlidersHorizontal, ChevronDown, Check } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { SelectionCard, Checkbox, SelectField, TextField, TextAreaField } from "../../../../design-system/forms/FormControls";
@@ -43,6 +43,9 @@ type Preferences = {
 const blank = ():Preferences => ({goal:"",roles:[],industries:[],levels:[],modes:[],locations:[],relocation:"",priorities:[],employment:[],availability:"",currency:"",frequency:"",minimum:"",maximum:"",expectations:""});
 const sample = ():Preferences => ({...blank(),goal:"Career growth",roles:["Senior Frontend Developer","Software Engineer"],industries:["Technology"],levels:["Senior"],modes:["Remote","Hybrid"],locations:["Bengaluru, India"],relocation:"Open to discussion",priorities:["Career growth","Work-life balance","Learning opportunities"],employment:["Full-time"],availability:"Within 60 days",currency:"INR",frequency:"Annually",minimum:"1800000",maximum:"2400000"});
 let draft = blank();
+export function getCareerPreferences() { return draft; }
+export function getCareerGoal(name:string) { return goals.find(g=>g.name===name); }
+export function setCareerPreviewData(action:"populate"|"samples"|"reset"|"import",data?:unknown) { draft=action==="import"?parse(data):action==="reset"?blank():sample(); return draft; }
 function parse(value:unknown):Preferences {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected a career preferences object.");
   const source = value as Record<string,unknown>;
@@ -88,22 +91,22 @@ export function CareerPreferencesPage() {
   const [p,setP]=useState<Preferences>(()=>draft);
   const [advanced,setAdvanced]=useState(false);
   const [attempted,setAttempted]=useState(false);
-  const [complete,setComplete]=useState(false);
+  const navigate=useNavigate();
   const update=<K extends keyof Preferences,>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
   const toggle=(key:"levels"|"modes"|"priorities"|"employment",value:string)=>setP(old=>({...old,[key]:old[key].includes(value)?old[key].filter(v=>v!==value):[...old[key],value]}));
   useEffect(()=>{draft=p;},[p]);
   useEffect(()=>useTestData.getState().register("onboarding/career-preferences",{
-    run:action=>{setP(action==="reset"?blank():sample());setComplete(false);setAttempted(false);setAdvanced(action!=="reset");},
-    importData:data=>{setP(parse(data));setComplete(false);setAttempted(false);setAdvanced(true);},
+    run:action=>{setP(action==="reset"?blank():sample());setAttempted(false);setAdvanced(action!=="reset");},
+    importData:data=>{setP(parse(data));setAttempted(false);setAdvanced(true);},
     exportData:()=>p,
   }),[p]);
   const error=attempted?compensationError(p):"";
   const select=(key:"availability"|"currency"|"frequency"|"relocation",label:string,options:string[])=> <SelectField label={label} optional value={p[key]} onChange={e=>update(key,e.target.value)}><option value="">Select {label.toLowerCase()}</option>{options.map(v=><option key={v}>{v}</option>)}</SelectField>;
-  return <OnboardingLayout active={4} completed={complete?4:3}>
-    <form className="cp-page" onSubmit={e=>{e.preventDefault();setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}setComplete(true);}}>
+  return <OnboardingLayout active={4} completed={3}>
+    <form className="cp-page" onSubmit={e=>{e.preventDefault();setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=p;navigate(base+"completion");}}>
       <div className="cp-scroll">
         <OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep/>
-        {complete?<section className="cp-complete" data-design-id="onboarding-complete"><span className="cp-icon cp-success"><CheckCircle size={32}/></span><h2>You're ready for your next chapter.</h2><p>Your onboarding preview is complete. Your preferences are available in this design session.</p><p>Dashboard navigation will be connected when the dashboard is implemented.</p><button type="button" className="ob-form-back" onClick={()=>setComplete(false)}>Review preferences</button></section>:<div className="cp-columns">
+        <div className="cp-columns">
           <div className="cp-form">
             <section className="cp-card" data-design-id="career-direction"><div className="cp-direction-head"><div><h2>Career Direction</h2><p>What would you like to achieve next?</p></div><small>Optional</small></div>
               <fieldset className="cp-goals" aria-label="Career direction">{goals.map(g=><SelectionCard key={g.name} className="cp-goal" name="career-direction" value={g.name} checked={p.goal===g.name} onChange={()=>update("goal",g.name)}><span className={"cp-icon cp-"+g.tone}><g.icon size={24} aria-hidden="true"/></span><span className="cp-choice-copy"><strong>{g.name}</strong><small>{g.description}</small></span></SelectionCard>)}</fieldset>
@@ -133,9 +136,9 @@ export function CareerPreferencesPage() {
             </section>
           </div>
           <div className="cp-sticky"><Vision p={p}/></div>
-        </div>}
+        </div>
       </div>
-      <footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={base+"professional-background"}><ArrowLeft size={18}/> Back</Link>{!complete&&<button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button>}</footer>
+      <footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={base+"professional-background"}><ArrowLeft size={18}/> Back</Link><button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button></footer>
     </form>
   </OnboardingLayout>;
 }
