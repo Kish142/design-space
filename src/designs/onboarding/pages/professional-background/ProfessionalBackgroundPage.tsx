@@ -14,6 +14,7 @@ import type { MonthYear } from "../../../../design-system/forms/AdvancedFields";
 import { useTestData } from "../../../../test-data/store";
 import { blankExperience as blank, sampleExperiences, parseExperienceData } from "./fixtures";
 import type { Experience } from "./fixtures";
+import { SkillsSection } from "./skills/SkillsSection";
 import "./professional-background.css";
 
 let savedEntries: Experience[] = [];
@@ -75,6 +76,7 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
 export function ProfessionalBackgroundPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState("experience");
+  const [skillsEditing, setSkillsEditing] = useState(false);
   const [editing, setEditing] = useState(unsaved !== null);
   const [entry, setEntry] = useState<Experience>(() => unsaved ?? blank());
   const [entries, setEntries] = useState(savedEntries);
@@ -84,7 +86,9 @@ export function ProfessionalBackgroundPage() {
   const isEditingExisting = entries.some(item => item.id === entry.id);
   const [pendingTab, setPendingTab] = useState<string | null>(null);
   const [dirty, setDirty] = useState(unsaved !== null);
-  useEffect(() => useTestData.getState().register("onboarding/professional-background", {
+  useEffect(() => {
+    if (tab === "skills") return;
+    return useTestData.getState().register("onboarding/professional-background", {
     run(action) {
       setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null);
       if (action === "populate") {
@@ -103,7 +107,8 @@ export function ProfessionalBackgroundPage() {
       setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null);
     },
     exportData() { return { entries, draft: editing ? entry : null, noExperience }; },
-  }), [entries, entry, editing, noExperience]);
+  });
+  }, [entries, entry, editing, noExperience, tab]);
   function update<K extends keyof Experience>(key: K, value: Experience[K]) {
     const next = { ...entry, [key]: value }; setEntry(next); unsaved = next; setDirty(true);
   }
@@ -113,6 +118,7 @@ export function ProfessionalBackgroundPage() {
   function discard() { unsaved = null; setDirty(false); setEditing(false); setAttempted(false); }
   function changeTab(next: string) {
     if (next === tab) return;
+    if (tab === "skills" && skillsEditing) return;
     if (editing && dirty) { setPendingTab(next); return; }
     discard(); setTab(next);
   }
@@ -162,10 +168,10 @@ export function ProfessionalBackgroundPage() {
               <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={18} /> Add experience</button>
               <Checkbox checked={noExperience} onChange={e => { noExperienceDraft = e.target.checked; setNoExperience(e.target.checked); }}>I don't have work experience yet</Checkbox>
             </EmptyState>}
-          </> : <div className="pb-pending-tab"><h2>{tabs.find(item => item.id === tab)?.label}</h2>{tab === "additional" && <p>Certifications · Projects · Publications · Awards and Honors · Volunteer Experience</p>}<EmptyState title="Design pending" description="This section will be designed in the next review." /></div>}
+          </> : tab === "skills" ? <SkillsSection onEditingChange={setSkillsEditing} /> : <div className="pb-pending-tab"><h2>{tabs.find(item => item.id === tab)?.label}</h2>{tab === "additional" && <p>Certifications · Projects · Publications · Awards and Honors · Volunteer Experience</p>}<EmptyState title="Design pending" description="This section will be designed in the next review." /></div>}
         </section>
       </div>
-      <footer className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
+      <footer style={tab === "skills" && skillsEditing ? {display:"none"} : undefined} className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
         {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "career-setup"}><ArrowLeft size={18} /> Back</Link>}
         <div>{editing ? <><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" type="submit" form="experience-form" data-design-id="save-experience">{isEditingExisting ? "Save changes" : "Save experience"}</button></> : <button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button>}</div>
       </footer>
