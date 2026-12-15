@@ -135,7 +135,7 @@ export function CareerPreferencesPage() {
           <div className="cp-sticky"><Vision p={p}/></div>
         </div>}
       </div>
-      <footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={base+"professional-background"}><ArrowLeft size={18}/> Back</Link><p>You can update your preferences anytime.</p>{!complete&&<button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button>}</footer>
+      <footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={base+"professional-background"}><ArrowLeft size={18}/> Back</Link>{!complete&&<button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button>}</footer>
     </form>
   </OnboardingLayout>;
 }
