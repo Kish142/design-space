@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Cpu, Wrench, Users, Languages, Folder, Plus, Pencil, Trash2, Layers, ChevronDown } from "lucide-react";
+import { Cpu, Wrench, Users, Languages, Folder, Plus, Pencil, Trash2, Layers, ChevronDown, Star } from "lucide-react";
 import { ProficiencyChip, proficiencyNames } from "../../../../../design-system/components/ProficiencyChip";
 import type { Proficiency } from "../../../../../design-system/components/ProficiencyChip";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
@@ -23,8 +23,9 @@ function CategoryCard({ category, onEdit, onAdd, onDelete }: { category: SkillCa
     <header><span className={"pb-skill-icon pb-skill-icon-" + tone}><Icon size={22} /></span><div className="pb-skill-card-title"><h3>{category.name}</h3><small>{category.skills.length} {category.skills.length === 1 ? "skill" : "skills"}</small></div>
       <div className="pb-skill-actions"><button type="button" title="Edit category" aria-label={"Edit " + category.name} onClick={onEdit}><Pencil size={16} /></button><button type="button" title="Add skills" aria-label={"Add skills to " + category.name} onClick={onAdd}><Plus size={20} /></button><button type="button" className="pb-skill-delete" title="Delete category" aria-label={"Delete " + category.name} onClick={onDelete}><Trash2 size={16} /></button></div>
     </header>
-    <div className="pb-skill-chips">{category.skills.slice(0,expanded ? category.skills.length : 12).map(s => <ProficiencyChip key={s.id} name={s.name} level={s.level} />)}</div>
+    <div className="pb-skill-content" data-design-id="skill-content-panel"><div className="pb-skill-chips">{category.skills.slice(0,expanded ? category.skills.length : 12).map(s => <ProficiencyChip key={s.id} name={s.name} level={s.level} />)}</div>
     {category.skills.length > 12 && <button type="button" className="pb-tech-toggle" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Show fewer skills" : "+" + (category.skills.length - 12) + " more skills"}<ChevronDown size={14} className={expanded ? "rk-chevron-open" : ""} /></button>}
+    </div>
   </article>;
 }
 export function SkillsSection({ onEditingChange }: { onEditingChange: (editing: boolean) => void }) {
@@ -90,7 +91,7 @@ export function SkillsSection({ onEditingChange }: { onEditingChange: (editing: 
   const count=categories.reduce((n,c)=>n+c.skills.length,0);
   return <>
     <div className="pb-section-heading"><div><h2>Skills</h2><p>Showcase your key skills, tools and areas of expertise.</p></div>{categories.length>0&&<button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={18}/> Add skills</button>}</div>
-    {categories.length>0?<div className="pb-skills-list"><p className="pb-skill-count"><strong>{count} {count===1?"skill":"skills"}</strong> · {categories.length} {categories.length===1?"category":"categories"}</p>{categories.map(c=><CategoryCard key={c.id} category={c} onEdit={()=>open(c,"edit")} onAdd={()=>open(c)} onDelete={()=>setDeleteTarget(c)}/>)}</div>:<EmptyState title="No skills added yet" description="Add your skills and organize them into categories."><button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={18}/> Add skills</button></EmptyState>}
+    {categories.length>0?<div className="pb-skills-list"><div className="pb-skill-summary" data-design-id="skills-summary" aria-label="Skills summary"><div className="pb-skill-metric"><span className="pb-skill-metric-icon"><Star size={18} aria-hidden="true"/></span><div><strong>{count}</strong><span>Total skills</span></div></div><div className="pb-skill-metric"><span className="pb-skill-metric-icon pb-skill-metric-category"><Layers size={18} aria-hidden="true"/></span><div><strong>{categories.length}</strong><span>{categories.length===1?"Category":"Categories"}</span></div></div></div>{categories.map(c=><CategoryCard key={c.id} category={c} onEdit={()=>open(c,"edit")} onAdd={()=>open(c)} onDelete={()=>setDeleteTarget(c)}/>)}</div>:<EmptyState title="No skills added yet" description="Add your skills and organize them into categories."><button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={18}/> Add skills</button></EmptyState>}
     {deleteTarget&&<ConfirmDialog title="Delete skill category?" confirmLabel="Delete category" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{updateCategories(categories.filter(c=>c.id!==deleteTarget.id));setDeleteTarget(null);}}><p><strong>{deleteTarget.name}</strong> and all {deleteTarget.skills.length} associated skills will be removed.</p></ConfirmDialog>}
   </>;
 }
