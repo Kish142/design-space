@@ -124,3 +124,7 @@ Remove the outer accordion top divider for Additional saved entries only. Retain
 ### Career Preferences — final onboarding step
 
 Approved main layout C + Career Vision A, 1512×982 frame, 300px sidebar, 32px margins, 24px column gap, 350px sticky live preview. Optional direction (Rocket for growth), roles, industries, seniority, work modes, locations, relocation, priorities, and collapsed employment/availability/compensation/expectations. Preview derives directly from form state, hides unanswered groups and uses a compass empty illustration. Header uses existing step banner with optional final-step label and illustration. No AI or backend calls. Role Profiles removed from onboarding; four setup steps, 25% increments. Compensation validates range and currency/frequency when amounts supplied. Relocation is an optional three-choice select rather than default-false switch to preserve unanswered state. Free-text tags do not query a search service. Test data supports sample/populate/reset and JSON import/export. Complete setup displays an in-session completion state with 100% progress; dashboard routing deferred until a dashboard exists. No new palette tokens or dependencies. Browser/build verification pending.
+
+### Career Preferences header refinement
+
+Restore the shared AI constellation step-header artwork. Remove the compass icon from the Career Vision header and use three evenly spaced concentric circular rings with soft opacity. Preserve the compass empty-state illustration and career-direction icon. No new tokens. Browser verification pending.
