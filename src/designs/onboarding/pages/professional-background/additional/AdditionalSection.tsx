@@ -83,7 +83,7 @@ export function AdditionalSection({onEditingChange}:{onEditingChange:(value:bool
  {groupEntries.length>0&&<button className="pb-additional-add" type="button" onClick={()=>open(blankEntry(id))}><Plus size={18}/> {addLabel}</button>}
  </ExpandableSectionCard>;
  })}
- <InfoNote tone="info">These sections are optional. You can always add more information from <strong>My Profile</strong>.</InfoNote>
+ <InfoNote tone="info">These sections are optional.</InfoNote>
  {renderDialog()}
  {deleteTarget&&<ConfirmDialog title={"Delete "+groupLabels[deleteTarget.group].toLowerCase()+"?"} confirmLabel="Delete" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{store(entries.filter(c=>c.id!==deleteTarget.id));setDeleteTarget(null);}}><p><strong>{deleteTarget.name}</strong> will be removed from your profile.</p></ConfirmDialog>}
  </div>;
