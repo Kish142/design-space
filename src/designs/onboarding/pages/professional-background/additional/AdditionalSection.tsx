@@ -1,5 +1,5 @@
 import { useEffect,useState } from "react";
-import { Award,FolderKanban,BookOpen,Trophy,HandHeart,Files,Layers,Plus,CalendarDays,ExternalLink,FileText } from "lucide-react";
+import { Award,FolderKanban,BookOpen,Trophy,HandHeart,Files,Layers,Plus,CalendarDays,ExternalLink } from "lucide-react";
 import { ExpandableSectionCard } from "../../../../../design-system/components/ExpandableSectionCard";
 import { FormDialog } from "../../../../../design-system/components/FormDialog";
 import { AdditionalEntryCard } from "../../../../../design-system/components/AdditionalEntryCard";
@@ -33,9 +33,9 @@ function CertificationCard({item,number,onEdit,onDelete}:{item:Certification;num
  const dates=[complete(item.issue)?"Issued "+format(item.issue):"",!item.noExpiry&&complete(item.expiry)?"Expires "+format(item.expiry):""].filter(Boolean);
  return <AdditionalEntryCard number={number} title={item.name} subtitle={item.issuer} onEdit={onEdit} onDelete={onDelete} metadata={dates.length?<span><CalendarDays size={14}/>{dates.join(" · ")}</span>:undefined} actions={state||hasUrl?<>{state&&<span className={"pb-cert-status pb-cert-"+state.tone}><i aria-hidden="true"/>{state.label}</span>}{hasUrl&&<a className="pb-cert-link" href={item.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View credential</a>}</>:undefined}>
  {hasDetails?<div className="pb-cert-details">
- {item.credentialId&&<div className="pb-cert-id"><small>Credential ID</small><strong>{item.credentialId}</strong></div>}
- {item.skills.length>0&&<section className="pb-detail-skills"><h4><span className="pb-role-icon"><Layers size={18}/></span>Related skills</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
- {item.description&&<section className="pb-detail-description"><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>Description</h4><p>{item.description}</p></section>}
+ {item.credentialId&&<section className="pb-detail-credential"><h4>Credential ID</h4><p>{item.credentialId}</p></section>}
+ {item.skills.length>0&&<section className="pb-detail-skills"><h4>Related skills</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
+ {item.description&&<section className="pb-detail-description"><h4>Description</h4><p>{item.description}</p></section>}
  </div>:null}
  </AdditionalEntryCard>;
 }
