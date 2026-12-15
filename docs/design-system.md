@@ -80,3 +80,7 @@ Refine secondary-gradient-start from #E6EFF2 to #EDF4F6. Keep the existing #F6FA
 ### Saved card accent edge trial
 
 Add a 4px inset left accent in the existing Mineral Blue secondary (#476B77) to shared entry cards and Skills category cards. Retain the thin outer border, soft gradient and rounded corners. Use an inset shadow for the accent so padding and card dimensions remain unchanged. Browser verification pending.
+
+## Reusable SurfaceCard
+
+`src/design-system/components/SurfaceCard.tsx` is the shared article wrapper for saved cards. It owns the visual surface through `.rk-surface-card`: 24px padding, 12px radius, secondary-400 outer border, secondary-300 base, saved-card-gradient (fixed 160px height), and inset 4px secondary left accent. Accepts normal article props, className and arbitrary children; section-specific layout remains with callers. EntryCard, Skills category cards and EducationCard use it. Future Additional expandable cards should compose SurfaceCard. No visual changes intended; build/browser verification pending.
