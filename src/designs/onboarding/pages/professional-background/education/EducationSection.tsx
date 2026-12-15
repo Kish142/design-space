@@ -12,6 +12,7 @@ import type { Education, GradingSystem } from "./fixtures";
 import "./education.css";
 
 let savedEducation: Education[] = [];
+export function getSavedEducationCount() { return savedEducation.length; }
 let educationDraft: Education | null = null;
 
 function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;onDelete:()=>void}) {
