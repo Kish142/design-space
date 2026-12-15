@@ -1,9 +1,8 @@
 import { useRef, useState } from "react";
-import { Camera, UserRound } from "lucide-react";
+import { Camera, UserRound, Upload } from "lucide-react";
 
-export function ProfilePhoto() {
+export function ProfilePhoto({ photo, onPhotoChange, card = false }: { photo: string; onPhotoChange: (photo: string) => void; card?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
-  const [photo, setPhoto] = useState("");
   const [error, setError] = useState("");
   function upload(file?: File) {
     if (!file) return;
@@ -12,7 +11,7 @@ export function ProfilePhoto() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => { setPhoto(String(reader.result)); setError(""); };
+    reader.onload = () => { onPhotoChange(String(reader.result)); setError(""); };
     reader.onerror = () => setError("Unable to read this image.");
     reader.readAsDataURL(file);
   }
@@ -26,8 +25,8 @@ export function ProfilePhoto() {
         <p>Personalize your profile with a photo.</p>
         <div className="ob-photo-actions">
           <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => { upload(event.target.files?.[0]); event.target.value = ""; }} />
-          <button type="button" onClick={() => input.current?.click()} data-design-id="upload-photo-button" data-design-tokens="--primary --border-strong --surface-card"><Camera size={16} />{photo ? "Change photo" : "Upload photo"}</button>
-          {photo && <button type="button" onClick={() => { setPhoto(""); setError(""); }} data-design-id="remove-photo-button">Remove</button>}
+          <button type="button" onClick={() => input.current?.click()} data-design-id="upload-photo-button" data-design-tokens="--primary --border-strong --surface-card">{card ? <Upload size={16} /> : <Camera size={16} />}{photo ? "Change photo" : "Upload photo"}</button>
+          {photo && <button type="button" onClick={() => { onPhotoChange(""); setError(""); }} data-design-id="remove-photo-button">Remove</button>}
         </div>
         <small>JPG, PNG or WebP. Max 5 MB.</small>
         {error && <p role="alert" className="ob-field-error">{error}</p>}
