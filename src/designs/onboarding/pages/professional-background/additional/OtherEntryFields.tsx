@@ -1,4 +1,4 @@
-import { CalendarDays, ExternalLink, FileText, Layers, ListChecks, Users } from "lucide-react";
+import { CircleCheck, CalendarDays, ExternalLink, FileText, Layers, ListChecks, Users } from "lucide-react";
 import { AdditionalEntryCard } from "../../../../../design-system/components/AdditionalEntryCard";
 import { Checkbox, SelectField, TextField, TextAreaField } from "../../../../../design-system/forms/FormControls";
 import { MonthYearField, TagInput, RepeatableFieldList } from "../../../../../design-system/forms/AdvancedFields";
@@ -35,10 +35,10 @@ export function OtherSavedCard({item,number,onEdit,onDelete}:{item:OtherEntry;nu
  const details=!!(item.description||item.skills.length||item.authors.length||item.highlights.length);
  return <AdditionalEntryCard number={number} title={item.name} subtitle={subtitle} metadata={date?<span><CalendarDays size={14}/>{date}</span>:undefined} actions={links.length?links.map(l=><a key={l.label} className="pb-cert-link" href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>{l.label}</a>):undefined} onEdit={onEdit} onDelete={onDelete}>
  {details?<div className="pb-cert-details">
- {item.authors.length>0&&<section><h4><span className="pb-role-icon"><Users size={18}/></span>Authors</h4><p>{item.authors.join(", ")}</p></section>}
- {item.skills.length>0&&<section><h4><span className="pb-role-icon"><Layers size={18}/></span>{project?"Technologies / skills":"Related skills"}</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
- {item.description&&<section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>{publication?"Abstract / summary":"Description"}</h4><p>{item.description}</p></section>}
- {item.highlights.length>0&&<section><h4><span className="pb-role-icon"><ListChecks size={18}/></span>{project?"Key contributions / achievements":"Responsibilities / impact"}</h4><ul className="pb-additional-highlights">{item.highlights.map(h=><li key={h.id}>{h.value}</li>)}</ul></section>}
+ {item.authors.length>0&&<section className="pb-detail-authors"><h4><span className="pb-role-icon"><Users size={18}/></span>Authors</h4><p>{item.authors.join(", ")}</p></section>}
+ {item.skills.length>0&&<section className="pb-detail-skills"><h4><span className="pb-role-icon"><Layers size={18}/></span>{project?"Technologies / skills":"Related skills"}</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
+ {item.description&&<section className="pb-detail-description"><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>{publication?"Abstract / summary":"Description"}</h4><p>{item.description}</p></section>}
+ {item.highlights.length>0&&<section className="pb-detail-impact"><h4><span className="pb-role-icon"><ListChecks size={18}/></span>{project?"Key contributions / achievements":"Responsibilities / impact"}</h4><ul className="pb-additional-highlights">{item.highlights.map(h=><li key={h.id}><CircleCheck size={16} aria-hidden="true"/><span>{h.value}</span></li>)}</ul></section>}
  </div>:null}
  </AdditionalEntryCard>;
 }
