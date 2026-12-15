@@ -83,3 +83,25 @@
 .rk-additional-entry-head .rk-entry-meta { margin-top:8px; }
 .rk-additional-entry-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; }
 .rk-additional-spacer { flex:1; }
+
+/* Numbered inset entries and reusable form dialog. */
+.rk-number-avatar { width:48px; height:48px; display:grid; place-items:center; flex:none; border:1px solid var(--avatar-border); border-radius:10px; background:var(--secondary-gradient-start); color:var(--secondary); font:600 20px/28px var(--font-heading); font-variant-numeric:tabular-nums; }
+.rk-additional-numbered { display:grid; grid-template-columns:48px minmax(0,1fr); align-items:start; gap:16px; }
+.rk-additional-entry-main { min-width:0; }
+.rk-form-dialog { position:fixed; inset:0; margin:auto; padding:0; width:min(800px,calc(100vw - 32px)); max-width:800px; max-height:90vh; border:1px solid var(--secondary-400); border-radius:16px; background:var(--surface-card); color:var(--text-primary); overflow:hidden; box-shadow:0 16px 56px rgb(0 0 0 / 14%); }
+.rk-form-dialog::backdrop { background:rgb(0 0 0 / 35%); }
+.rk-dialog-form { display:flex; flex-direction:column; max-height:calc(90vh - 2px); min-height:0; }
+.rk-form-dialog-header { flex:none; min-height:110px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:24px; background:linear-gradient(135deg,var(--secondary-200),var(--secondary-300)); border-bottom:1px solid var(--secondary-400); }
+.rk-form-dialog-header h2 { font:600 24px/32px var(--font-heading); color:var(--text-primary); }
+.rk-form-dialog-header p { margin-top:6px; font:400 14px/20px var(--font-body); color:var(--text-secondary); }
+.rk-form-dialog-close { width:32px; height:32px; display:grid; place-items:center; flex:none; border-radius:8px; color:var(--secondary); cursor:pointer; }
+.rk-form-dialog-close:hover { background:var(--secondary-300); }
+.rk-form-dialog-body { display:flex; flex-direction:column; gap:24px; padding:24px; overflow-y:auto; min-height:0; overscroll-behavior:contain; }
+.rk-form-dialog-body hr { border:0; border-top:1px solid var(--border-default); margin:0; }
+.rk-form-dialog-footer { flex:none; display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:16px 24px; border-top:1px solid var(--border-default); background:var(--surface-card); }
+.rk-form-dialog-cancel,.rk-form-dialog-submit { min-height:44px; padding:10px 20px; border:1px solid var(--border-strong); border-radius:8px; font:600 14px/22px var(--font-body); cursor:pointer; }
+.rk-form-dialog-submit { border-color:var(--primary); background:var(--primary); color:var(--text-inverse); }
+.rk-form-dialog-submit:hover { background:var(--primary-100); }
+.rk-form-dialog-cancel:hover { background:var(--surface-muted); }
+.rk-form-dialog button:focus-visible { outline:2px solid var(--info-100); outline-offset:2px; }
+@media(max-width:600px) { .rk-form-dialog-body .pb-pair { grid-template-columns:1fr; } .rk-form-dialog-header,.rk-form-dialog-body { padding:20px; } }
