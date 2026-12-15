@@ -22,7 +22,7 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
   const hasGrade=item.grading!=="Not specified"&&!!item.score.trim();
   const score=item.grading==="Percentage"?item.score+"%":(item.grading==="CGPA"||item.grading==="GPA")?item.score+" / "+item.scale:item.score;
   const tone=item.degree.toLowerCase().includes("school")||item.degree.toLowerCase().includes("secondary")?"info":"violet";
-  return <article className={"rk-entry-card pb-edu-card pb-edu-"+tone} data-design-id="education-card" data-design-tokens="--surface-light-ivory --border-default">
+  return <article className={"rk-entry-card pb-edu-card pb-edu-"+tone} data-design-id="education-card" data-design-tokens="--surface-dusty-cyan --border-default">
     <div className="pb-edu-header">
       <span className="pb-edu-avatar"><GraduationCap size={28}/></span>
       <div className="pb-edu-identity">
