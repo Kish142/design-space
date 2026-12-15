@@ -8,7 +8,7 @@ export const monthIndex = (d: MonthYear) => Number(d.year)*12+Number(d.month);
 export const formatDate = (d: MonthYear) => ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(d.month)-1]+" "+d.year;
 export const hasDate = (d: MonthYear) => /^(?:[1-9]|1[0-2])$/.test(d.month) && /^\d{4}$/.test(d.year);
 export function gradeError(e: Education): string {
-  if(e.grading==="Not specified" || !e.score.trim() && !e.scale.trim()) return "";
+  if(e.grading==="Not specified" || !e.score.trim()) return "";
   if(e.grading==="CGPA" || e.grading==="GPA") {
     if(!e.score.trim() || !e.scale.trim() || !Number.isFinite(Number(e.score)) || !Number.isFinite(Number(e.scale)) || Number(e.scale)<=0 || Number(e.score)<0 || Number(e.score)>Number(e.scale)) return "Enter a score between zero and the maximum scale.";
   } else if(e.grading==="Percentage" && (!e.score.trim() || !Number.isFinite(Number(e.score)) || Number(e.score)<0 || Number(e.score)>100)) return "Enter a percentage between 0 and 100.";
