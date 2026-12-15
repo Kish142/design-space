@@ -122,3 +122,11 @@
 .oc-c .oc-actions {margin-top:24px;gap:18px;}
 .oc-c .oc-enter {width:332px;min-height:54px;}
 .oc-closing {font:400 13px/20px var(--font-body);color:var(--text-inverse-secondary);}
+
+/* Optional compensation alongside the existing ambition details. */
+.oc-compensation {display:flex;flex-direction:column;gap:5px;padding:10px 14px;border:1px solid var(--success-200);border-radius:8px;background:var(--surface-green-soft);}
+.oc-compensation>div {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;}
+.oc-compensation strong {font:600 16px/24px var(--font-heading);color:var(--primary);}
+.oc-compensation>div>span {font:400 12px/18px var(--font-body);color:var(--text-secondary);}
+.oc-compensation h4 {color:var(--success-100);}
+.oc-spark {width:26px;height:26px;}
