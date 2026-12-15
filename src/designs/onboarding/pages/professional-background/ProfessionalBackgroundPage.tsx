@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, GraduationCap, Layers, ListChecks, MapPin, Plus, Star, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, ChevronDown, GraduationCap, Layers, ListChecks, MapPin, Monitor, Plus, Star, Trophy } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { EntryCard } from "../../../../design-system/components/EntryCard";
@@ -37,20 +37,37 @@ function duration(item: Experience) {
   return [years ? years + (years === 1 ? " yr" : " yrs") : "", remainder ? remainder + (remainder === 1 ? " mo" : " mos") : ""].filter(Boolean).join(" ");
 }
 function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: () => void; onDelete: () => void }) {
-  const hasDetails = !!(item.employment || item.mode || item.skills.length || item.summary.trim() || item.responsibilities.length || item.achievements.length);
+  const [allSkills, setAllSkills] = useState(false);
+  const skills = [...new Set(item.skills.map(skill => skill.trim()).filter(Boolean))];
+  const responsibilities = item.responsibilities.filter(value => value.value.trim());
+  const achievements = item.achievements.filter(value => value.value.trim());
+  const hasRole = !!(item.employment.trim() || item.mode.trim());
+  const hasLeft = hasRole || skills.length > 0;
+  const hasRight = !!(item.summary.trim() || responsibilities.length || achievements.length);
   return <EntryCard title={item.job} name={item.company} onEdit={onEdit} onDelete={onDelete} metadata={<>
     {item.location.trim() && <><span><MapPin size={14} />{item.location}</span><span aria-hidden="true">·</span></>}
     <span><CalendarDays size={14} />{formatDate(item.start)} – {item.current ? "Present" : formatDate(item.end)} ({duration(item)})</span>
   </>}>
-    {hasDetails ? <div className="pb-entry-details">
-      {(item.employment || item.mode) && <div className="pb-detail-pair">
-        {item.employment && <div><small>Employment type</small><p>{item.employment}</p></div>}
-        {item.mode && <div><small>Work mode</small><p>{item.mode}</p></div>}
+    {hasLeft || hasRight ? <div className={"pb-entry-details" + (hasLeft && hasRight ? " pb-entry-split" : "")}>
+      {hasLeft && <aside className="pb-role-panel" data-design-id="experience-role-panel" data-design-tokens="--surface-card --border-default">
+        {hasRole && <section>
+          <h4 className="pb-panel-label">Role information</h4>
+          <div className="pb-role-items">
+            {item.employment.trim() && <div className="pb-role-item"><span className="pb-role-icon"><BriefcaseBusiness size={18} /></span><div><small>Employment type</small><p>{item.employment}</p></div></div>}
+            {item.mode.trim() && <div className="pb-role-item"><span className="pb-role-icon pb-role-mode"><Monitor size={18} /></span><div><small>Work mode</small><p>{item.mode}</p></div></div>}
+          </div>
+        </section>}
+        {skills.length > 0 && <section className={hasRole ? "pb-tech-section pb-tech-divider" : "pb-tech-section"}>
+          <div className="pb-tech-heading"><h4 className="pb-panel-label">Tech stack</h4><small>{skills.length}</small></div>
+          <div className="rk-tags">{skills.slice(0, allSkills ? skills.length : 6).map(skill => <span className="rk-tag" key={skill}>{skill}</span>)}</div>
+          {skills.length > 6 && <button type="button" className="pb-tech-toggle" aria-expanded={allSkills} onClick={() => setAllSkills(value => !value)}>{allSkills ? "Show fewer skills" : "+" + (skills.length - 6) + " more skills"}<ChevronDown size={14} className={allSkills ? "rk-chevron-open" : ""} /></button>}
+        </section>}
+      </aside>}
+      {hasRight && <div className="pb-role-narrative" data-design-id="experience-narrative">
+        {item.summary.trim() && <section><h4>Role overview</h4><p>{item.summary}</p></section>}
+        {achievements.length > 0 && <section className="pb-impact-panel" data-design-id="experience-impact" data-design-tokens="--warning-300 --warning-100"><h4><Trophy size={18} />Achievements / Impact</h4><ul>{achievements.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
+        {responsibilities.length > 0 && <section><h4><span className="pb-role-icon"><ListChecks size={18} /></span>Responsibilities</h4><ul className="pb-responsibility-list">{responsibilities.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
       </div>}
-      {item.skills.length > 0 && <section><h4>Tech stack</h4><div className="rk-tags">{item.skills.map(skill => <span className="rk-tag" key={skill}>{skill}</span>)}</div></section>}
-      {item.summary.trim() && <section><h4>Work summary</h4><p>{item.summary}</p></section>}
-      {item.responsibilities.length > 0 && <section><h4><ListChecks size={16} className="pb-responsibility-icon" />Responsibilities</h4><ul>{item.responsibilities.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
-      {item.achievements.length > 0 && <section><h4><Trophy size={16} className="pb-achievement-icon" />Achievements / Impact</h4><ul>{item.achievements.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
     </div> : null}
   </EntryCard>;
 }
