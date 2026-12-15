@@ -60,3 +60,7 @@ Education cards use the existing extra-light ivory surface, 56px graduation icon
 ## Saved card surface — Dusty Cyan trial
 
 Replace extra-light ivory on shared EntryCard (including Education) and Skills category cards with surface-dusty-cyan (#F1F6F7). Keep primary green, existing borders, icons, semantic chips and academic score styling unchanged. Previous ivory tokens remain available. This is a trial surface; the broader Dusty Cyan secondary palette has not been introduced as brand tokens. Figma synchronization and browser verification pending.
+
+## Approved secondary palette — Mineral Blue
+
+Secondary (#476B77), Secondary-100 (#92B1BC), Secondary-200 (#D4E3E7), Secondary-300 (#EEF4F6). Use secondary-300 for saved Experience, Skills and Education cards, replacing the Dusty Cyan trial. Retain older surface tokens for compatibility. Primary forest green and existing semantic colors, borders, icons and academic score styles remain unchanged. Secondary darker tones are available for future supporting accents, not applied globally. Figma synchronization and build/browser verification pending.
