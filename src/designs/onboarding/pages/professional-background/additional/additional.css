@@ -35,6 +35,5 @@
 .pb-additional-highlights { list-style:disc; padding-left:20px; display:flex; flex-direction:column; gap:8px; color:var(--text-secondary); font:400 14px/22px var(--font-body); overflow-wrap:anywhere; white-space:pre-wrap; }
 .pb-additional-highlights li::marker { color:var(--secondary); }
 
-.pb-additional-empty-icon {width:64px;height:64px;display:grid;place-items:center;flex:none;border:1px solid var(--avatar-border);border-radius:16px;}
 .pb-additional-empty-copy {display:flex;flex-direction:column;align-items:center;gap:8px;max-width:440px;}
 .pb-additional-empty-action {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;}
