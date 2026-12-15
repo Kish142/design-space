@@ -108,3 +108,7 @@ All five categories use a spacious white empty-state panel (260px minimum height
 ### Additional empty-state icon removal
 
 Remove the decorative icon tile from all five empty-state panels. Retain centered text, primary Add action and generous existing spacing. Category header icons remain unchanged. Browser verification pending.
+
+### Expanded Additional details visual refinement
+
+Use violet skills/technology icons, teal author icons, neutral description icons, outlined Mineral Blue tags, and a soft green bordered contribution/impact panel with check-circle markers. Remove heading-level repetitive dividers and retain a single separator before non-leading descriptions. Scope all styling to Additional expanded details, reuse existing tokens, keep editing and shared components unchanged. Browser verification pending.
