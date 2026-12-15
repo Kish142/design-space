@@ -64,3 +64,7 @@ Replace extra-light ivory on shared EntryCard (including Education) and Skills c
 ## Approved secondary palette — Mineral Blue
 
 Secondary (#476B77), Secondary-100 (#92B1BC), Secondary-200 (#D4E3E7), Secondary-300 (#EEF4F6). Use secondary-300 for saved Experience, Skills and Education cards, replacing the Dusty Cyan trial. Retain older surface tokens for compatibility. Primary forest green and existing semantic colors, borders, icons and academic score styles remain unchanged. Secondary darker tones are available for future supporting accents, not applied globally. Figma synchronization and build/browser verification pending.
+
+## Refined Mineral Blue surfaces
+
+Lighten secondary-300 to #F6FAFB; add secondary-400 (#D7E3E8) for saved card outlines and avatar-border (#D3E0E5) for initials and category/education icon tiles. Apply consistently across Experience, Skills and Education. Existing tile fills and typography remain unchanged. These values supersede the earlier secondary-300 value. Figma sync and browser verification pending.
