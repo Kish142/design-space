@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { LockKeyhole } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
-import { OnboardingHeader } from "../../components/OnboardingHeader";
+import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { OnboardingFooter } from "../../components/OnboardingFooter";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import "./personal-information.css";
@@ -35,8 +35,8 @@ export function PersonalInformationPage() {
         }
         navigate("/designs/onboarding/career-setup");
       }}>
-        <div className="ob-personal-body">
-          <OnboardingHeader title="Tell us a little about yourself" description="Let's start with the personal details for your career profile." />
+        <OnboardingStepHeader step={1} title="Personal Information" description="Let's start with the personal details for your career profile." />
+        <div className="ob-personal-body" data-design-id="personal-information-form" data-design-name="Centered form container">
           <ProfilePhoto />
           <div className="ob-personal-fields" data-design-id="personal-information-fields">
             <div className="ob-field">
