@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { AcademicScore } from "../../../../../design-system/components/AcademicScore";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
 import { InfoNote } from "../../../../../design-system/components/InfoNote";
 import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDialog";
@@ -28,16 +29,18 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
         <h3>{item.degree}</h3>
         {item.field.trim()&&<p className="pb-edu-field">{item.field}</p>}
         <p className="pb-edu-institution">{item.institution}</p>
+
+      </div>
+      <div className="pb-edu-side">
+        <div className="rk-entry-actions"><button type="button" title="Edit education" aria-label={"Edit "+item.degree} onClick={onEdit}><Pencil size={16}/></button><button type="button" className="rk-entry-delete" title="Delete education" aria-label={"Delete "+item.degree} onClick={onDelete}><Trash2 size={16}/></button></div>
+        {hasGrade&&<AcademicScore label={item.grading==="Letter grade"?"Grade":item.grading} score={score}/>}
+
+      </div>
         <div className="rk-entry-meta pb-edu-meta">
           {item.location.trim()&&<><span><MapPin size={14}/>{item.location}</span><span aria-hidden="true">·</span></>}
           <span><CalendarDays size={14}/>{formatDate(item.start)} – {item.current?"Present":formatDate(item.end)}</span>
         </div>
-      </div>
-      <div className="pb-edu-side">
-        <div className="rk-entry-actions"><button type="button" title="Edit education" aria-label={"Edit "+item.degree} onClick={onEdit}><Pencil size={16}/></button><button type="button" className="rk-entry-delete" title="Delete education" aria-label={"Delete "+item.degree} onClick={onDelete}><Trash2 size={16}/></button></div>
-        {hasGrade&&<div className="pb-edu-score" data-design-id="academic-score"><small>{item.grading}</small><strong>{score}</strong></div>}
         {hasDetails&&<button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={detailsId} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>}
-      </div>
     </div>
     {hasDetails&&<div id={detailsId} className="rk-entry-collapse" data-open={open} inert={!open}><div><div className="rk-entry-details pb-edu-details">
       {coursework.length>0&&<section><h4><span className="pb-role-icon"><BookOpen size={18}/></span>Relevant coursework</h4><div className="rk-tags">{coursework.map((s,i)=><span className="rk-tag" key={i}>{s}</span>)}</div></section>}
