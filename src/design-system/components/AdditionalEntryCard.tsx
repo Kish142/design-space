@@ -1,0 +1,11 @@
+import { useId,useState } from "react";
+import type { ReactNode } from "react";
+import { ChevronDown,Pencil,Trash2 } from "lucide-react";
+export function AdditionalEntryCard({title,subtitle,metadata,actions,children,onEdit,onDelete}:{title:string;subtitle?:string;metadata?:ReactNode;actions?:ReactNode;children?:ReactNode;onEdit:()=>void;onDelete:()=>void}) {
+ const [open,setOpen]=useState(false);const id=useId();
+ return <article className="rk-additional-entry" data-design-id="additional-entry-card">
+  <div className="rk-additional-entry-head"><div><h4>{title}</h4>{subtitle&&<p>{subtitle}</p>}{metadata&&<div className="rk-entry-meta">{metadata}</div>}</div><div className="rk-entry-actions"><button type="button" aria-label={"Edit "+title} onClick={onEdit}><Pencil size={16}/></button><button type="button" className="rk-entry-delete" aria-label={"Delete "+title} onClick={onDelete}><Trash2 size={16}/></button></div></div>
+  {(actions||children)&&<div className="rk-additional-entry-actions">{actions}<span className="rk-additional-spacer"/>{children&&<button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>}</div>}
+  {children&&<div id={id} className="rk-entry-collapse" inert={!open} data-open={open}><div><div className="rk-entry-details">{children}</div></div></div>}
+ </article>;
+}
