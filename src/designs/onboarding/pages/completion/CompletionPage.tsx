@@ -58,6 +58,19 @@ export function CompletionDesignB() {
   </main>;
 }
 
+function CompletionSpark({className}:{className:string}) {
+  return <svg className={className} width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13.5 7 17 10.5 24 12C17 13.5 13.5 17 12 24C10.5 17 7 13.5 0 12C7 10.5 10.5 7 12 0Z" fill="currentColor"/></svg>;
+}
+
+function formatTargetCompensation(p:ReturnType<typeof getCareerPreferences>) {
+  const min=p.minimum.trim()===""?null:Number(p.minimum);
+  const max=p.maximum.trim()===""?null:Number(p.maximum);
+  if ((min===null&&max===null)||!p.currency||!p.frequency||[min,max].some(v=>v!==null&&(!Number.isFinite(v)||v<0))||(min!==null&&max!==null&&min>max)) return null;
+  const format=(value:number)=>p.currency==="Other"?new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}).format(value):new Intl.NumberFormat(p.currency==="INR"?"en-IN":"en-US",{style:"currency",currency:p.currency,currencyDisplay:"narrowSymbol",maximumFractionDigits:2,minimumFractionDigits:0}).format(value);
+  const amount=min!==null&&max!==null?(min===max?format(min):format(min)+" – "+format(max)):min!==null?"From "+format(min):"Up to "+format(max!);
+  return {amount,frequency:({Annually:"per year",Monthly:"per month",Hourly:"per hour"} as Record<string,string>)[p.frequency]??p.frequency,currency:p.currency==="Other"?"Currency not specified":p.currency};
+}
+
 export function CompletionDesignC() {
   const [p,setP]=useState(getCareerPreferences);
   useEffect(()=>useTestData.getState().register("onboarding/completion",{
@@ -78,11 +91,12 @@ export function CompletionDesignC() {
   const hasRoles=p.roles.length>0||p.industries.length>0;
   const hasWork=p.modes.length>0||p.locations.length>0||!!p.relocation;
   const hasPriorities=p.priorities.length>0;
-  const hasAmbitions=hasGoal||hasRoles||hasWork||hasPriorities;
+  const compensation=formatTargetCompensation(p);
+  const hasAmbitions=hasGoal||hasRoles||hasWork||hasPriorities||!!compensation;
   return <main className="oc-screen oc-c" data-design-id="completion-c" data-design-tokens="--primary-100 --primary">
     <img className="oc-logo" src={logo} alt="ResKit"/>
     <div className="oc-c-content">
-      <div className="oc-celebration" aria-hidden="true"><AiIcon className="oc-spark oc-spark-left" size={26}/><SuccessMark/><AiIcon className="oc-spark oc-spark-right" size={26}/></div>
+      <div className="oc-celebration" aria-hidden="true"><CompletionSpark className="oc-spark oc-spark-left"/><SuccessMark/><CompletionSpark className="oc-spark oc-spark-right"/></div>
       <p className="oc-kicker">ONBOARDING COMPLETE</p>
       <h1 data-design-id="completion-title">{name?name+", your next chapter starts here.":"Your next chapter starts here."}</h1>
       <p className="oc-intro">Your experience, ambitions and preferences. All in one workspace.</p>
@@ -99,8 +113,9 @@ export function CompletionDesignC() {
               {goal&&<><div className="oc-goal-heading"><span className="oc-goal-icon"><goal.icon size={28} strokeWidth={1.8} aria-hidden="true"/></span><div><h4>CAREER DIRECTION</h4><strong>{goal.name}</strong></div></div><p>{goal.description}</p></>}
               {p.levels.length>0&&<div className="oc-seniority"><h4>TARGET SENIORITY</h4><div className="oc-tags">{p.levels.map(level=><span key={level}>{level}</span>)}</div></div>}
             </section>}
-            {(hasRoles||hasWork||hasPriorities)&&<div className="oc-ambition-detail">
+            {(hasRoles||hasWork||hasPriorities||compensation)&&<div className="oc-ambition-detail">
               {hasRoles&&<section className="oc-target"><h4>TARGET OPPORTUNITIES</h4>{p.roles.length>0&&<strong>{p.roles[0]}</strong>}{(p.roles.length>1||p.industries.length>0)&&<p>{[...p.roles.slice(1),...p.industries].join(" · ")}</p>}</section>}
+              {compensation&&<section className="oc-compensation" data-design-id="completion-target-ctc"><h4>{p.frequency==="Annually"?"TARGET CTC":"EXPECTED COMPENSATION"}</h4><div><strong>{compensation.amount}</strong><span>{compensation.frequency} · {compensation.currency}</span></div></section>}
               {(hasWork||hasPriorities)&&<div className="oc-detail-grid">
                 {hasWork&&<section className="oc-work"><h4>WORK PREFERENCES</h4>{p.modes.length>0&&<div className="oc-tags">{p.modes.map(m=><span key={m}>{m}</span>)}</div>}{p.locations.length>0&&<p className="oc-location"><MapPin size={17} aria-hidden="true"/><span>{p.locations.join(" · ")}</span></p>}{p.relocation&&<p>Relocation: {p.relocation}</p>}</section>}
                 {hasPriorities&&<section className="oc-priority-list"><h4>CAREER PRIORITIES</h4><ul>{p.priorities.map(priority=><li key={priority}><span><Check size={12} strokeWidth={2.5} aria-hidden="true"/></span>{priority}</li>)}</ul></section>}
