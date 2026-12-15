@@ -11,7 +11,7 @@ export function DesignNavigator() {
           {module.pages.length ? module.pages.map((page) => (
             <NavLink key={page.id} to={designPath(module.id, page.id)}>
               {page.title}
-              {!page.component && <small>Planned</small>}
+              {page.variants && page.variants.length > 1 ? <small>{page.variants.length} variants</small> : !page.component && !page.variants?.length ? <small>Planned</small> : null}
             </NavLink>
           )) : <p>No pages yet</p>}
         </details>
