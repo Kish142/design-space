@@ -92,7 +92,7 @@
 .oc-metric strong {display:block;font:600 24px/28px var(--font-heading);}
 .oc-c .oc-metric p {font:400 12px/18px var(--font-body);}
 .oc-ambition-grid {display:flex;align-items:stretch;gap:24px;}
-.oc-c .oc-goal {flex:0 0 310px;min-width:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:18px 20px;border:1px solid var(--success-200);}
+.oc-c .oc-goal {flex:0 0 340px;min-width:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:18px 20px;border:1px solid var(--success-200);}
 .oc-c .oc-goal:only-child {flex:1;}
 .oc-goal-heading {display:flex;align-items:center;gap:14px;}
 .oc-c .oc-goal-icon {width:44px;height:44px;border-radius:10px;}
@@ -102,7 +102,7 @@
 .oc-goal h4 {color:var(--success-100);letter-spacing:.5px;}
 .oc-goal-heading h4 {font-size:10px;}
 .oc-seniority {display:flex;flex-direction:column;gap:8px;}
-.oc-goal>p+.oc-seniority {border-top:1px solid var(--success-200);padding-top:12px;}
+
 .oc-c .oc-tags {gap:8px;}
 .oc-c .oc-tags>span {font:500 12px/18px var(--font-body);padding:4px 12px;}
 .oc-seniority .oc-tags>span {background:var(--surface-card);border-color:var(--success-200);color:var(--success-100);}
@@ -123,10 +123,12 @@
 .oc-c .oc-enter {width:332px;min-height:54px;}
 .oc-closing {font:400 13px/20px var(--font-body);color:var(--text-inverse-secondary);}
 
-/* Optional compensation alongside the existing ambition details. */
-.oc-compensation {display:flex;flex-direction:column;gap:5px;padding:10px 14px;border:1px solid var(--success-200);border-radius:8px;background:var(--surface-green-soft);}
-.oc-compensation>div {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;}
-.oc-compensation strong {font:600 16px/24px var(--font-heading);color:var(--primary);}
-.oc-compensation>div>span {font:400 12px/18px var(--font-body);color:var(--text-secondary);}
-.oc-compensation h4 {color:var(--success-100);}
+/* Career direction metadata — Option C. */
+.oc-goal-meta {display:flex;gap:14px;align-items:flex-start;}
+.oc-goal>p+.oc-goal-meta {border-top:1px solid var(--success-200);padding-top:12px;}
+.oc-goal-meta>* {flex:1;min-width:0;}
+.oc-goal-meta>.oc-goal-ctc {display:flex;flex-direction:column;gap:4px;}
+.oc-goal-meta>.oc-seniority+.oc-goal-ctc {border-left:1px solid var(--success-200);padding-left:14px;flex:1.2;}
+.oc-c .oc-goal-ctc strong {font:600 16px/22px var(--font-heading);color:var(--primary);overflow-wrap:anywhere;}
+.oc-goal-ctc>span {font:400 11px/16px var(--font-body);color:var(--text-secondary);}
 .oc-spark {width:26px;height:26px;}
