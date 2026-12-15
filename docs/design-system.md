@@ -128,3 +128,7 @@ Approved main layout C + Career Vision A, 1512×982 frame, 300px sidebar, 32px m
 ### Career Preferences header refinement
 
 Restore the shared AI constellation step-header artwork. Remove the compass icon from the Career Vision header and use three evenly spaced concentric circular rings with soft opacity. Preserve the compass empty-state illustration and career-direction icon. No new tokens. Browser verification pending.
+
+### Shared onboarding My Profile note
+
+All four setup steps use the common OnboardingStepHeader's warm ivory informational chip below the description (Welcome excluded). Reuse surface-warm-ivory #F8F5ED; add border-warm-ivory #E2DDD0 and text-warm-neutral #74674F. Manrope 12/20 medium, My Profile semibold, 16px Info icon, 8px gap, 8px 12px padding, pill radius, 16px top margin. Header grows naturally; AI artwork retained. Remove duplicate profile-edit reminders from individual screens and keep distinct contextual tips. Figma synchronization and browser/build verification pending.
