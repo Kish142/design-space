@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { LockKeyhole, Info, UserRound, MapPin } from "lucide-react";
+import { Info, UserRound, MapPin } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { OnboardingFooter } from "../../components/OnboardingFooter";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
+import { TextField, PhoneField } from "../../../../design-system/forms/FormControls";
 import "./personal-information.css";
 
 // Preview data only; no production account or API is accessed.
@@ -58,37 +59,18 @@ function PersonalInformation({ variant }: { variant: "a" | "b" }) {
             </div>
           <div className="ob-personal-fields" data-design-id="personal-information-fields">
             {cards && <h2 className="ob-details-heading"><span><UserRound size={20} /></span>Your Details</h2>}
-            <div className="ob-field">
-              <label htmlFor="ob-name">Full name <span className="ob-required">*</span></label>
-              <input id="ob-name" required autoComplete="name" value={values.name} onChange={(e) => update("name", e.target.value)} placeholder="Enter full name" data-design-id="full-name-input" data-design-tokens="--surface-card --form-border --text-primary" />
-            </div>
-            <div className="ob-field">
-              <label htmlFor="ob-email">Email address</label>
-              <div className="ob-readonly-wrap"><input id="ob-email" type="email" readOnly value={accountEmail} aria-describedby="ob-email-help" data-design-id="email-input" data-design-tokens="--surface-muted --form-border --text-secondary" /><LockKeyhole size={16} aria-hidden="true" /></div>
-              <small id="ob-email-help">This email is linked to your ResKit account.</small>
-            </div>
-            <div className="ob-field">
-              <label htmlFor="ob-phone">Phone number <span>(Optional)</span></label>
-              <div className="ob-phone-wrap" data-design-id="phone-number-field" data-design-tokens="--form-border --surface-card">
-                <select aria-label="Country calling code" value={values.code} onChange={(e) => update("code", e.target.value)} data-design-id="phone-country-code">
-                  {["+91", "+1", "+44", "+61", "+65", "+971", "+49", "+33", "+81", "+86", "+27", "+64", "+353", "+966"].map((code) => <option key={code}>{code}</option>)}
-                </select>
-                <input id="ob-phone" type="tel" autoComplete="tel-national" value={values.phone} onChange={(e) => update("phone", e.target.value)} placeholder="Enter phone number" data-design-id="phone-number-input" />
-              </div>
-            </div>
+            <TextField id="ob-name" label="Full name" required autoComplete="name" value={values.name} onChange={e => update("name", e.target.value)} placeholder="Enter full name" designId="full-name-input" />
+            <TextField id="ob-email" label="Email address" type="email" locked value={accountEmail} help="This email is linked to your ResKit account." designId="email-input" />
+            <PhoneField id="ob-phone" optional code={values.code} value={values.phone} codes={["+91", "+1", "+44", "+61", "+65", "+971", "+49", "+33", "+81", "+86", "+27", "+64", "+353", "+966"]} onCodeChange={value => update("code", value)} onChange={value => update("phone", value)} />
             {cards && <h2 className="ob-location-heading"><span><MapPin size={20} /></span>Location</h2>}
             <div className="ob-location-row">
-              <div className="ob-field">
-                <label htmlFor="ob-country">Country <span className="ob-required">*</span></label>
-                <input id="ob-country" list="ob-countries" required autoComplete="country-name" placeholder="Select country" value={values.country} onChange={(e) => update("country", e.target.value)} aria-invalid={!!countryError} aria-describedby={countryError ? "ob-country-error" : undefined} data-design-id="country-input" data-design-tokens="--surface-card --form-border --text-primary" />
+              <div>
+                <TextField id="ob-country" label="Country" list="ob-countries" required autoComplete="country-name" placeholder="Select country" value={values.country} onChange={e => update("country", e.target.value)} error={countryError} designId="country-input" />
                 <datalist id="ob-countries">{countries.map(({ code, name }) => <option key={code} value={name} />)}</datalist>
-                {countryError && <small id="ob-country-error" role="alert" className="ob-field-error">{countryError}</small>}
               </div>
-              <div className="ob-field">
-                <label htmlFor="ob-city">City <span>(Optional)</span></label>
-                <input id="ob-city" autoComplete="address-level2" value={values.city} onChange={(e) => update("city", e.target.value)} placeholder="Enter city" data-design-id="city-input" data-design-tokens="--surface-card --form-border --text-primary" />
-              </div>
+              <TextField id="ob-city" label="City" optional autoComplete="address-level2" value={values.city} onChange={e => update("city", e.target.value)} placeholder="Enter city" designId="city-input" />
             </div>
+          </div>
           </div>
           </div>
           {cards ? <p className="ob-info-chip" data-design-id="profile-edit-note" data-design-tokens="--info-300 --info-100"><Info size={16} aria-hidden="true" /><span>You can update these details anytime from <strong>My Profile</strong>.</span></p> : <p className="ob-personal-note" data-design-id="profile-edit-note" data-design-tokens="--text-muted">You can always update these details from My Profile.</p>}
