@@ -1,0 +1,44 @@
+import { CalendarDays, ExternalLink, FileText, Layers, ListChecks, Users } from "lucide-react";
+import { AdditionalEntryCard } from "../../../../../design-system/components/AdditionalEntryCard";
+import { Checkbox, SelectField, TextField, TextAreaField } from "../../../../../design-system/forms/FormControls";
+import { MonthYearField, TagInput, RepeatableFieldList } from "../../../../../design-system/forms/AdvancedFields";
+import { complete, format, safeUrl } from "./fixtures";
+import { projectTypes, publicationTypes } from "./additionalData";
+import type { OtherEntry } from "./additionalData";
+
+export function OtherEntryFields({item,onChange,errors}:{item:OtherEntry;onChange:(item:OtherEntry)=>void;errors:Record<string,string>}) {
+ const update=<K extends keyof OtherEntry,>(key:K,value:OtherEntry[K])=>onChange({...item,[key]:value});
+ const project=item.group==="projects",publication=item.group==="publications",award=item.group==="awards",volunteer=item.group==="volunteer";
+ const range=project||volunteer;
+ const types=project?projectTypes:publicationTypes;
+ return <>
+   <TextField label={project?"Project name":publication?"Publication title":award?"Award / honor name":"Organization name"} required value={item.name} error={errors.name||undefined} onChange={e=>update("name",e.target.value)} placeholder={project?"e.g. Portfolio website":publication?"Enter publication title":award?"Enter award or honor name":"Enter organization name"}/>
+   {range&&<TextField label={volunteer?"Volunteer role":"Your role"} required={volunteer} optional={!volunteer} value={item.role} error={errors.role||undefined} onChange={e=>update("role",e.target.value)} placeholder={volunteer?"e.g. Volunteer mentor":"e.g. Frontend developer"}/>}
+   {(project||publication)&&<SelectField label={project?"Project type":"Publication type"} optional value={item.type} error={errors.type||undefined} onChange={e=>update("type",e.target.value)}><option value="">Select type</option>{types.map(t=><option key={t}>{t}</option>)}</SelectField>}
+   <TextField label={project?"Associated organization":publication?"Publisher / publication venue":award?"Issuing organization":"Cause / focus area"} optional value={item.organization} onChange={e=>update("organization",e.target.value)} placeholder={volunteer?"e.g. Education, environment":"Enter organization or institution"}/>
+   {publication&&<TagInput label="Authors / co-authors" optional values={item.authors} onChange={v=>update("authors",v)} placeholder="Enter author name"/>}
+   {range?<><div className="pb-pair"><MonthYearField label="Start date (Optional)" value={item.start} onChange={v=>update("start",v)} error={errors.start||undefined}/><MonthYearField label="End date (Optional)" value={item.end} onChange={v=>update("end",v)} disabled={item.current} error={errors.end||undefined}/></div><Checkbox checked={item.current} onChange={e=>update("current",e.target.checked)}>{project?"This project is ongoing":"I currently volunteer here"}</Checkbox></>:<MonthYearField label={publication?"Publication date (Optional)":"Award date (Optional)"} value={item.start} onChange={v=>update("start",v)} error={errors.start||undefined}/>}
+   <hr/>
+   {project?<div className="pb-pair"><TextField label="Project URL" optional type="url" value={item.url} error={errors.url||undefined} onChange={e=>update("url",e.target.value)} placeholder="https://..."/><TextField label="Repository URL" optional type="url" value={item.secondaryUrl} error={errors.secondaryUrl||undefined} onChange={e=>update("secondaryUrl",e.target.value)} placeholder="https://..."/></div>:<TextField label={publication?"Publication URL":award?"Award / reference URL":"Organization URL"} optional type="url" value={item.url} error={errors.url||undefined} onChange={e=>update("url",e.target.value)} placeholder="https://..."/>}
+   {range&&<TagInput label={project?"Technologies / skills":"Related skills"} optional values={item.skills} onChange={v=>update("skills",v)} placeholder="Enter a skill"/>}
+   <TextAreaField label={publication?"Abstract / summary":"Description"} optional rows={3} value={item.description} onChange={e=>update("description",e.target.value)} placeholder={project?"Describe the project and its purpose.":publication?"Summarize the published work.":award?"Describe the recognition and why it was awarded.":"Describe your volunteer work."}/>
+   {range&&<RepeatableFieldList label={project?"Key contributions / achievements":"Responsibilities / impact"} itemLabel={project?"contribution":"contribution"} values={item.highlights} onChange={v=>update("highlights",v)} placeholder="Describe your contribution or impact."/>}
+ </>;
+}
+export function OtherSavedCard({item,number,onEdit,onDelete}:{item:OtherEntry;number:number;onEdit:()=>void;onDelete:()=>void}){
+ const project=item.group==="projects",publication=item.group==="publications",award=item.group==="awards",volunteer=item.group==="volunteer";
+ const range=project||volunteer;
+ const start=complete(item.start)?format(item.start):"",end=item.current?"Present":complete(item.end)?format(item.end):"";
+ const date=range?(start&&end?start+" – "+end:start?"Started "+start:item.current?"Present":end?"Ended "+end:""):start;
+ const subtitle=[item.role,item.organization,item.type].filter(Boolean).join(" · ");
+ const links=[{url:item.url,label:project?"View project":publication?"View publication":award?"View reference":"View organization"},{url:project?item.secondaryUrl:"",label:"View repository"}].filter(l=>safeUrl(l.url));
+ const details=!!(item.description||item.skills.length||item.authors.length||item.highlights.length);
+ return <AdditionalEntryCard number={number} title={item.name} subtitle={subtitle} metadata={date?<span><CalendarDays size={14}/>{date}</span>:undefined} actions={links.length?links.map(l=><a key={l.label} className="pb-cert-link" href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>{l.label}</a>):undefined} onEdit={onEdit} onDelete={onDelete}>
+ {details?<div className="pb-cert-details">
+ {item.authors.length>0&&<section><h4><span className="pb-role-icon"><Users size={18}/></span>Authors</h4><p>{item.authors.join(", ")}</p></section>}
+ {item.skills.length>0&&<section><h4><span className="pb-role-icon"><Layers size={18}/></span>{project?"Technologies / skills":"Related skills"}</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
+ {item.description&&<section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>{publication?"Abstract / summary":"Description"}</h4><p>{item.description}</p></section>}
+ {item.highlights.length>0&&<section><h4><span className="pb-role-icon"><ListChecks size={18}/></span>{project?"Key contributions / achievements":"Responsibilities / impact"}</h4><ul className="pb-additional-highlights">{item.highlights.map(h=><li key={h.id}>{h.value}</li>)}</ul></section>}
+ </div>:null}
+ </AdditionalEntryCard>;
+}
