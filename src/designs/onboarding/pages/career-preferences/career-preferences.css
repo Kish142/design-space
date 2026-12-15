@@ -79,7 +79,7 @@
 .cp-vision-empty h3 {font:600 18px/26px var(--font-heading);}
 .cp-vision-empty p {font:400 14px/22px var(--font-body);color:var(--text-secondary);}
 .cp-footer {position:relative!important;bottom:auto!important;flex:none;display:flex;align-items:center;gap:24px;padding:16px 32px;background:var(--surface-card);border-top:1px solid var(--border-default);}
-.cp-footer p {flex:1;font:400 13px/20px var(--font-body);color:var(--text-secondary);}
+.cp-footer {justify-content:space-between;}
 .cp-complete {margin:32px;padding:48px;border:1px solid var(--border-default);border-radius:14px;background:var(--surface-card);display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;}
 .cp-complete .cp-icon {width:64px;height:64px;}
 .cp-complete h2 {font:600 28px/36px var(--font-heading);}
