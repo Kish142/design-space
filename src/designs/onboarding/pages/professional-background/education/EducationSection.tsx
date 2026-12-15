@@ -1,3 +1,4 @@
+import { SurfaceCard } from "../../../../../design-system/components/SurfaceCard";
 import { useEffect, useId, useState } from "react";
 import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { AcademicScore } from "../../../../../design-system/components/AcademicScore";
@@ -22,7 +23,7 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
   const hasGrade=item.grading!=="Not specified"&&!!item.score.trim();
   const score=item.grading==="Percentage"?item.score+"%":(item.grading==="CGPA"||item.grading==="GPA")?item.score+" / "+item.scale:item.score;
   const tone=item.degree.toLowerCase().includes("school")||item.degree.toLowerCase().includes("secondary")?"info":"violet";
-  return <article className={"rk-entry-card pb-edu-card pb-edu-"+tone} data-design-id="education-card" data-design-tokens="--secondary-300 --border-default">
+  return <SurfaceCard className={"rk-entry-card pb-edu-card pb-edu-"+tone} data-design-id="education-card" data-design-tokens="--secondary-300 --secondary-400 --secondary-gradient-start --secondary">
     <div className="pb-edu-header">
       <span className="pb-edu-avatar"><GraduationCap size={28}/></span>
       <div className="pb-edu-identity">
@@ -47,7 +48,7 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
       {item.activities.trim()&&<section><h4><span className="pb-role-icon pb-role-mode"><Users size={18}/></span>Activities and societies</h4><p>{item.activities}</p></section>}
       {item.description.trim()&&<section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>Description</h4><p>{item.description}</p></section>}
     </div></div></div>}
-  </article>;
+  </SurfaceCard>;
 }
 
 export function EducationSection({onEditingChange}:{onEditingChange:(editing:boolean)=>void}) {
