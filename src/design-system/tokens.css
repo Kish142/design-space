@@ -48,4 +48,11 @@
   --accent-navy: #002056;
   --accent-orange: #C73C00;
   --accent-yellow: #FFDA5E;
+  /* Decorative palettes — pending Figma synchronization. */
+  --violet-100: #6D40CB;
+  --violet-200: #DDD2FA;
+  --violet-300: #F3EFFB;
+  --teal-100: #087A70;
+  --teal-200: #BCEBE4;
+  --teal-300: #EAF8F6;
 }
