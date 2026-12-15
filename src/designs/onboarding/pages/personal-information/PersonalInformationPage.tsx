@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Info, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { OnboardingFooter } from "../../components/OnboardingFooter";
@@ -71,7 +71,6 @@ function PersonalInformation({ variant }: { variant: "a" | "b" }) {
             </div>
           </div>
           </div>
-          {cards ? <p className="ob-info-chip" data-design-id="profile-edit-note" data-design-tokens="--info-300 --info-100"><Info size={16} aria-hidden="true" /><span>You can update these details anytime from <strong>My Profile</strong>.</span></p> : <p className="ob-personal-note" data-design-id="profile-edit-note" data-design-tokens="--text-muted">You can always update these details from My Profile.</p>}
         </div>
         <OnboardingFooter backTo="/designs/onboarding/welcome" />
       </form>
