@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, ChevronDown, GraduationCap, Layers, ListChecks, MapPin, Monitor, Plus, Star, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, ChevronDown, FileText, GraduationCap, Layers, ListChecks, MapPin, Monitor, Plus, Star, Trophy } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { EntryCard } from "../../../../design-system/components/EntryCard";
@@ -64,9 +64,9 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
         </section>}
       </aside>}
       {hasRight && <div className="pb-role-narrative" data-design-id="experience-narrative">
-        {item.summary.trim() && <section><h4>Role overview</h4><p>{item.summary}</p></section>}
-        {achievements.length > 0 && <section className="pb-impact-panel" data-design-id="experience-impact" data-design-tokens="--warning-300 --warning-100"><h4><Trophy size={18} />Achievements / Impact</h4><ul>{achievements.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
+        {item.summary.trim() && <section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18} /></span>Role overview</h4><p>{item.summary}</p></section>}
         {responsibilities.length > 0 && <section><h4><span className="pb-role-icon"><ListChecks size={18} /></span>Responsibilities</h4><ul className="pb-responsibility-list">{responsibilities.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
+        {achievements.length > 0 && <section className="pb-impact-panel" data-design-id="experience-impact" data-design-tokens="--warning-300 --warning-100"><h4><span className="pb-role-icon pb-impact-icon"><Trophy size={18} /></span>Achievements / Impact</h4><ul>{achievements.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
       </div>}
     </div> : null}
   </EntryCard>;
@@ -80,14 +80,13 @@ export function ProfessionalBackgroundPage() {
   const [entries, setEntries] = useState(savedEntries);
   const [noExperience, setNoExperience] = useState(noExperienceDraft);
   const [attempted, setAttempted] = useState(false);
-  const [notice, setNotice] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Experience | null>(null);
   const isEditingExisting = entries.some(item => item.id === entry.id);
   const [pendingTab, setPendingTab] = useState<string | null>(null);
   const [dirty, setDirty] = useState(unsaved !== null);
   useEffect(() => useTestData.getState().register("onboarding/professional-background", {
     run(action) {
-      setTab("experience"); setAttempted(false); setNotice(""); setDeleteTarget(null); setPendingTab(null);
+      setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null);
       if (action === "populate") {
         const sample = { ...sampleExperiences()[0], id: editing ? entry.id : crypto.randomUUID() };
         unsaved = sample; setEntry(sample); setEditing(true); setDirty(true); return;
@@ -101,16 +100,16 @@ export function ProfessionalBackgroundPage() {
       savedEntries = imported.entries; setEntries(savedEntries);
       noExperienceDraft = imported.noExperience; setNoExperience(noExperienceDraft);
       unsaved = imported.draft; setEntry(imported.draft ?? blank()); setEditing(!!imported.draft); setDirty(!!imported.draft);
-      setTab("experience"); setAttempted(false); setNotice(""); setDeleteTarget(null); setPendingTab(null);
+      setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null);
     },
     exportData() { return { entries, draft: editing ? entry : null, noExperience }; },
   }), [entries, entry, editing, noExperience]);
   function update<K extends keyof Experience>(key: K, value: Experience[K]) {
     const next = { ...entry, [key]: value }; setEntry(next); unsaved = next; setDirty(true);
   }
-  function open() { const next = blank(); setEntry(next); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); setNotice(""); }
-  function edit(item: Experience) { setEntry(item); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); setNotice(""); }
-  function remove(item: Experience) { savedEntries = entries.filter(value => value.id !== item.id); setEntries(savedEntries); setDeleteTarget(null); setNotice("Work experience deleted in this preview."); }
+  function open() { const next = blank(); setEntry(next); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); }
+  function edit(item: Experience) { setEntry(item); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); }
+  function remove(item: Experience) { savedEntries = entries.filter(value => value.id !== item.id); setEntries(savedEntries); setDeleteTarget(null); }
   function discard() { unsaved = null; setDirty(false); setEditing(false); setAttempted(false); }
   function changeTab(next: string) {
     if (next === tab) return;
@@ -124,7 +123,7 @@ export function ProfessionalBackgroundPage() {
     setAttempted(true);
     if (!entry.company.trim() || !entry.job.trim() || startMissing || (!entry.current && endMissing) || invalidDates) return;
     const clean = { ...entry, company: entry.company.trim(), job: entry.job.trim(), end: entry.current ? { month: "", year: "" } : entry.end, responsibilities: entry.responsibilities.filter(v => v.value.trim()), achievements: entry.achievements.filter(v => v.value.trim()) };
-    savedEntries = (isEditingExisting ? entries.map(item => item.id === clean.id ? clean : item) : [clean, ...entries]).sort((a,b) => Number(b.current) - Number(a.current) || monthIndex(b.start) - monthIndex(a.start)); setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false); discard(); setNotice("Work experience saved in this preview.");
+    savedEntries = (isEditingExisting ? entries.map(item => item.id === clean.id ? clean : item) : [clean, ...entries]).sort((a,b) => Number(b.current) - Number(a.current) || monthIndex(b.start) - monthIndex(a.start)); setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false); discard();
   }
   function cancel() { if (dirty) setPendingTab("cancel"); else discard(); }
   function next() {
@@ -159,7 +158,6 @@ export function ProfessionalBackgroundPage() {
             <InfoNote designId="experience-profile-note">You can always add or update more work details — including internal promotions — from <strong>My Profile</strong>.</InfoNote>
           </form> : <>
             <div className="pb-section-heading"><div><h2>Work Experience</h2><p>Add your work experience, including internships and freelance work.</p></div>{entries.length > 0 && <button className="ob-form-next pb-add" type="button" onClick={open}><Plus size={18} /> Add experience</button>}</div>
-            {notice && <p role="status" className="pb-success">{notice}</p>}
             {entries.length ? <div className="pb-preview-list">{entries.map(item => <ExperienceCard key={item.id} item={item} onEdit={() => edit(item)} onDelete={() => setDeleteTarget(item)} />)}</div> : <EmptyState title={noExperience ? "Every career starts somewhere" : "No work experience added yet"} description={noExperience ? "You can build your profile with skills, education and projects." : "Add your first experience to build your professional background."}>
               <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={18} /> Add experience</button>
               <Checkbox checked={noExperience} onChange={e => { noExperienceDraft = e.target.checked; setNoExperience(e.target.checked); }}>I don't have work experience yet</Checkbox>
