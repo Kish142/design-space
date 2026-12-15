@@ -112,3 +112,7 @@ Remove the decorative icon tile from all five empty-state panels. Retain centere
 ### Expanded Additional details visual refinement
 
 Use violet skills/technology icons, teal author icons, neutral description icons, outlined Mineral Blue tags, and a soft green bordered contribution/impact panel with check-circle markers. Remove heading-level repetitive dividers and retain a single separator before non-leading descriptions. Scope all styling to Additional expanded details, reuse existing tokens, keep editing and shared components unchanged. Browser verification pending.
+
+### Additional expanded details — text-only headings
+
+All expanded content headings (including Credential ID, skills, authors, description, summary and contributions/impact) use bold 16px headings with a thin divider immediately underneath and content below. Remove decorative heading icons and the duplicate description separator. Keep outlined tags, green impact panel, list markers, category header icons and entry actions unchanged. No new tokens. Browser verification pending.
