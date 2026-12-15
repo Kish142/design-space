@@ -120,3 +120,7 @@ All expanded content headings (including Credential ID, skills, authors, descrip
 ### Additional accordion divider refinement
 
 Remove the outer accordion top divider for Additional saved entries only. Retain each inner heading's bottom divider and existing spacing. Experience and Education remain unchanged. Browser verification pending.
+
+### Career Preferences — final onboarding step
+
+Approved main layout C + Career Vision A, 1512×982 frame, 300px sidebar, 32px margins, 24px column gap, 350px sticky live preview. Optional direction (Rocket for growth), roles, industries, seniority, work modes, locations, relocation, priorities, and collapsed employment/availability/compensation/expectations. Preview derives directly from form state, hides unanswered groups and uses a compass empty illustration. Header uses existing step banner with optional final-step label and illustration. No AI or backend calls. Role Profiles removed from onboarding; four setup steps, 25% increments. Compensation validates range and currency/frequency when amounts supplied. Relocation is an optional three-choice select rather than default-false switch to preserve unanswered state. Free-text tags do not query a search service. Test data supports sample/populate/reset and JSON import/export. Complete setup displays an in-session completion state with 100% progress; dashboard routing deferred until a dashboard exists. No new palette tokens or dependencies. Browser/build verification pending.
