@@ -68,3 +68,7 @@ Secondary (#476B77), Secondary-100 (#92B1BC), Secondary-200 (#D4E3E7), Secondary
 ## Refined Mineral Blue surfaces
 
 Lighten secondary-300 to #F6FAFB; add secondary-400 (#D7E3E8) for saved card outlines and avatar-border (#D3E0E5) for initials and category/education icon tiles. Apply consistently across Experience, Skills and Education. Existing tile fills and typography remain unchanged. These values supersede the earlier secondary-300 value. Figma sync and browser verification pending.
+
+## Saved cards — gradient and layered content refinement
+
+Approved combination of B and C: shared saved cards use a subtle 125deg Mineral Blue gradient from secondary-gradient-start (#E6EFF2) to secondary-300 (#F6FAFB) at 55%, with a fixed 160px background image height to avoid stretching on expansion. Skills category cards additionally use an inset white chip panel, with 16px padding, 9px radius and secondary-400 outline, replacing the header divider. The Skills summary is a compact two-metric strip with icons, dynamic totals, labels and a vertical separator. Existing chips, card actions, borders and functionality remain unchanged. No new dependencies. Figma sync of new color and gradient style and browser/build verification pending.
