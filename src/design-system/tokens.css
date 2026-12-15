@@ -48,7 +48,7 @@
   --secondary-200: #D4E3E7;
   --secondary-300: #F6FAFB;
   --secondary-400: #D7E3E8;
-  --secondary-gradient-start: #E6EFF2;
+  --secondary-gradient-start: #EDF4F6;
   --saved-card-gradient: linear-gradient(125deg, var(--secondary-gradient-start) 0%, var(--secondary-300) 55%, var(--secondary-300) 100%);
   --avatar-border: #D3E0E5;
   --surface-champagne: #F2E9D8;
