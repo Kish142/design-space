@@ -1,9 +1,13 @@
 import type { ComponentType } from "react";
 
+export type DesignVariant = { id: string; title: string; component: ComponentType };
+
 export type DesignPage = {
   id: string;
   title: string;
   component?: ComponentType;
+  variants?: DesignVariant[];
+  defaultVariant?: string;
   width?: number;
   height?: number;
 };
