@@ -3,7 +3,6 @@ import { useEffect, useId, useState } from "react";
 import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { AcademicScore } from "../../../../../design-system/components/AcademicScore";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
-import { InfoNote } from "../../../../../design-system/components/InfoNote";
 import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDialog";
 import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../../design-system/forms/FormControls";
 import { MonthYearField, TagInput } from "../../../../../design-system/forms/AdvancedFields";
@@ -114,7 +113,6 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
         <TextAreaField label="Activities and societies" optional rows={3} value={draft.activities} onChange={e=>update("activities",e.target.value)} placeholder="Describe academic or extracurricular activities" designId="education-activities"/>
         <TextAreaField label="Description" optional rows={3} value={draft.description} onChange={e=>update("description",e.target.value)} placeholder="Add any other relevant academic details" designId="education-description"/>
       </div>}
-      <InfoNote tone="info">You can add or update your educational details anytime from <strong>My Profile</strong>.</InfoNote>
       <div className="pb-edu-form-actions"><button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18}/> Back</button><div><button type="button" className="ob-form-back" onClick={cancel}>Cancel</button><button type="submit" className="ob-form-next">{editing?"Save changes":"Save education"}</button></div></div>
     </form>;
   }
