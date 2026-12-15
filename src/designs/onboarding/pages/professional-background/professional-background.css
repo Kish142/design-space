@@ -19,9 +19,6 @@
 .pb-page button:focus-visible,.pb-page a:focus-visible { outline:2px solid var(--info-100); outline-offset:3px; }
 .pb-page .rk-tab:focus-visible { outline:none; }
 .pb-preview-list { display:flex; flex-direction:column; gap:16px; margin-top:24px; }
-.pb-preview-entry { border:1px solid var(--border-default); border-radius:12px; padding:20px; display:flex; flex-direction:column; gap:6px; }
-.pb-preview-entry strong { font:600 18px/26px var(--font-heading); }
-.pb-preview-entry span,.pb-preview-entry small,.pb-pending { color:var(--text-secondary); font:400 14px/20px var(--font-body); }
 .pb-success { margin-top:16px; color:var(--success-100); background:var(--success-300); border-radius:8px; padding:12px; }
 .pb-pending-tab h2 { font:600 24px/32px var(--font-heading); }
 .pb-pending-tab > p { color:var(--text-secondary); margin-top:12px; }
@@ -30,3 +27,16 @@
 .pb-confirm h2 { font:600 22px/30px var(--font-heading); }
 .pb-confirm p { color:var(--text-secondary); margin:16px 0 24px; }
 .pb-confirm-actions { display:flex; justify-content:flex-end; gap:12px; }
+
+.pb-entry-details { display:flex; flex-direction:column; gap:20px; color:var(--text-secondary); font:400 14px/22px var(--font-body); }
+.pb-entry-details section { display:flex; flex-direction:column; gap:8px; }
+.pb-entry-details h4 { display:flex; align-items:center; gap:8px; color:var(--text-primary); font:600 14px/20px var(--font-body); }
+.pb-entry-details p,.pb-entry-details li { white-space:pre-wrap; overflow-wrap:anywhere; }
+.pb-entry-details ul { list-style:disc; padding-left:20px; display:grid; gap:6px; }
+.pb-detail-pair { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.pb-detail-pair small { font:400 12px/16px var(--font-body); }
+.pb-detail-pair p { color:var(--text-primary); margin-top:4px; }
+.pb-responsibility-icon { color:var(--info-100); }
+.pb-achievement-icon { color:var(--warning-100); }
+.pb-delete-summary { padding:12px; border-radius:8px; background:var(--surface-input); display:flex; flex-direction:column; gap:4px; }
+.pb-delete-summary strong { color:var(--text-primary); }
