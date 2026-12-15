@@ -1,3 +1,4 @@
+import { SurfaceCard } from "../../../../../design-system/components/SurfaceCard";
 import { useEffect, useId, useState } from "react";
 import { Cpu, Wrench, Users, Languages, Folder, Plus, Pencil, Trash2, Layers, ChevronDown, Star } from "lucide-react";
 import { ProficiencyChip, proficiencyNames } from "../../../../../design-system/components/ProficiencyChip";
@@ -19,14 +20,14 @@ function CategoryCard({ category, onEdit, onAdd, onDelete }: { category: SkillCa
   const name = normalize(category.name);
   const Icon = icons[name as keyof typeof icons] ?? Folder;
   const tone = name === "technical skills" ? "info" : name === "tools & platforms" ? "teal" : name === "soft skills" ? "violet" : "neutral";
-  return <article className="pb-skill-card" data-design-id="skill-category-card">
+  return <SurfaceCard className="pb-skill-card" data-design-id="skill-category-card">
     <header><span className={"pb-skill-icon pb-skill-icon-" + tone}><Icon size={22} /></span><div className="pb-skill-card-title"><h3>{category.name}</h3><small>{category.skills.length} {category.skills.length === 1 ? "skill" : "skills"}</small></div>
       <div className="pb-skill-actions"><button type="button" title="Edit category" aria-label={"Edit " + category.name} onClick={onEdit}><Pencil size={16} /></button><button type="button" title="Add skills" aria-label={"Add skills to " + category.name} onClick={onAdd}><Plus size={20} /></button><button type="button" className="pb-skill-delete" title="Delete category" aria-label={"Delete " + category.name} onClick={onDelete}><Trash2 size={16} /></button></div>
     </header>
     <div className="pb-skill-content" data-design-id="skill-content-panel"><div className="pb-skill-chips">{category.skills.slice(0,expanded ? category.skills.length : 12).map(s => <ProficiencyChip key={s.id} name={s.name} level={s.level} />)}</div>
     {category.skills.length > 12 && <button type="button" className="pb-tech-toggle" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Show fewer skills" : "+" + (category.skills.length - 12) + " more skills"}<ChevronDown size={14} className={expanded ? "rk-chevron-open" : ""} /></button>}
     </div>
-  </article>;
+  </SurfaceCard>;
 }
 export function SkillsSection({ onEditingChange }: { onEditingChange: (editing: boolean) => void }) {
   const [categories,setCategories] = useState(storedCategories);
