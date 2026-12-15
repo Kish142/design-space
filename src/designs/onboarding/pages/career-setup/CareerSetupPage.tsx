@@ -41,7 +41,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
   function cancelImport() {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
-    setStatus("idle");
+    setStatus(draft.imported ? "success" : "idle");
     setError("");
   }
   function choose(value: Method) {
@@ -65,6 +65,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
     cancelImport();
     setFile(null);
     draft = { ...draft, file: null, imported: false };
+    setStatus("idle");
   }
   function importResume() {
     if (!file || busy) return;
