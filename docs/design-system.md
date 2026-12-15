@@ -144,3 +144,7 @@ Standalone full-frame completion page, no numbered step/sidebar. Design B (defau
 ### Refined Career Launchpad (Design C)
 
 Approved screenshot layout: personalized heading, concentric success mark with sparkles, 1024px white career snapshot, foundation metric cards from saved experience/skill/education/additional counts (omit zero counts), ambitions with goal and seniority highlight, target roles and industries, work preferences and checkmarked priorities. Hide unanswered groups and omit snapshot entirely when there is no optional content. No fabricated counts or separate empty state. White primary CTA and closing tagline; Design B unchanged. Design C is registry default, existing locally saved variant preference still takes precedence. Test data on completion changes career preferences only; populate foundation records in their respective Professional Background tabs. Dashboard action remains prototype notice. No new tokens. Build and browser verification pending.
+
+### Completion — simple sparkles and target compensation
+
+Design C uses solid four-point sparkles beside the success mark, not the AI icon. Show optional compensation in the ambition details, below target opportunities when present. Annual amounts use Target CTC; monthly/hourly amounts use Expected compensation. Format actual minimum/maximum, currency and pay period, including one-sided ranges; hide absent or invalid amounts. No conversion or fabricated values. Reuse green surface and success border tokens. Design B unchanged. Browser/build verification pending.
