@@ -4,15 +4,15 @@ import { ChevronDown, ChevronUp, GripVertical, Plus, Trash2, X } from "lucide-re
 import "./forms.css";
 
 export type MonthYear = { month: string; year: string };
-export function MonthYearField({ label, value, onChange, required, disabled, error, designId }: { label: string; value: MonthYear; onChange: (value: MonthYear) => void; required?: boolean; disabled?: boolean; error?: string; designId?: string }) {
+export function MonthYearField({ label, value, onChange, required, disabled, error, designId, disabledLabel = "Present", futureYears = 0 }: { label: string; value: MonthYear; onChange: (value: MonthYear) => void; required?: boolean; disabled?: boolean; error?: string; designId?: string; disabledLabel?: string; futureYears?: number }) {
   const id = useId();
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const year = new Date().getFullYear();
   return <fieldset className="rk-field rk-date" disabled={disabled} data-design-id={designId}>
     <legend>{label}{required && !disabled && <span className="rk-required"> *</span>}</legend>
-    {disabled ? <input className="rk-control" aria-label={label} readOnly value="Present" /> : <div className="rk-date-pair">
+    {disabled ? <input className="rk-control" aria-label={label} readOnly value={disabledLabel} /> : <div className="rk-date-pair">
       <select className="rk-control" aria-label={label + " month"} aria-invalid={!!error} aria-describedby={error ? id : undefined} value={value.month} onChange={e => onChange({ ...value, month: e.target.value })}><option value="">Month</option>{months.map((m, i) => <option key={m} value={String(i + 1)}>{m}</option>)}</select>
-      <select className="rk-control" aria-label={label + " year"} aria-invalid={!!error} aria-describedby={error ? id : undefined} value={value.year} onChange={e => onChange({ ...value, year: e.target.value })}><option value="">Year</option>{Array.from({ length: 77 }, (_, i) => year - i).map(y => <option key={y} value={String(y)}>{y}</option>)}</select>
+      <select className="rk-control" aria-label={label + " year"} aria-invalid={!!error} aria-describedby={error ? id : undefined} value={value.year} onChange={e => onChange({ ...value, year: e.target.value })}><option value="">Year</option>{Array.from({ length: 77 + futureYears }, (_, i) => year + futureYears - i).map(y => <option key={y} value={String(y)}>{y}</option>)}</select>
     </div>}
     {error && <small className="rk-field-error" id={id} role="alert">{error}</small>}
   </fieldset>;
