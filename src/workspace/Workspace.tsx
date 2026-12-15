@@ -5,6 +5,7 @@ import { modules, designPath } from "../designs/registry";
 import { useInspector } from "../inspector/store";
 import { InspectorPanel } from "../inspector/InspectorPanel";
 import { DesignCanvas } from "./DesignCanvas";
+import { TestDataMenu } from "./components/TestDataMenu";
 import { DesignNavigator } from "./DesignNavigator";
 import "./workspace.css";
 
@@ -46,6 +47,7 @@ function WorkspacePage({ moduleId, pageId }: { moduleId: string; pageId: string 
         <Link to="/" onClick={() => select(null)}><Layers size={20} /> Design Space</Link>
         <span>{module.title} / {page.title}</span>
         <div className="ds-tools">
+          <TestDataMenu pageKey={moduleId + "/" + pageId} />
           <button type="button" aria-pressed={!inspecting} onClick={() => setInspecting(false)}><MousePointer2 size={16} /> Preview</button>
           <button type="button" aria-pressed={inspecting} onClick={() => setInspecting(true)}><Scan size={16} /> Inspect</button>
           <button type="button" aria-label="Zoom out" onClick={() => setZoom(zoom - 0.1)}><Minus size={16} /></button>
