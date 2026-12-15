@@ -1,8 +1,6 @@
 .ob-personal { min-height:100%; display:flex; flex-direction:column; }
-.ob-personal-body { width:900px; margin:0 auto; padding:48px 0 32px; }
-.ob-personal .ob-header h1 { font:600 32px/40px var(--font-heading); }
-.ob-personal .ob-accent { min-height:76px; }
-.ob-photo { display:flex; align-items:center; gap:24px; margin:28px 0 24px; }
+.ob-personal-body { width:calc(100% - 64px); max-width:900px; margin:32px auto 0; padding:0 0 32px; }
+.ob-photo { display:flex; align-items:center; gap:24px; margin:0 0 24px; }
 .ob-avatar { width:96px; height:96px; flex:none; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:var(--primary-300); color:var(--primary-200); }
 .ob-avatar img { width:100%; height:100%; object-fit:cover; }
 .ob-photo h2 { font:600 18px/26px var(--font-body); }
@@ -28,7 +26,7 @@
 .ob-location-row { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
 .ob-personal-note { margin-top:24px; font:400 14px/20px var(--font-body); color:var(--text-muted); }
 .ob-personal .ob-field-error { color:var(--error-100); }
-.ob-form-footer { position:sticky; bottom:0; margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding:24px 156px 32px; background:var(--surface-card); border-top:1px solid var(--border-default); }
+.ob-form-footer { position:sticky; bottom:0; margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding:24px max(32px, calc((100% - 900px) / 2)) 32px; background:var(--surface-card); border-top:1px solid var(--border-default); }
 .ob-form-back,.ob-form-next { min-height:44px; padding:0 20px; }
 .ob-form-next { display:inline-flex; align-items:center; gap:12px; border-radius:8px; background:var(--primary); color:var(--text-inverse); font:600 14px/20px var(--font-body); cursor:pointer; }
 .ob-form-next:hover { background:var(--primary-100); }
