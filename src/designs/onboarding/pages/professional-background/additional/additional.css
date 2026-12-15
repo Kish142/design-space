@@ -41,3 +41,6 @@
 .pb-cert-details .pb-detail-impact { background:var(--surface-green-soft); border:1px solid var(--success-200); border-radius:10px; padding:16px; gap:12px; }
 .pb-additional-highlights li { display:flex; align-items:flex-start; gap:8px; }
 .pb-additional-highlights li svg { flex:none; margin-top:3px; color:var(--success); }
+
+/* Avoid a double divider around the first expanded detail heading. */
+.pb-additional .rk-additional-entry .rk-entry-details { border-top:0; }
