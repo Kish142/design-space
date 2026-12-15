@@ -46,3 +46,20 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+.ob-step-profile-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-warm-ivory);
+  border-radius: 999px;
+  background: var(--surface-warm-ivory);
+  color: var(--text-warm-neutral);
+  font: 500 12px/20px var(--font-body);
+}
+.ob-step-profile-note svg { flex: none; }
+.ob-step-profile-note strong { font-weight: 600; }
