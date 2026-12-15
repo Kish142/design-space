@@ -31,3 +31,39 @@
 .ob-form-next { display:inline-flex; align-items:center; gap:12px; border-radius:8px; background:var(--primary); color:var(--text-inverse); font:600 14px/20px var(--font-body); cursor:pointer; }
 .ob-form-next:hover { background:var(--primary-100); }
 .ob-personal button:focus-visible,.ob-personal a:focus-visible { outline:2px solid var(--info); outline-offset:3px; }
+
+/* Design B: two-column cards. Keep Design A styles intact. */
+.ob-personal-b { background:var(--surface-page); }
+.ob-personal-b .ob-personal-body { max-width:none; padding-bottom:24px; }
+.ob-personal-grid { display:grid; grid-template-columns:minmax(0,360px) minmax(0,1fr); gap:24px; align-items:stretch; }
+.ob-photo-card,.ob-personal-b .ob-personal-fields { min-width:0; border:1px solid var(--border-default); border-radius:14px; background:var(--surface-card); }
+.ob-photo-card { padding:24px; display:flex; flex-direction:column; }
+.ob-personal-b .ob-personal-fields { padding:24px 28px; gap:16px; }
+.ob-personal-b .ob-photo { display:flex; flex-direction:column; align-items:center; gap:0; margin:0; }
+.ob-personal-b .ob-photo > div:nth-child(2) { display:contents; }
+.ob-personal-b .ob-photo h2 { order:-3; align-self:stretch; font:600 20px/28px var(--font-heading); }
+.ob-personal-b .ob-photo p:not([role="alert"]) { order:-2; align-self:stretch; margin:4px 0 28px; }
+.ob-personal-b .ob-avatar { width:128px; height:128px; background:var(--surface-tint); }
+.ob-personal-b .ob-avatar > svg { width:58px; height:58px; }
+.ob-personal-b .ob-photo-actions { margin:24px 0 10px; justify-content:center; flex-wrap:wrap; }
+.ob-personal-b .ob-photo-actions button { min-height:44px; border-color:var(--primary); }
+.ob-personal-b .ob-photo-actions button[data-design-id="remove-photo-button"] { color:var(--error-100); border-color:var(--border-default); }
+.ob-personal-b .ob-photo small,.ob-personal-b .ob-field small,.ob-personal-b .ob-field label span,.ob-personal-b .ob-photo h2 span { color:var(--text-secondary); }
+.ob-personal-b .ob-field label .ob-required { color:var(--error-100); }
+.ob-personal-b .ob-field input::placeholder { color:var(--text-secondary); }
+.ob-live-preview { margin-top:auto; padding-top:24px; }
+.ob-live-preview h3 { border-top:1px solid var(--border-default); padding-top:24px; margin-bottom:12px; font:600 12px/16px var(--font-body); letter-spacing:.9px; color:var(--text-secondary); }
+.ob-preview-tile { display:flex; align-items:center; gap:12px; min-height:76px; padding:12px 16px; border:1px solid var(--border-default); border-radius:10px; background:var(--surface-green-soft); }
+.ob-preview-avatar { width:48px; height:48px; flex:none; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:var(--primary-300); color:var(--primary); font:600 16px/24px var(--font-body); }
+.ob-preview-avatar img { width:100%; height:100%; object-fit:cover; }
+.ob-preview-copy { min-width:0; display:flex; flex-direction:column; gap:4px; overflow-wrap:anywhere; }
+.ob-preview-copy strong { font:600 14px/20px var(--font-body); }
+.ob-preview-copy span,.ob-live-preview small { font:400 12px/16px var(--font-body); color:var(--text-secondary); }
+.ob-live-preview small { display:block; margin-top:16px; }
+.ob-details-heading,.ob-location-heading { display:flex; align-items:center; gap:16px; font:600 20px/28px var(--font-heading); }
+.ob-details-heading > span,.ob-location-heading > span { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:var(--primary-300); color:var(--primary); }
+.ob-location-heading { padding-top:20px; border-top:1px solid var(--border-default); margin-top:8px; font:600 18px/26px var(--font-body); }
+.ob-location-heading > span { width:36px; height:36px; border-radius:8px; }
+.ob-info-chip { width:fit-content; max-width:100%; display:flex; align-items:center; gap:8px; border-radius:16px; min-height:32px; padding:6px 12px; margin-top:16px; background:var(--info-300); color:var(--info-100); font:500 12px/20px var(--font-body); }
+.ob-info-chip svg { flex:none; }
+.ob-personal-b .ob-form-footer { padding:24px 32px 32px; z-index:2; }
