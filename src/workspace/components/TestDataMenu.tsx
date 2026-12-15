@@ -37,7 +37,7 @@ export function TestDataMenu({ pageKey }: { pageKey: string }) {
     {open && <div className="ds-test-menu">
       <small>TEST DATA · PREVIEW ONLY</small>
       <button type="button" onClick={() => run("populate")}><ClipboardPaste size={17} /><span><strong>Populate current form</strong><small>Fill fields with sample values.</small></span></button>
-      <button type="button" onClick={() => run("samples")}><Database size={17} /><span><strong>Load sample entries</strong><small>Populate saved experience cards.</small></span></button>
+      <button type="button" onClick={() => run("samples")}><Database size={17} /><span><strong>Load sample entries</strong><small>Populate saved entries for this section.</small></span></button>
       <button type="button" onClick={() => file.current?.click()}><FileJson size={17} /><span><strong>Import JSON</strong><small>Load custom preview data.</small></span></button>
       <button type="button" onClick={exportData}><Download size={17} /><span><strong>Export JSON</strong><small>Download current preview data.</small></span></button>
       <hr /><button type="button" className="ds-test-reset" onClick={() => run("reset")}><RotateCcw size={17} /> Reset test data</button>
