@@ -175,7 +175,7 @@ export function ProfessionalBackgroundPage() {
           </> : tab === "skills" ? <SkillsSection onEditingChange={setSkillsEditing} /> : tab === "education" ? <EducationSection onEditingChange={setEducationEditing} /> : <AdditionalSection onEditingChange={setAdditionalEditing} />}
         </section>
       </div>
-      <footer style={(tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) || (tab === "additional" && additionalEditing) ? {display:"none"} : undefined} className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
+      <footer style={(tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) ? {display:"none"} : undefined} className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
         {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "career-setup"}><ArrowLeft size={18} /> Back</Link>}
         <div>{editing ? <><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" type="submit" form="experience-form" data-design-id="save-experience">{isEditingExisting ? "Save changes" : "Save experience"}</button></> : <button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button>}</div>
       </footer>
