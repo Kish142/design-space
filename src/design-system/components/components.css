@@ -10,3 +10,42 @@
 .rk-tab { display:flex; align-items:center; justify-content:center; gap:12px; min-height:64px; border:1px solid var(--border-default); border-radius:10px; background:var(--surface-card); color:var(--text-secondary); font:500 16px/24px var(--font-body); cursor:pointer; }
 .rk-tab[aria-selected="true"] { background:var(--primary-300); border-color:var(--primary); color:var(--primary); font-weight:600; }
 .rk-tab:focus-visible { outline:none; border-color:var(--info-100); box-shadow:inset 0 0 0 1px var(--info-100); }
+
+.rk-initials { width:56px; height:56px; flex:none; display:grid; place-items:center; border-radius:12px; font:600 22px/28px var(--font-heading); }
+.rk-initials-violet { background:var(--violet-300); color:var(--violet-100); }
+.rk-initials-info { background:var(--info-300); color:var(--info-100); }
+.rk-initials-teal { background:var(--teal-300); color:var(--teal-100); }
+.rk-initials-warning { background:var(--warning-300); color:var(--warning-100); }
+.rk-initials-error { background:var(--error-300); color:var(--error-100); }
+.rk-initials-neutral { background:var(--surface-input); color:var(--text-secondary); }
+.rk-entry-card { padding:24px; border:1px solid var(--border-default); border-radius:12px; background:var(--surface-card); }
+.rk-entry-grid { display:grid; grid-template-columns:56px minmax(0,1fr) auto; column-gap:16px; row-gap:8px; align-items:start; }
+.rk-entry-heading { min-width:0; overflow-wrap:anywhere; }
+.rk-entry-heading h3 { font:600 18px/26px var(--font-heading); color:var(--text-primary); }
+.rk-entry-heading p { margin-top:4px; font:500 14px/20px var(--font-body); color:var(--text-secondary); }
+.rk-entry-actions { display:flex; gap:8px; justify-content:flex-end; }
+.rk-entry-actions button { width:32px; height:32px; display:grid; place-items:center; border-radius:8px; color:var(--text-secondary); cursor:pointer; }
+.rk-entry-actions button:hover { background:var(--surface-input); }
+.rk-entry-actions .rk-entry-delete { color:var(--error-100); }
+.rk-entry-actions .rk-entry-delete:hover { background:var(--error-300); }
+.rk-entry-meta { grid-column:2; align-self:center; min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:8px; color:var(--text-secondary); font:400 13px/20px var(--font-body); }
+.rk-entry-meta > span { display:inline-flex; align-items:center; gap:6px; }
+.rk-entry-meta svg { flex:none; }
+.rk-entry-toggle { grid-column:3; align-self:center; justify-self:end; display:flex; align-items:center; justify-content:center; gap:8px; min-height:34px; padding:0 12px; border-radius:8px; background:var(--surface-input); color:var(--text-secondary); font:600 13px/20px var(--font-body); white-space:nowrap; cursor:pointer; }
+.rk-entry-toggle:hover { background:var(--gray-med); }
+.rk-entry-toggle svg { transition:transform .2s ease; }
+.rk-chevron-open { transform:rotate(180deg); }
+.rk-entry-collapse { display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .2s ease,visibility .2s; }
+.rk-entry-collapse[data-open="true"] { grid-template-rows:1fr; visibility:visible; }
+.rk-entry-collapse > div { overflow:hidden; min-height:0; }
+.rk-entry-details { margin-top:16px; padding:20px 0 0; border-top:1px solid var(--border-default); }
+.rk-entry-actions button:focus-visible,.rk-entry-toggle:focus-visible,.rk-confirm-actions button:focus-visible { outline:2px solid var(--info-100); outline-offset:2px; }
+.rk-confirm-dialog { margin:auto; width:min(480px,calc(100% - 32px)); max-height:90%; overflow:auto; border:0; border-radius:16px; padding:28px; background:var(--surface-card); color:var(--text-primary); }
+.rk-confirm-dialog::backdrop { background:color-mix(in srgb,var(--text-primary) 35%,transparent); }
+.rk-confirm-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:12px; color:var(--error-100); background:var(--error-300); margin-bottom:16px; }
+.rk-confirm-dialog h2 { font:600 22px/30px var(--font-heading); }
+.rk-confirm-content { display:flex; flex-direction:column; gap:12px; margin:16px 0 24px; color:var(--text-secondary); font:400 14px/20px var(--font-body); }
+.rk-confirm-actions { display:flex; justify-content:flex-end; gap:12px; }
+.rk-confirm-actions button { min-height:44px; padding:0 16px; border:1px solid var(--border-strong); border-radius:8px; font:600 14px/20px var(--font-body); cursor:pointer; }
+.rk-confirm-actions .rk-confirm-danger { background:var(--error-100); color:var(--text-inverse); border-color:var(--error-100); }
+@media (prefers-reduced-motion:reduce) { .rk-entry-collapse,.rk-entry-toggle svg { transition:none; } }
