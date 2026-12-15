@@ -19,6 +19,6 @@ export const onboarding: DesignModule = {
     { id: "career-setup", title: "Career Setup", defaultVariant: "b", variants: [{ id: "a", title: "Design A", component: CareerSetupDesignA }, { id: "b", title: "Design B", component: CareerSetupDesignB }] },
     { id: "professional-background", title: "Professional Background", component: ProfessionalBackgroundPage },
     { id: "career-preferences", title: "Career Preferences", component: CareerPreferencesPage },
-    { id: "completion", title: "Onboarding Completion", defaultVariant: "b", variants: [{ id: "b", title: "Design B · Personalized welcome", component: CompletionDesignB }, { id: "c", title: "Design C · Career launchpad", component: CompletionDesignC }] },
+    { id: "completion", title: "Onboarding Completion", defaultVariant: "c", variants: [{ id: "b", title: "Design B · Personalized welcome", component: CompletionDesignB }, { id: "c", title: "Design C · Career launchpad", component: CompletionDesignC }] },
   ],
 };
