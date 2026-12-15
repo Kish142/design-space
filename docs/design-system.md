@@ -92,3 +92,7 @@ Additional uses reusable ExpandableSectionCard (composes SurfaceCard) and Additi
 ## Additional entry numbers and form dialogs
 
 AdditionalEntryCard accepts an optional number, rendered using reusable NumberAvatar (48px square, 10px radius, avatar-border, secondary-gradient-start fill, secondary text, Geist 20px semibold). Certifications are numbered from 01 within their own category; deletion renumbers by current list order. Add/Edit use reusable FormDialog, a native modal with 800px maximum width, 90vh maximum height, 16px radius, 35% black backdrop, fixed 110px minimum header with 135deg secondary-200 to secondary-300 gradient, title/description and close control only. Scrollable body, fixed footer, Escape and explicit Cancel/Close use the discard check. Background click does not dismiss. Overview stays mounted; save expands the category and updates counts. Other onboarding sections keep their inline forms. No new color tokens or dependencies. Browser/build verification pending.
+
+### FormDialog header — approved green variant
+
+Supersedes the Mineral Blue dialog header. Use a 135deg gradient from surface-green-soft (#F6FBF5) at the start to primary-300 (#E0F0E8) at the end, border-strong (#C9D5CE) bottom border and primary (#044635) close icon. Keep saved-card Mineral Blue styling and all dialog layout/behavior unchanged. Existing tokens only. Browser verification pending.
