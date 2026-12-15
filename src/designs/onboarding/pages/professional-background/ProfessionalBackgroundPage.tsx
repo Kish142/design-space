@@ -20,6 +20,7 @@ import { SkillsSection } from "./skills/SkillsSection";
 import "./professional-background.css";
 
 let savedEntries: Experience[] = [];
+export function getSavedExperienceCount() { return savedEntries.length; }
 let noExperienceDraft = false;
 let unsaved: Experience | null = null;
 const tabs = [
