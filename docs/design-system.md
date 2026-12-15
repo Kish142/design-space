@@ -132,3 +132,7 @@ Restore the shared AI constellation step-header artwork. Remove the compass icon
 ### Shared onboarding My Profile note
 
 All four setup steps use the common OnboardingStepHeader's warm ivory informational chip below the description (Welcome excluded). Reuse surface-warm-ivory #F8F5ED; add border-warm-ivory #E2DDD0 and text-warm-neutral #74674F. Manrope 12/20 medium, My Profile semibold, 16px Info icon, 8px gap, 8px 12px padding, pill radius, 16px top margin. Header grows naturally; AI artwork retained. Remove duplicate profile-edit reminders from individual screens and keep distinct contextual tips. Figma synchronization and browser/build verification pending.
+
+### Optional onboarding header note
+
+The warm ivory chip is now opt-in via OnboardingStepHeader's optional infoMessage prop. No onboarding page supplies a message for now, so the chip is hidden across all steps with no reserved space. Retain its styles and tokens for future contextual messages. Browser verification pending.
