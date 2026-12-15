@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { AiIcon } from "../../../design-system/icons/AiIcon";
 import logo from "../../../assets/logos/reskit.svg";
 
-const steps = ["Welcome", "Personal Information", "Career Setup", "Professional Background", "Career Preferences", "Role Profiles"];
+const steps = ["Welcome", "Personal Information", "Career Setup", "Professional Background", "Career Preferences"];
 
 export function OnboardingSidebar({ active = 0, completed = 0 }: { active?: number; completed?: number }) {
   return (
@@ -17,9 +17,9 @@ export function OnboardingSidebar({ active = 0, completed = 0 }: { active?: numb
         ))}
       </ol>
       <div className="ob-progress" data-design-id="profile-progress" data-design-name="Profile setup progress" data-design-tokens="--success-200 --primary-200">
-        <div className="ob-progress-label"><span>Profile setup progress</span><strong>{completed * 20}%</strong></div>
-        <div className="ob-track" role="progressbar" aria-label="Profile setup progress" aria-valuenow={completed * 20} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${completed * 20}%` }} /></div>
-        <p>{completed} of 5 setup steps completed</p>
+        <div className="ob-progress-label"><span>Profile setup progress</span><strong>{completed * 25}%</strong></div>
+        <div className="ob-track" role="progressbar" aria-label="Profile setup progress" aria-valuenow={completed * 25} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${completed * 25}%` }} /></div>
+        <p>{completed} of 4 setup steps completed</p>
       </div>
     </aside>
   );
