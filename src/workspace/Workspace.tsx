@@ -1,4 +1,5 @@
-import { Link, Navigate, useParams } from "react-router";
+import { Link, Navigate, useParams, useSearchParams } from "react-router";
+import { useState, useLayoutEffect } from "react";
 import { Layers, MousePointer2, Scan, Minus, Plus } from "lucide-react";
 import { modules, designPath } from "../designs/registry";
 import { useInspector } from "../inspector/store";
@@ -19,6 +20,26 @@ function WorkspacePage({ moduleId, pageId }: { moduleId: string; pageId: string 
   const module = modules.find((item) => item.id === moduleId)!;
   const page = module.pages.find((item) => item.id === pageId)!;
   const { inspecting, setInspecting, zoom, setZoom, select } = useInspector();
+  const [params, setParams] = useSearchParams();
+  const path = designPath(moduleId, pageId);
+  const variants = page.variants ?? [];
+  const storageKey = "reskit:default-variant:" + path;
+  const [saved, setSaved] = useState(() => {
+    try { return localStorage.getItem(storageKey); } catch { return null; }
+  });
+  const defaultVariant = variants.find(v => v.id === saved) ?? variants.find(v => v.id === page.defaultVariant) ?? variants[0];
+  const variant = variants.find(v => v.id === params.get("variant")) ?? defaultVariant;
+  const variantPath = variant ? path + "?variant=" + encodeURIComponent(variant.id) : path;
+  useLayoutEffect(() => { select(null); }, [variantPath, select]);
+  function chooseVariant(id: string) {
+    select(null);
+    setParams(previous => { const next = new URLSearchParams(previous); next.set("variant", id); return next; });
+  }
+  function saveDefault() {
+    if (!variant) return;
+    try { localStorage.setItem(storageKey, variant.id); } catch { /* storage unavailable */ }
+    setSaved(variant.id);
+  }
   return (
     <div className="ds-workspace">
       <header className="ds-toolbar">
@@ -32,10 +53,17 @@ function WorkspacePage({ moduleId, pageId }: { moduleId: string; pageId: string 
           <button type="button" aria-label="Zoom in" onClick={() => setZoom(zoom + 0.1)}><Plus size={16} /></button>
         </div>
       </header>
+      {variants.length > 1 && <div className="ds-variant-bar">
+        <span className="ds-variant-label">Design variants</span>
+        <div className="ds-variant-options" role="group" aria-label="Design variants">
+          {variants.map(v => <button key={v.id} type="button" aria-pressed={variant?.id === v.id} onClick={() => chooseVariant(v.id)}>{v.title}{defaultVariant?.id === v.id && <small>Default</small>}</button>)}
+        </div>
+        <button className="ds-variant-default" type="button" disabled={variant?.id === defaultVariant?.id} onClick={saveDefault}>{variant?.id === defaultVariant?.id ? "Default design" : "Set as default"}</button>
+      </div>}
       <div className="ds-workspace-body">
         <div onClickCapture={() => select(null)}><DesignNavigator /></div>
-        <DesignCanvas page={page} />
-        {inspecting && <InspectorPanel key={designPath(module.id, page.id)} pagePath={designPath(module.id, page.id)} />}
+        <DesignCanvas key={variantPath} page={variant ? { ...page, component: variant.component, title: page.title + " · " + variant.title } : page} />
+        {inspecting && <InspectorPanel key={variantPath} pagePath={variantPath} />}
       </div>
     </div>
   );
