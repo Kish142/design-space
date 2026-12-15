@@ -50,3 +50,11 @@
 .rk-confirm-actions button { min-height:44px; padding:0 16px; border:1px solid var(--border-strong); border-radius:8px; font:600 14px/20px var(--font-body); cursor:pointer; }
 .rk-confirm-actions .rk-confirm-danger { background:var(--error-100); color:var(--text-inverse); border-color:var(--error-100); }
 @media (prefers-reduced-motion:reduce) { .rk-entry-collapse,.rk-entry-toggle svg { transition:none; } }
+
+.rk-proficiency { --chip-bg:var(--surface-muted); --chip-fg:var(--text-secondary); --chip-border:var(--border-default); --chip-level:var(--gray-med); display:inline-flex; align-items:center; gap:8px; min-height:36px; max-width:100%; padding:4px 10px 4px 12px; border:1px solid var(--chip-border); border-radius:999px; background:var(--chip-bg); color:var(--chip-fg); font:500 14px/20px var(--font-body); overflow-wrap:anywhere; }
+.rk-proficiency-1 { --chip-bg:var(--surface-input); --chip-border:var(--form-border); }
+.rk-proficiency-2 { --chip-bg:var(--warning-300); --chip-fg:var(--warning-100); --chip-border:var(--warning-200); --chip-level:var(--warning-200); }
+.rk-proficiency-3 { --chip-bg:var(--info-300); --chip-fg:var(--info-100); --chip-border:var(--info-200); --chip-level:var(--info-200); }
+.rk-proficiency-4 { --chip-bg:var(--violet-300); --chip-fg:var(--violet-100); --chip-border:var(--violet-200); --chip-level:var(--violet-200); }
+.rk-proficiency-5 { --chip-bg:var(--success-300); --chip-fg:var(--success-100); --chip-border:var(--success-200); --chip-level:var(--success-200); }
+.rk-proficiency-level { flex:none; white-space:nowrap; padding:3px 8px; border-radius:999px; background:var(--chip-level); font:600 10px/14px var(--font-body); }
