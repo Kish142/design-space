@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Info, UserRound, MapPin } from "lucide-react";
+import { Info, UserRound } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { OnboardingFooter } from "../../components/OnboardingFooter";
@@ -62,7 +62,6 @@ function PersonalInformation({ variant }: { variant: "a" | "b" }) {
             <TextField id="ob-name" label="Full name" required autoComplete="name" value={values.name} onChange={e => update("name", e.target.value)} placeholder="Enter full name" designId="full-name-input" />
             <TextField id="ob-email" label="Email address" type="email" locked value={accountEmail} help="This email is linked to your ResKit account." designId="email-input" />
             <PhoneField id="ob-phone" optional code={values.code} value={values.phone} codes={["+91", "+1", "+44", "+61", "+65", "+971", "+49", "+33", "+81", "+86", "+27", "+64", "+353", "+966"]} onCodeChange={value => update("code", value)} onChange={value => update("phone", value)} />
-            {cards && <h2 className="ob-location-heading"><span><MapPin size={20} /></span>Location</h2>}
             <div className="ob-location-row">
               <div>
                 <TextField id="ob-country" label="Country" list="ob-countries" required autoComplete="country-name" placeholder="Select country" value={values.country} onChange={e => update("country", e.target.value)} error={countryError} designId="country-input" />
