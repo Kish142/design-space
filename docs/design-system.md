@@ -34,3 +34,9 @@ Personal Information: A preserves the centered 900px single-column layout; B is 
 ## Shared form controls
 
 Use src/design-system/forms/FormControls.tsx and forms.css for new product forms. FormField owns label, required/optional markers, helper text and error presentation; TextField, SelectField, TextAreaField, PhoneField, SelectionCard and Checkbox provide reusable controls. Page CSS owns layout and variant-specific geometry, not shared input appearance or focus styling. Use stable designId props for inspector metadata. Use native labels and keyboard interactions; keep a single visible focus boundary and retain keyboard focus cues. Text and photo data remain controlled by the page. Personal Information A/B and Career Setup A/B consume the shared controls. File upload and buttons remain separate existing components/markup pending further extraction. No new tokens.
+
+## Professional Background — approved first increment
+
+Professional Background uses the shared bordered Tabs component (Option C), shared EmptyState and EmptyStateIllustration, and the approved inline Add Work Experience form. Reuse the same empty-state SVG throughout the application; only the copy and actions change. AdvancedFields provides MonthYearField, SwitchField, RadioCardGroup, TagInput and RepeatableFieldList with drag-and-drop and keyboard-accessible move buttons. InfoNote supports neutral and info tones. Use the neutral note for the My Profile/internal promotions message. Personal Information now has Country and City directly after phone, without a separate Location heading. Native select controls use a shared chevron and calling-code spacing. No new color tokens.
+
+The preview saves experience entries in memory and shows a temporary summary only. Final populated/edit/import-review/delete designs, Skills, Education and Additional content remain pending review. No production API or resume extraction integration. Build and browser verification pending.
