@@ -66,9 +66,10 @@ function formatTargetCompensation(p:ReturnType<typeof getCareerPreferences>) {
   const min=p.minimum.trim()===""?null:Number(p.minimum);
   const max=p.maximum.trim()===""?null:Number(p.maximum);
   if ((min===null&&max===null)||!p.currency||!p.frequency||[min,max].some(v=>v!==null&&(!Number.isFinite(v)||v<0))||(min!==null&&max!==null&&min>max)) return null;
-  const format=(value:number)=>p.currency==="Other"?new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}).format(value):new Intl.NumberFormat(p.currency==="INR"?"en-IN":"en-US",{style:"currency",currency:p.currency,currencyDisplay:"narrowSymbol",maximumFractionDigits:2,minimumFractionDigits:0}).format(value);
+  const fullFormat=(value:number)=>p.currency==="Other"?new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}).format(value):new Intl.NumberFormat(p.currency==="INR"?"en-IN":"en-US",{style:"currency",currency:p.currency,currencyDisplay:"narrowSymbol",maximumFractionDigits:2,minimumFractionDigits:0}).format(value);
+  const format=(value:number)=>p.currency==="INR"&&value>=100000&&Number.isInteger(value/1000)?`₹${new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}).format(value/100000)}L`:fullFormat(value);
   const amount=min!==null&&max!==null?(min===max?format(min):format(min)+" – "+format(max)):min!==null?"From "+format(min):"Up to "+format(max!);
-  return {amount,frequency:({Annually:"per year",Monthly:"per month",Hourly:"per hour"} as Record<string,string>)[p.frequency]??p.frequency,currency:p.currency==="Other"?"Currency not specified":p.currency};
+  return {amount,fullAmount:min!==null&&max!==null?(min===max?fullFormat(min):fullFormat(min)+" – "+fullFormat(max)):min!==null?"From "+fullFormat(min):"Up to "+fullFormat(max!),frequency:({Annually:"per year",Monthly:"per month",Hourly:"per hour"} as Record<string,string>)[p.frequency]??p.frequency,currency:p.currency==="Other"?"Currency not specified":p.currency};
 }
 
 export function CompletionDesignC() {
@@ -87,11 +88,12 @@ export function CompletionDesignC() {
     {label:"Additional entries",count:getSavedAdditionalCount(),Icon:Award,tone:"amber"},
   ].filter(m=>m.count>0);
   const goal=getCareerGoal(p.goal);
-  const hasGoal=!!goal||p.levels.length>0;
+  
   const hasRoles=p.roles.length>0||p.industries.length>0;
   const hasWork=p.modes.length>0||p.locations.length>0||!!p.relocation;
   const hasPriorities=p.priorities.length>0;
   const compensation=formatTargetCompensation(p);
+  const hasGoal=!!goal||p.levels.length>0||!!compensation;
   const hasAmbitions=hasGoal||hasRoles||hasWork||hasPriorities||!!compensation;
   return <main className="oc-screen oc-c" data-design-id="completion-c" data-design-tokens="--primary-100 --primary">
     <img className="oc-logo" src={logo} alt="ResKit"/>
@@ -111,11 +113,13 @@ export function CompletionDesignC() {
           <div className="oc-ambition-grid">
             {hasGoal&&<section className="oc-goal" data-design-id="completion-career-direction">
               {goal&&<><div className="oc-goal-heading"><span className="oc-goal-icon"><goal.icon size={28} strokeWidth={1.8} aria-hidden="true"/></span><div><h4>CAREER DIRECTION</h4><strong>{goal.name}</strong></div></div><p>{goal.description}</p></>}
-              {p.levels.length>0&&<div className="oc-seniority"><h4>TARGET SENIORITY</h4><div className="oc-tags">{p.levels.map(level=><span key={level}>{level}</span>)}</div></div>}
+              {(p.levels.length>0||compensation)&&<div className="oc-goal-meta">
+                {p.levels.length>0&&<div className="oc-seniority"><h4>TARGET SENIORITY</h4><div className="oc-tags">{p.levels.map(level=><span key={level}>{level}</span>)}</div></div>}
+                {compensation&&<section className="oc-goal-ctc" data-design-id="completion-target-ctc"><h4>{p.frequency==="Annually"?"TARGET CTC":"EXPECTED COMPENSATION"}</h4><strong title={compensation.fullAmount+" "+compensation.currency}>{compensation.amount}</strong><span>{compensation.frequency} · {compensation.currency}</span></section>}
+              </div>}
             </section>}
-            {(hasRoles||hasWork||hasPriorities||compensation)&&<div className="oc-ambition-detail">
+            {(hasRoles||hasWork||hasPriorities)&&<div className="oc-ambition-detail">
               {hasRoles&&<section className="oc-target"><h4>TARGET OPPORTUNITIES</h4>{p.roles.length>0&&<strong>{p.roles[0]}</strong>}{(p.roles.length>1||p.industries.length>0)&&<p>{[...p.roles.slice(1),...p.industries].join(" · ")}</p>}</section>}
-              {compensation&&<section className="oc-compensation" data-design-id="completion-target-ctc"><h4>{p.frequency==="Annually"?"TARGET CTC":"EXPECTED COMPENSATION"}</h4><div><strong>{compensation.amount}</strong><span>{compensation.frequency} · {compensation.currency}</span></div></section>}
               {(hasWork||hasPriorities)&&<div className="oc-detail-grid">
                 {hasWork&&<section className="oc-work"><h4>WORK PREFERENCES</h4>{p.modes.length>0&&<div className="oc-tags">{p.modes.map(m=><span key={m}>{m}</span>)}</div>}{p.locations.length>0&&<p className="oc-location"><MapPin size={17} aria-hidden="true"/><span>{p.locations.join(" · ")}</span></p>}{p.relocation&&<p>Relocation: {p.relocation}</p>}</section>}
                 {hasPriorities&&<section className="oc-priority-list"><h4>CAREER PRIORITIES</h4><ul>{p.priorities.map(priority=><li key={priority}><span><Check size={12} strokeWidth={2.5} aria-hidden="true"/></span>{priority}</li>)}</ul></section>}
