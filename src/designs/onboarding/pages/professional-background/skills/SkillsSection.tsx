@@ -85,7 +85,7 @@ export function SkillsSection({ onEditingChange }: { onEditingChange: (editing: 
         <button type="button" className="ob-form-back pb-skill-add-row" onClick={()=>updateDraft({...draft,skills:[...draft.skills,blankSkill()]})}><Plus size={16}/> Add another skill</button>
       </div>
       {error&&<p className="pb-skill-error" role="alert">{error}</p>}
-      <InfoNote tone="info">Choose a proficiency level that reflects your current abilities. You can update your skills anytime from <strong>My Profile</strong>.</InfoNote>
+      <InfoNote tone="info">Choose a proficiency level that reflects your current abilities.</InfoNote>
       <div className="pb-skill-form-actions"><button type="button" className="ob-form-back" onClick={()=>{if(window.confirm("Discard changes to these skills?"))updateDraft(null);}}>Cancel</button><button type="submit" className="ob-form-next">{draft.mode==="edit"?"Save changes":"Save skills"}</button></div>
     </form>;
   }
