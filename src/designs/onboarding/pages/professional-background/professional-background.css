@@ -19,7 +19,6 @@
 .pb-page button:focus-visible,.pb-page a:focus-visible { outline:2px solid var(--info-100); outline-offset:3px; }
 .pb-page .rk-tab:focus-visible { outline:none; }
 .pb-preview-list { display:flex; flex-direction:column; gap:16px; margin-top:24px; }
-.pb-success { margin-top:16px; color:var(--success-100); background:var(--success-300); border-radius:8px; padding:12px; }
 .pb-pending-tab h2 { font:600 24px/32px var(--font-heading); }
 .pb-pending-tab > p { color:var(--text-secondary); margin-top:12px; }
 .pb-confirm { position:absolute; inset:0; background:color-mix(in srgb,var(--text-primary) 35%,transparent); z-index:10; display:grid; place-items:center; }
@@ -55,3 +54,8 @@
 .pb-entry-details ul { list-style:disc; padding-left:20px; display:grid; gap:10px; }
 .pb-impact-panel li::marker { color:var(--warning-100); }
 .pb-responsibility-list li::marker { color:var(--info-100); }
+
+.pb-role-narrative > section > h4 { padding-bottom:12px; border-bottom:1px solid var(--border-default); }
+.pb-role-narrative .pb-impact-panel > h4 { border-bottom-color:var(--warning-200); }
+.pb-overview-icon { background:var(--surface-card); color:var(--text-secondary); }
+.pb-impact-icon { background:var(--surface-card); color:var(--warning-100); }
