@@ -76,3 +76,7 @@ Approved combination of B and C: shared saved cards use a subtle 125deg Mineral 
 ### Softer saved-card gradient
 
 Refine secondary-gradient-start from #E6EFF2 to #EDF4F6. Keep the existing #F6FAFB end, 125deg angle, 55% transition and fixed 160px background height. Applies to Experience, Skills and Education through the shared gradient token. Figma sync and browser verification pending.
+
+### Saved card accent edge trial
+
+Add a 4px inset left accent in the existing Mineral Blue secondary (#476B77) to shared entry cards and Skills category cards. Retain the thin outer border, soft gradient and rounded corners. Use an inset shadow for the accent so padding and card dimensions remain unchanged. Browser verification pending.
