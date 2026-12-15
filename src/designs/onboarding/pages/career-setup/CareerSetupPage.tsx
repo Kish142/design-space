@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle, CloudUpload, FileText, FileU
 import { AiIcon } from "../../../../design-system/icons/AiIcon";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
+import { SelectionCard, Checkbox } from "../../../../design-system/forms/FormControls";
 import "./career-setup.css";
 
 type Method = "upload" | "manual";
@@ -111,8 +112,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
               <p>Choose the method that works best for you.</p>
               <div className={compact ? "cs-grid cs-compact" : "cs-grid"}>
                 {options.map(({ id, title, description, short, Icon, benefits, note }) => (
-                  <label key={id} className={"cs-method " + (method === id ? "cs-selected" : "")} data-design-id={"career-method-" + id} data-design-tokens="--surface-card --primary --border-default">
-                    <input type="radio" name="career-method" value={id} checked={method === id} onChange={() => choose(id)} />
+                  <SelectionCard key={id} className="cs-method" name="career-method" value={id} checked={method === id} onChange={() => choose(id)} disabled={busy} designId={"career-method-" + id}>
                     <span className={"cs-method-icon cs-" + id}><Icon size={compact ? 26 : 34} aria-hidden="true" /></span>
                     <span className="cs-method-copy">
                       <span className="cs-method-title">{title}</span>
@@ -122,7 +122,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
                       <span className="cs-benefits">{benefits.map(item => <span key={item}><Check size={16} aria-hidden="true" />{item}</span>)}</span>
                       <span className={"cs-note cs-" + id}>{note}</span>
                     </>}
-                  </label>
+                  </SelectionCard>
                 ))}
               </div>
             </fieldset>
@@ -154,7 +154,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
               <div className="cs-counts">{[{ count: 3, label: "Experiences" }, { count: 2, label: "Education" }, { count: 12, label: "Skills" }].map(item => <div key={item.label}><strong>{item.count}</strong><small>{item.label}</small></div>)}</div>
             </div>}
             {status === "error" && <div className="cs-state cs-error" role="alert" data-design-id="resume-import-error"><AlertCircle size={24} /><div><strong>Couldn't extract your resume</strong><p>Try again, choose a different file, or enter your details manually.</p></div><button type="button" className="cs-secondary" onClick={manual}>Enter manually</button></div>}
-            <div className="cs-demo"><span>Prototype only · No real upload or AI processing.</span>{!busy && status !== "success" && <label><input type="checkbox" checked={simulateFailure} onChange={event => setSimulateFailure(event.target.checked)} /> Simulate import failure</label>}</div>
+            <div className="cs-demo"><span>Prototype only · No real upload or AI processing.</span>{!busy && status !== "success" && <Checkbox checked={simulateFailure} onChange={event => setSimulateFailure(event.target.checked)}>Simulate import failure</Checkbox>}</div>
           </section>}
         </div>
         <footer className="ob-form-footer cs-footer" data-design-id="onboarding-footer">
