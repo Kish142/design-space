@@ -1,19 +1,40 @@
 import { NavLink } from "react-router";
+import {
+  BriefcaseBusiness, ChevronDown, CircleCheck, Compass, File, Hand,
+  IdCard, LayoutDashboard, PanelsTopLeft, Sparkles, UserRound,
+} from "lucide-react";
 import { modules, designPath } from "../designs/registry";
 
-export function DesignNavigator() {
+const pageIcons: Record<string, typeof File> = {
+  welcome: Hand,
+  "personal-information": UserRound,
+  "career-setup": Sparkles,
+  "professional-background": BriefcaseBusiness,
+  "career-preferences": Compass,
+  completion: CircleCheck,
+  shell: PanelsTopLeft,
+  overview: IdCard,
+};
+
+export function DesignNavigator({ onNavigate }: { onNavigate: () => void }) {
   return (
     <nav className="ds-nav" aria-label="Design modules">
-      <h2>Designs</h2>
+      <h2><LayoutDashboard size={16} aria-hidden="true" />Screens</h2>
       {modules.map((module) => (
-        <details key={module.id} open={module.id === "onboarding"}>
-          <summary>{module.title}</summary>
-          {module.pages.length ? module.pages.map((page) => (
-            <NavLink key={page.id} to={designPath(module.id, page.id)}>
-              {page.title}
-              {page.variants && page.variants.length > 1 ? <small>{page.variants.length} variants</small> : !page.component && !page.variants?.length ? <small>Planned</small> : null}
-            </NavLink>
-          )) : <p>No pages yet</p>}
+        <details key={module.id} open={module.pages.length > 0}>
+          <summary>{module.title}<ChevronDown size={14} aria-hidden="true" /></summary>
+          {module.pages.length ? module.pages.map((page) => {
+            const Icon = pageIcons[page.id] ?? File;
+            const count = page.variants?.length ?? 0;
+            return (
+              <NavLink key={page.id} to={designPath(module.id, page.id)} onClick={onNavigate}>
+                <Icon size={16} aria-hidden="true" />
+                <span>{page.title}</span>
+                {count > 1 && <small aria-label={count + " variants"} title={count + " variants"}>{count}</small>}
+                {!page.component && !count && <small>Planned</small>}
+              </NavLink>
+            );
+          }) : <p>No pages yet</p>}
         </details>
       ))}
     </nav>
