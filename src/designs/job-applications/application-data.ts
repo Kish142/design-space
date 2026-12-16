@@ -2,7 +2,7 @@ import type { ApplicationFilter, ApplicationStatus, JobApplication } from "./app
 
 export const applicationPath="/designs/job-applications/overview";
 export const statusLabels:Record<ApplicationStatus,string>={applied:"Applied",shortlisted:"Shortlisted",interviewing:"Interviewing",offer:"Offer received",rejected:"Rejected",accepted:"Offer accepted","on-hold":"On hold",withdrawn:"Withdrawn"};
-export const summaryStatuses=["all","applied","shortlisted","interviewing","offer","rejected"] as const;
+export const summaryStatuses=["all","shortlisted","interviewing","offer","rejected"] as const;
 export const sources=["LinkedIn","Company website","Job portal","Referral","Recruiter","Other"];
 export const localDate=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
 function relativeDate(days:number){const date=new Date();date.setDate(date.getDate()+days);return localDate(date);}

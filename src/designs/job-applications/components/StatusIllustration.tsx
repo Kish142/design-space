@@ -1,6 +1,6 @@
 import type { ApplicationFilter } from "../application.types";
 
-export function StatusIllustration({status}:{status:ApplicationFilter}){
+export function StatusIllustration({status}:{status:ApplicationFilter|"outcomes"}){
  const platform=<><path className="ja-face-light" d="M10 87l65-37 62 34-65 37z"/><path className="ja-face-dark" d="M10 87v8l62 34v-8zM72 121l65-37v8l-65 37z"/></>;
  let illustration;
  switch(status){
@@ -18,6 +18,10 @@ export function StatusIllustration({status}:{status:ApplicationFilter}){
    illustration=<><path className="ja-face-dark" d="M20 95l56-30 59 27v11L76 130 20 106z"/><path className="ja-face-light" d="M20 95l56-30 59 27-59 27z"/><path className="ja-face-mid" d="M31 28l14-9 78 35v62l-14 9-78-35z"/><path className="ja-face-light" d="M45 19l78 35v62L45 81z"/><path className="ja-face-dark" d="M31 28l14-9v62l-14 9z"/><path className="ja-face-mid" d="M45 19l78 35v16L45 35z"/><path className="ja-iso-highlight" d="M65 17v17m31-3v17"/><g fill="currentColor" fillOpacity=".29">{[[60,55],[77,63],[94,71],[110,78],[60,68],[77,76],[94,84],[110,91]].map(([cx,cy])=><circle key={cx+":"+cy} cx={cx} cy={cy} r="3"/>)}</g><path className="ja-iso-highlight" d="M96 83l5 7 9-13"/></>;break;
   case "offer":
    illustration=<><path className="ja-face-dark" d="M25 101l50-24 53 25v10l-53 23-50-24z"/><path className="ja-face-light" d="M25 101l50-24 53 25-53 23z"/><path className="ja-face-mid" d="M75 125v10l53-23v-10zM69 70l14 7v23l-14-7z"/><path className="ja-face-light" d="M83 77l9-5v23l-9 5zM45 23l43-14 30 16-43 15z"/><path className="ja-face-dark" d="M45 23l7 32 22 24 1-39z"/><path className="ja-face-mid" d="M75 40l43-15-9 32-17 15-18 7z"/><path className="ja-iso-highlight" d="M48 29Q25 18 34 43T56 55M115 30q22-5 12 19-8 13-18 8"/><path className="ja-face-light" d="M57 96l26-12 21 12-26 13z"/></>;break;
+  case "outcomes":
+   illustration=<>{platform}
+    <path className="ja-face-mid" d="M22 32l10-6 45 22v63l-10 6-45-22z"/><path className="ja-face-light" d="M32 26l45 22v63L32 89z"/><path className="ja-iso-highlight" d="m42 55 8 9 14-13"/><path className="ja-iso-line" d="m43 76 22 11"/>
+    <path className="ja-face-mid" d="M78 15l10-6 41 20v64l-10 6-41-20z"/><path className="ja-face-light" d="M88 9l41 20v64L88 73z"/><path className="ja-iso-highlight" d="m99 35 19 21m-19-8 19-13"/><path className="ja-iso-line" d="m99 65 18 9"/></>;break;
   default:
    illustration=<><path className="ja-face-dark" d="M24 96l51-29 57 25v10l-57 28-51-24z"/><path className="ja-face-light" d="M24 96l51-29 57 25-57 28z"/><path className="ja-face-mid" d="M75 120v10l57-28V92z"/><path className="ja-face-dark" d="M35 24l13-8 47 23 17 24v55L35 82z"/><path className="ja-face-light" d="M48 16l47 23 17 24v55L48 88z"/><path className="ja-face-mid" d="M95 39v18l17 6z"/><path className="ja-iso-line" d="M59 47l27 14m-27-2l27 14m-27-2l20 9"/><path className="ja-face-mid" d="M103 63l24 2 12 23-12 23-24-2-12-23z"/><path className="ja-iso-highlight" d="M106 78l19 20m-19-1l19-18"/></>;
  }
