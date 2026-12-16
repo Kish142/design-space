@@ -14,7 +14,7 @@ function readSidebarPreference() {
   }
 }
 
-export function ApplicationLayout({ activeItem = "my-profile", children, designVariant }: { activeItem?: string; children?: ReactNode; designVariant?:"a"|"b" }) {
+export function ApplicationLayout({ activeItem = "my-profile", children, designVariant }: { activeItem?: string; children?: ReactNode; designVariant?:"a"|"b"|"c" }) {
   const [sidebarPinned, setSidebarPinned] = useState(readSidebarPreference);
   useEffect(() => {
     try {

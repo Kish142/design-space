@@ -23,7 +23,7 @@ export function TestDataMenu({ pageKey }: { pageKey: string }) {
     setOpen(false); setMessage("");
   }
   return <div className="ds-test-data" onKeyDown={e => { if (e.key === "Escape") setOpen(false); }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-    <button type="button" className="ds-test-trigger" aria-expanded={open} onClick={() => { setOpen(v => !v); setMessage(""); }}><Database size={16} /> Test data <ChevronDown size={14} /></button>
+    <button type="button" className="ds-test-trigger" aria-label="Test data" title="Test data" aria-expanded={open} onClick={() => { setOpen(v => !v); setMessage(""); }}><Database size={16} /><span>Test data</span><ChevronDown size={14} /></button>
     <input ref={file} type="file" accept=".json,application/json" hidden onChange={async e => {
       const selected = e.target.files?.[0]; e.target.value = "";
       if (!selected || !adapter) return;

@@ -10,18 +10,18 @@ export type ElementDetails = {
 
 type InspectorState = {
   inspecting: boolean;
-  zoom: number;
+  zoom: number | null;
   selected: ElementDetails | null;
   setInspecting: (inspecting: boolean) => void;
-  setZoom: (zoom: number) => void;
+  setZoom: (zoom: number | null) => void;
   select: (selected: ElementDetails | null) => void;
 };
 
 export const useInspector = create<InspectorState>((set) => ({
   inspecting: false,
-  zoom: 0.6,
+  zoom: null,
   selected: null,
   setInspecting: (inspecting) => set({ inspecting, selected: null }),
-  setZoom: (zoom) => set({ zoom: Math.max(0.2, Math.min(1.5, zoom)) }),
+  setZoom: (zoom) => set({ zoom: zoom === null ? null : Math.max(0.2, Math.min(1.5, zoom)) }),
   select: (selected) => set({ selected }),
 }));

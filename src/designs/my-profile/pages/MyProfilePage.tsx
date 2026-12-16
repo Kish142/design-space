@@ -60,8 +60,8 @@ function Snapshot({onEdit,preferences,refined=false}:{onEdit:()=>void;refined?:b
   </div>
  </section>;
 }
-export function MyProfilePage({variant="a"}:{variant?:"a"|"b"}={}){
- const refined=variant==="b";
+export function MyProfilePage({variant="a"}:{variant?:"a"|"b"|"c"}={}){
+ const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
  const [profileDraft,setProfileDraft]=useState<Profile|null>(null);
@@ -119,9 +119,9 @@ export function MyProfilePage({variant="a"}:{variant?:"a"|"b"}={}){
     <ActionGroup label="profile" onEdit={()=>{setProfileError("");setProfileDraft({...profile});}}/>
    </section>
    <div className="mp-top-grid">
-    <Snapshot refined={refined} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>
+    <Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>
     <section className="mp-panel mp-roles" data-design-id="role-profiles">
-     <div className="mp-section-head"><div><div className="mp-count-head"><h2>{refined&&<ContactRound size={22} aria-hidden="true"/>}Role Profiles</h2><span className="mp-count">{roles.length}</span></div><p>Manage tailored profiles for different roles.</p></div><button type="button" className="mp-primary" onClick={()=>openRole()}><Plus size={18}/>Create Role Profile</button></div>
+     <div className="mp-section-head"><div><div className="mp-count-head"><h2>{variant==="b"&&<ContactRound size={22} aria-hidden="true"/>}Role Profiles</h2><span className="mp-count">{roles.length}</span></div><p>Manage tailored profiles for different roles.</p></div><button type="button" className="mp-primary" onClick={()=>openRole()}><Plus size={18}/>Create Role Profile</button></div>
      <div className="mp-role-list">{roles.map((role,i)=><article key={role.id} className={"mp-role-row"+(defaultRole===role.id?" mp-default":"")} data-design-id={"role-"+role.id}>
        <NumberAvatar number={i+1}/><div className="mp-role-copy"><div><h3>{role.name}</h3>{defaultRole===role.id&&<span className="mp-default-badge">Default</span>}</div><p><History size={13}/>Profile preview</p></div>
        <ActionGroup label={role.name} onEdit={()=>openRole(role)} actions={[...(defaultRole!==role.id?[{label:"Set as default",onSelect:()=>setDefaultRole(role.id)}]:[]),{label:"Delete profile",destructive:true,onSelect:()=>setRoleDelete(role)}]}/>
@@ -130,7 +130,7 @@ export function MyProfilePage({variant="a"}:{variant?:"a"|"b"}={}){
     </section>
    </div>
    <section className="mp-panel mp-library" data-design-id="career-library">
-    <div className="mp-section-head"><div><h2>{refined&&<Library size={22} aria-hidden="true"/>}Career Library</h2><p>Manage reusable career information across your role profiles and resumes.</p></div></div>
+    <div className="mp-section-head"><div><h2>{variant==="b"&&<Library size={22} aria-hidden="true"/>}Career Library</h2><p>Manage reusable career information across your role profiles and resumes.</p></div></div>
     <div className="mp-library-grid"><nav className="mp-library-nav" aria-label="Career Library sections">
       {navigation.map(({id,label,Icon})=><button className={"mp-library-item"+(section===id?" mp-selected":"")} key={id} type="button" disabled={editing&&section!==id} aria-current={section===id?"page":undefined} onClick={()=>choose(id)} data-design-id={"library-"+id}><Icon size={20}/><span>{label}</span>{id in counts&&<small>{counts[id as keyof typeof counts]}</small>}</button>)}
     </nav>
