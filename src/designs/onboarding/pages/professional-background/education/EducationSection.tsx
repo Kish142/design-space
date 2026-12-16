@@ -18,7 +18,7 @@ let savedEducation: Education[] = [];
 export function getSavedEducationCount() { return savedEducation.length; }
 let educationDraft: Education | null = null;
 
-function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;onDelete:()=>void}) {
+function EducationCard({item,onEdit,onDelete,refined=false}:{refined?:boolean;item:Education;onEdit:()=>void;onDelete:()=>void}) {
   const [open,setOpen]=useState(false);
   const detailsId=useId();
   const coursework=item.coursework.filter(s=>s.trim());
@@ -47,9 +47,9 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
         {hasDetails&&<button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={detailsId} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>}
     </div>
     {hasDetails&&<div id={detailsId} className="rk-entry-collapse" data-open={open} inert={!open}><div><div className="rk-entry-details pb-edu-details">
-      {coursework.length>0&&<section><h4><span className="pb-role-icon"><BookOpen size={18}/></span>Relevant coursework</h4><div className="rk-tags">{coursework.map((s,i)=><span className="rk-tag" key={i}>{s}</span>)}</div></section>}
-      {item.activities.trim()&&<section><h4><span className="pb-role-icon pb-role-mode"><Users size={18}/></span>Activities and societies</h4><p>{item.activities}</p></section>}
-      {item.description.trim()&&<section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>Description</h4><p>{item.description}</p></section>}
+      {coursework.length>0&&<section><h4>{!refined&&<span className="pb-role-icon"><BookOpen size={18}/></span>}Relevant coursework</h4><div className="rk-tags">{coursework.map((s,i)=><span className="rk-tag" key={i}>{s}</span>)}</div></section>}
+      {item.activities.trim()&&<section><h4>{!refined&&<span className="pb-role-icon pb-role-mode"><Users size={18}/></span>}Activities and societies</h4><p>{item.activities}</p></section>}
+      {item.description.trim()&&<section><h4>{!refined&&<span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>}Description</h4><p>{item.description}</p></section>}
     </div></div></div>}
   </SurfaceCard>;
 }
@@ -128,7 +128,7 @@ export function EducationSection({onEditingChange,onRecordsChange,dialogMode=fal
   }
   return <>
     <div className="pb-section-heading"><div><h2>{refined&&<GraduationCap size={22} aria-hidden="true"/>}Education</h2><p>Add your academic qualifications and educational background.</p></div>{entries.length>0&&<button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button>}</div>
-    {entries.length>0?<div className="pb-preview-list">{entries.map(item=><EducationCard key={item.id} item={item} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>)}</div>:<EmptyState title="No education added yet" description="Add your qualifications to complete your academic profile."><button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button></EmptyState>}
+    {entries.length>0?<div className="pb-preview-list">{entries.map(item=><EducationCard refined={refined} key={item.id} item={item} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>)}</div>:<EmptyState title="No education added yet" description="Add your qualifications to complete your academic profile."><button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button></EmptyState>}
     {formDialog}
     {deleteTarget&&<ConfirmDialog title="Delete education?" confirmLabel="Delete education" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{storeEntries(entries.filter(e=>e.id!==deleteTarget.id));setDeleteTarget(null);}}><div className="pb-delete-summary"><strong>{deleteTarget.degree}</strong><span>{deleteTarget.institution}</span></div><p>This qualification and its associated academic details will be removed.</p></ConfirmDialog>}
   </>;

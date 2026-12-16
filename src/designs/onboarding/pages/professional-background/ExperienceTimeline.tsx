@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { BriefcaseBusiness, CalendarDays, ChevronDown, FileText, ListChecks, MapPin, Monitor, Code2, Trophy, CircleCheck, TrendingUp } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, ChevronDown, MapPin, Monitor, CircleCheck, TrendingUp } from "lucide-react";
 import { ActionGroup } from "../../../../design-system/components/ActionGroup";
 import { InitialsAvatar } from "../../../../design-system/components/InitialsAvatar";
 import type { Experience } from "./fixtures";
@@ -18,10 +18,10 @@ function Details({item}:{item:Experience}){
  const responsibilities=item.responsibilities.filter(r=>r.value.trim()),achievements=item.achievements.filter(r=>r.value.trim());
  const skills=[...new Set(item.skills.map(s=>s.trim()).filter(Boolean))];
  return <div className="rk-entry-details pb-timeline-details">
-  {item.summary&&<section><h4><FileText size={17} aria-hidden="true"/>Role overview</h4><p>{item.summary}</p></section>}
-  {responsibilities.length>0&&<section><h4><ListChecks size={17} aria-hidden="true"/>Key responsibilities</h4><ul className="pb-timeline-bullets">{responsibilities.map(r=><li key={r.id}>{r.value}</li>)}</ul></section>}
-  {skills.length>0&&<section><h4><Code2 size={17} aria-hidden="true"/>Technologies / skills</h4><div className="rk-tags">{skills.map(skill=><span className="rk-tag" key={skill}>{skill}</span>)}</div></section>}
-  {achievements.length>0&&<section className="pb-timeline-achievements"><h4><Trophy size={17} aria-hidden="true"/>Key achievements</h4><ul>{achievements.map(a=><li key={a.id}><CircleCheck size={16} aria-hidden="true"/>{a.value}</li>)}</ul></section>}
+  {item.summary&&<section><h4>Role overview</h4><p>{item.summary}</p></section>}
+  {responsibilities.length>0&&<section><h4>Key responsibilities</h4><ul className="pb-timeline-bullets">{responsibilities.map(r=><li key={r.id}>{r.value}</li>)}</ul></section>}
+  {skills.length>0&&<section><h4>Technologies / skills</h4><div className="rk-tags">{skills.map(skill=><span className="rk-tag" key={skill}>{skill}</span>)}</div></section>}
+  {achievements.length>0&&<section className="pb-timeline-achievements"><h4>Key achievements</h4><ul>{achievements.map(a=><li key={a.id}><CircleCheck size={16} aria-hidden="true"/>{a.value}</li>)}</ul></section>}
  </div>;
 }
 function hasDetails(item:Experience){return !!(item.summary||item.responsibilities.length||item.skills.length||item.achievements.length);}
@@ -46,12 +46,14 @@ function CompanyCard({roles,onEdit,onDelete,onPromotion}:{roles:Experience[];onE
   <div className="pb-timeline-company-head">
    <InitialsAvatar name={latest.company}/>
    <div className="pb-timeline-copy"><h3>{latest.company}{active&&<span className="pb-timeline-current">Current</span>}</h3><p>{latest.job}</p>
-    <div className="rk-entry-meta"><span><CalendarDays size={14}/>{format(earliest.start)} – {active?"Present":format({month:String((end-1)%12+1),year:String(Math.floor((end-1)/12))})}</span>{latest.location&&<span><MapPin size={14}/>{latest.location}</span>}{latest.mode&&<span><Monitor size={14}/>{latest.mode}</span>}<span className="pb-timeline-duration">{duration(earliest.start,end)}</span></div>
    </div>
    <ActionGroup label={latest.company} onEdit={()=>onEdit(latest)} actions={[{label:"Add internal promotion",onSelect:()=>onPromotion(latest)},{label:"Delete "+(roles.length>1?"latest role":"experience"),destructive:true,onSelect:()=>onDelete(latest)}]}/>
+   <div className="pb-timeline-company-meta">
+    <div className="rk-entry-meta"><span><CalendarDays size={14}/>{format(earliest.start)} – {active?"Present":format({month:String((end-1)%12+1),year:String(Math.floor((end-1)/12))})}</span>{latest.location&&<span><MapPin size={14}/>{latest.location}</span>}{latest.mode&&<span><Monitor size={14}/>{latest.mode}</span>}<span className="pb-timeline-duration">{duration(earliest.start,end)}</span></div>
+    {roles.length===1&&hasDetails(latest)&&<button type="button" className="rk-entry-toggle pb-timeline-single-toggle" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>}
+   </div>
   </div>
   {roles.length>1?<div className="pb-timeline-roles">{roles.map((role,i)=><RoleCard key={role.id} item={role} promoted={!!role.isPromotion} initialOpen={i===0} onEdit={onEdit} onDelete={onDelete}/>)}</div>:hasDetails(latest)&&<>
-    <button type="button" className="rk-entry-toggle pb-timeline-single-toggle" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>
     <div id={id} hidden={!open}><Details item={latest}/></div>
   </>}
  </article>;

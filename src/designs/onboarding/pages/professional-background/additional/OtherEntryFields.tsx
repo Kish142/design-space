@@ -1,4 +1,4 @@
-import { CircleCheck, CalendarDays, ExternalLink, FileText, Code2, Trophy, Users } from "lucide-react";
+import { CircleCheck, CalendarDays, ExternalLink } from "lucide-react";
 import { AdditionalEntryCard } from "../../../../../design-system/components/AdditionalEntryCard";
 import { Checkbox, SelectField, TextField, TextAreaField } from "../../../../../design-system/forms/FormControls";
 import { MonthYearField, TagInput, RepeatableFieldList } from "../../../../../design-system/forms/AdvancedFields";
@@ -35,15 +35,15 @@ export function OtherSavedCard({item,number,onEdit,onDelete,refined=false}:{refi
  const subtitle=[item.role,item.organization,item.type].filter(Boolean).join(" · ");
  const links=[{url:item.url,label:project?(refined?"Live project":"View project"):publication?"View publication":award?"View reference":"View organization"},{url:project?item.secondaryUrl:"",label:refined?"Source code":"View repository"}].filter(l=>safeUrl(l.url));
  const details=!!(item.description||item.skills.length||item.authors.length||item.highlights.length);
- const descriptionSection=item.description&&<section className="pb-detail-description"><h4>{refined&&<FileText size={17} aria-hidden="true"/>}{publication?"Abstract / summary":project&&refined?"Project description":"Description"}</h4><p>{item.description}</p></section>;
+ const descriptionSection=item.description&&<section className="pb-detail-description"><h4>{publication?"Abstract / summary":project&&refined?"Project description":"Description"}</h4><p>{item.description}</p></section>;
  const thumbnail=refined&&project&&item.thumbnail?<ProjectThumbnail src={item.thumbnail} title={item.name}/>:undefined;
- return <AdditionalEntryCard number={number} thumbnail={thumbnail} title={item.name} subtitle={subtitle} metadata={date||refined&&project?<>{date&&<span><CalendarDays size={14}/>{date}</span>}{refined&&project&&(item.current||end)&&<span className="pb-project-status">{item.current?"Ongoing":"Completed"}</span>}</>:undefined} actions={links.length?links.map(l=><a key={l.label} className="pb-cert-link" href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>{l.label}</a>):undefined} onEdit={onEdit} onDelete={onDelete}>
+ return <AdditionalEntryCard compactDetails={refined} number={number} thumbnail={thumbnail} title={item.name} subtitle={subtitle} metadata={date||refined&&project?<>{date&&<span><CalendarDays size={14}/>{date}</span>}{refined&&project&&(item.current||end)&&<span className="pb-project-status">{item.current?"Ongoing":"Completed"}</span>}</>:undefined} actions={links.length?links.map(l=><a key={l.label} className="pb-cert-link" href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>{l.label}</a>):undefined} onEdit={onEdit} onDelete={onDelete}>
  {details?<div className={"pb-cert-details"+(project&&refined?" pb-project-details":"")}>
- {item.authors.length>0&&<section className="pb-detail-authors"><h4>{refined&&<Users size={17} aria-hidden="true"/>}Authors</h4><p>{item.authors.join(", ")}</p></section>}
+ {item.authors.length>0&&<section className="pb-detail-authors"><h4>Authors</h4><p>{item.authors.join(", ")}</p></section>}
  {refined&&project&&descriptionSection}
- {item.skills.length>0&&<section className="pb-detail-skills"><h4>{refined&&<Code2 size={17} aria-hidden="true"/>}{project?"Technologies / skills":"Related skills"}</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
+ {item.skills.length>0&&<section className="pb-detail-skills"><h4>{project?"Technologies / skills":"Related skills"}</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
  {!(refined&&project)&&descriptionSection}
- {item.highlights.length>0&&<section className="pb-detail-impact"><h4>{refined&&<Trophy size={17} aria-hidden="true"/>}{project?"Key contributions / achievements":"Responsibilities / impact"}</h4><ul className="pb-additional-highlights">{item.highlights.map(h=><li key={h.id}><CircleCheck size={16} aria-hidden="true"/><span>{h.value}</span></li>)}</ul></section>}
+ {item.highlights.length>0&&<section className="pb-detail-impact"><h4>{project?"Key contributions / achievements":"Responsibilities / impact"}</h4><ul className="pb-additional-highlights">{item.highlights.map(h=><li key={h.id}><CircleCheck size={16} aria-hidden="true"/><span>{h.value}</span></li>)}</ul></section>}
  </div>:null}
  </AdditionalEntryCard>;
 }
