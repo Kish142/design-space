@@ -146,8 +146,8 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-pagination button:disabled { opacity:.45;cursor:default; }
 .ja-back { display:inline-flex;align-items:center;gap:6px;color:#456C5D;font-weight:600;margin-bottom:16px; }
 .ja-back:hover { color:#144F3B; }
-.ja-detail-hero { background:#fff;border:1px solid #B9C7C3;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #143B3020; }
-.ja-detail-head { display:flex;align-items:center;gap:15px;padding:23px 22px;border-radius:11px 11px 0 0;background:linear-gradient(115deg,#EDF1F2 0%,#F8F9F9 100%); }
+.ja-detail-hero { background:#fff;border:1px solid #B9C7C3;border-top:3px solid #618F7D;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 8px #143B3020; }
+.ja-detail-head { display:flex;align-items:center;gap:15px;padding:23px 22px;border-radius:8px 8px 0 0;background:linear-gradient(115deg,#E3ECE9 0%,#F7F9F9 53%,#DEE8EE 100%); }
 .ja-detail-head .ja-logo { width:58px;height:58px;font-size:20px;border:1px solid #A8BFCA;box-shadow:0 2px 6px #284E5520; }
 .ja-detail-heading { flex:1;min-width:0; }
 .ja-detail-heading h1 { color:#123F30;overflow-wrap:anywhere; }
@@ -166,7 +166,7 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-detail-grid { display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:17px;align-items:start; }
 .ja-detail-main,.ja-detail-side { display:flex;flex-direction:column;gap:16px;min-width:0; }
 .ja-detail-card { background:#fff;border:1px solid #B9CBC2;border-radius:10px;min-width:0;box-shadow:0 2px 5px #173A320D; }
-.ja-detail-card-head { display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:11px 16px;border-bottom:1px solid #D3DEDA;border-radius:9px 9px 0 0;background:#F3F5F5;color:#526B66;flex-wrap:wrap; }
+.ja-detail-card-head { display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:11px 16px;border-bottom:1px solid #D3DEDA;border-radius:9px 9px 0 0;background:#F1F6F8;color:#526B66;flex-wrap:wrap; }
 .ja-detail-card-head h2,.ja-detail-followup h2,.ja-prep-heading h2 { font-size:15px;font-weight:700;color:#234F40; }
 .ja-detail-card-body { display:flex;flex-direction:column;gap:13px;padding:17px 16px;min-width:0; }
 .ja-detail-card p { color:#475F55;line-height:1.75;overflow-wrap:anywhere; }
@@ -182,7 +182,8 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-resource-icon[data-tone=mineral] { color:#3B6877;background:#E4EFF3;border-color:#BDD5DE; }
 .ja-resource-icon[data-tone=gold] { color:#836A3D;background:#F6F0E3;border-color:#E1D6BD; }
 .ja-resource-icon[data-tone=neutral] { color:#5D706A;background:#EFF2F1;border-color:#D7E0DC; }
-.ja-resources { gap:0; }
+.ja-resource-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.ja-resume-action { align-self:flex-start; }
 .ja-resource { display:flex;align-items:center;gap:12px;padding:15px 0; }
 .ja-resource:first-child { padding-top:0; }
 .ja-resource:last-child { padding-bottom:0; }
@@ -231,6 +232,7 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-prep textarea { width:100%; }
 .ja-toast { position:fixed;right:24px;bottom:24px;z-index:1000;background:#254F40;color:#fff;border-radius:8px;box-shadow:0 4px 20px #1A392D30;padding:12px 16px;max-width:calc(100% - 48px); }
 @container (max-width:1100px) { .ja-stats { grid-template-columns:repeat(3,minmax(0,1fr)); } .ja-stat:not([data-status=all]):not(.ja-stat-group) { display:none; } .ja-stat-group { display:flex; } .ja-stat { --ja-art-size:116px; min-height:138px; } }
+@container (max-width:1040px) { .ja-resource-grid { grid-template-columns:1fr; } }
 @container (max-width:820px) { .ja-detail-grid { grid-template-columns:1fr; } .ja-detail-head { flex-wrap:wrap; } .ja-detail-meta { grid-template-columns:repeat(2,minmax(0,1fr)); } .ja-meta-item:nth-child(2) { border-right:0; } }
 @container (max-width:699px) { .ja-stats { grid-template-columns:1fr; } .ja-stat-group .ja-stat-metrics { max-width:270px; } }
 @container (max-width:480px) { .ja-detail-head { padding:16px; } .ja-detail-actions { width:100%; } .ja-detail-meta { padding:14px; } .ja-meta-item { gap:7px;padding-right:5px; } .ja-meta-icon { width:30px;height:30px; } .ja-resource,.ja-detail-followup { flex-wrap:wrap; } .ja-detail-card-body { padding:13px; } }

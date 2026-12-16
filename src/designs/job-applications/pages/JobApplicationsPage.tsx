@@ -137,20 +137,27 @@ export function JobApplicationsPage(){
              </div>}
            </div>
          </section>
-         <section className="ja-detail-card" data-tone="mineral" data-design-id="job-detail-resources">
-           <header className="ja-detail-card-head"><h2>Application resources</h2></header>
-           <div className="ja-detail-card-body ja-resources">
-             <div className="ja-resource">
-               <span className="ja-resource-icon" data-tone="mineral"><UserRound size={19}/></span>
-               <div className="ja-resource-text"><small>Recruiter contact</small><strong>{detail.contact||"Not added"}</strong>{detail.contactRole&&<p>{detail.contactRole}</p>}{detail.contactEmail&&<a className="ja-inline-link" href={"mailto:"+detail.contactEmail}>{detail.contactEmail}</a>}</div>
+         <div className="ja-resource-grid">
+           <section className="ja-detail-card" data-design-id="job-detail-contact">
+             <header className="ja-detail-card-head"><h2>Recruiter contact</h2></header>
+             <div className="ja-detail-card-body">
+               <div className="ja-resource">
+                 <span className="ja-resource-icon" data-tone="mineral"><UserRound size={19}/></span>
+                 <div className="ja-resource-text"><strong>{detail.contact||"Not added"}</strong>{detail.contactRole&&<p>{detail.contactRole}</p>}{detail.contactEmail&&<a className="ja-inline-link" href={"mailto:"+detail.contactEmail}>{detail.contactEmail}</a>}</div>
+               </div>
              </div>
-             <div className="ja-resource">
-               <span className="ja-resource-icon" data-tone="sage"><FileText size={19}/></span>
-               <div className="ja-resource-text"><small>Resume used</small><strong>{detailProfile?.name||"No resume linked"}</strong></div>
-               {detailProfile?<Link className="ja-outline ja-compact-action" to={studioBuilderPath(detailProfile.id)}>Open resume <ArrowRight size={15}/></Link>:<button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"edit",draft:{...detail},editing:true})}>Link resume <Plus size={15}/></button>}
+           </section>
+           <section className="ja-detail-card" data-design-id="job-detail-resume">
+             <header className="ja-detail-card-head"><h2>Resume used</h2></header>
+             <div className="ja-detail-card-body">
+               <div className="ja-resource">
+                 <span className="ja-resource-icon" data-tone="sage"><FileText size={19}/></span>
+                 <div className="ja-resource-text"><strong>{detailProfile?.name||"No resume linked"}</strong></div>
+               </div>
+               {detailProfile?<Link className="ja-outline ja-compact-action ja-resume-action" to={studioBuilderPath(detailProfile.id)}>Open resume <ArrowRight size={15}/></Link>:<button type="button" className="ja-outline ja-compact-action ja-resume-action" onClick={()=>openModal({kind:"edit",draft:{...detail},editing:true})}>Link resume <Plus size={15}/></button>}
              </div>
-           </div>
-         </section>
+           </section>
+         </div>
        </div>
        <aside className="ja-detail-side">
          <section className="ja-detail-card" data-tone="mineral" data-design-id="job-detail-progress">
