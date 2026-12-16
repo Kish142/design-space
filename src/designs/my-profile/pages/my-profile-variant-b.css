@@ -263,5 +263,13 @@
   color:var(--mp-c-category-text);
 }
 
+/* Keep achievements visually connected to their green success panel. */
+[data-profile-variant="c"] .pb-timeline-details .pb-timeline-achievements > h4 {
+  background:transparent;
+  border:0;
+  color:#286245;
+  padding:0;
+}
+
 /* Apply the same accent-card surface to the saved skill categories without changing their spacing. */
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-skill-card {background:var(--mp-b-sage-gradient);border-color:var(--mp-b-sage-border);border-left:4px solid var(--mp-b-sage-accent);box-shadow:none;}
