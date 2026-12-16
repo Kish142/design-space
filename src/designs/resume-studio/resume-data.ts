@@ -1,3 +1,4 @@
+import { defaultResumeSettings } from "./resume-settings";
 import type { CareerProfile, FieldSpec, ResumeDocument, ResumeRecord, ResumeSection, SectionKind } from "./resume.types";
 
 export const definitions: Record<SectionKind, { title: string; singular: string; repeatable?: boolean; fields: FieldSpec[] }> = {
@@ -40,7 +41,7 @@ export function initialProfiles(): CareerProfile[] {
 }
 export function initialDocument(): ResumeDocument {
  const sections=sampleLibrary().map(s=>s.kind==="experience"?{...s,records:s.records.slice(0,2)}:s.kind==="projects"||s.kind==="certifications"||s.kind==="links"?{...s,visible:false,records:[record()]}:s);
- return {title:"Frontend Developer Resume",sections,settings:{template:"modern",font:"Arial",fontSize:10.5,headingSize:12,lineHeight:1.35,sectionSpacing:14,margin:42,dateFormat:"short",bullet:"disc",accent:"#044635"}};
+ return {title:"Frontend Developer Resume",sections,settings:{...defaultResumeSettings}};
 }
 export function formatDate(value:string, format:ResumeDocument["settings"]["dateFormat"]):string {
  if(!/^\d{4}-\d{2}$/.test(value))return value;
