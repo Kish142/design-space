@@ -21,17 +21,20 @@
 .ja-outline:hover { background:#F0F5F4; border-color:#789B91; }
 .ja-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
 .ja-stat { --ja-art-size:108px; position:relative; isolation:isolate; overflow:hidden; min-width:0; min-height:138px; border:1px solid #ffffff1f; padding:15px 13px; border-radius:11px; background:linear-gradient(128deg,var(--ja-stat-from) 0%,var(--ja-stat-to) 100%); color:#F9FCFA; text-align:left; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; box-shadow:0 2px 6px #173A3220; transition:transform .15s,box-shadow .15s; }
-/* Keep the grid outside the illustration region, with a soft fade at its edges. */
+/* Small top-right lattice, feathered into the background before the artwork begins. */
 .ja-stat::before {
   content:"";
   position:absolute;
-  inset:0 calc(var(--ja-art-size) + 2px) 0 0;
+  top:0;
+  right:0;
+  width:min(48%,142px);
+  height:clamp(24px,calc(100% - var(--ja-art-size) + 5px),72px);
   z-index:-2;
   pointer-events:none;
   background:
-    repeating-linear-gradient(30deg,transparent 0 20px,#FFFFFF2B 20px 21px),
-    repeating-linear-gradient(150deg,transparent 0 20px,#FFFFFF2B 20px 21px);
-  mask-image:radial-gradient(ellipse at 55% 54%,#000 0%,#000000BF 40%,transparent 90%);
+    repeating-linear-gradient(30deg,transparent 0 18px,#FFFFFF1F 18px 19px),
+    repeating-linear-gradient(150deg,transparent 0 18px,#FFFFFF1F 18px 19px);
+  mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 0%,#000000C0 30%,#00000050 65%,transparent 100%);
 }
 .ja-stat-group::before {
   opacity:.72;
