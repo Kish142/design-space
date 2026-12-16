@@ -16,11 +16,11 @@ function Entry({entry,kind,doc}:{entry:ResumeRecord;kind:SectionKind;doc:ResumeD
   {!!lines.length&&(kind==="experience"||kind==="volunteer"||kind==="projects"?<ul>{lines.map((line,i)=><li key={i}>{line.replace(/^[-•]\s*/,"")}</li>)}</ul>:<p>{lines.join(" ")}</p>)}
  </div>;
 }
-export function ResumePreview({doc}:{doc:ResumeDocument}) {
+export function ResumePreview({doc,designId="resume-document"}:{doc:ResumeDocument;designId?:string}) {
  const s=doc.settings;
  const personal=doc.sections.find(x=>x.kind==="personal"&&x.visible)?.records[0]?.values??{};
  const style={"--rs-paper-font":s.font,"--rs-paper-size":`${s.fontSize}pt`,"--rs-paper-heading":`${s.headingSize}pt`,"--rs-paper-leading":s.lineHeight,"--rs-paper-space":`${s.sectionSpacing}px`,"--rs-paper-margin":`${s.margin}px`,"--rs-paper-accent":s.accent} as CSSProperties;
- return <article className="rs-paper" data-template={s.template} data-bullet={s.bullet} style={style} aria-label="Live resume document" data-design-id="resume-document">
+ return <article className="rs-paper" data-template={s.template} data-bullet={s.bullet} style={style} aria-label="Live resume document" data-design-id={designId}>
   {Object.values(personal).some(Boolean)&&<header className="rs-paper-head"><h1>{personal.name||"Your name"}</h1>{personal.headline&&<p className="rs-paper-headline">{personal.headline}</p>}<p className="rs-paper-contact">{[personal.email,personal.phone,personal.location,personal.website].filter(Boolean).join("  ·  ")}</p></header>}
   {doc.sections.filter(x=>x.visible&&x.kind!=="personal"&&x.records.some(recordHasContent)).map(section=><section className="rs-paper-section" key={section.id}><h2>{section.title}</h2>{section.records.filter(recordHasContent).map(entry=><Entry key={entry.id} entry={entry} kind={section.kind} doc={doc}/>)}</section>)}
  </article>;

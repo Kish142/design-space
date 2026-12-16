@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import { Link } from "react-router";
 import {
   PanelLeftOpen,
   PanelLeftClose,
@@ -89,14 +90,11 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
           <section key={group.id} className="app-shell-group" aria-label={group.title} data-design-id={`app-group-${group.id}`}>
             <h2 className="app-shell-group-title" data-design-id={`app-group-title-${group.id}`} data-design-tokens="--text-inverse-secondary"><span>{group.title}</span></h2>
             <ul>
-              {group.items.map(({ id, label, Icon }) => (
-                <li key={id}>
-                  <span className={`app-shell-nav-item${activeItem === id ? " is-active" : ""}`} aria-current={activeItem === id ? "page" : undefined} title={!expanded ? `${label} · ${group.title}` : undefined} data-design-id={`app-nav-${id}`} data-design-name={label} data-design-tokens="--text-inverse --text-inverse-secondary --primary-200 --success-200">
-                    <span className="app-shell-nav-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span>
-                    <span className="app-shell-nav-label">{label}</span>
-                  </span>
-                </li>
-              ))}
+              {group.items.map(({ id, label, Icon }) => {
+                const props = {className:`app-shell-nav-item${activeItem === id ? " is-active" : ""}`, "aria-current":activeItem === id ? "page" as const : undefined,title:!expanded ? `${label} · ${group.title}` : undefined,"data-design-id":`app-nav-${id}`,"data-design-name":label,"data-design-tokens":"--text-inverse --text-inverse-secondary --primary-200 --success-200"};
+                const content=<><span className="app-shell-nav-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span><span className="app-shell-nav-label">{label}</span></>;
+                return <li key={id}>{id==="resume-studio"?<Link {...props} to="/designs/resume-studio/overview">{content}</Link>:<span {...props}>{content}</span>}</li>;
+              })}
             </ul>
           </section>
         ))}
