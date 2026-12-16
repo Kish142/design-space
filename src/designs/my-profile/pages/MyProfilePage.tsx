@@ -60,8 +60,8 @@ function Snapshot({onEdit,preferences,refined=false}:{onEdit:()=>void;refined?:b
   </div>
  </section>;
 }
-export function MyProfilePage({variant="a"}:{variant?:"a"|"b"}={}){
- const refined=variant==="b";
+export function MyProfilePage({variant="a"}:{variant?:"a"|"b"|"c"}={}){
+ const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
  const [profileDraft,setProfileDraft]=useState<Profile|null>(null);
