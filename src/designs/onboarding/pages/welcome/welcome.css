@@ -1,7 +1,7 @@
 .ob-welcome { min-height:100%; padding:76px 48px 56px; display:flex; flex-direction:column; }
 .ob-feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 28px; margin-top:40px; }
 .ob-feature { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; gap:20px; padding:24px; height:160px; border-radius:15px; border:1px solid var(--border-default); }
-.ob-feature-curve { position:absolute; z-index:-1; width:140px; height:126px; right:0; top:0; }
+.ob-feature-glow { position:absolute; z-index:-1; inset:0 0 auto auto; width:160px; height:120px; pointer-events:none; opacity:0.2; background:radial-gradient(ellipse 100% 100% at top right, currentColor, transparent); }
 .ob-feature-icon { width:76px; height:76px; border-radius:15px; display:grid; place-items:center; flex:none; }
 .ob-feature-copy h3 { font:600 22px/30px var(--font-heading); margin-bottom:8px; }
 .ob-feature-copy p { font:400 16px/24px var(--font-body); color:var(--text-secondary); max-width:355px; }

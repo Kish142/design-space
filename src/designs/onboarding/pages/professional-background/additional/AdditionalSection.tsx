@@ -21,17 +21,19 @@ const sections=[
  {id:"awards",title:"Awards & Honors",description:"Achievements and recognition",Icon:Trophy,tone:"warning"},
  {id:"volunteer",title:"Volunteer Experience",description:"Community involvement and contributions",Icon:HandHeart,tone:"error"},
 ] as const;
-let saved:Entry[]=[];let storedDraft:Entry|null=null;let expandedIds:Group[]=[];let activeGroup:Group="certifications";
+let saved:Entry[]=[];
+export function getSavedAdditionalCount(group?:Group) { return group?saved.filter(e=>e.group===group).length:saved.length; }
+let storedDraft:Entry|null=null;let expandedIds:Group[]=[];let activeGroup:Group="certifications";
 function status(c:Certification){
  if(c.noExpiry)return {label:"No expiration",tone:"info"};
  if(!complete(c.expiry))return null;
  const now=new Date();const end=index(c.expiry);const current=now.getFullYear()*12+now.getMonth()+1;
  return end<current?{label:"Expired",tone:"error"}:end-current<=2?{label:"Expiring soon",tone:"warning"}:{label:"Active",tone:"success"};
 }
-function CertificationCard({item,number,onEdit,onDelete}:{item:Certification;number:number;onEdit:()=>void;onDelete:()=>void}){
+function CertificationCard({item,number,onEdit,onDelete,refined=false}:{refined?:boolean;item:Certification;number:number;onEdit:()=>void;onDelete:()=>void}){
  const state=status(item);const hasDetails=!!(item.credentialId||item.skills.length||item.description);const hasUrl=safeUrl(item.url);
  const dates=[complete(item.issue)?"Issued "+format(item.issue):"",!item.noExpiry&&complete(item.expiry)?"Expires "+format(item.expiry):""].filter(Boolean);
- return <AdditionalEntryCard number={number} title={item.name} subtitle={item.issuer} onEdit={onEdit} onDelete={onDelete} metadata={dates.length?<span><CalendarDays size={14}/>{dates.join(" · ")}</span>:undefined} actions={state||hasUrl?<>{state&&<span className={"pb-cert-status pb-cert-"+state.tone}><i aria-hidden="true"/>{state.label}</span>}{hasUrl&&<a className="pb-cert-link" href={item.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View credential</a>}</>:undefined}>
+ return <AdditionalEntryCard compactDetails={refined} number={number} title={item.name} subtitle={item.issuer} onEdit={onEdit} onDelete={onDelete} metadata={dates.length?<span><CalendarDays size={14}/>{dates.join(" · ")}</span>:undefined} actions={state||hasUrl?<>{state&&<span className={"pb-cert-status pb-cert-"+state.tone}><i aria-hidden="true"/>{state.label}</span>}{hasUrl&&<a className="pb-cert-link" href={item.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View credential</a>}</>:undefined}>
  {hasDetails?<div className="pb-cert-details">
  {item.credentialId&&<section className="pb-detail-credential"><h4>Credential ID</h4><p>{item.credentialId}</p></section>}
  {item.skills.length>0&&<section className="pb-detail-skills"><h4>Related skills</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
@@ -39,28 +41,29 @@ function CertificationCard({item,number,onEdit,onDelete}:{item:Certification;num
  </div>:null}
  </AdditionalEntryCard>;
 }
-export function AdditionalSection({onEditingChange}:{onEditingChange:(value:boolean)=>void}){
- const [entries,setEntries]=useState(saved);const [draft,setDraft]=useState(storedDraft);const [expanded,setExpanded]=useState(expandedIds);const [attempted,setAttempted]=useState(false);const [deleteTarget,setDeleteTarget]=useState<Entry|null>(null);
+export function AdditionalSection({onEditingChange,onRecordsChange,pageKey="onboarding/professional-background",onlyGroup,refined=false}:{onEditingChange:(value:boolean)=>void;onRecordsChange?:()=>void;pageKey?:string;onlyGroup?:Group;refined?:boolean}){
+ const [entries,setEntries]=useState(saved);const [draft,setDraft]=useState(onlyGroup&&storedDraft?.group!==onlyGroup?null:storedDraft);const [expanded,setExpanded]=useState(onlyGroup?[...new Set([...expandedIds,onlyGroup])]:expandedIds);const [attempted,setAttempted]=useState(false);const [deleteTarget,setDeleteTarget]=useState<Entry|null>(null);
  function store(next:Entry[]){saved=next;setEntries(next);}
  function change(next:Entry|null){storedDraft=next;setDraft(next);}
  function expand(group:Group){expandedIds=[...new Set([...expandedIds,group])];setExpanded(expandedIds);activeGroup=group;}
  function open(item:Entry){setAttempted(false);change(item);expand(item.group);}
  useEffect(()=>{onEditingChange(!!draft);},[draft,onEditingChange]);
- useEffect(()=>useTestData.getState().register("onboarding/professional-background",{
+ useEffect(()=>{onRecordsChange?.();},[entries,onRecordsChange]);
+ useEffect(()=>useTestData.getState().register(pageKey,{
  run(action){
  setDeleteTarget(null);setAttempted(false);
- if(action==="populate"){const group=draft?.group??activeGroup;const example=sampleEntries().find(e=>e.group===group);if(example)open({...example,id:draft?.id??crypto.randomUUID()});}
- else{const next=action==="samples"?sampleEntries():[];store(next);change(null);expandedIds=action==="samples"?["certifications","projects","publications","awards","volunteer"]:[];setExpanded(expandedIds);}
+ if(action==="populate"){const group=draft?.group??onlyGroup??activeGroup;const example=sampleEntries(refined).find(e=>e.group===group);if(example)open({...example,id:draft?.id??crypto.randomUUID()});}
+ else{const next=action==="samples"?sampleEntries(refined):[];store(onlyGroup?[...entries.filter(e=>e.group!==onlyGroup),...next.filter(e=>e.group===onlyGroup)]:next);change(null);expandedIds=onlyGroup?[...new Set([...expandedIds,onlyGroup])]:action==="samples"?["certifications","projects","publications","awards","volunteer"]:[];setExpanded(expandedIds);}
  },
- importData(data){const result=parseAdditional(data);store(result.entries);change(result.draft);setAttempted(false);setDeleteTarget(null);expandedIds=[...new Set(result.entries.map(e=>e.group))];setExpanded(expandedIds);if(result.draft)expand(result.draft.group);},
- exportData(){return {entries,draft};}
- }),[entries,draft]);
+ importData(data){const result=parseAdditional(data);store(onlyGroup?[...entries.filter(e=>e.group!==onlyGroup),...result.entries.filter(e=>e.group===onlyGroup)]:result.entries);change(onlyGroup&&result.draft?.group!==onlyGroup?null:result.draft);setAttempted(false);setDeleteTarget(null);expandedIds=[...new Set(result.entries.map(e=>e.group))];setExpanded(expandedIds);if(onlyGroup)expand(onlyGroup);else if(result.draft)expand(result.draft.group);},
+ exportData(){return {entries:onlyGroup?entries.filter(e=>e.group===onlyGroup):entries,draft};}
+ }),[entries,draft,pageKey,onlyGroup,refined]);
  function cancel(){if(!draft)return;const original=entries.find(c=>c.id===draft.id)??{...blankEntry(draft.group),id:draft.id};if(JSON.stringify(original)===JSON.stringify(draft)||window.confirm("Discard unsaved changes?"))change(null);}
  function save(){if(!draft)return;setAttempted(true);if(Object.values(entryErrors(draft)).some(Boolean))return;const item=cleanEntry(draft);store(entries.some(c=>c.id===item.id)?entries.map(c=>c.id===item.id?item:c):[item,...entries]);change(null);expand(item.group);}
  function renderDialog(){
  if(!draft)return null;
  const err=entryErrors(draft);const editing=entries.some(c=>c.id===draft.id);
- if(draft.group!=="certifications")return <FormDialog title={(editing?"Edit ":"Add ")+groupLabels[draft.group]} description="Add relevant information to strengthen your career profile." submitLabel={editing?"Save changes":"Save "+groupLabels[draft.group].toLowerCase()} onSubmit={save} onCancel={cancel}><OtherEntryFields item={draft} onChange={change} errors={attempted?err:{}}/></FormDialog>;
+ if(draft.group!=="certifications")return <FormDialog title={(editing?"Edit ":"Add ")+groupLabels[draft.group]} description="Add relevant information to strengthen your career profile." submitLabel={editing?"Save changes":"Save "+groupLabels[draft.group].toLowerCase()} onSubmit={save} onCancel={cancel}><OtherEntryFields refined={refined} item={draft} onChange={change} errors={attempted?err:{}}/></FormDialog>;
  const update=<K extends keyof Certification,>(key:K,value:Certification[K])=>change({...draft,[key]:value});
  return <FormDialog title={editing?"Edit Certification":"Add Certification"} description="Add your professional certifications and credentials." submitLabel={editing?"Save changes":"Save certification"} onSubmit={save} onCancel={cancel}>
  <TextField label="Certification name" required value={draft.name} onChange={e=>update("name",e.target.value)} error={attempted?err.name||undefined:undefined} placeholder="e.g. AWS Certified Developer – Associate"/>
@@ -73,17 +76,17 @@ export function AdditionalSection({onEditingChange}:{onEditingChange:(value:bool
  </FormDialog>;
  }
  return <div className="pb-additional">
- <div className="pb-section-heading"><div><h2>Additional Information</h2><p>Enhance your career profile with achievements, credentials and contributions.</p></div></div>
- <div className="pb-additional-summary"><div><span><Files size={18}/></span><div><strong>{entries.length}</strong><small>Total entries</small></div></div><div><span><Layers size={18}/></span><div><strong>{new Set(entries.map(e=>e.group)).size}</strong><small>Sections added</small></div></div></div>
- {sections.map(({id,title,description,Icon,tone})=>{
+ {!onlyGroup&&<div className="pb-section-heading"><div><h2>Additional Information</h2><p>Enhance your career profile with achievements, credentials and contributions.</p></div></div>}
+ {!onlyGroup&&<div className="pb-additional-summary"><div><span><Files size={18}/></span><div><strong>{entries.length}</strong><small>Total entries</small></div></div><div><span><Layers size={18}/></span><div><strong>{new Set(entries.map(e=>e.group)).size}</strong><small>Sections added</small></div></div></div>}
+ {sections.filter(section=>!onlyGroup||section.id===onlyGroup).map(({id,title,description,Icon,tone})=>{
  const groupEntries=entries.filter(e=>e.group===id);
  const addLabel="Add "+groupLabels[id].toLowerCase();
- return <ExpandableSectionCard key={id} title={title} description={description} icon={<span className={"pb-additional-icon pb-additional-"+tone}><Icon size={22}/></span>} count={groupEntries.length} open={expanded.includes(id)} onToggle={()=>{activeGroup=id;expandedIds=expanded.includes(id)?expanded.filter(v=>v!==id):[...expanded,id];setExpanded(expandedIds);}}>
- {groupEntries.length?groupEntries.map((item,i)=>item.group==="certifications"?<CertificationCard key={item.id} item={item} number={i+1} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>:<OtherSavedCard key={item.id} item={item} number={i+1} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>):<div className="pb-additional-empty" data-design-id="additional-empty-state"><div className="pb-additional-empty-copy"><strong>No {title.toLowerCase()} added yet</strong><small>Add relevant details to strengthen your profile.</small></div><button className="ob-form-next pb-additional-empty-action" type="button" onClick={()=>open(blankEntry(id))}><Plus size={18}/> {addLabel}</button></div>}
- {groupEntries.length>0&&<button className="pb-additional-add" type="button" onClick={()=>open(blankEntry(id))}><Plus size={18}/> {addLabel}</button>}
- </ExpandableSectionCard>;
+ const content=<> {groupEntries.length?groupEntries.map((item,i)=>item.group==="certifications"?<CertificationCard refined={refined} key={item.id} item={item} number={i+1} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>:<OtherSavedCard refined={refined} key={item.id} item={item} number={i+1} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>):<div className="pb-additional-empty" data-design-id="additional-empty-state"><div className="pb-additional-empty-copy"><strong>No {title.toLowerCase()} added yet</strong><small>Add relevant details to strengthen your profile.</small></div><button className="ob-form-next pb-additional-empty-action" type="button" onClick={()=>open(blankEntry(id))}><Plus size={18}/> {addLabel}</button></div>}
+ {groupEntries.length>0&&!(refined&&onlyGroup)&&<button className="pb-additional-add" type="button" onClick={()=>open(blankEntry(id))}><Plus size={18}/> {addLabel}</button>}</>;
+ if(refined&&onlyGroup)return <div key={id} className="pb-refined-additional-group"><div className="pb-section-heading"><div><h2><Icon size={22} aria-hidden="true"/>{title}</h2><p>{description}</p></div>{groupEntries.length>0&&<button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEntry(id))}><Plus size={18}/> {addLabel}</button>}</div><div className="pb-refined-additional-list">{content}</div></div>;
+ return <ExpandableSectionCard key={id} title={title} description={description} icon={<span className={"pb-additional-icon pb-additional-"+tone}><Icon size={22}/></span>} count={groupEntries.length} open={expanded.includes(id)} onToggle={()=>{activeGroup=id;expandedIds=expanded.includes(id)?expanded.filter(v=>v!==id):[...expanded,id];setExpanded(expandedIds);}}>{content}</ExpandableSectionCard>;
  })}
- <InfoNote tone="info">These sections are optional. You can always add more information from <strong>My Profile</strong>.</InfoNote>
+ {!(refined&&onlyGroup)&&<InfoNote tone="info">These sections are optional.</InfoNote>}
  {renderDialog()}
  {deleteTarget&&<ConfirmDialog title={"Delete "+groupLabels[deleteTarget.group].toLowerCase()+"?"} confirmLabel="Delete" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{store(entries.filter(c=>c.id!==deleteTarget.id));setDeleteTarget(null);}}><p><strong>{deleteTarget.name}</strong> will be removed from your profile.</p></ConfirmDialog>}
  </div>;

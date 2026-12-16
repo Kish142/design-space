@@ -73,3 +73,7 @@ export default defineConfig([
 ])
 
 ```
+
+## Design Space preview modes
+
+Use **Full width** in the workspace toolbar to view the selected design at actual size (100%), without the fixed device frame or design navigator. The workspace toolbar and variant controls stay visible. Toggle Full width again to restore the original frame and zoom; selecting Inspect also returns to the fixed frame. Full-width mode changes only the preview container and does not alter saved design variants or test data.

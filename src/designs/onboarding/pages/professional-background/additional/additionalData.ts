@@ -1,6 +1,7 @@
 import type { MonthYear, RepeatableItem } from "../../../../../design-system/forms/AdvancedFields";
 import { blankCertification, clean, complete, errors, index, parse, partial, safeUrl, samples } from "./fixtures";
 import type { Certification } from "./fixtures";
+import { sampleProjectThumbnail } from "./projectThumbnail.fixture";
 
 export const groupIds = ["certifications", "projects", "publications", "awards", "volunteer"] as const;
 export type Group = typeof groupIds[number];
@@ -9,9 +10,18 @@ export type OtherEntry = {
   id: string; group: OtherGroup; name: string; organization: string; role: string;
   type: string; start: MonthYear; end: MonthYear; current: boolean;
   url: string; secondaryUrl: string; skills: string[]; authors: string[];
-  description: string; highlights: RepeatableItem[];
+  description: string; highlights: RepeatableItem[]; thumbnail?:string;
 };
 export type Entry = ({group:"certifications"} & Certification) | OtherEntry;
+export const thumbnailMaxBytes=500*1024;
+export const thumbnailMimeTypes=["image/png","image/jpeg","image/webp","image/gif"];
+export function isProjectThumbnail(value:unknown):value is string{
+ if(typeof value!=="string")return false;
+ if(value==="")return true;
+ const match=value.match(/^data:image\/(?:png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/);
+ if(!match||match[1].length%4!==0)return false;
+ return match[1].length*3/4-(match[1].endsWith("==")?2:match[1].endsWith("=")?1:0)<=thumbnailMaxBytes;
+}
 export const groupLabels: Record<Group,string> = {certifications:"Certification",projects:"Project",publications:"Publication",awards:"Award / Honor",volunteer:"Volunteer Experience"};
 export const projectTypes = ["Personal", "Professional", "Academic", "Open source", "Freelance", "Other"];
 export const publicationTypes = ["Research paper", "Journal article", "Conference paper", "Book", "Book chapter", "Article / Blog", "Other"];
@@ -31,6 +41,7 @@ export function entryErrors(item:Entry):Record<string,string> {
     end:!range||item.current?"":partial(item.end)?"Select both month and year.":complete(item.end)&&index(item.end)>currentMonth()?"End date cannot be in the future.":complete(item.start)&&complete(item.end)&&index(item.end)<index(item.start)?"End date cannot precede start date.":"",
     url:item.url.trim()&&!safeUrl(item.url.trim())?"Enter a valid HTTP or HTTPS URL.":"",
     secondaryUrl:item.secondaryUrl.trim()&&!safeUrl(item.secondaryUrl.trim())?"Enter a valid HTTP or HTTPS URL.":"",
+    thumbnail:item.thumbnail!==undefined&&(!isProjectThumbnail(item.thumbnail)||(item.group!=="projects"&&!!item.thumbnail))?"Choose a PNG, JPG, WebP or GIF up to 500 KB.":"",
     type:item.type&&item.group==="projects"&&!projectTypes.includes(item.type)?"Select a valid project type.":item.type&&item.group==="publications"&&!publicationTypes.includes(item.type)?"Select a valid publication type.":""
   };
 }
@@ -42,10 +53,10 @@ export function cleanEntry(item:Entry):Entry {
 function otherSample(group:OtherGroup,values:Partial<OtherEntry>):OtherEntry {
   return {...blankEntry(group),...values,group} as OtherEntry;
 }
-export function sampleEntries():Entry[]{
+export function sampleEntries(refined=false):Entry[]{
   return [
     ...samples().map(c=>({...c,group:"certifications" as const})),
-    otherSample("projects",{id:"project-1",name:"Career management platform",role:"Frontend developer",type:"Personal",start:{month:"1",year:"2025"},current:true,skills:["React","TypeScript","Tailwind CSS"],description:"Built a workspace for managing career profiles and tailored resumes.",highlights:[{id:"project-highlight-1",value:"Created reusable form controls and accessible navigation."}]}),
+    otherSample("projects",{id:"project-1",...(refined?{thumbnail:sampleProjectThumbnail}:{}),name:"Career management platform",role:"Frontend developer",type:"Personal",start:{month:"1",year:"2025"},current:true,skills:["React","TypeScript","Tailwind CSS"],description:"Built a workspace for managing career profiles and tailored resumes.",highlights:[{id:"project-highlight-1",value:"Created reusable form controls and accessible navigation."}]}),
     otherSample("projects",{id:"project-2",name:"Analytics dashboard",type:"Professional",role:"Full-stack developer",start:{month:"2",year:"2024"},end:{month:"8",year:"2024"},skills:["PostgreSQL","React"],description:"Developed reporting views for operational metrics."}),
     otherSample("publications",{id:"publication-1",name:"Designing Accessible Web Interfaces",organization:"Example Engineering Journal",type:"Article / Blog",start:{month:"5",year:"2025"},authors:["Alex Morgan","Jordan Lee"],description:"An overview of practical accessibility patterns for interactive forms."}),
     otherSample("awards",{id:"award-1",name:"Excellence in Engineering",organization:"Example Technology Community",start:{month:"12",year:"2024"},description:"Recognized for contributions to shared frontend tooling."}),
@@ -64,6 +75,7 @@ function readEntry(v:unknown,draft:boolean):Entry {
     return {...cert,group:"certifications"};
   }
   if(!groupIds.includes(v.group as Group)||!["id","name","organization","role","type","url","secondaryUrl","description"].every(k=>typeof v[k]==="string")||!v.id||!date(v.start)||!date(v.end)||typeof v.current!=="boolean"||!tags(v.skills)||!tags(v.authors)||!Array.isArray(v.highlights)||!v.highlights.every(h=>record(h)&&typeof h.id==="string"&&!!h.id&&typeof h.value==="string"))throw Error("Invalid additional entry fields.");
+  if(v.thumbnail!==undefined&&(!isProjectThumbnail(v.thumbnail)||(v.group!=="projects"&&!!v.thumbnail)))throw Error("Invalid project thumbnail.");
   const item=v as OtherEntry;
   if(new Set(item.highlights.map(h=>h.id)).size!==item.highlights.length)throw Error("Duplicate highlight IDs.");
   if(!draft&&Object.values(entryErrors(item)).some(Boolean))throw Error("Invalid saved entry fields.");

@@ -14,14 +14,14 @@ Every design module owns its pages and local components. Register pages in the m
 
 Existing green, blue, amber and rose families reuse Success, Info, Warning and Error values for decorative cards (not status indicators). The exported ResKit palette lacks violet and teal families. Add these decorative color variables to Figma only after review:
 
-| Proposed Figma name | CSS variable | Hex | Purpose |
-| --- | --- | --- | --- |
-| Violet/violet-100 | --violet-100 | #6D40CB | Interview Hub icon |
-| Violet/violet-200 | --violet-200 | #DDD2FA | Interview Hub icon tile and wave |
-| Violet/violet-300 | --violet-300 | #F3EFFB | Interview Hub gradient |
-| Teal/teal-100 | --teal-100 | #087A70 | Career Library icon |
-| Teal/teal-200 | --teal-200 | #BCEBE4 | Career Library icon tile and wave |
-| Teal/teal-300 | --teal-300 | #EAF8F6 | Career Library gradient |
+| Proposed Figma name | CSS variable | Hex     | Purpose                           |
+| ------------------- | ------------ | ------- | --------------------------------- |
+| Violet/violet-100   | --violet-100 | #6D40CB | Interview Hub icon                |
+| Violet/violet-200   | --violet-200 | #DDD2FA | Interview Hub icon tile and wave  |
+| Violet/violet-300   | --violet-300 | #F3EFFB | Interview Hub gradient            |
+| Teal/teal-100       | --teal-100   | #087A70 | Career Library icon               |
+| Teal/teal-200       | --teal-200   | #BCEBE4 | Career Library icon tile and wave |
+| Teal/teal-300       | --teal-300   | #EAF8F6 | Career Library gradient           |
 
 Card gradient: 45% tint mixed with white at start, full tint at end, 115 degrees. Wave uses two overlapping cubic Bézier paths, 35% and 65% opacity. Existing token values unchanged.
 
@@ -121,6 +121,117 @@ All expanded content headings (including Credential ID, skills, authors, descrip
 
 Remove the outer accordion top divider for Additional saved entries only. Retain each inner heading's bottom divider and existing spacing. Experience and Education remain unchanged. Browser verification pending.
 
+### Career Preferences — final onboarding step
+
+Approved main layout C + Career Vision A, 1512×982 frame, 300px sidebar, 32px margins, 24px column gap, 350px sticky live preview. Optional direction (Rocket for growth), roles, industries, seniority, work modes, locations, relocation, priorities, and collapsed employment/availability/compensation/expectations. Preview derives directly from form state, hides unanswered groups and uses a compass empty illustration. Header uses existing step banner with optional final-step label and illustration. No AI or backend calls. Role Profiles removed from onboarding; four setup steps, 25% increments. Compensation validates range and currency/frequency when amounts supplied. Relocation is an optional three-choice select rather than default-false switch to preserve unanswered state. Free-text tags do not query a search service. Test data supports sample/populate/reset and JSON import/export. Complete setup displays an in-session completion state with 100% progress; dashboard routing deferred until a dashboard exists. No new palette tokens or dependencies. Browser/build verification pending.
+
+### Career Preferences header refinement
+
+Restore the shared AI constellation step-header artwork. Remove the compass icon from the Career Vision header and use three evenly spaced concentric circular rings with soft opacity. Preserve the compass empty-state illustration and career-direction icon. No new tokens. Browser verification pending.
+
+### Shared onboarding My Profile note
+
+All four setup steps use the common OnboardingStepHeader's warm ivory informational chip below the description (Welcome excluded). Reuse surface-warm-ivory #F8F5ED; add border-warm-ivory #E2DDD0 and text-warm-neutral #74674F. Manrope 12/20 medium, My Profile semibold, 16px Info icon, 8px gap, 8px 12px padding, pill radius, 16px top margin. Header grows naturally; AI artwork retained. Remove duplicate profile-edit reminders from individual screens and keep distinct contextual tips. Figma synchronization and browser/build verification pending.
+
+### Optional onboarding header note
+
+The warm ivory chip is now opt-in via OnboardingStepHeader's optional infoMessage prop. No onboarding page supplies a message for now, so the chip is hidden across all steps with no reserved space. Retain its styles and tokens for future contextual messages. Browser verification pending.
+
+### Onboarding completion — variants B and C
+
+Standalone full-frame completion page, no numbered step/sidebar. Design B (default): 650px branded green panel with original logo and AI Constellation, personalized greeting from personal draft, three informational next-move cards. Design C: dark green backdrop, success mark and adaptive career snapshot using actual in-session preferences; omit unanswered groups and display welcoming empty state when no core preferences exist. Rocket reused for career growth. Both share a primary Explore my workspace action and secondary Review preferences link. Career Preferences complete action validates compensation then navigates to completion; selected default variant follows existing workspace mechanism. C supports test-data samples/reset/import/export. Dashboard is not yet designed: primary action displays explicit prototype notice rather than pretending to navigate. No production persistence or AI requests, no new tokens/dependencies. Build, lint and browser verification pending.
+
+### Refined Career Launchpad (Design C)
+
+Approved screenshot layout: personalized heading, concentric success mark with sparkles, 1024px white career snapshot, foundation metric cards from saved experience/skill/education/additional counts (omit zero counts), ambitions with goal and seniority highlight, target roles and industries, work preferences and checkmarked priorities. Hide unanswered groups and omit snapshot entirely when there is no optional content. No fabricated counts or separate empty state. White primary CTA and closing tagline; Design B unchanged. Design C is registry default, existing locally saved variant preference still takes precedence. Test data on completion changes career preferences only; populate foundation records in their respective Professional Background tabs. Dashboard action remains prototype notice. No new tokens. Build and browser verification pending.
+
+### Completion — simple sparkles and target compensation
+
+Design C uses solid four-point sparkles beside the success mark, not the AI icon. Show optional compensation in the ambition details, below target opportunities when present. Annual amounts use Target CTC; monthly/hourly amounts use Expected compensation. Format actual minimum/maximum, currency and pay period, including one-sided ranges; hide absent or invalid amounts. No conversion or fabricated values. Reuse green surface and success border tokens. Design B unchanged. Browser/build verification pending.
+
 ## Application shell — refined layout
 
 The application layout is registered at `/designs/application-layout/shell` and uses the existing 1512 × 982 desktop frame. Reuse `ApplicationLayout` with page children and an active navigation item for subsequent application designs. The 264px sidebar preserves the grouped navigation and inset header/content cut from the layout reference. Sidebar uses the onboarding forest-green gradient, 20px navigation icons, 44px rows, 24px group spacing, 12px sage group labels, and a 4px mint inset accent for the active item. The header uses a 64px minimum height, 44px search/date surfaces, a 10px search radius, keyboard shortcut cue, soft green date, compact notification and account controls. The content surface has a 10px top-left radius and remains blank for layout review. The existing logo and shared color/typography tokens are reused; no new tokens or dependencies. Account initials and date are sample data. Navigation, search, calendar, notifications, and account controls are visual-only in this increment; no production routing or behavior. Build/browser verification pending.
+
+### Application header and sidebar hover refinement
+
+Approved Option B for date and profile: white 44px date surface with Mineral Blue outline, 9px radius, 32px soft green calendar icon tile, stacked weekday/date typography, and chevron. Account remains unboxed, with existing avatar and name plus a compact warm-ivory Free Plan badge using the existing warm-neutral text and warm-ivory border tokens. The header, separators, layout cut and overall navigation structure remain unchanged. Inactive navigation items use approved Option B gradient glow on hover: 100deg translucent primary-200 fading to transparent, subtle primary-200 outline, 180ms ease-out opacity/border transition. Reduced-motion preference disables transition. Existing active state retains its stronger tinted surface and 4px right accent, unchanged on hover. No new tokens or dependencies; other header controls are visual-only. Build/browser verification pending.
+
+### Sidebar soft tint and date padding
+
+Switch inactive navigation hover to Option A: solid 7% text-inverse tint, no gradient or added outline, with 180ms ease-out background-color transition. Preserve the existing selected state and reduced-motion behavior. Date selector uses 14px horizontal padding on both sides and retains its 44px height, icon tile, outline and typography. Other header styles are unchanged. Browser verification pending.
+
+## My Profile — application overview
+
+Registered at `/designs/my-profile/overview` inside shared ApplicationLayout. Full-width profile identity, equal two-column Snapshot and Role Profiles and full-width Career Library with vertical navigation. Existing page and card surfaces, typography and 12px card radius are retained. Snapshot uses approved 2×2 layout with 3px gradient top accents (violet, teal, Mineral Blue and warm ivory), no decorative icons. Role profiles use shared NumberAvatar, subtle default row tint and compact badge. Role/profile/summary/links edits are in-memory prototype dialogs; account/photo details and overview metrics are fictional for visual review. Snapshot initially shows illustrative preferences if no onboarding data exists. Actual preference form is reused and updates Snapshot on save. Career Library reuses embedded onboarding Experience, Skills, Education, Projects, Certifications and Preferences components and original forms, omitting onboarding chrome. Additional group-specific view reuses original group store. Publications, awards and volunteer remain in onboarding Additional until application navigation is reviewed. Existing sample/test-data features remain available in reused sections. No new product tokens or dependencies. Build/browser verification pending.
+
+### Shared record actions
+
+Use `ActionGroup` for edit-only, more-only or a combined segmented edit/more control. White surface, border-strong, 44px outer height, 9px radius, internal 24px divider and soft tint hover. More actions open a compact bordered menu; destructive actions use error-100 and preserve existing confirmation dialogs. EntryCard, AdditionalEntryCard, Skills and Education saved cards adopt ActionGroup. Existing add-skill and delete actions are retained in the menu. Other existing unrelated controls remain unchanged.
+
+### My Profile — metric, dialog and scroll refinement
+
+Professional Overview metric values use Geist 22px/28px semibold, keeping their existing labels and Mineral Blue surface. Professional Summary displays read-only text in the existing surface-input background with a border-default outline, 8px radius and 16px padding; the text remains accessible and editable through ActionGroup. All My Profile add/edit actions use FormDialog, reusing the existing Experience, Education, Skills and Career Preferences form fields/validation without nesting forms; Projects, Certifications, personal details, role profiles, links and summary already used dialogs. Career Preferences now displays a read-only overview and the Snapshot edit action directly opens the same preferences dialog. Unsaved modal preference drafts do not modify onboarding state; Save updates the shared preferences and Snapshot. Onboarding retains its existing inline layouts and navigation.
+
+The My Profile scroll wrapper initially scrolls the whole page. The Career Library occupies the available viewport height minus the existing 24px top/bottom gutters. Once the wrapper reaches its bottom, the Library heading stays visible and its left navigation and right content pane become independent vertical scroll containers. Scrolling upward at a pane's top permits scrolling back to the profile cards; selecting another library section resets only the right pane. Sidebar and application header remain fixed. No new color tokens or dependencies; build/browser verification pending.
+
+
+### My Profile — Career Preferences and Snapshot
+
+Career Preferences uses the approved grouped overview: a soft green career-direction hero, Mineral Blue outlined two-column cards for Target Opportunities, Work Preferences, Employment & Compensation, and Career Priorities, and the existing input-surface treatment for read-only expectations. Lists use compact wrapping chips, short priority rows and ivory compensation metrics. Empty groups use contextual text rather than repeated “Not set” fields. The layout collapses to one column when the details pane is narrow. The shared ActionGroup opens the original full onboarding preferences form in a dialog.
+
+Snapshot edit shows only compensation (currency, pay frequency, range), notice period, work modes and locations, using the same onboarding controls and validations. Saving merges only those preference keys and refreshes both views. The workspace Test data menu supports sample/populate, JSON import/export and reset in Professional Overview and Career Preferences; other library sections retain their existing adapters. Sample data is for preview, not personal information. No new product tokens or dependencies.
+
+
+### Application sidebar — collapsed and pinned navigation
+
+Retain the 264px expanded rail and add a 72px collapsed rail. The exact original R vector path is extracted from the ResKit wordmark, without any spark or new lettering. The brand and all navigation icons share the same fixed center line in both states. Group headings retain their original height and become subtle separators when collapsed. Navigation rows preserve their height, active gradient and soft tint hover. The bottom toggle pins/unpins the sidebar and remembers the preference locally; the first visit keeps the existing expanded layout. Mouse hover over the collapsed sidebar expands it after 300ms as an overlay, with a 200ms leave delay; only pin/unpin resizes the workspace. A manual collapse suppresses hover until the pointer leaves. Touch input does not trigger mouse hover expansion. Labels fade over 120ms, widths transition over 220ms, and reduced-motion settings disable transitions. Collapsed rows retain their accessible names and have native tooltips with their group name. No new dependencies.
+
+
+### My Profile — Design B: refined Career Library
+
+Keep Design A as the original. Design B is selectable in the existing workspace variant bar and is the default for My Profile. Shared onboarding page layout and Design A styles are not changed; stronger neutral, Mineral Blue, green, ivory, violet and teal borders are scoped to the B application shell, including its dialogs. Career Library navigation uses darker semibold names, Professional Overview returns to the plain three-column layout with stronger vertical dividers, and section headings use Lucide icons. Education, projects and certifications use a tinted summary header with a white bordered inset detail panel, stronger technology chips and highlighted achievements. The individual project and certification sections remove the redundant nested group accordion in B. Existing action groups and dialog flows remain intact.
+
+Experience B groups roles by explicit companyGroupId (or normalized company name for older imported records) into an outer company timeline and a nested role timeline where there are multiple roles. Add internal promotion in the company action menu starts a new role with the company and work settings prefilled; saving a promotion from a current role closes that role in the preceding month. Existing role edit/delete actions remain available. The B test-data sample contains a promotion. Newly added separate employment records retain separate company group IDs, even for the same company. The stored data format remains backward-compatible.
+
+Project B uses optional PNG/JPG/WebP/GIF thumbnail uploads, capped at 500 KB for preview data, with replace/remove in the existing add/edit dialog and full-size image preview from the card. Without a thumbnail the original number avatar remains. Import/export accepts legacy data without a thumbnail; a code-drawn fictional project thumbnail is included in B's sample. This is local preview data only, not backend file storage. The existing Test data menu JSON file limit still applies. Both variants share preview record stores, but A does not display the new thumbnail or timeline layout. No new dependencies. Build and visual verification remain pending.
+
+
+### Variant B — timeline and expandable-card polish
+
+Add 20px between the Work Experience section description and the outer timeline. Use neutral gray for nested role accordion headers, slightly deeper when expanded, instead of green. Keep the company-level accents and achievement surface. Enlarge main section icons to 30px; detail-category headings are text-only at semibold weight across Work Experience, Education, Projects and Certifications. Single-role company detail toggles now share the date/location/work mode/duration row and align to the right edge. Project and certification cards use the compact shared metadata/actions row, so their detail toggles do not introduce a second row solely for the toggle. Education retains its existing metadata-row toggle. Variant A and onboarding remain visually unchanged.
+
+
+### Variant B — neutral Work Experience cards and detail heading pattern
+
+Use one near-white (#FDFEFD) company card surface and matching green accent border for current and previous companies; the Current chip carries status. Nested role summaries use a single solid light gray (#F0F1F2) in both open and closed states. Remove the visual Promoted chip while retaining promotion metadata and add/edit functionality. Use the role accordion's one enclosing border and a simple white detail body without an extra inset outline; single-role company details have only a top separator. Achievement highlights retain a pale green surface and left accent, with no redundant full outline. Expanded category headings across Work Experience, Education, Projects and Certifications use Option A: a 3px short accent, semibold text, and whitespace instead of full-width section divider lines. Both timeline levels draw per-card connectors ending at the next dot, and year labels use an opaque matching surface above the connector so the line cannot cross the text. Design A remains unchanged.
+
+
+### Variant B — expanded heading style revision
+
+Replace Option A's short accent line with Option B's solid soft-tinted heading strip (#EDF2F0). Keep semibold, icon-free labels and inset values by 10px. Apply consistently to Work Experience, Education, Projects and Certifications. Achievement headings stay text-only within their existing green highlight to avoid an unnecessary second tinted surface. Other card styling and Design A are unchanged.
+
+
+### Variant B — Sage Green accent cards
+
+Work Experience, Education, Skills, Projects and Certifications now share the approved sage gradient (#EAF3ED to #FAFCF9), left border (#397962) and outer border (#B1C8BA). Both nested role accordion states use solid #F5F8F6. Expanded details, technology chips, avatars, duration badges and academic scores retain their existing treatments. Design A and onboarding colors are unchanged.
+
+
+### Variant B — near-white accent card surface
+
+Use the approved Option A gradient `linear-gradient(140deg, #FDFFFD, #F8F8F8 72%)` for all saved accent cards. Preserve the existing green border, nested accordion solid #F5F8F6, and other treatments. Design A and onboarding are unchanged.
+
+
+### Variant B — career preferences and project numbering
+
+Career Preference group panels now share the approved near-white accent-card gradient and sage outer border, retaining the existing icon, chip and compensation metric treatments. Projects with thumbnails retain their sequential NumberAvatar as a compact 27px top-left overlay, without an extra layout column. The overlay does not intercept image preview clicks; projects without thumbnails retain the standard avatar. Design A and onboarding remain unchanged.
+
+
+### Variant B — project fallback thumbnails
+
+Supersedes the project-specific compact number overlay. All project cards display a 16:9 thumbnail, using the existing fictional workspace illustration when no image is uploaded. The fallback is decorative and not a preview action or stored user upload; real images retain the existing preview control. Projects no longer display number avatars. Other entry cards, Design A and onboarding remain unchanged.
+
+
+### Variant B — preference palette and neutral nested accordion
+
+Give the four Career Preference category icons distinct violet, teal, amber and rose tints. Retain the existing blue preference chip fill, outline and text color; use semibold (600) chip text throughout Variant B (preference chips, shared tags, skill proficiency and academic score badges). Replace the Career Preference compensation and availability tile backgrounds and outlines with a plain flexible row and short divider only when both values are present. Preserve the original 21px value and 12px label sizes; narrow containers stack with a short horizontal divider. Use solid neutral #F0F1F2 for nested work-role summaries in both states, with neutral #C7CCCA card outline/separator. Preserve the existing #EDF2F0 expanded category strips and achievement highlight. Career Snapshot, Design A and onboarding styling are unchanged.

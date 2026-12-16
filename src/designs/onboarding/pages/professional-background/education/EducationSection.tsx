@@ -1,9 +1,11 @@
+import { ActionGroup } from "../../../../../design-system/components/ActionGroup";
 import { SurfaceCard } from "../../../../../design-system/components/SurfaceCard";
 import { useEffect, useId, useState } from "react";
-import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Plus, Users } from "lucide-react";
 import { AcademicScore } from "../../../../../design-system/components/AcademicScore";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
-import { InfoNote } from "../../../../../design-system/components/InfoNote";
+import { FormDialog } from "../../../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDialog";
 import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../../design-system/forms/FormControls";
 import { MonthYearField, TagInput } from "../../../../../design-system/forms/AdvancedFields";
@@ -13,9 +15,10 @@ import type { Education, GradingSystem } from "./fixtures";
 import "./education.css";
 
 let savedEducation: Education[] = [];
+export function getSavedEducationCount() { return savedEducation.length; }
 let educationDraft: Education | null = null;
 
-function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;onDelete:()=>void}) {
+function EducationCard({item,onEdit,onDelete,refined=false}:{refined?:boolean;item:Education;onEdit:()=>void;onDelete:()=>void}) {
   const [open,setOpen]=useState(false);
   const detailsId=useId();
   const coursework=item.coursework.filter(s=>s.trim());
@@ -33,7 +36,7 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
 
       </div>
       <div className="pb-edu-side">
-        <div className="rk-entry-actions"><button type="button" title="Edit education" aria-label={"Edit "+item.degree} onClick={onEdit}><Pencil size={16}/></button><button type="button" className="rk-entry-delete" title="Delete education" aria-label={"Delete "+item.degree} onClick={onDelete}><Trash2 size={16}/></button></div>
+        <ActionGroup label={item.degree} onEdit={onEdit} actions={[{label:"Delete",onSelect:onDelete,destructive:true}]} />
         {hasGrade&&<AcademicScore label={item.grading==="Letter grade"?"Grade":item.grading} score={score}/>}
 
       </div>
@@ -44,14 +47,14 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
         {hasDetails&&<button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={detailsId} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>}
     </div>
     {hasDetails&&<div id={detailsId} className="rk-entry-collapse" data-open={open} inert={!open}><div><div className="rk-entry-details pb-edu-details">
-      {coursework.length>0&&<section><h4><span className="pb-role-icon"><BookOpen size={18}/></span>Relevant coursework</h4><div className="rk-tags">{coursework.map((s,i)=><span className="rk-tag" key={i}>{s}</span>)}</div></section>}
-      {item.activities.trim()&&<section><h4><span className="pb-role-icon pb-role-mode"><Users size={18}/></span>Activities and societies</h4><p>{item.activities}</p></section>}
-      {item.description.trim()&&<section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>Description</h4><p>{item.description}</p></section>}
+      {coursework.length>0&&<section><h4>{!refined&&<span className="pb-role-icon"><BookOpen size={18}/></span>}Relevant coursework</h4><div className="rk-tags">{coursework.map((s,i)=><span className="rk-tag" key={i}>{s}</span>)}</div></section>}
+      {item.activities.trim()&&<section><h4>{!refined&&<span className="pb-role-icon pb-role-mode"><Users size={18}/></span>}Activities and societies</h4><p>{item.activities}</p></section>}
+      {item.description.trim()&&<section><h4>{!refined&&<span className="pb-role-icon pb-overview-icon"><FileText size={18}/></span>}Description</h4><p>{item.description}</p></section>}
     </div></div></div>}
   </SurfaceCard>;
 }
 
-export function EducationSection({onEditingChange}:{onEditingChange:(editing:boolean)=>void}) {
+export function EducationSection({onEditingChange,onRecordsChange,dialogMode=false, refined=false, pageKey="onboarding/professional-background"}:{onEditingChange:(editing:boolean)=>void;onRecordsChange?:()=>void;dialogMode?:boolean;refined?:boolean;pageKey?:string}) {
   const [entries,setEntries]=useState(savedEducation);
   const [draft,setDraft]=useState(educationDraft);
   const [attempted,setAttempted]=useState(false);
@@ -62,7 +65,8 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
   function storeDraft(next:Education|null) {educationDraft=next;setDraft(next);}
   function open(next:Education) {storeDraft(next);setAttempted(false);setAdditional(!!(next.coursework.length||next.activities||next.description));}
   useEffect(()=>{onEditingChange(!!draft);},[draft,onEditingChange]);
-  useEffect(()=>useTestData.getState().register("onboarding/professional-background",{
+  useEffect(()=>{onRecordsChange?.();},[entries,onRecordsChange]);
+  useEffect(()=>useTestData.getState().register(pageKey,{
     run(action) {
       setDeleteTarget(null);setAttempted(false);
       if(action==="populate") open({...sampleEducation()[0],id:draft?.id??crypto.randomUUID()});
@@ -70,7 +74,7 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
     },
     importData(data) {const parsed=parseEducationData(data);storeEntries(parsed.entries);setDeleteTarget(null);setAttempted(false);if(parsed.draft)open(parsed.draft);else storeDraft(null);},
     exportData(){return {entries,draft};},
-  }),[entries,draft]);
+  }),[entries,draft,pageKey]);
   function cancel(){if(window.confirm("Discard changes to this education entry?")){storeDraft(null);setAttempted(false);}}
   function save(){
     if(!draft)return;
@@ -79,13 +83,13 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
     const item=cleanEducation(draft);
     storeEntries(entries.some(e=>e.id===item.id)?entries.map(e=>e.id===item.id?item:e):[item,...entries]);storeDraft(null);setAttempted(false);
   }
+  let formDialog: ReactNode = null;
   if(draft){
     const editing=entries.some(e=>e.id===draft.id);
     const update=<K extends keyof Education,>(key:K,value:Education[K])=>storeDraft({...draft,[key]:value});
     const scaled=draft.grading==="CGPA"||draft.grading==="GPA";
     const invalidEnd=!draft.current&&hasDate(draft.start)&&hasDate(draft.end)&&monthIndex(draft.end)<monthIndex(draft.start);
-    return <form id="education-form" className="pb-form" noValidate onSubmit={e=>{e.preventDefault();save();}}>
-      <div className="pb-form-heading"><span className="pb-edu-form-icon"><GraduationCap size={24}/></span><div><h2>{editing?"Edit Education":"Add Education"}</h2><p>Tell us about your academic qualifications.</p></div></div>
+    const fields=<>
       <TextField label="Institution name" required value={draft.institution} onChange={e=>update("institution",e.target.value)} placeholder="Enter institution name" error={attempted&&!draft.institution.trim()?"Enter the institution name.":undefined} designId="education-institution"/>
       <div className="pb-pair">
         <TextField label="Degree / Qualification" required value={draft.degree} onChange={e=>update("degree",e.target.value)} placeholder="e.g. Bachelor of Engineering" error={attempted&&!draft.degree.trim()?"Enter your qualification.":undefined} designId="education-degree"/>
@@ -98,7 +102,7 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
       </div>
       <Checkbox checked={draft.current} onChange={e=>update("current",e.target.checked)}>I am currently studying here</Checkbox>
       <hr/>
-      <section className="pb-edu-form-section"><h3>Academic performance <small>(Optional)</small></h3>
+      <section className="pb-edu-form-section"><h3>{refined&&<GraduationCap size={18} aria-hidden="true"/>}Academic performance <small>(Optional)</small></h3>
         <div className="pb-pair">
           <SelectField label="Grading system" value={draft.grading} onChange={e=>{const grading=e.target.value as GradingSystem;storeDraft({...draft,grading,score:"",scale:grading==="CGPA"?"10":grading==="GPA"?"4":""});}} designId="education-grading">{gradingSystems.map(g=><option key={g}>{g}</option>)}</SelectField>
           {draft.grading!=="Not specified"&&<div className={scaled?"pb-edu-score-fields":"pb-edu-single-score"}>
@@ -114,13 +118,18 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
         <TextAreaField label="Activities and societies" optional rows={3} value={draft.activities} onChange={e=>update("activities",e.target.value)} placeholder="Describe academic or extracurricular activities" designId="education-activities"/>
         <TextAreaField label="Description" optional rows={3} value={draft.description} onChange={e=>update("description",e.target.value)} placeholder="Add any other relevant academic details" designId="education-description"/>
       </div>}
-      <InfoNote tone="info">You can add or update your educational details anytime from <strong>My Profile</strong>.</InfoNote>
+    </>;
+    if(dialogMode)formDialog=<FormDialog title={editing?"Edit Education":"Add Education"} description="Tell us about your academic qualifications." submitLabel={editing?"Save changes":"Save education"} onSubmit={save} onCancel={cancel}><div className="pb-form">{fields}</div></FormDialog>;
+    else return <form id="education-form" className="pb-form" noValidate onSubmit={e=>{e.preventDefault();save();}}>
+      <div className="pb-form-heading"><span className="pb-edu-form-icon"><GraduationCap size={24}/></span><div><h2>{editing?"Edit Education":"Add Education"}</h2><p>Tell us about your academic qualifications.</p></div></div>
+      {fields}
       <div className="pb-edu-form-actions"><button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18}/> Back</button><div><button type="button" className="ob-form-back" onClick={cancel}>Cancel</button><button type="submit" className="ob-form-next">{editing?"Save changes":"Save education"}</button></div></div>
     </form>;
   }
   return <>
-    <div className="pb-section-heading"><div><h2>Education</h2><p>Add your academic qualifications and educational background.</p></div>{entries.length>0&&<button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button>}</div>
-    {entries.length>0?<div className="pb-preview-list">{entries.map(item=><EducationCard key={item.id} item={item} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>)}</div>:<EmptyState title="No education added yet" description="Add your qualifications to complete your academic profile."><button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button></EmptyState>}
+    <div className="pb-section-heading"><div><h2>{refined&&<GraduationCap size={22} aria-hidden="true"/>}Education</h2><p>Add your academic qualifications and educational background.</p></div>{entries.length>0&&<button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button>}</div>
+    {entries.length>0?<div className="pb-preview-list">{entries.map(item=><EducationCard refined={refined} key={item.id} item={item} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>)}</div>:<EmptyState title="No education added yet" description="Add your qualifications to complete your academic profile."><button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button></EmptyState>}
+    {formDialog}
     {deleteTarget&&<ConfirmDialog title="Delete education?" confirmLabel="Delete education" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{storeEntries(entries.filter(e=>e.id!==deleteTarget.id));setDeleteTarget(null);}}><div className="pb-delete-summary"><strong>{deleteTarget.degree}</strong><span>{deleteTarget.institution}</span></div><p>This qualification and its associated academic details will be removed.</p></ConfirmDialog>}
   </>;
 }
