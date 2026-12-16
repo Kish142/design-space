@@ -19,8 +19,8 @@ export const createId = () => crypto.randomUUID();
 export const record = (values: Record<string,string> = {}, id = createId()): ResumeRecord => ({id,values});
 export const makeSection = (kind: SectionKind, records: ResumeRecord[] = [], visible = true): ResumeSection => ({id:kind === "custom" ? createId() : kind,kind,title:definitions[kind].title,visible,records:records.length ? records : [record()]});
 export const recordHasContent = (item: ResumeRecord) => Object.values(item.values).some(value => value.trim());
-export const sectionHasContent = (section: ResumeSection) => section.records.some(recordHasContent);
-export const cloneSections = (sections: ResumeSection[]) => sections.map(s=>({...s,records:s.records.map(r=>({...r,values:{...r.values}}))}));
+export const sectionHasContent = (section: ResumeSection) => section.kind==="skills"&&section.skillCategories ? section.skillCategories.some(c=>c.skills.length>0) : section.records.some(recordHasContent);
+export const cloneSections = (sections: ResumeSection[]) => sections.map(s=>({...s,records:s.records.map(r=>({...r,values:{...r.values}})),...(s.skillCategories?{skillCategories:s.skillCategories.map(c=>({...c,skills:c.skills.map(skill=>({...skill}))}))}:{})}));
 
 const personal = {name:"Alex Morgan",headline:"Frontend Developer",email:"alex@example.com",phone:"+91 90000 00000",location:"Bengaluru, India",website:""};
 const summary = "Frontend developer with 4+ years of experience building scalable web applications. Skilled in React, TypeScript, and creating accessible interfaces with a focus on performance and user experience.";
