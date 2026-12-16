@@ -20,22 +20,21 @@
 .ja-outline { background:#fff; border:1px solid #B8C8C4; color:#36565B; }
 .ja-outline:hover { background:#F0F5F4; border-color:#789B91; }
 .ja-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
-.ja-stat { position:relative; isolation:isolate; overflow:hidden; min-width:0; min-height:138px; border:1px solid #ffffff1f; padding:15px 13px; border-radius:11px; background:linear-gradient(128deg,var(--ja-stat-from) 0%,var(--ja-stat-to) 100%); color:#F9FCFA; text-align:left; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; box-shadow:0 2px 6px #173A3220; transition:transform .15s,box-shadow .15s; }
-/* Isometric lattice stays behind the artwork and fades toward the labels. */
+.ja-stat { --ja-art-size:108px; position:relative; isolation:isolate; overflow:hidden; min-width:0; min-height:138px; border:1px solid #ffffff1f; padding:15px 13px; border-radius:11px; background:linear-gradient(128deg,var(--ja-stat-from) 0%,var(--ja-stat-to) 100%); color:#F9FCFA; text-align:left; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; box-shadow:0 2px 6px #173A3220; transition:transform .15s,box-shadow .15s; }
+/* Keep the grid outside the illustration region, with a soft fade at its edges. */
 .ja-stat::before {
   content:"";
   position:absolute;
-  inset:0;
+  inset:0 calc(var(--ja-art-size) + 2px) 0 0;
   z-index:-2;
   pointer-events:none;
   background:
     repeating-linear-gradient(30deg,transparent 0 20px,#FFFFFF2B 20px 21px),
     repeating-linear-gradient(150deg,transparent 0 20px,#FFFFFF2B 20px 21px);
-  mask-image:linear-gradient(105deg,transparent 15%,#00000050 38%,#000 88%);
+  mask-image:radial-gradient(ellipse at 55% 54%,#000 0%,#000000BF 40%,transparent 90%);
 }
 .ja-stat-group::before {
   opacity:.72;
-  mask-image:radial-gradient(ellipse at 100% 75%,#000 0%,#00000065 40%,transparent 76%);
 }
 button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A3230; }
 .ja-stat[aria-pressed=true] { outline:2px solid #719E8D; outline-offset:3px; }
@@ -49,7 +48,7 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-stat-label { position:relative; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; line-height:1.35; }
 .ja-stat-icon { width:26px;height:26px;display:grid;place-items:center;flex:none;border-radius:6px;background:#FFFFFF16;border:1px solid #FFFFFF27; }
 .ja-stat-number { font-size:32px; line-height:1; font-weight:700; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
-.ja-status-art { position:absolute; z-index:-1; bottom:-5px; right:-10px; width:108px; height:108px; color:var(--ja-art); overflow:visible; pointer-events:none; }
+.ja-status-art { position:absolute; z-index:-1; bottom:-5px; right:-10px; width:var(--ja-art-size); height:var(--ja-art-size); color:var(--ja-art); overflow:visible; pointer-events:none; }
 .ja-stat-group { display:none; }
 .ja-stat-group .ja-status-art { opacity:.44; }
 .ja-stat-metrics { display:flex; align-items:stretch; gap:12px; width:100%; }
@@ -168,7 +167,7 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-prep ul { margin:0;padding-left:19px;line-height:1.7;color:#465A50;list-style:disc; }
 .ja-prep textarea { width:100%; }
 .ja-toast { position:fixed;right:24px;bottom:24px;z-index:1000;background:#254F40;color:#fff;border-radius:8px;box-shadow:0 4px 20px #1A392D30;padding:12px 16px;max-width:calc(100% - 48px); }
-@container (max-width:1100px) { .ja-stats { grid-template-columns:repeat(3,minmax(0,1fr)); } .ja-stat:not([data-status=all]):not(.ja-stat-group) { display:none; } .ja-stat-group { display:flex; } .ja-stat { min-height:138px; } .ja-status-art { width:116px;height:116px; } }
+@container (max-width:1100px) { .ja-stats { grid-template-columns:repeat(3,minmax(0,1fr)); } .ja-stat:not([data-status=all]):not(.ja-stat-group) { display:none; } .ja-stat-group { display:flex; } .ja-stat { --ja-art-size:116px; min-height:138px; } }
 @container (max-width:699px) { .ja-stats { grid-template-columns:1fr; } .ja-stat-group .ja-stat-metrics { max-width:270px; } }
 @container (max-width:650px) { .ja-header,.ja-followup { flex-wrap:wrap; } .ja-followup-button { margin-left:0; } .ja-detail-grid { grid-template-columns:1fr; } .ja-detail-head { flex-wrap:wrap; } .ja-form-pair { grid-template-columns:1fr; } }
 @media (max-width:600px) { .ja-page { padding:12px; } .ja-form-pair { grid-template-columns:1fr; } }
