@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Search, Rocket, ArrowLeftRight, Flag, RefreshCw,
 import { Link, useNavigate } from "react-router";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
+import { FormDialog } from "../../../../design-system/components/FormDialog";
 import { SelectionCard, Checkbox, SelectField, TextField, TextAreaField } from "../../../../design-system/forms/FormControls";
 import { TagInput } from "../../../../design-system/forms/AdvancedFields";
 import { useTestData } from "../../../../test-data/store";
@@ -87,14 +88,14 @@ function Vision({p}:{p:Preferences}) {
     <footer className="cp-vision-foot">A workspace tailored to your ambitions.</footer>
   </aside>;
 }
-export function CareerPreferencesPage({embedded=false,onSaved,pageKey="onboarding/career-preferences"}:{embedded?:boolean;onSaved?:()=>void;pageKey?:string}={}) {
-  const [p,setP]=useState<Preferences>(()=>draft);
-  const [advanced,setAdvanced]=useState(false);
+export function CareerPreferencesPage({embedded=false,dialogMode=false,onSaved,onCancel,initialValues,pageKey="onboarding/career-preferences"}:{embedded?:boolean;dialogMode?:boolean;onSaved?:()=>void;onCancel?:()=>void;initialValues?:Partial<Preferences>;pageKey?:string}={}) {
+  const [p,setP]=useState<Preferences>(()=>({...draft,...initialValues}));
+  const [advanced,setAdvanced]=useState(dialogMode);
   const [attempted,setAttempted]=useState(false);
   const navigate=useNavigate();
   const update=<K extends keyof Preferences,>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
   const toggle=(key:"levels"|"modes"|"priorities"|"employment",value:string)=>setP(old=>({...old,[key]:old[key].includes(value)?old[key].filter(v=>v!==value):[...old[key],value]}));
-  useEffect(()=>{draft=p;},[p]);
+  useEffect(()=>{if(!dialogMode)draft=p;},[p,dialogMode]);
   useEffect(()=>useTestData.getState().register(pageKey,{
     run:action=>{setP(action==="reset"?blank():sample());setAttempted(false);setAdvanced(action!=="reset");},
     importData:data=>{setP(parse(data));setAttempted(false);setAdvanced(true);},
@@ -102,12 +103,9 @@ export function CareerPreferencesPage({embedded=false,onSaved,pageKey="onboardin
   }),[p,pageKey]);
   const error=attempted?compensationError(p):"";
   const select=(key:"availability"|"currency"|"frequency"|"relocation",label:string,options:string[])=> <SelectField label={label} optional value={p[key]} onChange={e=>update(key,e.target.value)}><option value="">Select {label.toLowerCase()}</option>{options.map(v=><option key={v}>{v}</option>)}</SelectField>;
-  const content=<form className={embedded?"cp-page cp-embedded":"cp-page"} onSubmit={e=>{e.preventDefault();setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=p;if(embedded){onSaved?.();return;}navigate(base+"completion");}}>
-      <div className="cp-scroll">
-        {!embedded&&<OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep/>}
-        <div className="cp-columns">
-          <div className="cp-form">
-            <section className="cp-card" data-design-id="career-direction"><div className="cp-direction-head"><div><h2>Career Direction</h2><p>What would you like to achieve next?</p></div><small>Optional</small></div>
+  const save=()=>{setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=p;if(embedded||dialogMode){onSaved?.();return;}navigate(base+"completion");};
+  const fields=<>
+      <section className="cp-card" data-design-id="career-direction"><div className="cp-direction-head"><div><h2>Career Direction</h2><p>What would you like to achieve next?</p></div><small>Optional</small></div>
               <fieldset className="cp-goals" aria-label="Career direction">{goals.map(g=><SelectionCard key={g.name} className="cp-goal" name="career-direction" value={g.name} checked={p.goal===g.name} onChange={()=>update("goal",g.name)}><span className={"cp-icon cp-"+g.tone}><g.icon size={24} aria-hidden="true"/></span><span className="cp-choice-copy"><strong>{g.name}</strong><small>{g.description}</small></span></SelectionCard>)}</fieldset>
               {p.goal&&<button type="button" className="rk-inline-button cp-clear" onClick={()=>update("goal","")}>Clear selection</button>}
             </section>
@@ -133,6 +131,14 @@ export function CareerPreferencesPage({embedded=false,onSaved,pageKey="onboardin
                 <TextAreaField label="Other career expectations" optional rows={3} value={p.expectations} onChange={e=>update("expectations",e.target.value)} placeholder="Anything else you would like us to know?"/>
               </div>
             </section>
+  </>;
+  if(dialogMode)return <FormDialog title="Edit Career Preferences" description="Update your preferred roles, work style and priorities." submitLabel="Save preferences" onSubmit={save} onCancel={()=>{if(window.confirm("Discard changes to your career preferences?"))onCancel?.();}}><div className="cp-form cp-dialog-fields">{fields}</div></FormDialog>;
+  const content=<form className={embedded?"cp-page cp-embedded":"cp-page"} onSubmit={e=>{e.preventDefault();save();}}>
+      <div className="cp-scroll">
+        {!embedded&&<OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep/>}
+        <div className="cp-columns">
+          <div className="cp-form">
+            {fields}
           </div>
           {!embedded&&<div className="cp-sticky"><Vision p={p}/></div>}
         </div>

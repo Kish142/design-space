@@ -1,9 +1,11 @@
 import { ActionGroup } from "../../../../../design-system/components/ActionGroup";
 import { SurfaceCard } from "../../../../../design-system/components/SurfaceCard";
 import { useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
 import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Plus, Users } from "lucide-react";
 import { AcademicScore } from "../../../../../design-system/components/AcademicScore";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
+import { FormDialog } from "../../../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDialog";
 import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../../design-system/forms/FormControls";
 import { MonthYearField, TagInput } from "../../../../../design-system/forms/AdvancedFields";
@@ -52,7 +54,7 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
   </SurfaceCard>;
 }
 
-export function EducationSection({onEditingChange,onRecordsChange,pageKey="onboarding/professional-background"}:{onEditingChange:(editing:boolean)=>void;onRecordsChange?:()=>void;pageKey?:string}) {
+export function EducationSection({onEditingChange,onRecordsChange,dialogMode=false, pageKey="onboarding/professional-background"}:{onEditingChange:(editing:boolean)=>void;onRecordsChange?:()=>void;dialogMode?:boolean;pageKey?:string}) {
   const [entries,setEntries]=useState(savedEducation);
   const [draft,setDraft]=useState(educationDraft);
   const [attempted,setAttempted]=useState(false);
@@ -81,13 +83,13 @@ export function EducationSection({onEditingChange,onRecordsChange,pageKey="onboa
     const item=cleanEducation(draft);
     storeEntries(entries.some(e=>e.id===item.id)?entries.map(e=>e.id===item.id?item:e):[item,...entries]);storeDraft(null);setAttempted(false);
   }
+  let formDialog: ReactNode = null;
   if(draft){
     const editing=entries.some(e=>e.id===draft.id);
     const update=<K extends keyof Education,>(key:K,value:Education[K])=>storeDraft({...draft,[key]:value});
     const scaled=draft.grading==="CGPA"||draft.grading==="GPA";
     const invalidEnd=!draft.current&&hasDate(draft.start)&&hasDate(draft.end)&&monthIndex(draft.end)<monthIndex(draft.start);
-    return <form id="education-form" className="pb-form" noValidate onSubmit={e=>{e.preventDefault();save();}}>
-      <div className="pb-form-heading"><span className="pb-edu-form-icon"><GraduationCap size={24}/></span><div><h2>{editing?"Edit Education":"Add Education"}</h2><p>Tell us about your academic qualifications.</p></div></div>
+    const fields=<>
       <TextField label="Institution name" required value={draft.institution} onChange={e=>update("institution",e.target.value)} placeholder="Enter institution name" error={attempted&&!draft.institution.trim()?"Enter the institution name.":undefined} designId="education-institution"/>
       <div className="pb-pair">
         <TextField label="Degree / Qualification" required value={draft.degree} onChange={e=>update("degree",e.target.value)} placeholder="e.g. Bachelor of Engineering" error={attempted&&!draft.degree.trim()?"Enter your qualification.":undefined} designId="education-degree"/>
@@ -116,12 +118,18 @@ export function EducationSection({onEditingChange,onRecordsChange,pageKey="onboa
         <TextAreaField label="Activities and societies" optional rows={3} value={draft.activities} onChange={e=>update("activities",e.target.value)} placeholder="Describe academic or extracurricular activities" designId="education-activities"/>
         <TextAreaField label="Description" optional rows={3} value={draft.description} onChange={e=>update("description",e.target.value)} placeholder="Add any other relevant academic details" designId="education-description"/>
       </div>}
+    </>;
+    if(dialogMode)formDialog=<FormDialog title={editing?"Edit Education":"Add Education"} description="Tell us about your academic qualifications." submitLabel={editing?"Save changes":"Save education"} onSubmit={save} onCancel={cancel}><div className="pb-form">{fields}</div></FormDialog>;
+    else return <form id="education-form" className="pb-form" noValidate onSubmit={e=>{e.preventDefault();save();}}>
+      <div className="pb-form-heading"><span className="pb-edu-form-icon"><GraduationCap size={24}/></span><div><h2>{editing?"Edit Education":"Add Education"}</h2><p>Tell us about your academic qualifications.</p></div></div>
+      {fields}
       <div className="pb-edu-form-actions"><button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18}/> Back</button><div><button type="button" className="ob-form-back" onClick={cancel}>Cancel</button><button type="submit" className="ob-form-next">{editing?"Save changes":"Save education"}</button></div></div>
     </form>;
   }
   return <>
     <div className="pb-section-heading"><div><h2>Education</h2><p>Add your academic qualifications and educational background.</p></div>{entries.length>0&&<button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button>}</div>
     {entries.length>0?<div className="pb-preview-list">{entries.map(item=><EducationCard key={item.id} item={item} onEdit={()=>open(item)} onDelete={()=>setDeleteTarget(item)}/>)}</div>:<EmptyState title="No education added yet" description="Add your qualifications to complete your academic profile."><button className="ob-form-next pb-add" type="button" onClick={()=>open(blankEducation())}><Plus size={18}/> Add education</button></EmptyState>}
+    {formDialog}
     {deleteTarget&&<ConfirmDialog title="Delete education?" confirmLabel="Delete education" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{storeEntries(entries.filter(e=>e.id!==deleteTarget.id));setDeleteTarget(null);}}><div className="pb-delete-summary"><strong>{deleteTarget.degree}</strong><span>{deleteTarget.institution}</span></div><p>This qualification and its associated academic details will be removed.</p></ConfirmDialog>}
   </>;
 }

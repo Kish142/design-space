@@ -65,10 +65,10 @@
 .mp-overview-metrics>div:first-child { padding-left:0; }
 .mp-overview-metrics>div+div { border-left:1px solid var(--secondary-400); }
 .mp-overview-metrics span { font:500 12px/18px var(--font-body); color:var(--text-secondary); }
-.mp-overview-metrics strong { font:600 16px/22px var(--font-heading); overflow-wrap:anywhere; }
+.mp-overview-metrics strong { font:600 22px/28px var(--font-heading); overflow-wrap:anywhere; }
 .mp-summary { margin-top:20px; padding-top:16px; border-top:1px solid var(--divider); }
 .mp-summary .mp-section-head { align-items:center; }
-.mp-summary p { color:var(--text-secondary); margin-top:10px; line-height:24px; overflow-wrap:anywhere; white-space:pre-wrap; }
+.mp-summary-value { color:var(--text-primary); margin-top:12px; line-height:24px; overflow-wrap:anywhere; white-space:pre-wrap; padding:16px; background:var(--surface-input); border:1px solid var(--border-default); border-radius:8px; }
 .mp-page button:focus-visible { outline:2px solid var(--info-100); outline-offset:2px; }
 .mp-library-content .pb-embedded .pb-body { width:100%; margin:0; padding:0; }
 .mp-library-content .pb-embedded .pb-panel { padding:0; min-height:0; border:0; }
@@ -79,3 +79,21 @@
 .mp-library-content .cp-embedded .cp-scroll { overflow:visible; }
 .mp-library-content .pb-entry-split { grid-template-columns:1fr; }
 .mp-library-content .pb-date-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+/* Outer page scrolls until the full-height Career Library reaches its top gutter. */
+.mp-page-scroll { height:100%; min-height:0; overflow-y:auto; overflow-x:hidden; container-type:size; scrollbar-gutter:stable; }
+.mp-page-scroll .mp-page { min-height:100%; }
+.mp-page-scroll .mp-library { height:calc(100cqh - 48px); min-height:0; flex:none; display:flex; flex-direction:column; }
+.mp-page-scroll .mp-library>.mp-section-head { flex:none; }
+.mp-page-scroll .mp-library-grid { flex:1; min-height:0; align-items:stretch; }
+.mp-page-scroll .mp-library-nav { min-height:0; overflow-y:auto; scrollbar-gutter:stable; }
+.mp-page-scroll .mp-library-item { flex:none; }
+.mp-page-scroll .mp-library-content { min-height:0; overflow-y:auto; scrollbar-gutter:stable; }
+.mp-page-scroll:not([data-library-pinned="true"]) .mp-library-nav,
+.mp-page-scroll:not([data-library-pinned="true"]) .mp-library-content { overflow-y:hidden; }
+.mp-preferences-readonly { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.mp-preference-value { display:flex; flex-direction:column; gap:5px; background:var(--surface-input); border:1px solid var(--border-default); border-radius:8px; padding:12px; min-width:0; }
+.mp-preference-value span { color:var(--text-secondary); font:500 12px/18px var(--font-body); }
+.mp-preference-value strong { color:var(--text-primary); font:500 14px/20px var(--font-body); overflow-wrap:anywhere; }
+.cp-dialog-fields { gap:16px; }
+.cp-dialog-fields .cp-card { padding:18px; }
