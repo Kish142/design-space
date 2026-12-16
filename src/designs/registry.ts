@@ -1,11 +1,12 @@
 import { onboarding } from "./onboarding";
 import { applicationLayout } from "./application-layout";
+import { myProfile } from "./my-profile";
 import type { DesignModule } from "./types";
 
 export const modules: DesignModule[] = [
   onboarding,
   applicationLayout,
-  { id: "my-profile", title: "My Profile", pages: [] },
+  myProfile,
   { id: "ask-ai", title: "Ask AI", pages: [] },
   { id: "resume-studio", title: "Resume Studio", pages: [] },
 ];

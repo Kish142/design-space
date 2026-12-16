@@ -76,7 +76,7 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
   </EntryCard>;
 }
 
-export function ProfessionalBackgroundPage() {
+export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRecordsChange,pageKey="onboarding/professional-background"}:{embedded?:boolean;onEditingChange?:(editing:boolean)=>void;onRecordsChange?:()=>void;pageKey?:string}={}) {
   const navigate = useNavigate();
   const [tab, setTab] = useState("experience");
   const [skillsEditing, setSkillsEditing] = useState(false);
@@ -93,7 +93,7 @@ export function ProfessionalBackgroundPage() {
   const [dirty, setDirty] = useState(unsaved !== null);
   useEffect(() => {
     if (tab !== "experience") return;
-    return useTestData.getState().register("onboarding/professional-background", {
+    return useTestData.getState().register(pageKey, {
     run(action) {
       setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null);
       if (action === "populate") {
@@ -113,7 +113,9 @@ export function ProfessionalBackgroundPage() {
     },
     exportData() { return { entries, draft: editing ? entry : null, noExperience }; },
   });
-  }, [entries, entry, editing, noExperience, tab]);
+  }, [entries, entry, editing, noExperience, tab, pageKey]);
+  useEffect(()=>{onEditingChange?.(editing);},[editing,onEditingChange]);
+  useEffect(()=>{onRecordsChange?.();},[entries,onRecordsChange]);
   function update<K extends keyof Experience>(key: K, value: Experience[K]) {
     const next = { ...entry, [key]: value }; setEntry(next); unsaved = next; setDirty(true);
   }
@@ -141,12 +143,11 @@ export function ProfessionalBackgroundPage() {
     const i = tabs.findIndex(item => item.id === tab);
     if (i < tabs.length - 1) changeTab(tabs[i + 1].id); else navigate(base + "career-preferences");
   }
-  return <OnboardingLayout active={3} completed={2}>
-    <div className="pb-page">
-      <OnboardingStepHeader step={3} title="Professional Background" description="Build your career profile with your experience, skills, education and achievements." />
+  const content = <div className={embedded?"pb-embedded":"pb-page"}>
+      {!embedded&&<OnboardingStepHeader step={3} title="Professional Background" description="Build your career profile with your experience, skills, education and achievements." />}
       <div className="pb-body">
-        <Tabs id="background" items={tabs} value={tab} onChange={changeTab} />
-        <section className="pb-panel" id="background-panel" role="tabpanel" aria-labelledby={"background-tab-" + tab} data-design-id="professional-background-panel">
+        {!embedded&&<Tabs id="background" items={tabs} value={tab} onChange={changeTab} />}
+        <section className="pb-panel" id="background-panel" role={embedded?undefined:"tabpanel"} aria-labelledby={embedded?undefined:"background-tab-" + tab} data-design-id="professional-background-panel">
           {tab === "experience" ? editing ? <form id="experience-form" className="pb-form" noValidate onSubmit={e => { e.preventDefault(); save(); }}>
             <div className="pb-form-heading"><span><BriefcaseBusiness size={24} /></span><div><h2>{isEditingExisting ? "Edit Work Experience" : "Add Work Experience"}</h2><p>Tell us about your role and contributions.</p></div></div>
             <div className="pb-pair">
@@ -175,12 +176,12 @@ export function ProfessionalBackgroundPage() {
           </> : tab === "skills" ? <SkillsSection onEditingChange={setSkillsEditing} /> : tab === "education" ? <EducationSection onEditingChange={setEducationEditing} /> : <AdditionalSection onEditingChange={setAdditionalEditing} />}
         </section>
       </div>
-      <footer style={(tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) ? {display:"none"} : undefined} className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
+      {embedded?editing&&<div className="mp-inline-actions"><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" form="experience-form" type="submit">{isEditingExisting?"Save changes":"Save experience"}</button></div>:<footer style={(tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) ? {display:"none"} : undefined} className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
         {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "career-setup"}><ArrowLeft size={18} /> Back</Link>}
         <div>{editing ? <><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" type="submit" form="experience-form" data-design-id="save-experience">{isEditingExisting ? "Save changes" : "Save experience"}</button></> : <button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button>}</div>
-      </footer>
+      </footer>}
       {deleteTarget && <ConfirmDialog title="Delete work experience?" confirmLabel="Delete experience" onCancel={() => setDeleteTarget(null)} onConfirm={() => remove(deleteTarget)}><div className="pb-delete-summary"><strong>{deleteTarget.job}</strong><span>{deleteTarget.company}</span></div><p>This experience and its associated work details will be removed from your career profile.</p></ConfirmDialog>}
       {pendingTab && <div className="pb-confirm" role="dialog" aria-modal="true" aria-labelledby="pb-discard-title"><div><h2 id="pb-discard-title">Discard unsaved changes?</h2><p>Your changes to this work experience haven't been saved.</p><div className="pb-confirm-actions"><button className="ob-form-back" type="button" onClick={() => { discard(); if (pendingTab !== "cancel") setTab(pendingTab); setPendingTab(null); }}>Discard changes</button><button className="ob-form-next" type="button" onClick={() => setPendingTab(null)}>Keep editing</button></div></div></div>}
-    </div>
-  </OnboardingLayout>;
+    </div>;
+  return embedded?content:<OnboardingLayout active={3} completed={2}>{content}</OnboardingLayout>;
 }

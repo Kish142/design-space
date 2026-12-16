@@ -87,7 +87,7 @@ function Vision({p}:{p:Preferences}) {
     <footer className="cp-vision-foot">A workspace tailored to your ambitions.</footer>
   </aside>;
 }
-export function CareerPreferencesPage() {
+export function CareerPreferencesPage({embedded=false,onSaved,pageKey="onboarding/career-preferences"}:{embedded?:boolean;onSaved?:()=>void;pageKey?:string}={}) {
   const [p,setP]=useState<Preferences>(()=>draft);
   const [advanced,setAdvanced]=useState(false);
   const [attempted,setAttempted]=useState(false);
@@ -95,17 +95,16 @@ export function CareerPreferencesPage() {
   const update=<K extends keyof Preferences,>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
   const toggle=(key:"levels"|"modes"|"priorities"|"employment",value:string)=>setP(old=>({...old,[key]:old[key].includes(value)?old[key].filter(v=>v!==value):[...old[key],value]}));
   useEffect(()=>{draft=p;},[p]);
-  useEffect(()=>useTestData.getState().register("onboarding/career-preferences",{
+  useEffect(()=>useTestData.getState().register(pageKey,{
     run:action=>{setP(action==="reset"?blank():sample());setAttempted(false);setAdvanced(action!=="reset");},
     importData:data=>{setP(parse(data));setAttempted(false);setAdvanced(true);},
     exportData:()=>p,
-  }),[p]);
+  }),[p,pageKey]);
   const error=attempted?compensationError(p):"";
   const select=(key:"availability"|"currency"|"frequency"|"relocation",label:string,options:string[])=> <SelectField label={label} optional value={p[key]} onChange={e=>update(key,e.target.value)}><option value="">Select {label.toLowerCase()}</option>{options.map(v=><option key={v}>{v}</option>)}</SelectField>;
-  return <OnboardingLayout active={4} completed={3}>
-    <form className="cp-page" onSubmit={e=>{e.preventDefault();setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=p;navigate(base+"completion");}}>
+  const content=<form className={embedded?"cp-page cp-embedded":"cp-page"} onSubmit={e=>{e.preventDefault();setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=p;if(embedded){onSaved?.();return;}navigate(base+"completion");}}>
       <div className="cp-scroll">
-        <OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep/>
+        {!embedded&&<OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep/>}
         <div className="cp-columns">
           <div className="cp-form">
             <section className="cp-card" data-design-id="career-direction"><div className="cp-direction-head"><div><h2>Career Direction</h2><p>What would you like to achieve next?</p></div><small>Optional</small></div>
@@ -135,10 +134,10 @@ export function CareerPreferencesPage() {
               </div>
             </section>
           </div>
-          <div className="cp-sticky"><Vision p={p}/></div>
+          {!embedded&&<div className="cp-sticky"><Vision p={p}/></div>}
         </div>
       </div>
-      <footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={base+"professional-background"}><ArrowLeft size={18}/> Back</Link><button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button></footer>
-    </form>
-  </OnboardingLayout>;
+      {embedded?<div className="mp-inline-actions"><button className="ob-form-next" type="submit">Save preferences</button></div>:<footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={base+"professional-background"}><ArrowLeft size={18}/> Back</Link><button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button></footer>}
+    </form>;
+  return embedded?content:<OnboardingLayout active={4} completed={3}>{content}</OnboardingLayout>;
 }

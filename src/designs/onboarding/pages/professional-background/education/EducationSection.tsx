@@ -1,6 +1,7 @@
+import { ActionGroup } from "../../../../../design-system/components/ActionGroup";
 import { SurfaceCard } from "../../../../../design-system/components/SurfaceCard";
 import { useEffect, useId, useState } from "react";
-import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarDays, ChevronDown, FileText, GraduationCap, MapPin, Plus, Users } from "lucide-react";
 import { AcademicScore } from "../../../../../design-system/components/AcademicScore";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
 import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDialog";
@@ -33,7 +34,7 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
 
       </div>
       <div className="pb-edu-side">
-        <div className="rk-entry-actions"><button type="button" title="Edit education" aria-label={"Edit "+item.degree} onClick={onEdit}><Pencil size={16}/></button><button type="button" className="rk-entry-delete" title="Delete education" aria-label={"Delete "+item.degree} onClick={onDelete}><Trash2 size={16}/></button></div>
+        <ActionGroup label={item.degree} onEdit={onEdit} actions={[{label:"Delete",onSelect:onDelete,destructive:true}]} />
         {hasGrade&&<AcademicScore label={item.grading==="Letter grade"?"Grade":item.grading} score={score}/>}
 
       </div>
@@ -51,7 +52,7 @@ function EducationCard({item,onEdit,onDelete}:{item:Education;onEdit:()=>void;on
   </SurfaceCard>;
 }
 
-export function EducationSection({onEditingChange}:{onEditingChange:(editing:boolean)=>void}) {
+export function EducationSection({onEditingChange,onRecordsChange,pageKey="onboarding/professional-background"}:{onEditingChange:(editing:boolean)=>void;onRecordsChange?:()=>void;pageKey?:string}) {
   const [entries,setEntries]=useState(savedEducation);
   const [draft,setDraft]=useState(educationDraft);
   const [attempted,setAttempted]=useState(false);
@@ -62,7 +63,8 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
   function storeDraft(next:Education|null) {educationDraft=next;setDraft(next);}
   function open(next:Education) {storeDraft(next);setAttempted(false);setAdditional(!!(next.coursework.length||next.activities||next.description));}
   useEffect(()=>{onEditingChange(!!draft);},[draft,onEditingChange]);
-  useEffect(()=>useTestData.getState().register("onboarding/professional-background",{
+  useEffect(()=>{onRecordsChange?.();},[entries,onRecordsChange]);
+  useEffect(()=>useTestData.getState().register(pageKey,{
     run(action) {
       setDeleteTarget(null);setAttempted(false);
       if(action==="populate") open({...sampleEducation()[0],id:draft?.id??crypto.randomUUID()});
@@ -70,7 +72,7 @@ export function EducationSection({onEditingChange}:{onEditingChange:(editing:boo
     },
     importData(data) {const parsed=parseEducationData(data);storeEntries(parsed.entries);setDeleteTarget(null);setAttempted(false);if(parsed.draft)open(parsed.draft);else storeDraft(null);},
     exportData(){return {entries,draft};},
-  }),[entries,draft]);
+  }),[entries,draft,pageKey]);
   function cancel(){if(window.confirm("Discard changes to this education entry?")){storeDraft(null);setAttempted(false);}}
   function save(){
     if(!draft)return;
