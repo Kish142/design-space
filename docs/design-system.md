@@ -225,3 +225,8 @@ Use the approved Option A gradient `linear-gradient(140deg, #FDFFFD, #F8F8F8 72%
 ### Variant B — career preferences and project numbering
 
 Career Preference group panels now share the approved near-white accent-card gradient and sage outer border, retaining the existing icon, chip and compensation metric treatments. Projects with thumbnails retain their sequential NumberAvatar as a compact 27px top-left overlay, without an extra layout column. The overlay does not intercept image preview clicks; projects without thumbnails retain the standard avatar. Design A and onboarding remain unchanged.
+
+
+### Variant B — project fallback thumbnails
+
+Supersedes the project-specific compact number overlay. All project cards display a 16:9 thumbnail, using the existing fictional workspace illustration when no image is uploaded. The fallback is decorative and not a preview action or stored user upload; real images retain the existing preview control. Projects no longer display number avatars. Other entry cards, Design A and onboarding remain unchanged.

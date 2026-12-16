@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ImagePlus, X, ImageIcon } from "lucide-react";
 import { thumbnailMaxBytes, thumbnailMimeTypes, isProjectThumbnail } from "./additionalData";
+import { sampleProjectThumbnail } from "./projectThumbnail.fixture";
 
 export function ProjectThumbnailField({value,onChange}:{value:string;onChange:(value:string)=>void}){
  const id=useId();const [error,setError]=useState("");const reader=useRef<FileReader|null>(null);const latest=useRef(onChange);
@@ -24,8 +25,9 @@ export function ProjectThumbnailField({value,onChange}:{value:string;onChange:(v
  </div>;
 }
 
-export function ProjectThumbnail({src,title}:{src:string;title:string}){
+export function ProjectThumbnail({src,title}:{src?:string;title:string}){
  const dialog=useRef<HTMLDialogElement>(null);const titleId=useId();
+ if(!src)return <div className="pb-project-thumb pb-project-thumb-fallback" aria-hidden="true"><img src={sampleProjectThumbnail} alt=""/></div>;
  return <>
   <button type="button" className="pb-project-thumb" onClick={()=>dialog.current?.showModal()} aria-label={"Preview image for "+title}><img src={src} alt={title+" thumbnail"}/><span><ImageIcon size={14} aria-hidden="true"/></span></button>
   <dialog ref={dialog} className="pb-project-image-dialog" aria-labelledby={titleId}><header><h3 id={titleId}>{title}</h3><button type="button" aria-label="Close image preview" onClick={()=>dialog.current?.close()}><X size={20}/></button></header><img src={src} alt={title+" project image"}/></dialog>

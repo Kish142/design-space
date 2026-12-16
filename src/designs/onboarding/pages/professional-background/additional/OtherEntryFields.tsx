@@ -36,7 +36,7 @@ export function OtherSavedCard({item,number,onEdit,onDelete,refined=false}:{refi
  const links=[{url:item.url,label:project?(refined?"Live project":"View project"):publication?"View publication":award?"View reference":"View organization"},{url:project?item.secondaryUrl:"",label:refined?"Source code":"View repository"}].filter(l=>safeUrl(l.url));
  const details=!!(item.description||item.skills.length||item.authors.length||item.highlights.length);
  const descriptionSection=item.description&&<section className="pb-detail-description"><h4>{publication?"Abstract / summary":project&&refined?"Project description":"Description"}</h4><p>{item.description}</p></section>;
- const thumbnail=refined&&project&&item.thumbnail?<ProjectThumbnail src={item.thumbnail} title={item.name}/>:undefined;
+ const thumbnail=refined&&project?<ProjectThumbnail src={item.thumbnail} title={item.name}/>:undefined;
  return <AdditionalEntryCard compactDetails={refined} number={number} thumbnail={thumbnail} title={item.name} subtitle={subtitle} metadata={date||refined&&project?<>{date&&<span><CalendarDays size={14}/>{date}</span>}{refined&&project&&(item.current||end)&&<span className="pb-project-status">{item.current?"Ongoing":"Completed"}</span>}</>:undefined} actions={links.length?links.map(l=><a key={l.label} className="pb-cert-link" href={l.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>{l.label}</a>):undefined} onEdit={onEdit} onDelete={onDelete}>
  {details?<div className={"pb-cert-details"+(project&&refined?" pb-project-details":"")}>
  {item.authors.length>0&&<section className="pb-detail-authors"><h4>Authors</h4><p>{item.authors.join(", ")}</p></section>}
