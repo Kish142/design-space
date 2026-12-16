@@ -4,12 +4,14 @@ import { ResumeStudioPage } from "./pages/ResumeStudioPage";
 
 const Original=()=>createElement(ResumeStudioPage,{variant:"a"});
 const Refined=()=>createElement(ResumeStudioPage,{variant:"b"});
+const EmeraldMist=()=>createElement(ResumeStudioPage,{variant:"c"});
 
 export const resumeStudio: DesignModule = {
   id: "resume-studio", title: "Resume Studio", pages: [
     {id:"builder",title:"Resume Builder",variants:[
       {id:"a",title:"Design A · Original",component:Original},
       {id:"b",title:"Design B · Refined editor",component:Refined},
-    ],defaultVariant:"b"},
+      {id:"c",title:"Design C · Emerald mist",component:EmeraldMist},
+    ],defaultVariant:"c"},
   ],
 };

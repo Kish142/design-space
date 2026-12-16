@@ -33,8 +33,8 @@ function Settings({settings,onChange}:{settings:ResumeSettings;onChange:<K exten
 }
 function reviewItems(doc:ResumeDocument){const p=doc.sections.find(s=>s.kind==="personal"&&s.visible)?.records[0]?.values??{},summary=doc.sections.find(s=>s.kind==="summary"&&s.visible)?.records[0]?.values.description||"",experience=doc.sections.find(s=>s.kind==="experience"&&s.visible);const bullets=experience?.records.flatMap(r=>(r.values.description||"").split("\n").filter(Boolean))??[];return [{ok:!!p.name?.trim()&&!!p.email?.includes("@"),title:"Contact information",detail: p.name?.trim()&&p.email?.includes("@")?"Name and email are present.":"Add your full name and a valid email address."},{ok:summary.trim().split(/\s+/).length>=15,title:"Professional summary",detail:summary.trim().split(/\s+/).length>=15?"Your summary gives a clear introduction.":"Add a concise summary of your strengths and experience."},{ok:bullets.some(line=>/\d/.test(line)),title:"Measurable impact",detail:bullets.some(line=>/\d/.test(line))?"Your experience includes a measurable result.":"Consider adding a genuine measurable outcome to your experience."},{ok:doc.sections.filter(s=>s.visible).every(sectionHasContent),title:"Section completeness",detail:doc.sections.filter(s=>s.visible).every(sectionHasContent)?"All visible sections contain information.":"Fill in or hide empty sections before exporting."}];}
 
-export function ResumeStudioPage({variant="a"}:{variant?:"a"|"b"}){
- const refined=variant==="b";
+export function ResumeStudioPage({variant="a"}:{variant?:"a"|"b"|"c"}){
+ const refined=variant!=="a";
  const [history,setHistory]=useState<History>(()=>({past:[],present:readDocument(),future:[]}));
  const doc=history.present;
  const [profiles,setProfiles]=useState<CareerProfile[]>(()=>[...getCareerProfiles(),...readProfiles()]);
