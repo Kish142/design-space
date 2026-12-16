@@ -21,6 +21,22 @@
 .ja-outline:hover { background:#F0F5F4; border-color:#789B91; }
 .ja-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
 .ja-stat { position:relative; isolation:isolate; overflow:hidden; min-width:0; min-height:138px; border:1px solid #ffffff1f; padding:15px 13px; border-radius:11px; background:linear-gradient(128deg,var(--ja-stat-from) 0%,var(--ja-stat-to) 100%); color:#F9FCFA; text-align:left; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; box-shadow:0 2px 6px #173A3220; transition:transform .15s,box-shadow .15s; }
+/* Isometric lattice stays behind the artwork and fades toward the labels. */
+.ja-stat::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  pointer-events:none;
+  background:
+    repeating-linear-gradient(30deg,transparent 0 20px,#FFFFFF2B 20px 21px),
+    repeating-linear-gradient(150deg,transparent 0 20px,#FFFFFF2B 20px 21px);
+  mask-image:linear-gradient(105deg,transparent 15%,#00000050 38%,#000 88%);
+}
+.ja-stat-group::before {
+  opacity:.72;
+  mask-image:radial-gradient(ellipse at 100% 75%,#000 0%,#00000065 40%,transparent 76%);
+}
 button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A3230; }
 .ja-stat[aria-pressed=true] { outline:2px solid #719E8D; outline-offset:3px; }
 .ja-stat[data-status=all] { --ja-stat-from:#044635; --ja-stat-to:#286B54; --ja-art:#A6D6C4; }
