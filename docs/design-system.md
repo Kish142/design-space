@@ -220,3 +220,8 @@ Work Experience, Education, Skills, Projects and Certifications now share the ap
 ### Variant B — near-white accent card surface
 
 Use the approved Option A gradient `linear-gradient(140deg, #FDFFFD, #F8F8F8 72%)` for all saved accent cards. Preserve the existing green border, nested accordion solid #F5F8F6, and other treatments. Design A and onboarding are unchanged.
+
+
+### Variant B — career preferences and project numbering
+
+Career Preference group panels now share the approved near-white accent-card gradient and sage outer border, retaining the existing icon, chip and compensation metric treatments. Projects with thumbnails retain their sequential NumberAvatar as a compact 27px top-left overlay, without an extra layout column. The overlay does not intercept image preview clicks; projects without thumbnails retain the standard avatar. Design A and onboarding remain unchanged.
