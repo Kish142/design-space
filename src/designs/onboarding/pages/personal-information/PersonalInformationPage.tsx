@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { UserRound } from "lucide-react";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
+import { useOnboardingPath } from "../../OnboardingVariant";
 import { OnboardingFooter } from "../../components/OnboardingFooter";
 import { ProfilePhoto } from "../../components/ProfilePhoto";
 import { TextField, PhoneField } from "../../../../design-system/forms/FormControls";
@@ -28,6 +29,7 @@ function PersonalInformation({ variant }: { variant: "a" | "b" }) {
   const cards = variant === "b";
   const [photo, setPhoto] = useState(draftPhoto);
   const navigate = useNavigate();
+  const pagePath = useOnboardingPath();
   const [values, setValues] = useState(() => ({ ...draft }));
   const [countryError, setCountryError] = useState("");
   function update(key: keyof typeof initial, value: string) {
@@ -42,7 +44,7 @@ function PersonalInformation({ variant }: { variant: "a" | "b" }) {
           setCountryError("Select a country from the list.");
           return;
         }
-        navigate("/designs/onboarding/career-setup");
+        navigate(pagePath("/designs/onboarding/career-setup"));
       }}>
         <OnboardingStepHeader step={1} title="Personal Information" description="Let's start with the personal details for your career profile." />
         <div className="ob-personal-body" data-design-id="personal-information-form" data-design-name="Centered form container">

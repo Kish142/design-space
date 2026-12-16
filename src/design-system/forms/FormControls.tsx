@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { LockKeyhole } from "lucide-react";
+import { FieldHint } from "./FieldHint";
 import "./forms.css";
 
 type FieldProps = { id: string; label: string; required?: boolean; optional?: boolean; help?: string; error?: string; children: ReactNode };
@@ -8,7 +9,7 @@ export function FormField({ id, label, required, optional, help, error, children
   return <div className="rk-field">
     <label htmlFor={id}>{label}{required && <span className="rk-required"> *</span>}{optional && <span> (Optional)</span>}</label>
     {children}
-    {help && <small id={id + "-help"}>{help}</small>}
+    {help && <FieldHint id={id + "-help"}>{help}</FieldHint>}
     {error && <small id={id + "-error"} className="rk-field-error" role="alert">{error}</small>}
   </div>;
 }

@@ -27,7 +27,7 @@
   overflow: hidden;
   position: relative;
   z-index: 2;
-  background: linear-gradient(155deg, var(--primary-100), var(--primary) 48%);
+  background: var(--primary);
   color: var(--text-inverse);
   transition: width 220ms ease, box-shadow 220ms ease;
 }
@@ -106,6 +106,7 @@
   white-space: nowrap;
   transition: background-color 180ms ease-out;
 }
+a.app-shell-nav-item { text-decoration: none; }
 .app-shell-nav-icon { display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 100%; }
 .app-shell-nav-icon svg { flex: none; color: var(--text-inverse-secondary); }
 .app-shell-nav-item:not(.is-active):hover, .app-shell-menu:hover {

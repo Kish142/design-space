@@ -1,0 +1,108 @@
+/* Shared Design C styling is inherited from the profile theme; these rules
+   refine the onboarding-specific surfaces without affecting older variants. */
+.ob-refined[data-profile-variant="c"] {
+  width:100%;
+  height:100%;
+  min-width:0;
+  --border-default:#B9C9C2;
+  --border-strong:#9FB4AA;
+  --divider:#B9C9C2;
+  --form-border:#A8B8B4;
+  --secondary-400:#A8BCC6;
+  --mp-b-sage-border:#A1BCAF;
+  --mp-b-sage-accent:#397962;
+  --mp-c-category-border:#BCCFD7;
+  --ob-refined-card:linear-gradient(145deg,#FDFFFD 0%,#F8F8F8 100%);
+}
+
+/* Welcome features retain their individual icon colors on a quieter surface. */
+.ob-refined .ob-feature {
+  border:1px solid var(--border-default);
+  border-left:4px solid var(--mp-b-sage-accent);
+  background:var(--ob-refined-card);
+}
+.ob-refined .ob-feature-glow {opacity:.07;}
+.ob-refined .ob-feature-icon {border:1px solid var(--border-default);}
+
+/* Personal information, career setup and the saved career library. */
+.ob-refined .ob-photo-card,
+.ob-refined .ob-personal-b .ob-personal-fields,
+.ob-refined .cs-upload-panel,
+.ob-refined .cp-card,
+.ob-refined .pb-panel {
+  border-color:var(--border-default);
+}
+.ob-refined .ob-preview-tile,
+.ob-refined .cs-method:not(.rk-selected),
+.ob-refined .cp-card .cp-goal:not(.rk-selected) {
+  background:var(--ob-refined-card);
+  border-color:var(--border-strong);
+}
+.ob-refined .cs-manual.cs-method-icon,
+.ob-refined .cp-icon.cp-info {
+  background:var(--secondary-200);
+  color:var(--secondary);
+  border:1px solid var(--secondary-400);
+}
+.ob-refined .cs-chip {
+  background:var(--mp-c-category-bg);
+  border:1px solid var(--mp-c-category-border);
+  color:var(--mp-c-category-text);
+}
+.ob-refined .cs-counts > div,
+.ob-refined .rk-section-count {
+  background:#E9EDF2;
+  border:1px solid var(--secondary-400);
+  color:var(--secondary);
+}
+.ob-refined .rk-section-card,
+.ob-refined .pb-skill-content,
+.ob-refined .pb-skill-summary {
+  border-color:var(--border-strong);
+}
+.ob-refined .rk-surface-card {
+  background:var(--ob-refined-card);
+  border:1px solid var(--mp-b-sage-border);
+  border-left:4px solid var(--mp-b-sage-accent);
+  box-shadow:none;
+}
+.ob-refined .pb-entry-details .pb-impact-panel {
+  background:#EEF6F0;
+  border-left:3px solid #559574;
+  color:#365F49;
+}
+.ob-refined .pb-impact-panel h4,
+.ob-refined .pb-impact-panel li::marker {color:#286245;}
+.ob-refined .pb-edu-details section > h4,
+.ob-refined .pb-cert-details section:not(.pb-detail-impact) > h4,
+.ob-refined .pb-project-details section > h4 {
+  background:var(--mp-c-category-bg);
+  border:1px solid var(--mp-c-category-border);
+  border-radius:4px;
+  color:var(--mp-c-category-text);
+  padding:8px 10px;
+}
+
+/* Preference preview and completion share the Pearl tag palette. */
+.ob-refined .cp-page .rk-tag,
+.ob-refined .oc-c .oc-tags > span {
+  background:var(--mp-b-chip-bg);
+  border:1px solid var(--mp-b-chip-border);
+  color:var(--mp-b-chip-text);
+}
+.ob-refined .cp-vision {border-color:var(--border-strong);}
+.ob-refined .cp-vision-goal,
+.ob-refined .oc-c .oc-goal {
+  background:var(--ob-refined-card);
+  border:1px solid var(--mp-b-sage-border);
+  border-left:4px solid var(--mp-b-sage-accent);
+}
+.ob-refined .oc-metric {
+  background:var(--ob-refined-card);
+  border:1px solid var(--mp-b-sage-border);
+  border-left:4px solid var(--mp-b-sage-accent);
+}
+.ob-refined .oc-metric-icon {border:1px solid var(--border-default);}
+.ob-refined .oc-snapshot {border:1px solid var(--border-strong);}
+.ob-refined .oc-goal > p + .oc-goal-meta {border-top-color:var(--divider);}
+.ob-refined .oc-goal-meta > .oc-seniority + .oc-goal-ctc {border-left-color:var(--divider);}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import { Link } from "react-router";
 import {
   PanelLeftOpen,
   PanelLeftClose,
@@ -79,7 +80,7 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
   };
 
   return (
-    <aside className="app-shell-sidebar" data-expanded={expanded} data-hover-expanded={!pinned && hoverExpanded} onPointerEnter={handlePointerEnter} onPointerLeave={handlePointerLeave} onKeyDown={event => { if (event.key === "Escape" && !pinned) { clearTimers(); suppressHover.current = true; setHoverExpanded(false); } }} data-design-id="app-sidebar" data-design-name="Application sidebar" data-design-tokens="--primary --primary-100 --text-inverse">
+    <aside className="app-shell-sidebar" data-expanded={expanded} data-hover-expanded={!pinned && hoverExpanded} onPointerEnter={handlePointerEnter} onPointerLeave={handlePointerLeave} onKeyDown={event => { if (event.key === "Escape" && !pinned) { clearTimers(); suppressHover.current = true; setHoverExpanded(false); } }} data-design-id="app-sidebar" data-design-name="Application sidebar" data-design-tokens="--primary --text-inverse">
       <div className="app-shell-brand" data-design-id="app-brand" data-design-name="Application brand">
         <img className="app-shell-logo-full" src={logo} alt="ResKit" data-design-id="app-logo" />
         <img className="app-shell-logo-mark" src={logoMark} alt="" aria-hidden="true" data-design-id="app-logo-mark" />
@@ -89,14 +90,11 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
           <section key={group.id} className="app-shell-group" aria-label={group.title} data-design-id={`app-group-${group.id}`}>
             <h2 className="app-shell-group-title" data-design-id={`app-group-title-${group.id}`} data-design-tokens="--text-inverse-secondary"><span>{group.title}</span></h2>
             <ul>
-              {group.items.map(({ id, label, Icon }) => (
-                <li key={id}>
-                  <span className={`app-shell-nav-item${activeItem === id ? " is-active" : ""}`} aria-current={activeItem === id ? "page" : undefined} title={!expanded ? `${label} · ${group.title}` : undefined} data-design-id={`app-nav-${id}`} data-design-name={label} data-design-tokens="--text-inverse --text-inverse-secondary --primary-200 --success-200">
-                    <span className="app-shell-nav-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span>
-                    <span className="app-shell-nav-label">{label}</span>
-                  </span>
-                </li>
-              ))}
+              {group.items.map(({ id, label, Icon }) => {
+                const props = {className:`app-shell-nav-item${activeItem === id ? " is-active" : ""}`, "aria-current":activeItem === id ? "page" as const : undefined,title:!expanded ? `${label} · ${group.title}` : undefined,"data-design-id":`app-nav-${id}`,"data-design-name":label,"data-design-tokens":"--text-inverse --text-inverse-secondary --primary-200 --success-200"};
+                const content=<><span className="app-shell-nav-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span><span className="app-shell-nav-label">{label}</span></>;
+                return <li key={id}>{id==="resume-studio"?<Link {...props} to="/designs/resume-studio/overview">{content}</Link>:<span {...props}>{content}</span>}</li>;
+              })}
             </ul>
           </section>
         ))}

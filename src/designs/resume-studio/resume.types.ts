@@ -1,0 +1,10 @@
+import type { Proficiency } from "../../design-system/components/ProficiencyChip";
+export type SectionKind = "personal" | "summary" | "experience" | "education" | "skills" | "projects" | "certifications" | "links" | "preferences" | "languages" | "awards" | "volunteer" | "custom";
+export type ResumeRecord = { id: string; values: Record<string, string>; current?: boolean };
+export type ResumeSkill = { id:string; name:string; level:Proficiency };
+export type ResumeSkillCategory = { id:string; name:string; skills:ResumeSkill[] };
+export type ResumeSection = { id: string; kind: SectionKind; title: string; visible: boolean; records: ResumeRecord[]; skillCategories?:ResumeSkillCategory[] };
+export type FieldSpec = { key: string; label: string; placeholder?: string; help?: string; type?: "email" | "tel" | "url" | "month"; multiline?: boolean; polish?: boolean };
+export type ResumeSettings = { template: "modern" | "classic" | "compact" | "creative"; font: string; fontSize: number; headingSize: number; lineHeight: number; sectionSpacing: number; margin: number; dateFormat: "short" | "long" | "numeric"; bullet: "disc" | "dash" | "square"; accent: string };
+export type ResumeDocument = { title: string; sections: ResumeSection[]; settings: ResumeSettings };
+export type CareerProfile = { id: string; name: string; sections: ResumeSection[] };

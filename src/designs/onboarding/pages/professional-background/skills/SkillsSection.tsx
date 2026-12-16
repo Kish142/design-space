@@ -6,6 +6,7 @@ import { Cpu, Wrench, Users, Languages, Folder, Plus, Trash2, Layers, ChevronDow
 import { ProficiencyChip, proficiencyNames } from "../../../../../design-system/components/ProficiencyChip";
 import type { Proficiency } from "../../../../../design-system/components/ProficiencyChip";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
+import { FieldHint } from "../../../../../design-system/forms/FieldHint";
 import { InfoNote } from "../../../../../design-system/components/InfoNote";
 import { FormDialog } from "../../../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDialog";
@@ -15,7 +16,12 @@ import { blankSkill, normalize, parseSkillsData, sampleCategories, suggestions }
 import type { SkillCategory, SkillDraft, Skill } from "./fixtures";
 import "./skills.css";
 
+const skillStorageKey="reskit:career-library:skill-categories-v1";
 let storedCategories: SkillCategory[] = [];
+let hasStoredCategories=false;
+try { const raw=localStorage.getItem(skillStorageKey);if(raw!==null){storedCategories=parseSkillsData({categories:JSON.parse(raw),draft:null}).categories;hasStoredCategories=true;} } catch { /* use session data */ }
+export function hasSavedSkillCategories(){return hasStoredCategories;}
+export function getSavedSkillCategories() { return structuredClone(storedCategories); }
 export function getSavedSkillCount() { return storedCategories.reduce((total, category) => total + category.skills.length, 0); }
 let storedDraft: SkillDraft | null = null;
 const icons = { "technical skills": Cpu, "tools & platforms": Wrench, "soft skills": Users, languages: Languages };
@@ -41,7 +47,7 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
   const [deleteTarget,setDeleteTarget] = useState<SkillCategory | null>(null);
   const listId = useId();
   function updateDraft(next: SkillDraft | null) { storedDraft = next; setDraft(next); setError(""); }
-  function updateCategories(next: SkillCategory[]) { storedCategories = next; setCategories(next); }
+  function updateCategories(next: SkillCategory[]) { storedCategories = next; hasStoredCategories=true;try{localStorage.setItem(skillStorageKey,JSON.stringify(next));}catch{/* use session data */}setCategories(next); }
   useEffect(() => { onEditingChange(!!draft); }, [draft, onEditingChange]);
   useEffect(()=>{onRecordsChange?.();},[categories,onRecordsChange]);
   useEffect(() => useTestData.getState().register(pageKey, {
@@ -90,7 +96,7 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
         <button type="button" className="ob-form-back pb-skill-add-row" onClick={()=>updateDraft({...draft,skills:[...draft.skills,blankSkill()]})}><Plus size={16}/> Add another skill</button>
       </div>
       {error&&<p className="pb-skill-error" role="alert">{error}</p>}
-      <InfoNote tone="info">Choose a proficiency level that reflects your current abilities.</InfoNote>
+      {refined?<FieldHint>Choose a proficiency level that reflects your current abilities.</FieldHint>:<InfoNote tone="info">Choose a proficiency level that reflects your current abilities.</InfoNote>}
     </>;
     if(dialogMode)formDialog=<FormDialog title={draft.mode==="edit"?"Edit category":"Add skills"} description="Organize your skills and define your proficiency." submitLabel={draft.mode==="edit"?"Save changes":"Save skills"} onSubmit={save} onCancel={()=>{if(window.confirm("Discard changes to these skills?"))updateDraft(null);}}><div className="pb-form">{fields}</div></FormDialog>;
     else return <form id="skills-form" className="pb-form" noValidate onSubmit={e=>{e.preventDefault();save();}}>

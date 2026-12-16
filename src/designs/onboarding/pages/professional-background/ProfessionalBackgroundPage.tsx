@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, ChevronDown, FileText, GraduationCap, Layers, ListChecks, MapPin, Monitor, Plus, Star, Trophy } from "lucide-react";
+import { useOnboardingPath } from "../../OnboardingVariant";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { EntryCard } from "../../../../design-system/components/EntryCard";
@@ -22,6 +23,7 @@ import { ExperienceTimeline } from "./ExperienceTimeline";
 import "./professional-background.css";
 
 let savedEntries: Experience[] = [];
+export function getSavedExperiences() { return structuredClone(savedEntries); }
 export function getSavedExperienceCount() { return savedEntries.length; }
 let noExperienceDraft = false;
 let unsaved: Experience | null = null;
@@ -80,6 +82,7 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
 
 export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditingChange,onRecordsChange,pageKey="onboarding/professional-background"}:{embedded?:boolean;refined?:boolean;onEditingChange?:(editing:boolean)=>void;onRecordsChange?:()=>void;pageKey?:string}={}) {
   const navigate = useNavigate();
+  const pagePath = useOnboardingPath();
   const [tab, setTab] = useState("experience");
   const [skillsEditing, setSkillsEditing] = useState(false);
   const [educationEditing, setEducationEditing] = useState(false);
@@ -157,7 +160,7 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
   function cancel() { if (dirty) setPendingTab("cancel"); else discard(); }
   function next() {
     const i = tabs.findIndex(item => item.id === tab);
-    if (i < tabs.length - 1) changeTab(tabs[i + 1].id); else navigate(base + "career-preferences");
+    if (i < tabs.length - 1) changeTab(tabs[i + 1].id); else navigate(pagePath(base + "career-preferences"));
   }
   const experienceFields = <>
             {promotionSource&&<InfoNote tone="info">Add a new role at {promotionSource.company}.{promotionSource.current?" Saving ends your previous current role in the month before this role starts.":""}</InfoNote>}
@@ -173,11 +176,11 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
               <div className="pb-current"><strong>Current role</strong><SwitchField label="I currently work here" checked={entry.current} onChange={v => update("current", v)} designId="experience-current" /></div>
             </div>
             <RadioCardGroup label="Work mode" options={["Remote", "Hybrid", "On-site"]} optional value={entry.mode} onChange={v => update("mode", v)} />
-            <TagInput label="Tech stack" optional values={entry.skills} onChange={v => update("skills", v)} />
+            <TagInput label="Tech stack" help={refined?"Include technologies and tools you used in this role.":undefined} optional values={entry.skills} onChange={v => update("skills", v)} />
             <hr />
-            <TextAreaField label="Work summary" optional rows={4} value={entry.summary} onChange={e => update("summary", e.target.value)} placeholder="Provide a brief overview of your role, team and the work you performed." designId="experience-summary" />
-            <RepeatableFieldList label="Responsibilities" itemLabel="responsibility" values={entry.responsibilities} onChange={v => update("responsibilities", v)} placeholder="Describe a key responsibility" />
-            <RepeatableFieldList label="Achievements / Impact" itemLabel="achievement" values={entry.achievements} onChange={v => update("achievements", v)} placeholder="Describe an achievement or impact"><InfoNote tone="info" designId="achievement-tip">Include measurable impact where possible, such as improving performance, reducing costs or leading a team.</InfoNote></RepeatableFieldList>
+            <TextAreaField label="Work summary" help={refined?"Briefly describe your role, the team and the scope of your work.":undefined} optional rows={4} value={entry.summary} onChange={e => update("summary", e.target.value)} placeholder="Provide a brief overview of your role, team and the work you performed." designId="experience-summary" />
+            <RepeatableFieldList label="Responsibilities" help={refined?"Start each point with an action verb and describe your contribution.":undefined} itemLabel="responsibility" values={entry.responsibilities} onChange={v => update("responsibilities", v)} placeholder="Describe a key responsibility" />
+            <RepeatableFieldList label="Achievements / Impact" help={refined?"Include measurable results, such as improved performance or reduced costs.":undefined} itemLabel="achievement" values={entry.achievements} onChange={v => update("achievements", v)} placeholder="Describe an achievement or impact">{!refined&&<InfoNote tone="info" designId="achievement-tip">Include measurable impact where possible, such as improving performance, reducing costs or leading a team.</InfoNote>}</RepeatableFieldList>
   </>;
   const content = <div className={embedded?"pb-embedded":"pb-page"}>
       {!embedded&&<OnboardingStepHeader step={3} title="Professional Background" description="Build your career profile with your experience, skills, education and achievements." />}
@@ -193,11 +196,11 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
               <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={18} /> Add experience</button>
               <Checkbox checked={noExperience} onChange={e => { noExperienceDraft = e.target.checked; setNoExperience(e.target.checked); }}>I don't have work experience yet</Checkbox>
             </EmptyState>}
-          </> : tab === "skills" ? <SkillsSection onEditingChange={setSkillsEditing} /> : tab === "education" ? <EducationSection onEditingChange={setEducationEditing} /> : <AdditionalSection onEditingChange={setAdditionalEditing} />}
+          </> : tab === "skills" ? <SkillsSection refined={refined} onEditingChange={setSkillsEditing} /> : tab === "education" ? <EducationSection refined={refined} onEditingChange={setEducationEditing} /> : <AdditionalSection refined={refined} onEditingChange={setAdditionalEditing} />}
         </section>
       </div>
       {!embedded&&<footer style={(tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) ? {display:"none"} : undefined} className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
-        {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "career-setup"}><ArrowLeft size={18} /> Back</Link>}
+        {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={pagePath(base + "career-setup")}><ArrowLeft size={18} /> Back</Link>}
         <div>{editing ? <><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" type="submit" form="experience-form" data-design-id="save-experience">{isEditingExisting ? "Save changes" : "Save experience"}</button></> : <button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button>}</div>
       </footer>}
       {embedded&&editing&&<FormDialog title={promotionSource?"Add Internal Promotion":isEditingExisting?"Edit Work Experience":"Add Work Experience"} description="Tell us about your role and contributions." submitLabel={isEditingExisting?"Save changes":"Save experience"} onSubmit={save} onCancel={()=>{if(!dirty||window.confirm("Discard unsaved changes to this experience?"))discard();}}><div className="pb-form">{experienceFields}</div></FormDialog>}
