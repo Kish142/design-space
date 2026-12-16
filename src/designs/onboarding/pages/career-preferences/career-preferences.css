@@ -87,3 +87,7 @@
 .cp-scroll {container-type:size;}
 .cp-sticky {max-height:none;}
 .cp-vision {max-height:calc(100cqh - 48px);}
+
+.cp-snapshot-fields {display:flex; flex-direction:column; gap:22px; min-width:0;}
+.cp-snapshot-fields .cp-salary {border-top:0; padding-top:0;}
+@media (max-width:520px) {.cp-snapshot-fields .cp-pair {grid-template-columns:1fr;} .cp-snapshot-fields .cp-modes {gap:6px;}}

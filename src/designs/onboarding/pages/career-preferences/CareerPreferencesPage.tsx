@@ -46,7 +46,7 @@ const sample = ():Preferences => ({...blank(),goal:"Career growth",roles:["Senio
 let draft = blank();
 export function getCareerPreferences() { return draft; }
 export function getCareerGoal(name:string) { return goals.find(g=>g.name===name); }
-export function setCareerPreviewData(action:"populate"|"samples"|"reset"|"import",data?:unknown) { draft=action==="import"?parse(data):action==="reset"?blank():sample(); return draft; }
+export function setCareerPreviewData(action:"populate"|"samples"|"reset"|"import",data?:unknown) { const next=action==="import"?parse(data):action==="reset"?blank():sample(); const error=compensationError(next); if(error)throw new Error(error); draft=next; return draft; }
 function parse(value:unknown):Preferences {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected a career preferences object.");
   const source = value as Record<string,unknown>;
@@ -88,7 +88,7 @@ function Vision({p}:{p:Preferences}) {
     <footer className="cp-vision-foot">A workspace tailored to your ambitions.</footer>
   </aside>;
 }
-export function CareerPreferencesPage({embedded=false,dialogMode=false,onSaved,onCancel,initialValues,pageKey="onboarding/career-preferences"}:{embedded?:boolean;dialogMode?:boolean;onSaved?:()=>void;onCancel?:()=>void;initialValues?:Partial<Preferences>;pageKey?:string}={}) {
+export function CareerPreferencesPage({embedded=false,dialogMode=false,snapshotOnly=false,registerPreviewData=true,onSaved,onCancel,initialValues,pageKey="onboarding/career-preferences"}:{embedded?:boolean;dialogMode?:boolean;snapshotOnly?:boolean;registerPreviewData?:boolean;onSaved?:()=>void;onCancel?:()=>void;initialValues?:Partial<Preferences>;pageKey?:string}={}) {
   const [p,setP]=useState<Preferences>(()=>({...draft,...initialValues}));
   const [advanced,setAdvanced]=useState(dialogMode);
   const [attempted,setAttempted]=useState(false);
@@ -96,14 +96,23 @@ export function CareerPreferencesPage({embedded=false,dialogMode=false,onSaved,o
   const update=<K extends keyof Preferences,>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
   const toggle=(key:"levels"|"modes"|"priorities"|"employment",value:string)=>setP(old=>({...old,[key]:old[key].includes(value)?old[key].filter(v=>v!==value):[...old[key],value]}));
   useEffect(()=>{if(!dialogMode)draft=p;},[p,dialogMode]);
-  useEffect(()=>useTestData.getState().register(pageKey,{
+  useEffect(()=>{if(!registerPreviewData)return;return useTestData.getState().register(pageKey,{
     run:action=>{setP(action==="reset"?blank():sample());setAttempted(false);setAdvanced(action!=="reset");},
     importData:data=>{setP(parse(data));setAttempted(false);setAdvanced(true);},
     exportData:()=>p,
-  }),[p,pageKey]);
+  });},[p,pageKey,registerPreviewData]);
   const error=attempted?compensationError(p):"";
   const select=(key:"availability"|"currency"|"frequency"|"relocation",label:string,options:string[])=> <SelectField label={label} optional value={p[key]} onChange={e=>update(key,e.target.value)}><option value="">Select {label.toLowerCase()}</option>{options.map(v=><option key={v}>{v}</option>)}</SelectField>;
-  const save=()=>{setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=p;if(embedded||dialogMode){onSaved?.();return;}navigate(base+"completion");};
+  const save=()=>{setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=snapshotOnly?{...draft,minimum:p.minimum,maximum:p.maximum,currency:p.currency,frequency:p.frequency,availability:p.availability,modes:p.modes,locations:p.locations}:p;if(embedded||dialogMode){onSaved?.();return;}navigate(base+"completion");};
+  const workModesField=<fieldset className="rk-field"><legend>Preferred work modes (Optional)</legend><div className="cp-modes">{modes.map(m=><label key={m.name} className="cp-mode"><input type="checkbox" checked={p.modes.includes(m.name)} onChange={()=>toggle("modes",m.name)}/><m.icon size={26} aria-hidden="true"/><strong>{m.name}</strong></label>)}</div></fieldset>;
+  const locationsField=<TagInput label="Preferred locations" optional values={p.locations} onChange={v=>update("locations",v)} placeholder="Add a city or country"/>;
+  const salaryFields=<div className="cp-salary"><h3>Expected compensation (Optional)</h3><div className="cp-pair">{select("currency","Currency",currencies)}{select("frequency","Pay frequency",frequencies)}<TextField label="Minimum salary" optional type="number" min="0" value={p.minimum} onChange={e=>update("minimum",e.target.value)}/><TextField label="Maximum salary" optional type="number" min="0" value={p.maximum} onChange={e=>update("maximum",e.target.value)}/></div>{error&&<p className="cp-error" role="alert">{error}</p>}</div>;
+  const snapshotFields=<div className="cp-snapshot-fields">
+    {salaryFields}
+    {select("availability","Notice period",availability)}
+    {workModesField}
+    {locationsField}
+  </div>;
   const fields=<>
       <section className="cp-card" data-design-id="career-direction"><div className="cp-direction-head"><div><h2>Career Direction</h2><p>What would you like to achieve next?</p></div><small>Optional</small></div>
               <fieldset className="cp-goals" aria-label="Career direction">{goals.map(g=><SelectionCard key={g.name} className="cp-goal" name="career-direction" value={g.name} checked={p.goal===g.name} onChange={()=>update("goal",g.name)}><span className={"cp-icon cp-"+g.tone}><g.icon size={24} aria-hidden="true"/></span><span className="cp-choice-copy"><strong>{g.name}</strong><small>{g.description}</small></span></SelectionCard>)}</fieldset>
@@ -115,8 +124,8 @@ export function CareerPreferencesPage({embedded=false,dialogMode=false,onSaved,o
               <fieldset className="rk-field"><legend>Preferred seniority levels (Optional)</legend><div className="cp-levels">{levels.map(n=><label key={n} className="cp-level"><input type="checkbox" checked={p.levels.includes(n)} onChange={()=>toggle("levels",n)}/><span>{n}</span></label>)}</div></fieldset>
             </Group>
             <Group title="Work Preferences" description="Choose where and how you want to work." icon={MapPin} tone="teal" id="work-preferences">
-              <fieldset className="rk-field"><legend>Preferred work modes (Optional)</legend><div className="cp-modes">{modes.map(m=><label key={m.name} className="cp-mode"><input type="checkbox" checked={p.modes.includes(m.name)} onChange={()=>toggle("modes",m.name)}/><m.icon size={26} aria-hidden="true"/><strong>{m.name}</strong></label>)}</div></fieldset>
-              <TagInput label="Preferred locations" optional values={p.locations} onChange={v=>update("locations",v)} placeholder="Add a city or country"/>
+              {workModesField}
+              {locationsField}
               {select("relocation","Open to relocation",relocation)}
             </Group>
             <Group title="Career Priorities" description="What matters most in your next opportunity?" icon={Target} tone="success" id="career-priorities">
@@ -127,12 +136,12 @@ export function CareerPreferencesPage({embedded=false,dialogMode=false,onSaved,o
               <div id="cp-advanced" hidden={!advanced} className="cp-fields">
                 <fieldset className="rk-field"><legend>Preferred employment types (Optional)</legend><div className="cp-employment">{employment.map(n=><Checkbox key={n} checked={p.employment.includes(n)} onChange={()=>toggle("employment",n)}>{n}</Checkbox>)}</div></fieldset>
                 {select("availability","Availability",availability)}
-                <div className="cp-salary"><h3>Expected compensation (Optional)</h3><div className="cp-pair">{select("currency","Currency",currencies)}{select("frequency","Pay frequency",frequencies)}<TextField label="Minimum salary" optional type="number" min="0" value={p.minimum} onChange={e=>update("minimum",e.target.value)}/><TextField label="Maximum salary" optional type="number" min="0" value={p.maximum} onChange={e=>update("maximum",e.target.value)}/></div>{error&&<p className="cp-error" role="alert">{error}</p>}</div>
+                {salaryFields}
                 <TextAreaField label="Other career expectations" optional rows={3} value={p.expectations} onChange={e=>update("expectations",e.target.value)} placeholder="Anything else you would like us to know?"/>
               </div>
             </section>
   </>;
-  if(dialogMode)return <FormDialog title="Edit Career Preferences" description="Update your preferred roles, work style and priorities." submitLabel="Save preferences" onSubmit={save} onCancel={()=>{if(window.confirm("Discard changes to your career preferences?"))onCancel?.();}}><div className="cp-form cp-dialog-fields">{fields}</div></FormDialog>;
+  if(dialogMode)return <FormDialog title={snapshotOnly?"Edit Career Snapshot":"Edit Career Preferences"} description={snapshotOnly?"Update your compensation, availability and work preferences.":"Update your preferred roles, work style and priorities."} submitLabel="Save changes" onSubmit={save} onCancel={()=>{if(window.confirm("Discard changes to your career preferences?"))onCancel?.();}}><div className="cp-form cp-dialog-fields">{snapshotOnly?snapshotFields:fields}</div></FormDialog>;
   const content=<form className={embedded?"cp-page cp-embedded":"cp-page"} onSubmit={e=>{e.preventDefault();save();}}>
       <div className="cp-scroll">
         {!embedded&&<OnboardingStepHeader step={4} title="Shape your next career move." description="Tell us about your ambitions and what matters most in your next opportunity." finalStep/>}
