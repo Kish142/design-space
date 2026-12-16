@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { BriefcaseBusiness, CalendarDays, ChevronDown, MapPin, Monitor, CircleCheck, TrendingUp } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, ChevronDown, MapPin, Monitor, CircleCheck } from "lucide-react";
 import { ActionGroup } from "../../../../design-system/components/ActionGroup";
 import { InitialsAvatar } from "../../../../design-system/components/InitialsAvatar";
 import type { Experience } from "./fixtures";
@@ -25,11 +25,11 @@ function Details({item}:{item:Experience}){
  </div>;
 }
 function hasDetails(item:Experience){return !!(item.summary||item.responsibilities.length||item.skills.length||item.achievements.length);}
-function RoleCard({item,promoted,initialOpen,onEdit,onDelete}:{item:Experience;promoted:boolean;initialOpen:boolean;onEdit:(item:Experience)=>void;onDelete:(item:Experience)=>void}){
+function RoleCard({item,initialOpen,onEdit,onDelete}:{item:Experience;initialOpen:boolean;onEdit:(item:Experience)=>void;onDelete:(item:Experience)=>void}){
  const [open,setOpen]=useState(initialOpen);const id=useId();
  return <article className="pb-timeline-role" data-open={open} data-design-id="experience-timeline-role">
   <div className="pb-timeline-marker"><small>{item.start.year}</small><i/></div>
-  <header className="pb-timeline-role-head"><div className="pb-timeline-copy"><h4>{item.job}{promoted&&<span className="pb-timeline-promotion"><TrendingUp size={13} aria-hidden="true"/>Promoted</span>}</h4><div className="rk-entry-meta"><span><CalendarDays size={14}/>{format(item.start)} – {item.current?"Present":format(item.end)}</span>{item.employment&&<span><BriefcaseBusiness size={14}/>{item.employment}</span>}</div></div>
+  <header className="pb-timeline-role-head"><div className="pb-timeline-copy"><h4>{item.job}</h4><div className="rk-entry-meta"><span><CalendarDays size={14}/>{format(item.start)} – {item.current?"Present":format(item.end)}</span>{item.employment&&<span><BriefcaseBusiness size={14}/>{item.employment}</span>}</div></div>
    <ActionGroup label={item.job} onEdit={()=>onEdit(item)} actions={[{label:"Delete role",destructive:true,onSelect:()=>onDelete(item)}]}/>
    {hasDetails(item)&&<button type="button" className="pb-timeline-toggle-icon" aria-expanded={open} aria-controls={id} aria-label={open?"Hide role details":"View role details"} onClick={()=>setOpen(v=>!v)}><ChevronDown size={20} className={open?"rk-chevron-open":""}/></button>}
   </header>
@@ -53,7 +53,7 @@ function CompanyCard({roles,onEdit,onDelete,onPromotion}:{roles:Experience[];onE
     {roles.length===1&&hasDetails(latest)&&<button type="button" className="rk-entry-toggle pb-timeline-single-toggle" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>}
    </div>
   </div>
-  {roles.length>1?<div className="pb-timeline-roles">{roles.map((role,i)=><RoleCard key={role.id} item={role} promoted={!!role.isPromotion} initialOpen={i===0} onEdit={onEdit} onDelete={onDelete}/>)}</div>:hasDetails(latest)&&<>
+  {roles.length>1?<div className="pb-timeline-roles">{roles.map((role,i)=><RoleCard key={role.id} item={role} initialOpen={i===0} onEdit={onEdit} onDelete={onDelete}/>)}</div>:hasDetails(latest)&&<>
     <div id={id} hidden={!open}><Details item={latest}/></div>
   </>}
  </article>;
