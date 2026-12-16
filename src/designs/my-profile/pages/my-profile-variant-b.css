@@ -42,6 +42,9 @@
  --mp-c-category-bg:#F1F6F8;
  --mp-c-category-border:#D3E0E6;
  --mp-c-category-text:#365E70;
+ --mp-c-highlight-bg:var(--surface-champagne);
+ --mp-c-highlight-border:#E4DAC6;
+ --mp-c-highlight-text:#74674F;
 }
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-section-head h2,
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-overview-head h2,
@@ -72,6 +75,7 @@
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-pref-hero {border-color:#a9cdbb;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-pref-group {background:var(--mp-b-sage-gradient);border-color:var(--mp-b-sage-border);}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-pref-group[data-pref-tone="violet"] .mp-pref-icon {background:#ede7f7;border-color:#d5c6e8;color:#7652a7;}
+[data-profile-variant="c"] .mp-pref-group[data-pref-tone="violet"] .mp-pref-icon {background:var(--secondary-200);border-color:var(--secondary-400);color:var(--secondary);}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-pref-group[data-pref-tone="teal"] .mp-pref-icon {background:#e4f0ed;border-color:#b9d4cc;color:#32796b;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-pref-group[data-pref-tone="amber"] .mp-pref-icon {background:#f8eedb;border-color:#e5d3ad;color:#9b702c;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-pref-group[data-pref-tone="rose"] .mp-pref-icon {background:#f8e8e6;border-color:#e7c6c0;color:#aa6057;}
@@ -278,6 +282,17 @@
   color:#286245;
   padding:0;
 }
+
+[data-profile-variant="c"] .mp-role-row.mp-default {
+  background:var(--surface-card);
+}
+[data-profile-variant="c"] .mp-default-badge,
+[data-profile-variant="c"] .pb-timeline-current {
+  background:var(--mp-c-highlight-bg);
+  border:1px solid var(--mp-c-highlight-border);
+  color:var(--mp-c-highlight-text);
+}
+[data-profile-variant="c"] .pb-timeline-current::before {background:var(--mp-c-highlight-text);}
 
 /* Apply the same accent-card surface to the saved skill categories without changing their spacing. */
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-skill-card {background:var(--mp-b-sage-gradient);border-color:var(--mp-b-sage-border);border-left:4px solid var(--mp-b-sage-accent);box-shadow:none;}
