@@ -64,3 +64,8 @@ textarea.rk-repeat-input { min-height:44px; padding:10px 14px; flex:1; }
 .rk-remove { min-width:36px; min-height:36px; border:1px solid var(--border-default); border-radius:6px; color:var(--error-100); }
 .rk-repeat-add { align-self:flex-start; }
 .rk-inline-button:focus-visible,.rk-tag button:focus-visible,.rk-remove:focus-visible,.rk-reorder-buttons button:focus-visible { outline:2px solid var(--info-100); outline-offset:2px; }
+
+/* Graphite Mist — compact, content-width field guidance. */
+.rk-field-hint {display:inline-flex;align-items:flex-start;align-self:flex-start;gap:6px;width:fit-content;max-width:100%;min-width:0;padding:4px 8px;border:1px solid #DFE4E5;border-radius:6px;background:#F3F5F5;color:#596970;font:400 11px/16px var(--font-body);overflow-wrap:anywhere;}
+.rk-field-hint>svg {flex:none;margin-top:1px;color:#64757D;}
+.rk-field-hint>span {min-width:0;}

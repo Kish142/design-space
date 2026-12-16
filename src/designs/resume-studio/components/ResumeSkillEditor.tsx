@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
 import { proficiencyNames } from "../../../design-system/components/ProficiencyChip";
 import type { Proficiency } from "../../../design-system/components/ProficiencyChip";
+import { FieldHint } from "../../../design-system/forms/FieldHint";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { normalize } from "../../onboarding/pages/professional-background/skills/fixtures";
 import { createId } from "../resume-data";
@@ -18,6 +19,7 @@ function SkillChip({skill,onRemove}:{skill:ResumeSkill;onRemove:()=>void}){
 
 type Props={categories:ResumeSkillCategory[];referenceCategories:ResumeSkillCategory[];onChange:(categories:ResumeSkillCategory[])=>void};
 export function ResumeSkillEditor({categories,referenceCategories,onChange}:Props){
+ const categoryHelpId=useId();
  const [editing,setEditing]=useState<string|null>(null);
  const [categoryName,setCategoryName]=useState("");
  const [adding,setAdding]=useState<string|null>(null);
@@ -39,7 +41,7 @@ export function ResumeSkillEditor({categories,referenceCategories,onChange}:Prop
  }
  function reorder(id:string,target:number){const index=categories.findIndex(c=>c.id===id);if(index<0||target<0||target>=categories.length||index===target)return;const next=[...categories];const [item]=next.splice(index,1);next.splice(target,0,item);onChange(next);}
  function categoryForm(){return <div className="rs-skill-category-form">
-   <div className="rs-field"><div className="rs-field-label"><label htmlFor="rs-skill-category-name">Category name</label></div><input id="rs-skill-category-name" value={categoryName} placeholder="e.g. Programming Languages" onChange={e=>{setCategoryName(e.target.value);setError("");}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();saveCategory();}}}/></div>
+   <div className="rs-field"><div className="rs-field-label"><label htmlFor="rs-skill-category-name">Category name</label></div><input id="rs-skill-category-name" aria-describedby={categoryHelpId} value={categoryName} placeholder="e.g. Programming Languages" onChange={e=>{setCategoryName(e.target.value);setError("");}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();saveCategory();}}}/><FieldHint id={categoryHelpId}>Group related skills under a meaningful category.</FieldHint></div>
    {error&&<p className="rs-error" role="alert">{error}</p>}
    <div className="rs-skill-form-actions"><button type="button" className="rs-skill-cancel" onClick={()=>setEditing(null)}>Cancel</button><button type="button" className="rs-skill-submit" onClick={saveCategory}>{editing==="new"?"Add category":"Save name"}</button></div>
  </div>;}

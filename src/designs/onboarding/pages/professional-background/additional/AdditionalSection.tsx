@@ -64,7 +64,7 @@ export function AdditionalSection({onEditingChange,onRecordsChange,pageKey="onbo
  function renderDialog(){
  if(!draft)return null;
  const err=entryErrors(draft);const editing=entries.some(c=>c.id===draft.id);
- if(draft.group!=="certifications")return <FormDialog title={(editing?"Edit ":"Add ")+groupLabels[draft.group]} description="Add relevant information to strengthen your career profile." submitLabel={editing?"Save changes":"Save "+groupLabels[draft.group].toLowerCase()} onSubmit={save} onCancel={cancel}><OtherEntryFields refined={refined} item={draft} onChange={change} errors={attempted?err:{}}/></FormDialog>;
+ if(draft.group!=="certifications")return <FormDialog title={(editing?"Edit ":"Add ")+groupLabels[draft.group]} description={draft.group==="projects"?"Showcase a project and the contribution you made.":draft.group==="publications"?"Record your published work and its contribution.":draft.group==="awards"?"Highlight professional or academic recognition.":"Describe your volunteer experience and contributions."} submitLabel={editing?"Save changes":"Save "+groupLabels[draft.group].toLowerCase()} onSubmit={save} onCancel={cancel}><OtherEntryFields refined={refined} item={draft} onChange={change} errors={attempted?err:{}}/></FormDialog>;
  const update=<K extends keyof Certification,>(key:K,value:Certification[K])=>change({...draft,[key]:value});
  return <FormDialog title={editing?"Edit Certification":"Add Certification"} description="Add your professional certifications and credentials." submitLabel={editing?"Save changes":"Save certification"} onSubmit={save} onCancel={cancel}>
  <TextField label="Certification name" required value={draft.name} onChange={e=>update("name",e.target.value)} error={attempted?err.name||undefined:undefined} placeholder="e.g. AWS Certified Developer – Associate"/>
@@ -73,7 +73,7 @@ export function AdditionalSection({onEditingChange,onRecordsChange,pageKey="onbo
  <Checkbox checked={draft.noExpiry} onChange={e=>update("noExpiry",e.target.checked)}>This certification does not expire</Checkbox><hr/>
  <div className="pb-pair"><TextField label="Credential ID" optional value={draft.credentialId} onChange={e=>update("credentialId",e.target.value)} placeholder="Enter credential ID"/><TextField label="Credential URL" optional value={draft.url} onChange={e=>update("url",e.target.value)} error={attempted?err.url||undefined:undefined} placeholder="https://..." type="url"/></div>
  <TagInput label="Related skills" optional values={draft.skills} onChange={v=>update("skills",v)}/>
- <TextAreaField label="Description" optional rows={3} value={draft.description} onChange={e=>update("description",e.target.value)} placeholder="Add relevant information about your certification."/>
+ <TextAreaField label="Description" help={refined?"Highlight the skills or knowledge demonstrated by this certification.":undefined} optional rows={3} value={draft.description} onChange={e=>update("description",e.target.value)} placeholder="Add relevant information about your certification."/>
  </FormDialog>;
  }
  return <div className="pb-additional">

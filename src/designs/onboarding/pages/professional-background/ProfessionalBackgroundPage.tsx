@@ -176,11 +176,11 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
               <div className="pb-current"><strong>Current role</strong><SwitchField label="I currently work here" checked={entry.current} onChange={v => update("current", v)} designId="experience-current" /></div>
             </div>
             <RadioCardGroup label="Work mode" options={["Remote", "Hybrid", "On-site"]} optional value={entry.mode} onChange={v => update("mode", v)} />
-            <TagInput label="Tech stack" optional values={entry.skills} onChange={v => update("skills", v)} />
+            <TagInput label="Tech stack" help={refined?"Include technologies and tools you used in this role.":undefined} optional values={entry.skills} onChange={v => update("skills", v)} />
             <hr />
-            <TextAreaField label="Work summary" optional rows={4} value={entry.summary} onChange={e => update("summary", e.target.value)} placeholder="Provide a brief overview of your role, team and the work you performed." designId="experience-summary" />
-            <RepeatableFieldList label="Responsibilities" itemLabel="responsibility" values={entry.responsibilities} onChange={v => update("responsibilities", v)} placeholder="Describe a key responsibility" />
-            <RepeatableFieldList label="Achievements / Impact" itemLabel="achievement" values={entry.achievements} onChange={v => update("achievements", v)} placeholder="Describe an achievement or impact"><InfoNote tone="info" designId="achievement-tip">Include measurable impact where possible, such as improving performance, reducing costs or leading a team.</InfoNote></RepeatableFieldList>
+            <TextAreaField label="Work summary" help={refined?"Briefly describe your role, the team and the scope of your work.":undefined} optional rows={4} value={entry.summary} onChange={e => update("summary", e.target.value)} placeholder="Provide a brief overview of your role, team and the work you performed." designId="experience-summary" />
+            <RepeatableFieldList label="Responsibilities" help={refined?"Start each point with an action verb and describe your contribution.":undefined} itemLabel="responsibility" values={entry.responsibilities} onChange={v => update("responsibilities", v)} placeholder="Describe a key responsibility" />
+            <RepeatableFieldList label="Achievements / Impact" help={refined?"Include measurable results, such as improved performance or reduced costs.":undefined} itemLabel="achievement" values={entry.achievements} onChange={v => update("achievements", v)} placeholder="Describe an achievement or impact">{!refined&&<InfoNote tone="info" designId="achievement-tip">Include measurable impact where possible, such as improving performance, reducing costs or leading a team.</InfoNote>}</RepeatableFieldList>
   </>;
   const content = <div className={embedded?"pb-embedded":"pb-page"}>
       {!embedded&&<OnboardingStepHeader step={3} title="Professional Background" description="Build your career profile with your experience, skills, education and achievements." />}

@@ -115,9 +115,9 @@ export function EducationSection({onEditingChange,onRecordsChange,dialogMode=fal
       <hr/>
       <button type="button" className="pb-edu-additional-toggle" aria-expanded={additional} aria-controls={additionalId} onClick={()=>setAdditional(v=>!v)}><FileText size={20}/><strong>Additional academic details</strong><small>Optional</small><ChevronDown size={18} className={additional?"rk-chevron-open":""}/></button>
       {additional&&<div id={additionalId} className="pb-edu-form-section">
-        <TagInput label="Relevant coursework" optional values={draft.coursework} onChange={v=>update("coursework",v)} placeholder="e.g. Data Structures"/>
-        <TextAreaField label="Activities and societies" optional rows={3} value={draft.activities} onChange={e=>update("activities",e.target.value)} placeholder="Describe academic or extracurricular activities" designId="education-activities"/>
-        <TextAreaField label="Description" optional rows={3} value={draft.description} onChange={e=>update("description",e.target.value)} placeholder="Add any other relevant academic details" designId="education-description"/>
+        <TagInput label="Relevant coursework" help={refined?"Include subjects that are relevant to your target role.":undefined} optional values={draft.coursework} onChange={v=>update("coursework",v)} placeholder="e.g. Data Structures"/>
+        <TextAreaField label="Activities and societies" help={refined?"Mention clubs, leadership roles or extracurricular contributions.":undefined} optional rows={3} value={draft.activities} onChange={e=>update("activities",e.target.value)} placeholder="Describe academic or extracurricular activities" designId="education-activities"/>
+        <TextAreaField label="Description" help={refined?"Highlight academic projects, research or other relevant achievements.":undefined} optional rows={3} value={draft.description} onChange={e=>update("description",e.target.value)} placeholder="Add any other relevant academic details" designId="education-description"/>
       </div>}
     </>;
     if(dialogMode)formDialog=<FormDialog title={editing?"Edit Education":"Add Education"} description="Tell us about your academic qualifications." submitLabel={editing?"Save changes":"Save education"} onSubmit={save} onCancel={cancel}><div className="pb-form">{fields}</div></FormDialog>;

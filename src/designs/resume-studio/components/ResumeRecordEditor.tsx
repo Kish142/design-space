@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ComponentType, DragEvent } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, GripVertical, MoreHorizontal, Plus, Trash2, X } from "lucide-react";
+import { FieldHint } from "../../../design-system/forms/FieldHint";
 import { AiIcon } from "../../../design-system/icons/AiIcon";
 import { createId, dateRange, definitions, record } from "../resume-data";
 import type { FieldSpec, ResumeRecord, ResumeSection, ResumeSettings } from "../resume.types";
 
-type FieldProps = {field:FieldSpec;value:string;onChange:(value:string)=>void;onPolish:()=>void;id:string};
+type FieldProps = {field:FieldSpec;value:string;onChange:(value:string)=>void;onPolish:()=>void;id:string;showHelp?:boolean};
 type Props = {
   section: ResumeSection;
+  showHelp?:boolean;
   icon: ComponentType<{size?:number;strokeWidth?:number;className?:string}>;
   Field: ComponentType<FieldProps>;
   settings: ResumeSettings;
@@ -23,7 +25,8 @@ function move<T>(items:T[],from:number,to:number):T[]{
   return next;
 }
 
-function BulletEditor({value,onChange,onPolish,label}:{value:string;onChange:(value:string)=>void;onPolish:()=>void;label:string}){
+function BulletEditor({value,onChange,onPolish,label,help}:{value:string;onChange:(value:string)=>void;onPolish:()=>void;label:string;help?:string}){
+  const helpId=useId();
   const lines=value.split("\n");
   const [drag,setDrag]=useState<number|null>(null);
   const [over,setOver]=useState<number|null>(null);
@@ -38,14 +41,15 @@ function BulletEditor({value,onChange,onPolish,label}:{value:string;onChange:(va
     <div className="rs-bullet-heading"><h4>{label}</h4><button type="button" className="rs-polish" disabled={!value.trim()} onClick={onPolish}><AiIcon size={13}/> Polish with AI</button></div>
     {lines.map((line,index)=><div key={index} className="rs-bullet-row" data-over={over===index&&drag!==index} onDragOver={e=>{if(drag!==null){e.preventDefault();e.stopPropagation();setOver(index);}}} onDrop={e=>drop(e,index)}>
       <button className="rs-grip rs-bullet-grip" draggable type="button" aria-label={`Reorder bullet ${index+1}; use up or down arrow`} title="Drag or use up/down arrow to reorder" onKeyDown={e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();reorder(index,index+(e.key==="ArrowUp"?-1:1));}}} onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData("text/plain",String(index));e.dataTransfer.effectAllowed="move";setDrag(index);}} onDragEnd={e=>{e.stopPropagation();setDrag(null);setOver(null);}}><GripVertical size={15}/></button>
-      <textarea aria-label={`Bullet point ${index+1}`} rows={2} value={line} onChange={e=>update(index,e.target.value)} placeholder="Describe a responsibility or achievement" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();}}}/>
+      <textarea aria-describedby={help?helpId:undefined} aria-label={`Bullet point ${index+1}`} rows={2} value={line} onChange={e=>update(index,e.target.value)} placeholder="Describe a responsibility or achievement" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();}}}/>
       <button type="button" className="rs-bullet-remove" title="Remove bullet" aria-label={`Remove bullet ${index+1}`} onClick={()=>onChange(lines.filter((_,i)=>i!==index).join("\n"))}><X size={15}/></button>
     </div>)}
+    {help&&<FieldHint id={helpId}>{help}</FieldHint>}
     <button type="button" className="rs-add-bullet" onClick={()=>onChange(value+"\n")}><Plus size={15}/> Add bullet point</button>
   </div>;
 }
 
-export function ResumeRecordEditor({section,icon:Icon,Field,settings,onChange,onPolish}:Props){
+export function ResumeRecordEditor({section,icon:Icon,Field,settings,onChange,onPolish,showHelp=false}:Props){
   const spec=definitions[section.kind];
   const [active,setActive]=useState<string|null>(section.records[0]?.id??null);
   const [drag,setDrag]=useState<string|null>(null);
@@ -85,8 +89,8 @@ export function ResumeRecordEditor({section,icon:Icon,Field,settings,onChange,on
         </header>
         {opened&&<div className="rs-nested-body">
           <h4 className="rs-category-heading">{heading}</h4>
-          <div className="rs-field-grid">{mainFields.map(f=>isExperience&&f.key==="end"&&current?<div key={f.key} className="rs-field"><div className="rs-field-label"><label htmlFor={`${r.id}-present`}>End date</label></div><input id={`${r.id}-present`} value="Present" readOnly disabled/></div>:<Field key={f.key} field={f} value={values[f.key]||""} id={`${section.id}-${r.id}-${f.key}`} onChange={v=>patch(r.id,{[f.key]:v})} onPolish={()=>onPolish(r,f)}/>)}{isExperience&&<label className="rs-current-toggle"><input type="checkbox" checked={current} onChange={e=>patch(r.id,e.target.checked?{end:""}:{},e.target.checked)}/> Currently working here</label>}</div>
-          {bulletKind&&description&&<BulletEditor value={values.description||""} onChange={v=>patch(r.id,{description:v})} onPolish={()=>onPolish(r,description)} label={isExperience?"Responsibilities & achievements":description.label}/>}
+          <div className="rs-field-grid">{mainFields.map(f=>isExperience&&f.key==="end"&&current?<div key={f.key} className="rs-field"><div className="rs-field-label"><label htmlFor={`${r.id}-present`}>End date</label></div><input id={`${r.id}-present`} value="Present" readOnly disabled/></div>:<Field showHelp={showHelp} key={f.key} field={f} value={values[f.key]||""} id={`${section.id}-${r.id}-${f.key}`} onChange={v=>patch(r.id,{[f.key]:v})} onPolish={()=>onPolish(r,f)}/>)}{isExperience&&<label className="rs-current-toggle"><input type="checkbox" checked={current} onChange={e=>patch(r.id,e.target.checked?{end:""}:{},e.target.checked)}/> Currently working here</label>}</div>
+          {bulletKind&&description&&<BulletEditor help={showHelp?description.help:undefined} value={values.description||""} onChange={v=>patch(r.id,{description:v})} onPolish={()=>onPolish(r,description)} label={isExperience?"Responsibilities & achievements":description.label}/>}
         </div>}
       </article>;
     })}

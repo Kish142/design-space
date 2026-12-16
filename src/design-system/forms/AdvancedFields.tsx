@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronDown, ChevronUp, GripVertical, Plus, Trash2, X } from "lucide-react";
+import { FieldHint } from "./FieldHint";
 import "./forms.css";
 
 export type MonthYear = { month: string; year: string };
@@ -30,7 +31,7 @@ export function RadioCardGroup({ label, options, value, onChange, optional }: { 
   </div></fieldset>;
 }
 
-export function TagInput({ label, optional, values, onChange, placeholder = "Search or add a skill" }: { label: string; optional?: boolean; values: string[]; onChange: (values: string[]) => void; placeholder?: string }) {
+export function TagInput({ label, optional, values, onChange, placeholder = "Search or add a skill", help }: { label: string; optional?: boolean; values: string[]; onChange: (values: string[]) => void; placeholder?: string; help?:string }) {
   const id = useId();
   const [text, setText] = useState("");
   function add() {
@@ -38,13 +39,15 @@ export function TagInput({ label, optional, values, onChange, placeholder = "Sea
     if (value && !values.some(v => v.toLowerCase() === value.toLowerCase())) onChange([...values, value]);
     setText("");
   }
-  return <div className="rk-field" data-design-id="tag-input"><label htmlFor={id}>{label}{optional && <span> (Optional)</span>}</label><div className="rk-tag-input"><input className="rk-control" id={id} value={text} placeholder={placeholder} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } }} /><button className="rk-inline-button" type="button" disabled={!text.trim()} onClick={add}><Plus size={16} /> Add</button></div>
+  return <div className="rk-field" data-design-id="tag-input"><label htmlFor={id}>{label}{optional && <span> (Optional)</span>}</label><div className="rk-tag-input"><input className="rk-control" id={id} aria-describedby={help?id+"-help":undefined} value={text} placeholder={placeholder} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } }} /><button className="rk-inline-button" type="button" disabled={!text.trim()} onClick={add}><Plus size={16} /> Add</button></div>
     {values.length > 0 && <div className="rk-tags">{values.map(value => <span key={value} className="rk-tag">{value}<button type="button" aria-label={"Remove " + value} onClick={() => onChange(values.filter(v => v !== value))}><X size={14} /></button></span>)}</div>}
+    {help&&<FieldHint id={id+"-help"}>{help}</FieldHint>}
   </div>;
 }
 
 export type RepeatableItem = { id: string; value: string };
-export function RepeatableFieldList({ label, itemLabel, values, onChange, placeholder, children }: { label: string; itemLabel: string; values: RepeatableItem[]; onChange: (values: RepeatableItem[]) => void; placeholder: string; children?: ReactNode }) {
+export function RepeatableFieldList({ label, itemLabel, values, onChange, placeholder, children, help }: { label: string; itemLabel: string; values: RepeatableItem[]; onChange: (values: RepeatableItem[]) => void; placeholder: string; children?: ReactNode; help?:string }) {
+  const helpId=useId();
   const [dragged, setDragged] = useState<string | null>(null);
   function move(from: number, to: number) {
     if (from === to || from < 0 || to < 0 || to >= values.length) return;
@@ -53,10 +56,11 @@ export function RepeatableFieldList({ label, itemLabel, values, onChange, placeh
   return <fieldset className="rk-field rk-repeatable"><legend>{label}<span> (Optional)</span></legend>{children}
     {values.map((item, index) => <div className="rk-repeat-row" key={item.id} onDragOver={e => { if (dragged) e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (dragged) move(values.findIndex(v => v.id === dragged), index); setDragged(null); }}>
       <span className="rk-grip" draggable onDragStart={e => { setDragged(item.id); e.dataTransfer.setData("text/plain", item.id); e.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDragged(null)} title="Drag to reorder"><GripVertical size={18} /></span>
-      <textarea className="rk-control rk-repeat-input" rows={1} aria-label={itemLabel + " " + (index + 1)} placeholder={placeholder} value={item.value} onChange={e => onChange(values.map(v => v.id === item.id ? { ...v, value: e.target.value } : v))} />
+      <textarea className="rk-control rk-repeat-input" rows={1} aria-label={itemLabel + " " + (index + 1)} aria-describedby={help?helpId:undefined} placeholder={placeholder} value={item.value} onChange={e => onChange(values.map(v => v.id === item.id ? { ...v, value: e.target.value } : v))} />
       <div className="rk-reorder-buttons"><button type="button" aria-label={"Move " + itemLabel + " up"} disabled={index === 0} onClick={() => move(index, index - 1)}><ChevronUp size={14} /></button><button type="button" aria-label={"Move " + itemLabel + " down"} disabled={index === values.length - 1} onClick={() => move(index, index + 1)}><ChevronDown size={14} /></button></div>
       <button type="button" className="rk-remove" aria-label={"Remove " + itemLabel + " " + (index + 1)} onClick={() => onChange(values.filter(v => v.id !== item.id))}><Trash2 size={16} /></button>
     </div>)}
+    {help&&<FieldHint id={helpId}>{help}</FieldHint>}
     <button type="button" className="rk-inline-button rk-repeat-add" onClick={() => onChange([...values, { id: crypto.randomUUID(), value: "" }])}><Plus size={16} /> Add {itemLabel}</button>
   </fieldset>;
 }

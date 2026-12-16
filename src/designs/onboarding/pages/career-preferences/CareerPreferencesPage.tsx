@@ -139,7 +139,7 @@ export function CareerPreferencesPage({embedded=false,dialogMode=false,snapshotO
                 <fieldset className="rk-field"><legend>Preferred employment types (Optional)</legend><div className="cp-employment">{employment.map(n=><Checkbox key={n} checked={p.employment.includes(n)} onChange={()=>toggle("employment",n)}>{n}</Checkbox>)}</div></fieldset>
                 {select("availability","Availability",availability)}
                 {salaryFields}
-                <TextAreaField label="Other career expectations" optional rows={3} value={p.expectations} onChange={e=>update("expectations",e.target.value)} placeholder="Anything else you would like us to know?"/>
+                <TextAreaField label="Other career expectations" help="Mention any additional priorities, such as learning opportunities or preferred team culture." optional rows={3} value={p.expectations} onChange={e=>update("expectations",e.target.value)} placeholder="Anything else you would like us to know?"/>
               </div>
             </section>
   </>;
