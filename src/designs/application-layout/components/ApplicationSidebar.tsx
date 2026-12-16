@@ -80,7 +80,7 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
   };
 
   return (
-    <aside className="app-shell-sidebar" data-expanded={expanded} data-hover-expanded={!pinned && hoverExpanded} onPointerEnter={handlePointerEnter} onPointerLeave={handlePointerLeave} onKeyDown={event => { if (event.key === "Escape" && !pinned) { clearTimers(); suppressHover.current = true; setHoverExpanded(false); } }} data-design-id="app-sidebar" data-design-name="Application sidebar" data-design-tokens="--primary --primary-100 --text-inverse">
+    <aside className="app-shell-sidebar" data-expanded={expanded} data-hover-expanded={!pinned && hoverExpanded} onPointerEnter={handlePointerEnter} onPointerLeave={handlePointerLeave} onKeyDown={event => { if (event.key === "Escape" && !pinned) { clearTimers(); suppressHover.current = true; setHoverExpanded(false); } }} data-design-id="app-sidebar" data-design-name="Application sidebar" data-design-tokens="--primary --text-inverse">
       <div className="app-shell-brand" data-design-id="app-brand" data-design-name="Application brand">
         <img className="app-shell-logo-full" src={logo} alt="ResKit" data-design-id="app-logo" />
         <img className="app-shell-logo-mark" src={logoMark} alt="" aria-hidden="true" data-design-id="app-logo-mark" />

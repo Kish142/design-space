@@ -15,7 +15,7 @@
 .rso-button:hover {background:#EAF4EE;}
 .rso-primary {background:var(--rso-green);color:#fff;border-color:var(--rso-green);}
 .rso-primary:hover {background:#176848;}
-.rso-recent {display:flex;align-items:center;gap:20px;position:relative;overflow:hidden;min-height:132px;padding:20px 23px;border:1px solid #A7C1B2;border-radius:12px;background:linear-gradient(110deg,#E0EEE6 0%,#F0F6F4 55%,#EAF1F6 100%);margin-bottom:27px;}
+.rso-recent {display:flex;align-items:center;gap:20px;position:relative;overflow:hidden;min-height:132px;padding:20px 23px;border:1px solid #A7C1B2;border-radius:12px;background:radial-gradient(ellipse at 7% 65%,#DDEDE3 0%,#F0F6F2 32%,#FBFCFB 72%);margin-bottom:27px;}
 .rso-recent-illustration {width:75px;height:86px;position:relative;flex:none;}
 .rso-recent-sheet {position:absolute;left:8px;top:3px;width:55px;height:75px;background:white;border:1px solid #C4D4C8;box-shadow:0 3px 9px #23473313;border-radius:4px;transform:rotate(-9deg);padding:12px 7px;display:grid;gap:4px;align-content:start;}
 .rso-recent-sheet span {height:3px;border-radius:2px;background:#C8DAD0;}

@@ -27,7 +27,7 @@
   overflow: hidden;
   position: relative;
   z-index: 2;
-  background: linear-gradient(155deg, var(--primary-100), var(--primary) 48%);
+  background: var(--primary);
   color: var(--text-inverse);
   transition: width 220ms ease, box-shadow 220ms ease;
 }
