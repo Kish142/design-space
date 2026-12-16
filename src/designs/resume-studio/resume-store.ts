@@ -52,10 +52,15 @@ export function saveStudioResume(profile:CareerProfile,document:ResumeDocument):
   const entry:StudioResume={document,updatedAt:changed?Date.now():previous.updatedAt,status:changed?"draft":previous.status};
   return write(documentKey,{...allDocuments(),[profile.id]:entry});
 }
-export function createStudioProfile(name:string,source:CareerProfile|undefined):CareerProfile {
+// Design C excludes career preferences from the resume without deleting the career-library data.
+export function builderDocument(document:ResumeDocument):ResumeDocument{
+  return {...document,sections:document.sections.filter(section=>section.kind!=="preferences")};
+}
+export function createStudioProfile(name:string,source:CareerProfile|undefined,copyDocument?:ResumeDocument):CareerProfile {
   const profile={id:createId(),name,sections:source?cloneSections(source.sections):[]};
   write(profileKey,[...read<CareerProfile[]>(profileKey,[]),profile]);
-  write(documentKey,{...allDocuments(),[profile.id]:{document:blankDocument(profile),updatedAt:Date.now(),status:"draft"}});
+  const document=copyDocument?{...copyDocument,title:name+" Resume",sections:cloneSections(copyDocument.sections),settings:{...copyDocument.settings}}:blankDocument(profile);
+  write(documentKey,{...allDocuments(),[profile.id]:{document,updatedAt:Date.now(),status:"draft"}});
   return profile;
 }
 export function renameStudioProfile(profile:CareerProfile,name:string){
