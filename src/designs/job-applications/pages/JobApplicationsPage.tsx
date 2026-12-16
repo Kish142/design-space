@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, ExternalLink, FileCheck2, FileText, History, Link2, MapPin, MoreHorizontal, NotebookPen, Pencil, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, ExternalLink, FileCheck2, FileText, History, Link2, Mail, MapPin, MoreHorizontal, NotebookPen, Pencil, Phone, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../design-system/components/ConfirmDialog";
@@ -9,7 +9,7 @@ import { readStudioProfiles, studioBuilderPath } from "../../resume-studio/resum
 import { ApplicationStats } from "../components/ApplicationStats";
 import { ApplicationStatusOptions } from "../components/ApplicationStatusOptions";
 import { ApplicationForm } from "../components/ApplicationForm";
-import { applicationPath, blankApplication, changeApplicationStatus, filterApplications, formatDate, needsFollowUp, sources, statusLabels, validWebUrl } from "../application-data";
+import { applicationPath, blankApplication, changeApplicationStatus, filterApplications, formatDate, needsFollowUp, sources, statusLabels, validContactPhone, validWebUrl } from "../application-data";
 import { applicationStatuses } from "../application.types";
 import type { ApplicationFilter, ApplicationStatus, JobApplication } from "../application.types";
 import { readApplications, saveApplications } from "../application-store";
@@ -25,6 +25,14 @@ function Avatar({item,index=0}:{item:JobApplication;index?:number}){
  return <span className="ja-logo" style={{background:colors[index%colors.length]}}>{url&&!failed?<img src={url} alt="" onError={()=>setFailed(true)} loading="lazy"/>:item.company.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0].toUpperCase()).join("")}</span>;
 }
 function StatusChip({status}:{status:ApplicationStatus}){return <span className="ja-chip" data-status={status}><i/>{statusLabels[status]}</span>;}
+function RecruiterContactLinks({item}:{item:JobApplication}){
+ const phone=validContactPhone(item.contactPhone);
+ if(!item.contactEmail&&!item.contactPhone)return null;
+ return <div className="ja-recruiter-links">
+   {item.contactEmail&&<a href={"mailto:"+encodeURIComponent(item.contactEmail).replace(/%40/g,"@")} title={item.contactEmail}><Mail size={14} aria-hidden="true"/><span>{item.contactEmail}</span></a>}
+   {item.contactPhone&&(phone?<a href={"tel:"+phone} title={item.contactPhone}><Phone size={14} aria-hidden="true"/><span>{item.contactPhone}</span></a>:<span className="ja-recruiter-phone"><Phone size={14} aria-hidden="true"/><span>{item.contactPhone}</span></span>)}
+ </div>;
+}
 function applicationLink(id:string){return applicationPath+"?application="+encodeURIComponent(id);}
 function RowActions({item,onModal,showView=true}:{item:JobApplication;onModal:(modal:Modal)=>void;showView?:boolean}){
  const jobUrl=validWebUrl(item.jobUrl);
@@ -78,10 +86,11 @@ export function JobApplicationsPage(){
  function togglePageSelection(){setSelected(old=>allChecked?old.filter(id=>!visible.some(a=>a.id===id)):[...new Set([...old,...visible.map(a=>a.id)])]);}
  function saveForm(){
    if(modal?.kind!=="edit")return;
-   const draft={...modal.draft,company:modal.draft.company.trim(),title:modal.draft.title.trim(),contactEmail:modal.draft.contactEmail.trim()};
+   const draft={...modal.draft,company:modal.draft.company.trim(),title:modal.draft.title.trim(),contactEmail:modal.draft.contactEmail.trim(),contactPhone:modal.draft.contactPhone.trim()};
    if(!draft.company||!draft.title||!draft.appliedDate){setError("Enter a company, job title and applied date.");return;}
    if((draft.jobUrl.trim()&&!validWebUrl(draft.jobUrl))||(draft.logoUrl.trim()&&!validWebUrl(draft.logoUrl))){setError("Enter a valid HTTP or HTTPS URL.");return;}
    if(draft.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.contactEmail)){setError("Enter a valid contact email.");return;}
+   if(draft.contactPhone&&!validContactPhone(draft.contactPhone)){setError("Enter a valid contact phone number, including country code if needed.");return;}
    const old=items.find(a=>a.id===draft.id);
    const saved=old?{...changeApplicationStatus({...draft,status:old.status,history:old.history},draft.status)}:{...draft,history:[{status:draft.status,at:new Date().toISOString()}]};
    commit(old?items.map(a=>a.id===draft.id?saved:a):[saved,...items],old?"Application updated.":"Application added.");
@@ -144,7 +153,11 @@ export function JobApplicationsPage(){
              <div className="ja-detail-card-body">
                <div className="ja-resource">
                  <span className="ja-contact-avatar" aria-hidden="true">{detail.contact.trim()?detail.contact.trim().split(/\s+/).slice(0,2).map(part=>part[0].toUpperCase()).join(""):<UserRound size={17}/>}</span>
-                 <div className="ja-resource-text"><strong>{detail.contact||"Not added"}</strong>{detail.contactRole&&<p>{detail.contactRole}</p>}{detail.contactEmail&&<a className="ja-inline-link" href={"mailto:"+detail.contactEmail}>{detail.contactEmail}</a>}</div>
+                 <div className="ja-resource-text">
+                   <strong>{detail.contact||"Recruiter"}</strong>{detail.contactRole&&<p>{detail.contactRole}</p>}
+                   <RecruiterContactLinks item={detail}/>
+                   {!detail.contactEmail&&!detail.contactPhone&&<button type="button" className="ja-link-button ja-add-contact" onClick={()=>openModal({kind:"edit",draft:{...detail},editing:true})}>Add contact details</button>}
+                 </div>
                </div>
              </div>
            </section>
@@ -192,7 +205,7 @@ export function JobApplicationsPage(){
    {due>0&&<div className="ja-followup" data-active={followUp}><span className="ja-followup-icon"><CalendarClock size={20}/></span><div><strong>{due} {due===1?"application needs":"applications need"} a follow-up</strong><p>Review upcoming reminders and pending responses.</p></div><button type="button" className="ja-followup-button" aria-pressed={followUp} onClick={toggleFollowUp}>{followUp?"Clear follow-up filter":"View follow-ups"} <ChevronRight size={16}/></button></div>}
    <section className="ja-list" data-design-id="job-applications-table">
      <header className="ja-list-head"><h2>{status==="all"?"All applications":statusLabels[status]}</h2><span className="ja-count">{filtered.length}</span></header>
-     <div className="ja-toolbar"><label className="ja-search"><Search size={17}/><input aria-label="Search applications" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);setSelected([]);}} placeholder="Search company or job title"/>{query&&<button type="button" aria-label="Clear search" onClick={()=>{setQuery("");setPage(1);}}><X size={15}/></button>}</label>
+     <div className="ja-toolbar"><label className="ja-search"><Search size={17}/><input aria-label="Search applications" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);setSelected([]);}} placeholder="Search company, job or contact"/>{query&&<button type="button" aria-label="Clear search" onClick={()=>{setQuery("");setPage(1);}}><X size={15}/></button>}</label>
        <label className="ja-filter"><select aria-label="Filter by status" value={status} onChange={e=>filterStatus(e.target.value as ApplicationFilter)}><option value="all">All statuses</option>{applicationStatuses.map(s=><option key={s} value={s}>{statusLabels[s]}</option>)}</select></label>
        <label className="ja-filter"><select aria-label="Sort by applied date" value={sort} onChange={e=>{setSort(e.target.value as "newest"|"oldest");setPage(1);}}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
        <button className="ja-outline" type="button" aria-expanded={showFilters} onClick={()=>setShowFilters(v=>!v)}>Filters <ChevronDown size={15}/></button>
@@ -200,7 +213,7 @@ export function JobApplicationsPage(){
      {(showFilters||source||followUp)&&<div className="ja-extra-filters"><label className="ja-filter"><select aria-label="Application source" value={source} onChange={e=>{setSource(e.target.value);setPage(1);setSelected([]);}}><option value="">All sources</option>{sources.map(s=><option key={s}>{s}</option>)}</select></label><label className="ja-check-label"><input type="checkbox" checked={followUp} onChange={toggleFollowUp}/> Follow-up due</label><button className="ja-link-button" type="button" onClick={resetFilters}>Clear filters</button></div>}
      {!!selectedItems.length&&<div className="ja-bulk"><span>{selectedItems.length} selected</span><button type="button" className="ja-outline" onClick={()=>openModal({kind:"status",ids:selectedItems.map(a=>a.id),status:selectedItems[0].status})}>Update status</button><button type="button" className="ja-link-button" onClick={()=>setSelected([])}>Clear selection</button></div>}
      <div className="ja-table-wrap"><table className="ja-table"><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all applications on this page" checked={allChecked} ref={el=>{if(el)el.indeterminate=!allChecked&&visible.some(a=>selected.includes(a.id));}} onChange={togglePageSelection}/></th><th scope="col">Company</th><th scope="col">Job role &amp; description</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col"><button type="button" className="ja-sort-head" onClick={()=>{setSort(s=>s==="newest"?"oldest":"newest");setPage(1);}}>Applied date <span>{sort==="newest"?"↓":"↑"}</span></button></th><th scope="col">Actions</th></tr></thead>
-     <tbody>{visible.map((item,index)=><tr key={item.id}><td><input type="checkbox" aria-label={`Select ${item.company}`} checked={selected.includes(item.id)} onChange={()=>toggleSelection(item.id)}/></td><td><div className="ja-company"><Avatar item={item} index={index}/><div><Link title={item.company} to={applicationLink(item.id)}>{item.company}</Link><small>{[item.location,item.workMode].filter(Boolean).join(" · ")||"Location not added"}</small></div></div></td><td><div className="ja-role"><Link to={applicationLink(item.id)}>{item.title}</Link><small title={item.description}>{item.description||item.employment||"No description added"}</small></div></td><td><div className="ja-contact">{item.contact?<><strong>{item.contact}</strong><small>{item.contactRole||item.contactEmail||"Recruiter"}</small></>:<span className="ja-muted">Not added</span>}</div></td><td><StatusChip status={item.status}/></td><td><div className="ja-date">{formatDate(item.appliedDate)}{item.followUp&&<small className={needsFollowUp(item)?"ja-due":""}><Clock3 size={12}/> {formatDate(item.followUp)}</small>}</div></td><td><RowActions item={item} onModal={openModal}/></td></tr>)}</tbody></table>
+     <tbody>{visible.map((item,index)=><tr key={item.id}><td><input type="checkbox" aria-label={`Select ${item.company}`} checked={selected.includes(item.id)} onChange={()=>toggleSelection(item.id)}/></td><td><div className="ja-company"><Avatar item={item} index={index}/><div><Link title={item.company} to={applicationLink(item.id)}>{item.company}</Link><small>{[item.location,item.workMode].filter(Boolean).join(" · ")||"Location not added"}</small></div></div></td><td><div className="ja-role"><Link to={applicationLink(item.id)}>{item.title}</Link><small title={item.description}>{item.description||item.employment||"No description added"}</small></div></td><td><div className="ja-contact">{item.contact||item.contactEmail||item.contactPhone?<>{item.contact&&<strong>{item.contact}</strong>}{item.contactEmail||item.contactPhone?<RecruiterContactLinks item={item}/>:<small>{item.contactRole||"Recruiter"}</small>}</>:<span className="ja-muted">Not added</span>}</div></td><td><StatusChip status={item.status}/></td><td><div className="ja-date">{formatDate(item.appliedDate)}{item.followUp&&<small className={needsFollowUp(item)?"ja-due":""}><Clock3 size={12}/> {formatDate(item.followUp)}</small>}</div></td><td><RowActions item={item} onModal={openModal}/></td></tr>)}</tbody></table>
      {!visible.length&&<div className="ja-empty"><FileText size={30}/><h3>{items.length?"No matching applications":"No applications yet"}</h3><p>{items.length?"Try a different search or filter.":"Add your first application to start tracking it."}</p><button className="ja-outline" type="button" onClick={items.length?resetFilters:()=>openModal({kind:"edit",draft:blankApplication(),editing:false})}>{items.length?"Clear filters":"Add application"}</button></div>}</div>
      <footer className="ja-pagination"><span>{filtered.length?`Showing ${(activePage-1)*pageSize+1}–${Math.min(activePage*pageSize,filtered.length)} of ${filtered.length} applications`:"0 applications"}</span><div><button type="button" aria-label="Previous page" disabled={activePage===1} onClick={()=>setPage(activePage-1)}><ChevronLeft size={16}/></button>{Array.from({length:pages},(_,i)=>i+1).filter(n=>n===1||n===pages||Math.abs(n-activePage)<=1).map(n=><button type="button" aria-current={activePage===n?"page":undefined} key={n} onClick={()=>setPage(n)}>{n}</button>)}<button type="button" aria-label="Next page" disabled={activePage===pages} onClick={()=>setPage(activePage+1)}><ChevronRight size={16}/></button></div></footer>
    </section></>}

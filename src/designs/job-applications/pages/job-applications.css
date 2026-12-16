@@ -200,6 +200,17 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-resource-text small { display:block;font-size:12px;color:#677D70;margin-bottom:4px; }
 .ja-resource-text strong { color:#2B473B;font-size:14px;font-weight:650; }
 .ja-resource-text p { margin-top:3px;font-size:12px; }
+.ja-recruiter-links { display:flex;flex-direction:column;gap:5px;margin-top:6px;min-width:0; }
+.ja-recruiter-links a,.ja-recruiter-phone { display:flex;align-items:center;gap:7px;color:#416C78;font-size:12px;line-height:1.4;min-width:0; }
+.ja-recruiter-links a:hover { color:#155842;text-decoration:underline; }
+.ja-recruiter-links svg { flex:none; }
+.ja-recruiter-links a span,.ja-recruiter-phone span { overflow-wrap:anywhere;min-width:0; }
+.ja-contact .ja-recruiter-links { gap:4px;margin-top:4px; }
+.ja-contact .ja-recruiter-links a { font-size:11px; }
+.ja-contact .ja-recruiter-links svg { width:12px;height:12px; }
+.ja-contact .ja-recruiter-links a span { text-overflow:ellipsis;overflow:hidden;white-space:nowrap; }
+.ja-resource-text .ja-recruiter-links a { margin-top:0; }
+.ja-add-contact { display:inline-flex;padding:3px 0;margin-top:4px;font-size:12px; }
 .ja-resource-text a { margin-top:5px; }
 .ja-timeline { list-style:none;margin:0;padding:0 0 0 2px;display:flex;flex-direction:column;gap:0; }
 .ja-timeline li { position:relative;display:flex;align-items:flex-start;gap:13px;padding:0 0 17px;--event-color:#6C867B;--event-bg:#EFF4F1;--event-border:#D1DFD6; }

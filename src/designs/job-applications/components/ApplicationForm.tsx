@@ -33,7 +33,10 @@ export function ApplicationForm({draft,onChange,onSave,onCancel,editing,error,pr
        <TextField label="Contact name" optional value={draft.contact} onChange={e=>change("contact",e.target.value)}/>
        <TextField label="Contact role" optional value={draft.contactRole} onChange={e=>change("contactRole",e.target.value)} placeholder="e.g. Talent acquisition"/>
      </div>
-     <TextField label="Contact email" optional type="email" value={draft.contactEmail} onChange={e=>change("contactEmail",e.target.value)}/>
+     <div className="ja-form-pair">
+       <TextField label="Contact email" optional type="email" value={draft.contactEmail} onChange={e=>change("contactEmail",e.target.value)} placeholder="name@company.com"/>
+       <TextField label="Contact phone" optional type="tel" value={draft.contactPhone} onChange={e=>change("contactPhone",e.target.value)} placeholder="+91 XXXXX XXXXX" help="Include the country code when applicable."/>
+     </div>
      <TextAreaField label="Private notes" optional rows={3} value={draft.notes} onChange={e=>change("notes",e.target.value)} help="Record useful context, recruiter conversations or next steps."/>
      {error&&<p className="ja-error" role="alert">{error}</p>}
    </div>

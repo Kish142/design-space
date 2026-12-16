@@ -7,7 +7,7 @@ export const sources=["LinkedIn","Company website","Job portal","Referral","Recr
 export const localDate=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
 function relativeDate(days:number){const date=new Date();date.setDate(date.getDate()+days);return localDate(date);}
 export function blankApplication():JobApplication{
- return {id:crypto.randomUUID(),company:"",logoUrl:"",title:"",description:"",location:"",workMode:"",employment:"",contact:"",contactRole:"",contactEmail:"",status:"applied",appliedDate:localDate(),source:"",jobUrl:"",resumeProfileId:"",followUp:"",notes:"",history:[]};
+ return {id:crypto.randomUUID(),company:"",logoUrl:"",title:"",description:"",location:"",workMode:"",employment:"",contact:"",contactRole:"",contactEmail:"",contactPhone:"",status:"applied",appliedDate:localDate(),source:"",jobUrl:"",resumeProfileId:"",followUp:"",notes:"",history:[]};
 }
 type Sample=[company:string,title:string,status:ApplicationStatus,location:string,mode:string,contact:string,role:string,description:string];
 const samples:Sample[]=[
@@ -40,7 +40,7 @@ export function sampleApplications():JobApplication[]{
  return samples.map(([company,title,status,location,workMode,contact,contactRole,description],i)=>{
    const appliedDate=relativeDate(-i-2);
    const history=[{status:"applied" as const,at:appliedDate+"T09:00:00"},...(status==="applied"?[]:[{status,at:relativeDate(-i-1)+"T12:00:00"}])];
-   return {...blankApplication(),id:"sample-"+(i+1),company,title,status,location,workMode,contact,contactRole,description,history,appliedDate,employment:i===4?"Contract":"Full-time",source:sources[i%sources.length],resumeProfileId:i===0?"frontend":"",followUp:[0,1,10].includes(i)?relativeDate(i===0?1:0):""};
+   return {...blankApplication(),id:"sample-"+(i+1),company,title,status,location,workMode,contact,contactRole,contactEmail:i===0?"alex@northstar.example":i===1?"careers@vertex.example":"",contactPhone:i===0?"+1 202-555-0142":i===3?"+1 202-555-0147":"",description,history,appliedDate,employment:i===4?"Contract":"Full-time",source:sources[i%sources.length],resumeProfileId:i===0?"frontend":"",followUp:[0,1,10].includes(i)?relativeDate(i===0?1:0):""};
  });
 }
 export function countApplications(items:JobApplication[],status:ApplicationFilter){return status==="all"?items.length:items.filter(a=>a.status===status).length;}
@@ -52,7 +52,11 @@ export function changeApplicationStatus(item:JobApplication,status:ApplicationSt
 }
 export function filterApplications(items:JobApplication[],options:{query:string;status:ApplicationFilter;source:string;followUp:boolean;sort:"newest"|"oldest"}){
  const query=options.query.trim().toLowerCase();
- return items.filter(a=>(options.status==="all"||a.status===options.status)&&(!options.source||a.source===options.source)&&(!options.followUp||needsFollowUp(a))&&(!query||[a.company,a.title,a.description,a.contact,a.location].some(v=>v.toLowerCase().includes(query)))).sort((a,b)=>options.sort==="newest"?b.appliedDate.localeCompare(a.appliedDate):a.appliedDate.localeCompare(b.appliedDate));
+ return items.filter(a=>(options.status==="all"||a.status===options.status)&&(!options.source||a.source===options.source)&&(!options.followUp||needsFollowUp(a))&&(!query||[a.company,a.title,a.description,a.contact,a.contactEmail,a.contactPhone,a.location].some(v=>v.toLowerCase().includes(query)))).sort((a,b)=>options.sort==="newest"?b.appliedDate.localeCompare(a.appliedDate):a.appliedDate.localeCompare(b.appliedDate));
+}
+export function validContactPhone(value:string){
+ const normalized=value.trim().replace(/[\s().-]/g,"");
+ return /^\+?[0-9]{5,15}$/.test(normalized)?normalized:"";
 }
 export function validWebUrl(value:string){
  if(!value.trim())return "";
