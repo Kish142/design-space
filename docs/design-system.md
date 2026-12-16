@@ -210,3 +210,8 @@ Use one near-white (#FDFEFD) company card surface and matching green accent bord
 ### Variant B — expanded heading style revision
 
 Replace Option A's short accent line with Option B's solid soft-tinted heading strip (#EDF2F0). Keep semibold, icon-free labels and inset values by 10px. Apply consistently to Work Experience, Education, Projects and Certifications. Achievement headings stay text-only within their existing green highlight to avoid an unnecessary second tinted surface. Other card styling and Design A are unchanged.
+
+
+### Variant B — Sage Green accent cards
+
+Work Experience, Education, Skills, Projects and Certifications now share the approved sage gradient (#EAF3ED to #FAFCF9), left border (#397962) and outer border (#B1C8BA). Both nested role accordion states use solid #F5F8F6. Expanded details, technology chips, avatars, duration badges and academic scores retain their existing treatments. Design A and onboarding colors are unchanged.

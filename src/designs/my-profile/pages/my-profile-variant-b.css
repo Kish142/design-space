@@ -19,14 +19,18 @@
  --border-warm-ivory:#d2c3a4;
  --text-secondary:#425950;
  --mp-b-green:#187253;
- --mp-b-blue:#4c7886;
+ --mp-b-sage-accent:#397962;
+ --mp-b-sage-border:#b1c8ba;
+ --mp-b-sage-start:#eaf3ed;
+ --mp-b-sage-end:#fafcf9;
+ --mp-b-sage-gradient:linear-gradient(140deg,var(--mp-b-sage-start),var(--mp-b-sage-end) 72%);
  --mp-b-ink:#244c40;
  --mp-b-detail:#f8fbfa;
  --mp-b-chip-bg:#e7f1f7;
  --mp-b-chip-border:#acc5d4;
  --mp-b-chip-text:#315d74;
- --mp-b-company:#fdfefd;
- --mp-b-accordion:#f0f1f2;
+ --mp-b-company:var(--mp-b-sage-gradient);
+ --mp-b-accordion:#f5f8f6;
  --mp-b-heading-bg:#edf2f0;
  --mp-b-achievement:#e7f4eb;
 }
@@ -62,7 +66,7 @@
 [data-profile-variant="b"] .mp-pref-chips>span {background:var(--mp-b-chip-bg);color:var(--mp-b-chip-text);border-color:var(--mp-b-chip-border);}
 [data-profile-variant="b"] .mp-metric {border-color:var(--metric-border);}
 [data-profile-variant="b"] .rk-entry-card,
-[data-profile-variant="b"] .rk-additional-entry {background:linear-gradient(140deg,#eaf2f5,#f8fafb 72%);border:1px solid var(--secondary-400);border-left:4px solid var(--mp-b-blue);border-radius:10px;box-shadow:none;padding:16px;}
+[data-profile-variant="b"] .rk-additional-entry {background:var(--mp-b-sage-gradient);border:1px solid var(--mp-b-sage-border);border-left:4px solid var(--mp-b-sage-accent);border-radius:10px;box-shadow:none;padding:16px;}
 [data-profile-variant="b"] .rk-entry-collapse .rk-entry-details,
 [data-profile-variant="b"] .pb-timeline-details {margin-top:14px;padding:14px 16px;border:1px solid var(--secondary-400);border-radius:8px;background:var(--surface-card);box-shadow:0 2px 5px #193c2c08;}
 [data-profile-variant="b"] .pb-edu-details,
@@ -129,11 +133,11 @@
 .pb-company-timeline {position:relative;display:grid;gap:16px;padding-left:37px;margin-top:20px;}
 /* Each connector runs from its own marker to the next card, not to the end of the last expanded card. */
 .pb-timeline-company:not(:last-child)::before {content:"";position:absolute;top:37px;bottom:-55px;left:-28px;width:2px;background:#9dc8b8;pointer-events:none;}
-.pb-timeline-company {position:relative;min-width:0;padding:16px;border:1px solid #bdccc5;border-left:4px solid #397962;border-radius:9px;background:var(--mp-b-company);}
-.pb-timeline-company[data-current="true"] {border-color:#bdccc5;border-left-color:#397962;background:var(--mp-b-company);}
+.pb-timeline-company {position:relative;min-width:0;padding:16px;border:1px solid var(--mp-b-sage-border);border-left:4px solid var(--mp-b-sage-accent);border-radius:9px;background:var(--mp-b-company);}
+.pb-timeline-company[data-current="true"] {border-color:var(--mp-b-sage-border);border-left-color:var(--mp-b-sage-accent);background:var(--mp-b-company);}
 .pb-timeline-marker {position:absolute;top:8px;left:-43px;display:flex;align-items:center;flex-direction:column;gap:5px;color:#2c705a;width:32px;font-weight:600;font-size:11px;z-index:1;}
 .pb-timeline-marker small {display:block;position:relative;white-space:nowrap;padding:0 3px;background:var(--surface-card);font:600 11px/16px var(--font-body);}
-.pb-timeline-role>.pb-timeline-marker small {background:var(--mp-b-company);font:600 10px/14px var(--font-body);}
+.pb-timeline-role>.pb-timeline-marker small {background:#f3f7f2;font:600 10px/14px var(--font-body);}
 .pb-timeline-marker i {width:17px;height:17px;border:1.5px solid #75aa98;border-radius:50%;background:white;display:grid;place-items:center;}
 .pb-timeline-marker i::after {content:"";width:8px;height:8px;border-radius:50%;background:#529b82;}
 .pb-timeline-company-head {display:grid;grid-template-columns:50px minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:start;}
@@ -146,12 +150,12 @@
 .pb-timeline-duration {color:#305c89;background:#e1ebf7;border:1px solid #b0c5df;border-radius:5px;padding:3px 7px;font-weight:600;}
 .pb-timeline-roles {position:relative;padding-left:32px;margin:19px 0 0 16px;display:grid;gap:12px;}
 .pb-timeline-role:not(:last-child)::before {content:"";position:absolute;left:-24px;top:26px;bottom:-40px;width:1.5px;background:#9ebfb4;pointer-events:none;}
-.pb-timeline-role {position:relative;border:1px solid #b9c4c8;border-radius:8px;background:white;min-width:0;}
+.pb-timeline-role {position:relative;border:1px solid #bdccc3;border-radius:8px;background:white;min-width:0;}
 .pb-timeline-role>.pb-timeline-marker {top:3px;left:-35px;width:23px;font-size:10px;gap:3px;}
 .pb-timeline-role>.pb-timeline-marker i {width:13px;height:13px;}
 .pb-timeline-role>.pb-timeline-marker i::after {width:6px;height:6px;}
 .pb-timeline-role-head {display:flex;align-items:center;gap:8px;padding:12px;background:var(--mp-b-accordion);border-radius:7px;}
-.pb-timeline-role[data-open="true"] .pb-timeline-role-head {border-radius:7px 7px 0 0;border-bottom:1px solid #b9c4c8;background:var(--mp-b-accordion);}
+.pb-timeline-role[data-open="true"] .pb-timeline-role-head {border-radius:7px 7px 0 0;border-bottom:1px solid #bdccc3;background:var(--mp-b-accordion);}
 .pb-timeline-role[data-open="false"] .pb-timeline-role-head {background:var(--mp-b-accordion);}
 .pb-timeline-toggle-icon {color:var(--primary);cursor:pointer;padding:4px;flex:none;}
 .pb-timeline-company-meta {grid-column:2/-1;display:flex;align-items:center;gap:10px;min-width:0;}
@@ -221,3 +225,6 @@
 /* Achievement panels already have a distinct tinted surface. */
 [data-profile-variant="b"] .pb-detail-impact h4,
 [data-profile-variant="b"] .pb-timeline-achievements h4 {color:#286245;background:transparent;padding:0;}
+
+/* Apply the same accent-card surface to the saved skill categories without changing their spacing. */
+[data-profile-variant="b"] .pb-skill-card {background:var(--mp-b-sage-gradient);border-color:var(--mp-b-sage-border);border-left:4px solid var(--mp-b-sage-accent);box-shadow:none;}
