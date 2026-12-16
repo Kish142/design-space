@@ -229,6 +229,29 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-detail-prep p { color:#496B58;line-height:1.6;margin:11px 0 14px; }
 .ja-detail-prep .ja-primary { display:flex;width:100%;justify-content:center; }
 .ja-detail-prep .ja-primary svg:last-child { margin-left:auto; }
+.ja-status-options { border:0;margin:0;padding:0;min-width:0; }
+.ja-status-options legend { margin:0 0 12px;padding:0;font-size:14px;font-weight:650;color:#254C3F; }
+.ja-status-option-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.ja-status-option { --option-bg:#EDF1F2;--option-border:#D1DADC;--option-color:#586C72;display:flex;align-items:center;gap:10px;min-height:76px;padding:11px 12px;border:1px solid #CBD7D1;border-radius:9px;background:#fff;cursor:pointer;min-width:0;transition:background .15s,border-color .15s,box-shadow .15s; }
+.ja-status-option[data-status=applied] { --option-bg:#E8F2F7;--option-border:#C5DBE6;--option-color:#315C73; }
+.ja-status-option[data-status=shortlisted] { --option-bg:#E8F1F6;--option-border:#C5D9E5;--option-color:#3D6C86; }
+.ja-status-option[data-status=interviewing] { --option-bg:#F0ECF6;--option-border:#DAD0E7;--option-color:#63527E; }
+.ja-status-option[data-status=offer] { --option-bg:#EEF2E3;--option-border:#D3DDC0;--option-color:#61743C; }
+.ja-status-option[data-status=accepted] { --option-bg:#E4F2E8;--option-border:#C1DCC9;--option-color:#32724C; }
+.ja-status-option[data-status=rejected] { --option-bg:#F8E9E8;--option-border:#E5C7C5;--option-color:#994D4D; }
+.ja-status-option[data-status=on-hold] { --option-bg:#F8F0DF;--option-border:#E5D4AF;--option-color:#88692E; }
+.ja-status-option[data-status=withdrawn] { --option-bg:#ECEFF1;--option-border:#D2DADD;--option-color:#586B76; }
+.ja-status-option-icon { display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:7px;background:var(--option-bg);border:1px solid var(--option-border);color:var(--option-color); }
+.ja-status-option-copy { display:flex;flex-direction:column;gap:4px;flex:1;min-width:0; }
+.ja-status-option-title { display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;color:#293F35;font-size:13px;font-weight:650;line-height:1.3; }
+.ja-status-option-description { color:#687A71;font-size:11px;line-height:1.4; }
+.ja-status-current { color:var(--option-color);background:var(--option-bg);border:1px solid var(--option-border);padding:2px 5px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap; }
+.ja-status-option input[type=radio] { flex:none;width:17px;height:17px;margin:0;accent-color:#17634C;cursor:pointer; }
+.ja-status-option:hover { background:#F7FAF8;border-color:#8DAE9D; }
+.ja-status-option[data-selected=true] { background:#F1F7F3;border-color:#5D9278;box-shadow:inset 0 0 0 1px #5D9278; }
+.ja-status-option:has(input:focus-visible) { outline:2px solid #397C63;outline-offset:3px; }
+.ja-status-option input[type=radio]:focus-visible { outline:none; }
+@media(max-width:600px) { .ja-status-option-grid { grid-template-columns:1fr; } .ja-status-option { min-height:64px; } }
 .ja-form { display:flex;flex-direction:column;gap:14px; }
 .ja-form h3,.ja-prep h3 { font-size:14px;color:#244F40;font-weight:650; }
 .ja-form hr { border:0;border-top:1px solid #DCE6E0;margin:0; }
