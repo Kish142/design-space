@@ -2,6 +2,7 @@ import { onboarding } from "./onboarding";
 import { applicationLayout } from "./application-layout";
 import { myProfile } from "./my-profile";
 import { resumeStudio } from "./resume-studio";
+import { jobApplications } from "./job-applications";
 import type { DesignModule } from "./types";
 
 export const modules: DesignModule[] = [
@@ -10,6 +11,7 @@ export const modules: DesignModule[] = [
   myProfile,
   { id: "ask-ai", title: "Ask AI", pages: [] },
   resumeStudio,
+  jobApplications,
 ];
 
 export const designPath = (moduleId: string, pageId: string) =>
