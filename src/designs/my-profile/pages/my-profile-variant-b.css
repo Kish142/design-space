@@ -36,6 +36,9 @@
 }
 [data-profile-variant="c"] {
  --mp-b-accordion:#F6FAF8;
+ --mp-b-chip-bg:#F9F7FA;
+ --mp-b-chip-border:#DED8E4;
+ --mp-b-chip-text:#635A70;
  --mp-c-category-bg:#F1F6F8;
  --mp-c-category-border:#D3E0E6;
  --mp-c-category-text:#365E70;
@@ -108,6 +111,11 @@
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-edu-details .rk-tag,
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-cert-details .rk-tag,
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-timeline-details .rk-tag {background:var(--mp-b-chip-bg);color:var(--mp-b-chip-text);border:1px solid var(--mp-b-chip-border);border-radius:5px;padding:5px 9px;font-weight:600;}
+[data-profile-variant="c"] .rk-tag {
+  background:var(--mp-b-chip-bg);
+  border:1px solid var(--mp-b-chip-border);
+  color:var(--mp-b-chip-text);
+}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-project-details .pb-detail-description:first-child {padding:0;border-top:0;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-cert-details .pb-detail-description+.pb-detail-skills {border-top:0;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .pb-detail-credential p {background:#eef3f7;border:1px solid var(--secondary-400);border-radius:6px;padding:9px 12px;color:#2c546b;font-weight:600;overflow-wrap:anywhere;}
