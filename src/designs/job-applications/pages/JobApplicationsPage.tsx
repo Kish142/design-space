@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, ExternalLink, FileText, Link2, MapPin, MoreHorizontal, Pencil, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, ExternalLink, FileCheck2, FileText, History, Link2, MapPin, MoreHorizontal, NotebookPen, Pencil, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../design-system/components/ConfirmDialog";
@@ -109,12 +109,12 @@ export function JobApplicationsPage(){
        </div>
        <dl className="ja-detail-meta" aria-label="Application details">
          {[
-           {label:"Applied on",value:formatDate(detail.appliedDate),Icon:CalendarDays},
-           {label:"Employment",value:detail.employment||"Not specified",Icon:BriefcaseBusiness},
-           {label:"Source",value:detail.source||"Not specified",Icon:Link2},
-           {label:"Work arrangement",value:detail.workMode||"Not specified",Icon:MapPin},
-         ].map(({label,value,Icon})=><div className="ja-meta-item" key={label}>
-           <span className="ja-meta-icon"><Icon size={17}/></span>
+           {label:"Applied on",value:formatDate(detail.appliedDate),Icon:CalendarDays,tone:"blue"},
+           {label:"Employment",value:detail.employment||"Not specified",Icon:BriefcaseBusiness,tone:"green"},
+           {label:"Source",value:detail.source||"Not specified",Icon:Link2,tone:"violet"},
+           {label:"Work arrangement",value:detail.workMode||"Not specified",Icon:MapPin,tone:"gold"},
+         ].map(({label,value,Icon,tone})=><div className="ja-meta-item" key={label}>
+           <span className="ja-meta-icon" data-tone={tone}><Icon size={17}/></span>
            <div><dt>{label}</dt><dd>{value}</dd></div>
          </div>)}
        </dl>
@@ -122,14 +122,14 @@ export function JobApplicationsPage(){
      <div className="ja-detail-grid">
        <div className="ja-detail-main">
          <section className="ja-detail-card" data-tone="sage" data-design-id="job-detail-description">
-           <header className="ja-detail-card-head"><h2>Job description</h2><FileText size={16} aria-hidden="true"/></header>
+           <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="blue"><FileText size={16} aria-hidden="true"/></span>Job description</h2></header>
            <div className="ja-detail-card-body">
              <p className="ja-prewrap">{detail.description||"No job description added."}</p>
              {validWebUrl(detail.jobUrl)&&<a href={validWebUrl(detail.jobUrl)} target="_blank" rel="noreferrer" className="ja-inline-link"><ExternalLink size={15}/> Open original job posting</a>}
            </div>
          </section>
          <section className="ja-detail-card" data-tone="neutral" data-design-id="job-detail-notes">
-           <header className="ja-detail-card-head"><h2>Personal notes</h2><button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={14}/> {detail.notes.trim()?"Edit notes":"Add note"}</button></header>
+           <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="gold"><NotebookPen size={16} aria-hidden="true"/></span>Personal notes</h2><button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={14}/> {detail.notes.trim()?"Edit notes":"Add note"}</button></header>
            <div className="ja-detail-card-body">
              {detail.notes.trim()?<p className="ja-prewrap ja-notes-text">{detail.notes}</p>:<div className="ja-notes-empty">
                <span className="ja-resource-icon" data-tone="neutral"><FileText size={19}/></span>
@@ -139,29 +139,28 @@ export function JobApplicationsPage(){
          </section>
          <div className="ja-resource-grid">
            <section className="ja-detail-card" data-design-id="job-detail-contact">
-             <header className="ja-detail-card-head"><h2>Recruiter contact</h2></header>
+             <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="violet"><UserRound size={16} aria-hidden="true"/></span>Recruiter contact</h2></header>
              <div className="ja-detail-card-body">
                <div className="ja-resource">
-                 <span className="ja-resource-icon" data-tone="mineral"><UserRound size={19}/></span>
+                 <span className="ja-contact-avatar" aria-hidden="true">{detail.contact.trim()?detail.contact.trim().split(/\s+/).slice(0,2).map(part=>part[0].toUpperCase()).join(""):<UserRound size={17}/>}</span>
                  <div className="ja-resource-text"><strong>{detail.contact||"Not added"}</strong>{detail.contactRole&&<p>{detail.contactRole}</p>}{detail.contactEmail&&<a className="ja-inline-link" href={"mailto:"+detail.contactEmail}>{detail.contactEmail}</a>}</div>
                </div>
              </div>
            </section>
            <section className="ja-detail-card" data-design-id="job-detail-resume">
-             <header className="ja-detail-card-head"><h2>Resume used</h2></header>
+             <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="green"><FileCheck2 size={16} aria-hidden="true"/></span>Resume used</h2></header>
              <div className="ja-detail-card-body">
-               <div className="ja-resource">
-                 <span className="ja-resource-icon" data-tone="sage"><FileText size={19}/></span>
+               <div className="ja-resource ja-resume-row">
                  <div className="ja-resource-text"><strong>{detailProfile?.name||"No resume linked"}</strong></div>
+                 {detailProfile?<Link className="ja-outline ja-compact-action ja-resume-action" to={studioBuilderPath(detailProfile.id)}>Open resume <ArrowRight size={15}/></Link>:<button type="button" className="ja-outline ja-compact-action ja-resume-action" onClick={()=>openModal({kind:"edit",draft:{...detail},editing:true})}>Link resume <Plus size={15}/></button>}
                </div>
-               {detailProfile?<Link className="ja-outline ja-compact-action ja-resume-action" to={studioBuilderPath(detailProfile.id)}>Open resume <ArrowRight size={15}/></Link>:<button type="button" className="ja-outline ja-compact-action ja-resume-action" onClick={()=>openModal({kind:"edit",draft:{...detail},editing:true})}>Link resume <Plus size={15}/></button>}
              </div>
            </section>
          </div>
        </div>
        <aside className="ja-detail-side">
          <section className="ja-detail-card" data-tone="mineral" data-design-id="job-detail-progress">
-           <header className="ja-detail-card-head"><h2>Application progress</h2><button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"status",ids:[detail.id],status:detail.status})}>Update status <ChevronDown size={15}/></button></header>
+           <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="indigo"><History size={16} aria-hidden="true"/></span>Application progress</h2><button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"status",ids:[detail.id],status:detail.status})}>Update status <ChevronDown size={15}/></button></header>
            <div className="ja-detail-card-body">
              {detail.history.length?<ol className="ja-timeline">{[...detail.history].reverse().map((entry,i)=><li key={entry.at+":"+i} data-status={entry.status} data-current={i===0}>
                <span className="ja-timeline-dot" aria-hidden="true"/>
@@ -171,7 +170,7 @@ export function JobApplicationsPage(){
          </section>
          <section className="ja-detail-card ja-detail-followup" data-design-id="job-detail-followup" data-scheduled={Boolean(detail.followUp)}>
            <header className="ja-detail-card-head">
-             <h2>Next follow-up</h2>
+             <h2><span className="ja-category-icon" data-tone="terracotta"><CalendarClock size={16} aria-hidden="true"/></span>Next follow-up</h2>
              <button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"followup",id:detail.id,date:detail.followUp})}>{detail.followUp?<><Pencil size={14}/> Change</>:<><Plus size={14}/> Set date</>}</button>
            </header>
            <div className="ja-detail-card-body ja-followup-date">
@@ -180,7 +179,7 @@ export function JobApplicationsPage(){
            </div>
          </section>
          <section className="ja-detail-prep" data-design-id="job-detail-preparation">
-           <div className="ja-prep-heading"><span className="ja-resource-icon" data-tone="sage"><Sparkles size={20}/></span><h2>Interview preparation</h2></div>
+           <div className="ja-prep-heading"><h2><span className="ja-category-icon" data-tone="teal"><Sparkles size={16} aria-hidden="true"/></span>Interview preparation</h2></div>
            <p>Review the job requirements and plan your interview preparation.</p>
            <button type="button" className="ja-primary" onClick={()=>openModal({kind:"prepare",id:detail.id})}><Sparkles size={16}/> Prepare for this job <ArrowRight size={15}/></button>
          </section>
