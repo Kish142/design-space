@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Search, Rocket, ArrowLeftRight, Flag, RefreshCw, Compass, BriefcaseBusiness, MapPin, Monitor, Building2, Repeat, Wallet, Scale, GraduationCap, ShieldCheck, Clock, HeartHandshake, Users, Target, SlidersHorizontal, ChevronDown, Check } from "lucide-react";
 import { Link, useNavigate } from "react-router";
+import { useOnboardingPath } from "../../OnboardingVariant";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { FormDialog } from "../../../../design-system/components/FormDialog";
@@ -93,6 +94,7 @@ export function CareerPreferencesPage({embedded=false,dialogMode=false,snapshotO
   const [advanced,setAdvanced]=useState(dialogMode);
   const [attempted,setAttempted]=useState(false);
   const navigate=useNavigate();
+  const pagePath=useOnboardingPath();
   const update=<K extends keyof Preferences,>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
   const toggle=(key:"levels"|"modes"|"priorities"|"employment",value:string)=>setP(old=>({...old,[key]:old[key].includes(value)?old[key].filter(v=>v!==value):[...old[key],value]}));
   useEffect(()=>{if(!dialogMode)draft=p;},[p,dialogMode]);
@@ -103,7 +105,7 @@ export function CareerPreferencesPage({embedded=false,dialogMode=false,snapshotO
   });},[p,pageKey,registerPreviewData]);
   const error=attempted?compensationError(p):"";
   const select=(key:"availability"|"currency"|"frequency"|"relocation",label:string,options:string[])=> <SelectField label={label} optional value={p[key]} onChange={e=>update(key,e.target.value)}><option value="">Select {label.toLowerCase()}</option>{options.map(v=><option key={v}>{v}</option>)}</SelectField>;
-  const save=()=>{setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=snapshotOnly?{...draft,minimum:p.minimum,maximum:p.maximum,currency:p.currency,frequency:p.frequency,availability:p.availability,modes:p.modes,locations:p.locations}:p;if(embedded||dialogMode){onSaved?.();return;}navigate(base+"completion");};
+  const save=()=>{setAttempted(true);if(compensationError(p)){setAdvanced(true);return;}draft=snapshotOnly?{...draft,minimum:p.minimum,maximum:p.maximum,currency:p.currency,frequency:p.frequency,availability:p.availability,modes:p.modes,locations:p.locations}:p;if(embedded||dialogMode){onSaved?.();return;}navigate(pagePath(base+"completion"));};
   const workModesField=<fieldset className="rk-field"><legend>Preferred work modes (Optional)</legend><div className="cp-modes">{modes.map(m=><label key={m.name} className="cp-mode"><input type="checkbox" checked={p.modes.includes(m.name)} onChange={()=>toggle("modes",m.name)}/><m.icon size={26} aria-hidden="true"/><strong>{m.name}</strong></label>)}</div></fieldset>;
   const locationsField=<TagInput label="Preferred locations" optional values={p.locations} onChange={v=>update("locations",v)} placeholder="Add a city or country"/>;
   const salaryFields=<div className="cp-salary"><h3>Expected compensation (Optional)</h3><div className="cp-pair">{select("currency","Currency",currencies)}{select("frequency","Pay frequency",frequencies)}<TextField label="Minimum salary" optional type="number" min="0" value={p.minimum} onChange={e=>update("minimum",e.target.value)}/><TextField label="Maximum salary" optional type="number" min="0" value={p.maximum} onChange={e=>update("maximum",e.target.value)}/></div>{error&&<p className="cp-error" role="alert">{error}</p>}</div>;
@@ -152,7 +154,7 @@ export function CareerPreferencesPage({embedded=false,dialogMode=false,snapshotO
           {!embedded&&<div className="cp-sticky"><Vision p={p}/></div>}
         </div>
       </div>
-      {embedded?<div className="mp-inline-actions"><button className="ob-form-next" type="submit">Save preferences</button></div>:<footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={base+"professional-background"}><ArrowLeft size={18}/> Back</Link><button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button></footer>}
+      {embedded?<div className="mp-inline-actions"><button className="ob-form-next" type="submit">Save preferences</button></div>:<footer className="ob-form-footer cp-footer" data-design-id="onboarding-footer"><Link className="ob-form-back" to={pagePath(base+"professional-background")}><ArrowLeft size={18}/> Back</Link><button type="submit" className="ob-form-next" data-design-id="complete-setup">Complete setup <ArrowRight size={18}/></button></footer>}
     </form>;
   return embedded?content:<OnboardingLayout active={4} completed={3}>{content}</OnboardingLayout>;
 }

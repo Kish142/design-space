@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, ArrowRight, Check, CheckCircle, CloudUpload, FileText, FileUp, FilePenLine, Info, AlertCircle, X } from "lucide-react";
 import { AiIcon } from "../../../../design-system/icons/AiIcon";
+import { useOnboardingPath } from "../../OnboardingVariant";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
 import { OnboardingStepHeader } from "../../components/OnboardingStepHeader";
 import { SelectionCard, Checkbox } from "../../../../design-system/forms/FormControls";
@@ -24,6 +25,7 @@ export function CareerSetupDesignB() { return <CareerSetup variant="b" />; }
 
 function CareerSetup({ variant }: { variant: Variant }) {
   const navigate = useNavigate();
+  const pagePath = useOnboardingPath();
   const [method, setMethod] = useState<Method | null>(draft.method);
   const [file, setFile] = useState<File | null>(draft.file);
   const [phase, setPhase] = useState<"choose" | "upload">("choose");
@@ -92,7 +94,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
   function next() {
     if (busy || !method) return;
     if (method === "manual" || (uploadVisible && status === "success")) {
-      navigate(base + "professional-background", { state: { method, demoImport: method === "upload" } });
+      navigate(pagePath(base + "professional-background"), { state: { method, demoImport: method === "upload" } });
     } else if (!compact && phase === "choose") {
       setPhase("upload");
     } else {
@@ -158,7 +160,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
           </section>}
         </div>
         <footer className="ob-form-footer cs-footer" data-design-id="onboarding-footer">
-          {!compact && phase === "upload" ? <button type="button" className="ob-form-back" onClick={() => { cancelImport(); setPhase("choose"); }}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "personal-information"}><ArrowLeft size={18} /> Back</Link>}
+          {!compact && phase === "upload" ? <button type="button" className="ob-form-back" onClick={() => { cancelImport(); setPhase("choose"); }}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={pagePath(base + "personal-information")}><ArrowLeft size={18} /> Back</Link>}
           <button className="ob-form-next" type="submit" disabled={disabled} data-design-id="continue-button">{busy ? "Importing…" : nextLabel}<ArrowRight size={18} /></button>
         </footer>
       </form>

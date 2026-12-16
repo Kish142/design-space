@@ -1,4 +1,5 @@
-import { NavLink } from "react-router";
+import { NavLink, useSearchParams } from "react-router";
+import { refinedOnboardingVariantId } from "../designs/onboarding/OnboardingVariant";
 import {
   BriefcaseBusiness, ChevronDown, CircleCheck, Compass, File, Hand,
   IdCard, LayoutDashboard, PanelsTopLeft, Sparkles, UserRound,
@@ -17,6 +18,7 @@ const pageIcons: Record<string, typeof File> = {
 };
 
 export function DesignNavigator({ onNavigate }: { onNavigate: () => void }) {
+  const [params] = useSearchParams();
   return (
     <nav className="ds-nav" aria-label="Design modules">
       <h2><LayoutDashboard size={16} aria-hidden="true" />Screens</h2>
@@ -27,7 +29,7 @@ export function DesignNavigator({ onNavigate }: { onNavigate: () => void }) {
             const Icon = pageIcons[page.id] ?? File;
             const count = page.variants?.length ?? 0;
             return (
-              <NavLink key={page.id} to={designPath(module.id, page.id)} onClick={onNavigate}>
+              <NavLink key={page.id} to={designPath(module.id, page.id) + (module.id === "onboarding" && params.get("variant") === refinedOnboardingVariantId ? `?variant=${refinedOnboardingVariantId}` : "")} onClick={onNavigate}>
                 <Icon size={16} aria-hidden="true" />
                 <span>{page.title}</span>
                 {count > 1 && <small aria-label={count + " variants"} title={count + " variants"}>{count}</small>}
