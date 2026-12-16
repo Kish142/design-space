@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Award, BriefcaseBusiness, Camera, ChevronRight, FolderKanban, GraduationCap, History, LayoutGrid, Link2, Mail, MapPin, Phone, Plus, Target, Layers } from "lucide-react";
+import { Award, BriefcaseBusiness, Camera, ChevronRight, FolderKanban, GraduationCap, History, LayoutGrid, Link2, Mail, MapPin, Phone, Plus, Target, Layers, Gauge, ContactRound, Library, FileText, UserRound } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { ActionGroup } from "../../../design-system/components/ActionGroup";
 import { NumberAvatar } from "../../../design-system/components/NumberAvatar";
@@ -16,6 +16,7 @@ import "../../onboarding/pages/personal-information/personal-information.css";
 import { useTestData } from "../../../test-data/store";
 import { CareerPreferencesOverview } from "../components/CareerPreferencesOverview";
 import "./my-profile.css";
+import "./my-profile-variant-b.css";
 
 const pageKey="my-profile/overview";
 const samplePreferences={availability:"Within 60 days",currency:"INR",frequency:"Annually",minimum:"2400000",maximum:"2800000",modes:["On-site","Hybrid"],locations:["Bengaluru","Chennai","Hyderabad","Pune","Mumbai"]};
@@ -47,10 +48,10 @@ function salary(p:ReturnType<typeof getCareerPreferences>|typeof samplePreferenc
   const range=p.minimum&&p.maximum?(p.minimum===p.maximum?format(p.minimum):format(p.minimum)+"–"+format(p.maximum)):p.minimum?"From "+format(p.minimum):"Up to "+format(p.maximum);
   return (p.currency==="INR"?"₹":p.currency?p.currency+" ":"")+range+unit;
 }
-function Snapshot({onEdit,preferences}:{onEdit:()=>void;preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
+function Snapshot({onEdit,preferences,refined=false}:{onEdit:()=>void;refined?:boolean;preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
  const locations=preferences.locations;
  return <section className="mp-panel mp-snapshot" data-design-id="career-snapshot">
-  <div className="mp-section-head"><div><h2>Career Snapshot</h2><p>Job preferences at a glance.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
+  <div className="mp-section-head"><div><h2>{refined&&<Gauge size={22} aria-hidden="true"/>}Career Snapshot</h2><p>Job preferences at a glance.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
   <div className="mp-snapshot-grid">
     <div className="mp-metric mp-violet" data-design-id="snapshot-compensation" data-design-tokens="--violet-100 --violet-200 --violet-300"><span>{preferences.currency==="INR"&&preferences.frequency==="Annually"?"Target CTC":"Expected compensation"}</span><strong>{salary(preferences)}</strong></div>
     <div className="mp-metric mp-teal" data-design-id="snapshot-availability" data-design-tokens="--teal-100 --teal-200 --teal-300"><span>{preferences.availability.startsWith("Within")?"Notice Period":"Availability"}</span><strong>{preferences.availability.replace("Within ","")||"Not set"}</strong></div>
@@ -59,7 +60,8 @@ function Snapshot({onEdit,preferences}:{onEdit:()=>void;preferences:ReturnType<t
   </div>
  </section>;
 }
-export function MyProfilePage(){
+export function MyProfilePage({variant="a"}:{variant?:"a"|"b"}={}){
+ const refined=variant==="b";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
  const [profileDraft,setProfileDraft]=useState<Profile|null>(null);
@@ -108,18 +110,18 @@ export function MyProfilePage(){
  function saveRole(){if(!roleDraft)return;const name=roleDraft.name.trim();if(!name){setRoleError("Enter a role name.");return;}if(roles.some(r=>r.id!==roleDraft.id&&r.name.toLowerCase()===name.toLowerCase())){setRoleError("A profile already uses that name.");return;}setRoles(old=>old.some(r=>r.id===roleDraft.id)?old.map(r=>r.id===roleDraft.id?{...roleDraft,name}:r):[...old,{...roleDraft,name}]);if(!roles.length)setDefaultRole(roleDraft.id);setRoleDraft(null);}
  function openLink(link?:Presence){setLinkError("");setLinkDraft(link?{...link}:{id:crypto.randomUUID(),name:"",url:""});}
  function saveLink(){if(!linkDraft)return;let url:URL;try{url=new URL(linkDraft.url);if(!["http:","https:"].includes(url.protocol))throw Error();}catch{setLinkError("Enter a valid HTTP or HTTPS link.");return;}if(!linkDraft.name.trim()){setLinkError("Enter a link label.");return;}const item={...linkDraft,name:linkDraft.name.trim(),url:url.href};setLinks(old=>old.some(l=>l.id===item.id)?old.map(l=>l.id===item.id?item:l):[...old,item]);setLinkDraft(null);}
- return <ApplicationLayout activeItem="my-profile">
+ return <ApplicationLayout activeItem="my-profile" designVariant={variant}>
   <div className="mp-page-scroll" ref={scrollRef} onScroll={updatePinned} data-library-pinned={libraryPinned} data-design-id="my-profile-scroll"><div className="mp-page" data-design-id="my-profile-page" data-design-tokens="--surface-page --text-primary">
-   <header className="mp-page-head"><h1>My Profile</h1><p>Manage your profile, role profiles and career library.</p></header>
+   <header className="mp-page-head"><h1>{refined&&<UserRound size={27} aria-hidden="true"/>}My Profile</h1><p>Manage your profile, role profiles and career library.</p></header>
    <section className="mp-panel mp-identity" data-design-id="profile-information">
     <div className="mp-photo"><div className="mp-avatar">{photo?<img src={photo} alt="Profile"/>:initials}</div><label className="mp-photo-edit" title="Change profile photo"><Camera size={15}/><input type="file" accept="image/*" aria-label="Change profile photo" onChange={e=>{const file=e.target.files?.[0];if(!file||!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==="string")setPhoto(reader.result);};reader.readAsDataURL(file);}}/></label></div>
     <div className="mp-identity-copy"><h2>{profile.name}</h2><p><MapPin size={18}/>{profile.location||"Location not added"}</p><div className="mp-contact"><span><Mail size={18}/>{profile.email||"Email not added"}</span><i/><span><Phone size={18}/>{profile.phone||"Phone not added"}</span></div></div>
     <ActionGroup label="profile" onEdit={()=>{setProfileError("");setProfileDraft({...profile});}}/>
    </section>
    <div className="mp-top-grid">
-    <Snapshot preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>
+    <Snapshot refined={refined} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>
     <section className="mp-panel mp-roles" data-design-id="role-profiles">
-     <div className="mp-section-head"><div><div className="mp-count-head"><h2>Role Profiles</h2><span className="mp-count">{roles.length}</span></div><p>Manage tailored profiles for different roles.</p></div><button type="button" className="mp-primary" onClick={()=>openRole()}><Plus size={18}/>Create Role Profile</button></div>
+     <div className="mp-section-head"><div><div className="mp-count-head"><h2>{refined&&<ContactRound size={22} aria-hidden="true"/>}Role Profiles</h2><span className="mp-count">{roles.length}</span></div><p>Manage tailored profiles for different roles.</p></div><button type="button" className="mp-primary" onClick={()=>openRole()}><Plus size={18}/>Create Role Profile</button></div>
      <div className="mp-role-list">{roles.map((role,i)=><article key={role.id} className={"mp-role-row"+(defaultRole===role.id?" mp-default":"")} data-design-id={"role-"+role.id}>
        <NumberAvatar number={i+1}/><div className="mp-role-copy"><div><h3>{role.name}</h3>{defaultRole===role.id&&<span className="mp-default-badge">Default</span>}</div><p><History size={13}/>Profile preview</p></div>
        <ActionGroup label={role.name} onEdit={()=>openRole(role)} actions={[...(defaultRole!==role.id?[{label:"Set as default",onSelect:()=>setDefaultRole(role.id)}]:[]),{label:"Delete profile",destructive:true,onSelect:()=>setRoleDelete(role)}]}/>
@@ -128,19 +130,19 @@ export function MyProfilePage(){
     </section>
    </div>
    <section className="mp-panel mp-library" data-design-id="career-library">
-    <div className="mp-section-head"><div><h2>Career Library</h2><p>Manage reusable career information across your role profiles and resumes.</p></div></div>
+    <div className="mp-section-head"><div><h2>{refined&&<Library size={22} aria-hidden="true"/>}Career Library</h2><p>Manage reusable career information across your role profiles and resumes.</p></div></div>
     <div className="mp-library-grid"><nav className="mp-library-nav" aria-label="Career Library sections">
       {navigation.map(({id,label,Icon})=><button className={"mp-library-item"+(section===id?" mp-selected":"")} key={id} type="button" disabled={editing&&section!==id} aria-current={section===id?"page":undefined} onClick={()=>choose(id)} data-design-id={"library-"+id}><Icon size={20}/><span>{label}</span>{id in counts&&<small>{counts[id as keyof typeof counts]}</small>}</button>)}
     </nav>
     <section className="mp-library-content" ref={detailsRef} aria-label={navigation.find(n=>n.id===section)?.label} data-design-id="career-library-content">
-      {section==="overview"&&<><div className="mp-overview-head"><h2>Professional Overview</h2><p>Your core professional information.</p></div><div className="mp-overview-metrics" data-design-id="professional-metrics" data-design-tokens="--secondary-300 --secondary-400"><div><span>Current role</span><strong>Frontend Developer</strong></div><div><span>Current company</span><strong>Northstar Labs</strong></div><div><span>Total experience</span><strong>4.5 years</strong></div></div>
-       <div className="mp-summary"><div className="mp-section-head"><h3>Professional Summary</h3><ActionGroup label="professional summary" onEdit={()=>setSummaryDraft(summary)}/></div><p className="mp-summary-value" data-design-id="professional-summary-value" data-design-tokens="--surface-input --border-default --text-primary">{summary||"No professional summary added."}</p></div></>}
-      {section==="experience"&&<ProfessionalBackgroundPage embedded onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
-      {section==="education"&&<EducationSection dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
-      {section==="skills"&&<SkillsSection dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
-      {(section==="projects"||section==="certifications")&&<AdditionalSection key={section} onlyGroup={section} onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
-      {section==="preferences"&&<CareerPreferencesOverview preferences={snapshot} compensation={salary(snapshot)} onEdit={()=>setPreferencesDialog("full")}/>}
-      {section==="links"&&<><div className="mp-section-head"><div><h2>Links &amp; Presence</h2><p>Add portfolio and professional profile links.</p></div><button type="button" className="mp-primary" onClick={()=>openLink()}><Plus size={18}/>Add Link</button></div>{links.length?<div className="mp-role-list">{links.map(link=><article className="mp-role-row" key={link.id}><NumberAvatar number={links.indexOf(link)+1}/><div className="mp-role-copy"><h3>{link.name}</h3><a href={link.url} target="_blank" rel="noreferrer">{link.url}</a></div><ActionGroup label={link.name} onEdit={()=>openLink(link)} actions={[{label:"Delete link",destructive:true,onSelect:()=>setLinkDelete(link)}]}/></article>)}</div>:<EmptyState title="No links added yet" description="Add your portfolio or professional profiles."><button type="button" className="mp-primary" onClick={()=>openLink()}>Add Link</button></EmptyState>}</>}
+      {section==="overview"&&<><div className="mp-overview-head"><h2>{refined&&<LayoutGrid size={22} aria-hidden="true"/>}Professional Overview</h2><p>Your core professional information.</p></div><div className="mp-overview-metrics" data-design-id="professional-metrics" data-design-tokens="--secondary-300 --secondary-400"><div><span>Current role</span><strong>Frontend Developer</strong></div><div><span>Current company</span><strong>Northstar Labs</strong></div><div><span>Total experience</span><strong>4.5 years</strong></div></div>
+       <div className="mp-summary"><div className="mp-section-head"><h3>{refined&&<FileText size={18} aria-hidden="true"/>}Professional Summary</h3><ActionGroup label="professional summary" onEdit={()=>setSummaryDraft(summary)}/></div><p className="mp-summary-value" data-design-id="professional-summary-value" data-design-tokens="--surface-input --border-default --text-primary">{summary||"No professional summary added."}</p></div></>}
+      {section==="experience"&&<ProfessionalBackgroundPage refined={refined} embedded onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
+      {section==="education"&&<EducationSection refined={refined} dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
+      {section==="skills"&&<SkillsSection refined={refined} dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
+      {(section==="projects"||section==="certifications")&&<AdditionalSection refined={refined} key={section} onlyGroup={section} onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
+      {section==="preferences"&&<CareerPreferencesOverview refined={refined} preferences={snapshot} compensation={salary(snapshot)} onEdit={()=>setPreferencesDialog("full")}/>}
+      {section==="links"&&<><div className="mp-section-head"><div><h2>{refined&&<Link2 size={22} aria-hidden="true"/>}Links &amp; Presence</h2><p>Add portfolio and professional profile links.</p></div><button type="button" className="mp-primary" onClick={()=>openLink()}><Plus size={18}/>Add Link</button></div>{links.length?<div className="mp-role-list">{links.map(link=><article className="mp-role-row" key={link.id}><NumberAvatar number={links.indexOf(link)+1}/><div className="mp-role-copy"><h3>{link.name}</h3><a href={link.url} target="_blank" rel="noreferrer">{link.url}</a></div><ActionGroup label={link.name} onEdit={()=>openLink(link)} actions={[{label:"Delete link",destructive:true,onSelect:()=>setLinkDelete(link)}]}/></article>)}</div>:<EmptyState title="No links added yet" description="Add your portfolio or professional profiles."><button type="button" className="mp-primary" onClick={()=>openLink()}>Add Link</button></EmptyState>}</>}
     </section></div>
    </section>
   </div></div>

@@ -14,7 +14,7 @@ function readSidebarPreference() {
   }
 }
 
-export function ApplicationLayout({ activeItem = "my-profile", children }: { activeItem?: string; children?: ReactNode }) {
+export function ApplicationLayout({ activeItem = "my-profile", children, designVariant }: { activeItem?: string; children?: ReactNode; designVariant?:"a"|"b" }) {
   const [sidebarPinned, setSidebarPinned] = useState(readSidebarPreference);
   useEffect(() => {
     try {
@@ -25,7 +25,7 @@ export function ApplicationLayout({ activeItem = "my-profile", children }: { act
   }, [sidebarPinned]);
 
   return (
-    <div className="app-shell" data-sidebar-pinned={sidebarPinned} data-design-id="app-shell" data-design-name="Application layout" data-design-tokens="--primary --surface-page">
+    <div className="app-shell" data-sidebar-pinned={sidebarPinned} data-profile-variant={designVariant} data-design-id="app-shell" data-design-name="Application layout" data-design-tokens="--primary --surface-page">
       <ApplicationSidebar activeItem={activeItem} pinned={sidebarPinned} onPinnedChange={setSidebarPinned} />
       <div className="app-shell-main">
         <ApplicationHeader />

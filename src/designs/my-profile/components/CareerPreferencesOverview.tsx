@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BriefcaseBusiness, MapPin, Wallet, Target, Check, Compass } from "lucide-react";
+import { BriefcaseBusiness, MapPin, Wallet, Target, Check, Compass, FileText } from "lucide-react";
 import { ActionGroup } from "../../../design-system/components/ActionGroup";
 import { getCareerGoal, getCareerPreferences } from "../../onboarding/pages/career-preferences/CareerPreferencesPage";
 
@@ -14,7 +14,7 @@ function PreferenceGroup({title,icon:Icon,children,empty}:{title:string;icon:typ
  return <section className="mp-pref-group"><div className="mp-pref-group-head"><span className="mp-pref-icon"><Icon size={19} aria-hidden="true"/></span><h3>{title}</h3></div>{empty?<p className="mp-pref-empty">{empty}</p>:<div className="mp-pref-body">{children}</div>}</section>;
 }
 
-export function CareerPreferencesOverview({preferences:p,compensation,onEdit}:{preferences:Preferences;compensation:string;onEdit:()=>void}){
+export function CareerPreferencesOverview({preferences:p,compensation,onEdit,refined=false}:{refined?:boolean;preferences:Preferences;compensation:string;onEdit:()=>void}){
  const goal=getCareerGoal(p.goal);
  const GoalIcon=goal?.icon??Compass;
  const hasTarget=Boolean(p.roles.length||p.industries.length||p.levels.length);
@@ -22,7 +22,7 @@ export function CareerPreferencesOverview({preferences:p,compensation,onEdit}:{p
  const hasCompensation=Boolean(p.minimum||p.maximum);
  const hasEmployment=Boolean(hasCompensation||p.availability||p.employment.length);
  return <div className="mp-pref-overview" data-design-id="career-preferences-overview">
-  <div className="mp-section-head mp-overview-head"><div><h2>Career Preferences</h2><p>Your preferred roles, work style and priorities.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
+  <div className="mp-section-head mp-overview-head"><div><h2>{refined&&<Target size={22} aria-hidden="true"/>}Career Preferences</h2><p>Your preferred roles, work style and priorities.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
   <section className="mp-pref-hero" data-design-tokens="--surface-green-soft --primary-300 --surface-card">
    <span className="mp-pref-hero-icon"><GoalIcon size={28} aria-hidden="true"/></span>
    <div className="mp-pref-hero-copy"><span>Career direction</span><h3>{p.goal||"Define your next career move"}</h3><p>{goal?.description||"Set a goal to guide your next opportunity."}</p></div>
@@ -49,6 +49,6 @@ export function CareerPreferencesOverview({preferences:p,compensation,onEdit}:{p
     <ul className="mp-pref-priorities">{p.priorities.map(priority=><li key={priority}><span><Check size={15} aria-hidden="true"/></span>{priority}</li>)}</ul>
    </PreferenceGroup>
   </div>
-  {p.expectations&&<div className="mp-pref-expectations"><h3>Other career expectations</h3><p>{p.expectations}</p></div>}
+  {p.expectations&&<div className="mp-pref-expectations"><h3>{refined&&<FileText size={18} aria-hidden="true"/>}Other career expectations</h3><p>{p.expectations}</p></div>}
  </div>;
 }

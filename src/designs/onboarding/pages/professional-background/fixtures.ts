@@ -1,7 +1,7 @@
 import type { MonthYear, RepeatableItem } from "../../../../design-system/forms/AdvancedFields";
 
 export type Experience = {
-  id: string; company: string; job: string; employment: string; location: string;
+  id: string; companyGroupId?: string; isPromotion?:boolean; company: string; job: string; employment: string; location: string;
   start: MonthYear; end: MonthYear; current: boolean; mode: string; skills: string[];
   summary: string; responsibilities: RepeatableItem[]; achievements: RepeatableItem[];
 };
@@ -15,11 +15,20 @@ export function sampleExperiences(): Experience[] {
     { ...blankExperience(), id: "sample-3", company: "Cloud Technologies", job: "Software Engineer Intern", employment: "Internship", location: "Bengaluru, India", start: { month: "1", year: "2021" }, end: { month: "5", year: "2021" }, mode: "Remote", skills: ["HTML", "CSS", "JavaScript"], summary: "Supported development and testing of internal web tools." },
   ];
 }
+export function experienceGroupKey(item:Experience) {
+  return item.companyGroupId || "legacy:"+item.company.trim().toLocaleLowerCase();
+}
+export function sampleExperienceTimeline():Experience[]{
+ const [current,...previous]=sampleExperiences();
+ const groupId="sample-company-oft";
+ const earlier:Experience={...current,id:"sample-1-earlier",companyGroupId:groupId,job:"Frontend Developer",current:false,end:{month:"8",year:"2024"},summary:"Built and maintained responsive product interfaces.",achievements:[{id:"earlier-achievement",value:"Introduced reusable UI components across product modules."}]};
+ return [{...current,companyGroupId:groupId,job:"Senior Frontend Developer",isPromotion:true,start:{month:"9",year:"2024"}},earlier,...previous];
+}
 function record(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
 function date(value: unknown): value is MonthYear { return record(value) && typeof value.month === "string" && typeof value.year === "string" && (value.month === "" || /^(?:[1-9]|1[0-2])$/.test(value.month)) && (value.year === "" || /^\d{4}$/.test(value.year)); }
 function items(value: unknown): value is RepeatableItem[] { return Array.isArray(value) && value.every(v => record(v) && typeof v.id === "string" && typeof v.value === "string") && new Set(value.map(v => v.id)).size === value.length; }
 function experience(value: unknown): value is Experience {
-  return record(value) && ["id","company","job","employment","location","mode","summary"].every(key => typeof value[key] === "string") && typeof value.current === "boolean" && date(value.start) && date(value.end) && Array.isArray(value.skills) && value.skills.every(s => typeof s === "string") && items(value.responsibilities) && items(value.achievements);
+  return record(value) && ["id","company","job","employment","location","mode","summary"].every(key => typeof value[key] === "string") && (value.companyGroupId===undefined||typeof value.companyGroupId==="string") && (value.isPromotion===undefined||typeof value.isPromotion==="boolean") && typeof value.current === "boolean" && date(value.start) && date(value.end) && Array.isArray(value.skills) && value.skills.every(s => typeof s === "string") && items(value.responsibilities) && items(value.achievements);
 }
 export function parseExperienceData(value: unknown): { entries: Experience[]; draft: Experience | null; noExperience: boolean } {
   if (!record(value) || !Array.isArray(value.entries) || !value.entries.every(experience) || !(value.draft === null || experience(value.draft)) || typeof value.noExperience !== "boolean") throw new Error("Invalid experience JSON. Export a sample to see the expected format.");

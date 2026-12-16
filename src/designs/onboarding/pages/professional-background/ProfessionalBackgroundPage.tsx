@@ -13,11 +13,12 @@ import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../des
 import { MonthYearField, RadioCardGroup, RepeatableFieldList, SwitchField, TagInput } from "../../../../design-system/forms/AdvancedFields";
 import type { MonthYear } from "../../../../design-system/forms/AdvancedFields";
 import { useTestData } from "../../../../test-data/store";
-import { blankExperience as blank, sampleExperiences, parseExperienceData } from "./fixtures";
+import { blankExperience as blank, sampleExperiences, sampleExperienceTimeline, experienceGroupKey, parseExperienceData } from "./fixtures";
 import type { Experience } from "./fixtures";
 import { AdditionalSection } from "./additional/AdditionalSection";
 import { EducationSection } from "./education/EducationSection";
 import { SkillsSection } from "./skills/SkillsSection";
+import { ExperienceTimeline } from "./ExperienceTimeline";
 import "./professional-background.css";
 
 let savedEntries: Experience[] = [];
@@ -77,7 +78,7 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
   </EntryCard>;
 }
 
-export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRecordsChange,pageKey="onboarding/professional-background"}:{embedded?:boolean;onEditingChange?:(editing:boolean)=>void;onRecordsChange?:()=>void;pageKey?:string}={}) {
+export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditingChange,onRecordsChange,pageKey="onboarding/professional-background"}:{embedded?:boolean;refined?:boolean;onEditingChange?:(editing:boolean)=>void;onRecordsChange?:()=>void;pageKey?:string}={}) {
   const navigate = useNavigate();
   const [tab, setTab] = useState("experience");
   const [skillsEditing, setSkillsEditing] = useState(false);
@@ -88,6 +89,7 @@ export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRec
   const [entries, setEntries] = useState(savedEntries);
   const [noExperience, setNoExperience] = useState(noExperienceDraft);
   const [attempted, setAttempted] = useState(false);
+  const [promotionSource,setPromotionSource]=useState<Experience|null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Experience | null>(null);
   const isEditingExisting = entries.some(item => item.id === entry.id);
   const [pendingTab, setPendingTab] = useState<string | null>(null);
@@ -96,17 +98,17 @@ export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRec
     if (tab !== "experience") return;
     return useTestData.getState().register(pageKey, {
     run(action) {
-      setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null);
+      setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null); setPromotionSource(null);
       if (action === "populate") {
-        const sample = { ...sampleExperiences()[0], id: editing ? entry.id : crypto.randomUUID() };
+        const sample = { ...(refined?sampleExperienceTimeline():sampleExperiences())[0], id: editing ? entry.id : crypto.randomUUID() };
         unsaved = sample; setEntry(sample); setEditing(true); setDirty(true); return;
       }
-      savedEntries = action === "samples" ? sampleExperiences() : [];
+      savedEntries = action === "samples" ? (refined?sampleExperienceTimeline():sampleExperiences()) : [];
       setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false);
       unsaved = null; setEntry(blank()); setEditing(false); setDirty(false);
     },
     importData(data) {
-      const imported = parseExperienceData(data);
+      const imported = parseExperienceData(data); setPromotionSource(null);
       savedEntries = imported.entries; setEntries(savedEntries);
       noExperienceDraft = imported.noExperience; setNoExperience(noExperienceDraft);
       unsaved = imported.draft; setEntry(imported.draft ?? blank()); setEditing(!!imported.draft); setDirty(!!imported.draft);
@@ -114,16 +116,20 @@ export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRec
     },
     exportData() { return { entries, draft: editing ? entry : null, noExperience }; },
   });
-  }, [entries, entry, editing, noExperience, tab, pageKey]);
+  }, [entries, entry, editing, noExperience, tab, pageKey, refined]);
   useEffect(()=>{onEditingChange?.(editing);},[editing,onEditingChange]);
   useEffect(()=>{onRecordsChange?.();},[entries,onRecordsChange]);
   function update<K extends keyof Experience>(key: K, value: Experience[K]) {
     const next = { ...entry, [key]: value }; setEntry(next); unsaved = next; setDirty(true);
   }
-  function open() { const next = blank(); setEntry(next); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); }
-  function edit(item: Experience) { setEntry(item); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); }
+  function open() { setPromotionSource(null); const original=blank(); const next = refined?{...original,companyGroupId:original.id}:original; setEntry(next); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); }
+  function edit(item: Experience) { setPromotionSource(null); setEntry(item); unsaved = null; setDirty(false); setAttempted(false); setEditing(true); }
+  function openPromotion(item:Experience) {
+    const next={...blank(),company:item.company,companyGroupId:experienceGroupKey(item),isPromotion:true,location:item.location,employment:item.employment,mode:item.mode,current:item.current};
+    setPromotionSource(item); setEntry(next); unsaved=null; setDirty(false); setAttempted(false); setEditing(true);
+  }
   function remove(item: Experience) { savedEntries = entries.filter(value => value.id !== item.id); setEntries(savedEntries); setDeleteTarget(null); }
-  function discard() { unsaved = null; setDirty(false); setEditing(false); setAttempted(false); }
+  function discard() { setPromotionSource(null); unsaved = null; setDirty(false); setEditing(false); setAttempted(false); }
   function changeTab(next: string) {
     if (next === tab) return;
     if ((tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) || (tab === "additional" && additionalEditing)) return;
@@ -133,11 +139,20 @@ export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRec
   const startMissing = !entry.start.month || !entry.start.year;
   const endMissing = !entry.end.month || !entry.end.year;
   const invalidDates = !entry.current && !startMissing && !endMissing && Number(entry.end.year) * 12 + Number(entry.end.month) < Number(entry.start.year) * 12 + Number(entry.start.month);
+  const invalidPromotion=!!promotionSource&&!startMissing&&(monthIndex(entry.start)<=monthIndex(promotionSource.start)||(!promotionSource.current&&monthIndex(entry.start)<monthIndex(promotionSource.end)));
   function save() {
     setAttempted(true);
-    if (!entry.company.trim() || !entry.job.trim() || startMissing || (!entry.current && endMissing) || invalidDates) return;
+    if (!entry.company.trim() || !entry.job.trim() || startMissing || (!entry.current && endMissing) || invalidDates || invalidPromotion) return;
     const clean = { ...entry, company: entry.company.trim(), job: entry.job.trim(), end: entry.current ? { month: "", year: "" } : entry.end, responsibilities: entry.responsibilities.filter(v => v.value.trim()), achievements: entry.achievements.filter(v => v.value.trim()) };
-    savedEntries = (isEditingExisting ? entries.map(item => item.id === clean.id ? clean : item) : [clean, ...entries]).sort((a,b) => Number(b.current) - Number(a.current) || monthIndex(b.start) - monthIndex(a.start)); setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false); discard();
+    const original=entries.find(item=>item.id===clean.id);
+    if(original && (refined||original.companyGroupId) && original.company.trim().toLowerCase()!==clean.company.toLowerCase()){clean.companyGroupId=clean.id;clean.isPromotion=false;}
+    let nextEntries=entries;
+    if(promotionSource?.current){
+      const startMonth=Number(clean.start.month),startYear=Number(clean.start.year);
+      const previousEnd={month:String(startMonth===1?12:startMonth-1),year:String(startMonth===1?startYear-1:startYear)};
+      nextEntries=nextEntries.map(item=>item.id===promotionSource.id?{...item,current:false,end:previousEnd}:item);
+    }
+    savedEntries = (isEditingExisting ? nextEntries.map(item => item.id === clean.id ? clean : item) : [clean, ...nextEntries]).sort((a,b) => Number(b.current) - Number(a.current) || monthIndex(b.start) - monthIndex(a.start)); setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false); discard();
   }
   function cancel() { if (dirty) setPendingTab("cancel"); else discard(); }
   function next() {
@@ -145,14 +160,15 @@ export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRec
     if (i < tabs.length - 1) changeTab(tabs[i + 1].id); else navigate(base + "career-preferences");
   }
   const experienceFields = <>
+            {promotionSource&&<InfoNote tone="info">Add a new role at {promotionSource.company}.{promotionSource.current?" Saving ends your previous current role in the month before this role starts.":""}</InfoNote>}
             <div className="pb-pair">
-              <TextField label="Company name" required value={entry.company} onChange={e => update("company", e.target.value)} placeholder="Enter company name" error={attempted && !entry.company.trim() ? "Enter the company name." : undefined} designId="experience-company" />
+              <TextField label="Company name" required disabled={!!promotionSource} value={entry.company} onChange={e => update("company", e.target.value)} placeholder="Enter company name" error={attempted && !entry.company.trim() ? "Enter the company name." : undefined} designId="experience-company" />
               <TextField label="Job title" required value={entry.job} onChange={e => update("job", e.target.value)} placeholder="Enter job title" error={attempted && !entry.job.trim() ? "Enter your job title." : undefined} designId="experience-job" />
               <SelectField label="Employment type" optional value={entry.employment} onChange={e => update("employment", e.target.value)} designId="experience-employment"><option value="">Select employment type</option>{["Full-time", "Part-time", "Internship", "Contract", "Freelance", "Self-employed", "Apprenticeship", "Other"].map(v => <option key={v}>{v}</option>)}</SelectField>
               <TextField label="Location" optional value={entry.location} onChange={e => update("location", e.target.value)} placeholder="e.g. Bengaluru, India" designId="experience-location" />
             </div>
             <div className="pb-date-row">
-              <MonthYearField label="Start date" required value={entry.start} onChange={v => update("start", v)} error={attempted && startMissing ? "Select the start date." : undefined} designId="experience-start" />
+              <MonthYearField label="Start date" required value={entry.start} onChange={v => update("start", v)} error={attempted && startMissing ? "Select the start date." : attempted&&invalidPromotion?"Enter a start date after the previous role started and not before it ended.":undefined} designId="experience-start" />
               <MonthYearField label="End date" required disabled={entry.current} value={entry.end} onChange={v => update("end", v)} error={!entry.current ? invalidDates ? "End date cannot be before start date." : attempted && endMissing ? "Select the end date." : undefined : undefined} designId="experience-end" />
               <div className="pb-current"><strong>Current role</strong><SwitchField label="I currently work here" checked={entry.current} onChange={v => update("current", v)} designId="experience-current" /></div>
             </div>
@@ -172,8 +188,8 @@ export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRec
             <div className="pb-form-heading"><span><BriefcaseBusiness size={24} /></span><div><h2>{isEditingExisting ? "Edit Work Experience" : "Add Work Experience"}</h2><p>Tell us about your role and contributions.</p></div></div>
             {experienceFields}
           </form> : <>
-            <div className="pb-section-heading"><div><h2>Work Experience</h2><p>Add your work experience, including internships and freelance work.</p></div>{entries.length > 0 && <button className="ob-form-next pb-add" type="button" onClick={open}><Plus size={18} /> Add experience</button>}</div>
-            {entries.length ? <div className="pb-preview-list">{entries.map(item => <ExperienceCard key={item.id} item={item} onEdit={() => edit(item)} onDelete={() => setDeleteTarget(item)} />)}</div> : <EmptyState title={noExperience ? "Every career starts somewhere" : "No work experience added yet"} description={noExperience ? "You can build your profile with skills, education and projects." : "Add your first experience to build your professional background."}>
+            <div className="pb-section-heading"><div><h2>{refined&&<BriefcaseBusiness size={22} aria-hidden="true"/>}Work Experience</h2><p>Add your work experience, including internships and freelance work.</p></div>{entries.length > 0 && <button className="ob-form-next pb-add" type="button" onClick={open}><Plus size={18} /> Add experience</button>}</div>
+            {entries.length ? refined?<ExperienceTimeline entries={entries} onEdit={edit} onDelete={setDeleteTarget} onPromotion={openPromotion}/>:<div className="pb-preview-list">{entries.map(item => <ExperienceCard key={item.id} item={item} onEdit={() => edit(item)} onDelete={() => setDeleteTarget(item)} />)}</div> : <EmptyState title={noExperience ? "Every career starts somewhere" : "No work experience added yet"} description={noExperience ? "You can build your profile with skills, education and projects." : "Add your first experience to build your professional background."}>
               <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={18} /> Add experience</button>
               <Checkbox checked={noExperience} onChange={e => { noExperienceDraft = e.target.checked; setNoExperience(e.target.checked); }}>I don't have work experience yet</Checkbox>
             </EmptyState>}
@@ -184,7 +200,7 @@ export function ProfessionalBackgroundPage({embedded=false,onEditingChange,onRec
         {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={base + "career-setup"}><ArrowLeft size={18} /> Back</Link>}
         <div>{editing ? <><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" type="submit" form="experience-form" data-design-id="save-experience">{isEditingExisting ? "Save changes" : "Save experience"}</button></> : <button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button>}</div>
       </footer>}
-      {embedded&&editing&&<FormDialog title={isEditingExisting?"Edit Work Experience":"Add Work Experience"} description="Tell us about your role and contributions." submitLabel={isEditingExisting?"Save changes":"Save experience"} onSubmit={save} onCancel={()=>{if(!dirty||window.confirm("Discard unsaved changes to this experience?"))discard();}}><div className="pb-form">{experienceFields}</div></FormDialog>}
+      {embedded&&editing&&<FormDialog title={promotionSource?"Add Internal Promotion":isEditingExisting?"Edit Work Experience":"Add Work Experience"} description="Tell us about your role and contributions." submitLabel={isEditingExisting?"Save changes":"Save experience"} onSubmit={save} onCancel={()=>{if(!dirty||window.confirm("Discard unsaved changes to this experience?"))discard();}}><div className="pb-form">{experienceFields}</div></FormDialog>}
       {deleteTarget && <ConfirmDialog title="Delete work experience?" confirmLabel="Delete experience" onCancel={() => setDeleteTarget(null)} onConfirm={() => remove(deleteTarget)}><div className="pb-delete-summary"><strong>{deleteTarget.job}</strong><span>{deleteTarget.company}</span></div><p>This experience and its associated work details will be removed from your career profile.</p></ConfirmDialog>}
       {pendingTab && <div className="pb-confirm" role="dialog" aria-modal="true" aria-labelledby="pb-discard-title"><div><h2 id="pb-discard-title">Discard unsaved changes?</h2><p>Your changes to this work experience haven't been saved.</p><div className="pb-confirm-actions"><button className="ob-form-back" type="button" onClick={() => { discard(); if (pendingTab !== "cancel") setTab(pendingTab); setPendingTab(null); }}>Discard changes</button><button className="ob-form-next" type="button" onClick={() => setPendingTab(null)}>Keep editing</button></div></div></div>}
     </div>;

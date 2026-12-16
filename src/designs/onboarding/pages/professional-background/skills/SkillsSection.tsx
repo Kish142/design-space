@@ -33,7 +33,7 @@ function CategoryCard({ category, onEdit, onAdd, onDelete }: { category: SkillCa
     </div>
   </SurfaceCard>;
 }
-export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=false, pageKey="onboarding/professional-background" }: { onEditingChange: (editing: boolean) => void; onRecordsChange?:()=>void; dialogMode?:boolean;pageKey?:string }) {
+export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=false, refined=false, pageKey="onboarding/professional-background" }: { onEditingChange: (editing: boolean) => void; onRecordsChange?:()=>void; dialogMode?:boolean;refined?:boolean;pageKey?:string }) {
   const [categories,setCategories] = useState(storedCategories);
   const [draft,setDraft] = useState(storedDraft);
   const [attempted,setAttempted] = useState(false);
@@ -81,7 +81,7 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
     const fields=<>
       <TextField label="Skill category" required value={draft.category} list={listId} onChange={e=>updateDraft({...draft,category:e.target.value})} placeholder="Select or create a category" error={attempted&&!draft.category.trim()?"Enter a category name.":undefined} help="Select a suggested category or type a new one." designId="skill-category-input"/>
       <datalist id={listId}>{matches.map(n=><option key={n} value={n}/>)}</datalist>
-      <div className="pb-skill-form-panel"><div className="pb-skill-form-title"><h3>Skills</h3><small>{draft.skills.length} {draft.skills.length===1?"skill":"skills"}</small></div>
+      <div className="pb-skill-form-panel"><div className="pb-skill-form-title"><h3>{refined&&<Layers size={18} aria-hidden="true"/>}Skills</h3><small>{draft.skills.length} {draft.skills.length===1?"skill":"skills"}</small></div>
         {draft.skills.map((s,i)=><div className="pb-skill-form-row" key={s.id}>
           <TextField label="Skill name" required value={s.name} placeholder="e.g. React" onChange={e=>changeSkill(s.id,{name:e.target.value})} error={attempted&&!s.name.trim()?"Enter a skill name.":undefined} designId="skill-name"/>
           <SelectField label="Proficiency" optional value={String(s.level)} onChange={e=>changeSkill(s.id,{level:Number(e.target.value) as Proficiency})} designId="skill-proficiency">{proficiencyNames.map((n,index)=><option key={index} value={index}>{index?"Level "+index+" — "+n:n}</option>)}</SelectField>
@@ -101,7 +101,7 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
   }
   const count=categories.reduce((n,c)=>n+c.skills.length,0);
   return <>
-    <div className="pb-section-heading"><div><h2>Skills</h2><p>Showcase your key skills, tools and areas of expertise.</p></div>{categories.length>0&&<button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={18}/> Add skills</button>}</div>
+    <div className="pb-section-heading"><div><h2>{refined&&<Layers size={22} aria-hidden="true"/>}Skills</h2><p>Showcase your key skills, tools and areas of expertise.</p></div>{categories.length>0&&<button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={18}/> Add skills</button>}</div>
     {categories.length>0?<div className="pb-skills-list"><div className="pb-skill-summary" data-design-id="skills-summary" aria-label="Skills summary"><div className="pb-skill-metric"><span className="pb-skill-metric-icon"><Star size={18} aria-hidden="true"/></span><div><strong>{count}</strong><span>Total skills</span></div></div><div className="pb-skill-metric"><span className="pb-skill-metric-icon pb-skill-metric-category"><Layers size={18} aria-hidden="true"/></span><div><strong>{categories.length}</strong><span>{categories.length===1?"Category":"Categories"}</span></div></div></div>{categories.map(c=><CategoryCard key={c.id} category={c} onEdit={()=>open(c,"edit")} onAdd={()=>open(c)} onDelete={()=>setDeleteTarget(c)}/>)}</div>:<EmptyState title="No skills added yet" description="Add your skills and organize them into categories."><button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={18}/> Add skills</button></EmptyState>}
     {formDialog}
     {deleteTarget&&<ConfirmDialog title="Delete skill category?" confirmLabel="Delete category" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{updateCategories(categories.filter(c=>c.id!==deleteTarget.id));setDeleteTarget(null);}}><p><strong>{deleteTarget.name}</strong> and all {deleteTarget.skills.length} associated skills will be removed.</p></ConfirmDialog>}
