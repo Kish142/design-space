@@ -30,7 +30,7 @@
  --mp-b-chip-border:#acc5d4;
  --mp-b-chip-text:#315d74;
  --mp-b-company:var(--mp-b-sage-gradient);
- --mp-b-accordion:#f5f8f6;
+ --mp-b-accordion:#f0f1f2;
  --mp-b-heading-bg:#edf2f0;
  --mp-b-achievement:#e7f4eb;
 }
@@ -62,8 +62,24 @@
 [data-profile-variant="b"] .mp-summary {margin-top:14px;padding-top:0;border-top:0;}
 [data-profile-variant="b"] .mp-pref-hero {border-color:#a9cdbb;}
 [data-profile-variant="b"] .mp-pref-group {background:var(--mp-b-sage-gradient);border-color:var(--mp-b-sage-border);}
-[data-profile-variant="b"] .mp-pref-icon {background:#dfedf3;color:#32657b;}
-[data-profile-variant="b"] .mp-pref-chips>span {background:var(--mp-b-chip-bg);color:var(--mp-b-chip-text);border-color:var(--mp-b-chip-border);}
+[data-profile-variant="b"] .mp-pref-group[data-pref-tone="violet"] .mp-pref-icon {background:#ede7f7;border-color:#d5c6e8;color:#7652a7;}
+[data-profile-variant="b"] .mp-pref-group[data-pref-tone="teal"] .mp-pref-icon {background:#e4f0ed;border-color:#b9d4cc;color:#32796b;}
+[data-profile-variant="b"] .mp-pref-group[data-pref-tone="amber"] .mp-pref-icon {background:#f8eedb;border-color:#e5d3ad;color:#9b702c;}
+[data-profile-variant="b"] .mp-pref-group[data-pref-tone="rose"] .mp-pref-icon {background:#f8e8e6;border-color:#e7c6c0;color:#aa6057;}
+[data-profile-variant="b"] .mp-pref-chips>span {background:var(--mp-b-chip-bg);color:var(--mp-b-chip-text);border-color:var(--mp-b-chip-border);font-weight:600;}
+[data-profile-variant="b"] .rk-tag,
+[data-profile-variant="b"] .rk-proficiency,
+[data-profile-variant="b"] .rk-academic-score {font-weight:600;}
+[data-profile-variant="b"] .mp-pref-metrics {display:flex;gap:0;}
+[data-profile-variant="b"] .mp-pref-metric {position:relative;flex:1;min-width:0;padding:6px 12px;border:0;border-radius:0;background:transparent;}
+[data-profile-variant="b"] .mp-pref-metric:first-child {padding-left:0;}
+[data-profile-variant="b"] .mp-pref-metric:last-child {padding-right:0;}
+[data-profile-variant="b"] .mp-pref-metric+.mp-pref-metric::before {content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--border-strong);}
+@container (max-width:340px) {
+ [data-profile-variant="b"] .mp-pref-metrics {flex-direction:column;}
+ [data-profile-variant="b"] .mp-pref-metric {padding:8px 0;}
+ [data-profile-variant="b"] .mp-pref-metric+.mp-pref-metric::before {top:0;bottom:auto;left:0;width:36px;height:1px;}
+}
 [data-profile-variant="b"] .mp-metric {border-color:var(--metric-border);}
 [data-profile-variant="b"] .rk-entry-card,
 [data-profile-variant="b"] .rk-additional-entry {background:var(--mp-b-sage-gradient);border:1px solid var(--mp-b-sage-border);border-left:4px solid var(--mp-b-sage-accent);border-radius:10px;box-shadow:none;padding:16px;}
@@ -151,12 +167,12 @@
 .pb-timeline-duration {color:#305c89;background:#e1ebf7;border:1px solid #b0c5df;border-radius:5px;padding:3px 7px;font-weight:600;}
 .pb-timeline-roles {position:relative;padding-left:32px;margin:19px 0 0 16px;display:grid;gap:12px;}
 .pb-timeline-role:not(:last-child)::before {content:"";position:absolute;left:-24px;top:26px;bottom:-40px;width:1.5px;background:#9ebfb4;pointer-events:none;}
-.pb-timeline-role {position:relative;border:1px solid #bdccc3;border-radius:8px;background:white;min-width:0;}
+.pb-timeline-role {position:relative;border:1px solid #c7ccca;border-radius:8px;background:white;min-width:0;}
 .pb-timeline-role>.pb-timeline-marker {top:3px;left:-35px;width:23px;font-size:10px;gap:3px;}
 .pb-timeline-role>.pb-timeline-marker i {width:13px;height:13px;}
 .pb-timeline-role>.pb-timeline-marker i::after {width:6px;height:6px;}
 .pb-timeline-role-head {display:flex;align-items:center;gap:8px;padding:12px;background:var(--mp-b-accordion);border-radius:7px;}
-.pb-timeline-role[data-open="true"] .pb-timeline-role-head {border-radius:7px 7px 0 0;border-bottom:1px solid #bdccc3;background:var(--mp-b-accordion);}
+.pb-timeline-role[data-open="true"] .pb-timeline-role-head {border-radius:7px 7px 0 0;border-bottom:1px solid #c7ccca;background:var(--mp-b-accordion);}
 .pb-timeline-role[data-open="false"] .pb-timeline-role-head {background:var(--mp-b-accordion);}
 .pb-timeline-toggle-icon {color:var(--primary);cursor:pointer;padding:4px;flex:none;}
 .pb-timeline-company-meta {grid-column:2/-1;display:flex;align-items:center;gap:10px;min-width:0;}

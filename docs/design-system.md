@@ -230,3 +230,8 @@ Career Preference group panels now share the approved near-white accent-card gra
 ### Variant B — project fallback thumbnails
 
 Supersedes the project-specific compact number overlay. All project cards display a 16:9 thumbnail, using the existing fictional workspace illustration when no image is uploaded. The fallback is decorative and not a preview action or stored user upload; real images retain the existing preview control. Projects no longer display number avatars. Other entry cards, Design A and onboarding remain unchanged.
+
+
+### Variant B — preference palette and neutral nested accordion
+
+Give the four Career Preference category icons distinct violet, teal, amber and rose tints. Retain the existing blue preference chip fill, outline and text color; use semibold (600) chip text throughout Variant B (preference chips, shared tags, skill proficiency and academic score badges). Replace the Career Preference compensation and availability tile backgrounds and outlines with a plain flexible row and short divider only when both values are present. Preserve the original 21px value and 12px label sizes; narrow containers stack with a short horizontal divider. Use solid neutral #F0F1F2 for nested work-role summaries in both states, with neutral #C7CCCA card outline/separator. Preserve the existing #EDF2F0 expanded category strips and achievement highlight. Career Snapshot, Design A and onboarding styling are unchanged.

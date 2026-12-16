@@ -10,8 +10,8 @@ function PreferenceChips({label,values}:{label:string;values:string[]}){
  return <div className="mp-pref-field"><span>{label}</span><div className="mp-pref-chips">{values.map(value=><span key={value}>{value}</span>)}</div></div>;
 }
 
-function PreferenceGroup({title,icon:Icon,children,empty}:{title:string;icon:typeof Target;children:ReactNode;empty?:string}){
- return <section className="mp-pref-group"><div className="mp-pref-group-head"><span className="mp-pref-icon"><Icon size={19} aria-hidden="true"/></span><h3>{title}</h3></div>{empty?<p className="mp-pref-empty">{empty}</p>:<div className="mp-pref-body">{children}</div>}</section>;
+function PreferenceGroup({title,icon:Icon,children,empty,tone}:{title:string;icon:typeof Target;children:ReactNode;empty?:string;tone:"violet"|"teal"|"amber"|"rose"}){
+ return <section className="mp-pref-group" data-pref-tone={tone}><div className="mp-pref-group-head"><span className="mp-pref-icon"><Icon size={19} aria-hidden="true"/></span><h3>{title}</h3></div>{empty?<p className="mp-pref-empty">{empty}</p>:<div className="mp-pref-body">{children}</div>}</section>;
 }
 
 export function CareerPreferencesOverview({preferences:p,compensation,onEdit,refined=false}:{refined?:boolean;preferences:Preferences;compensation:string;onEdit:()=>void}){
@@ -28,24 +28,24 @@ export function CareerPreferencesOverview({preferences:p,compensation,onEdit,ref
    <div className="mp-pref-hero-copy"><span>Career direction</span><h3>{p.goal||"Define your next career move"}</h3><p>{goal?.description||"Set a goal to guide your next opportunity."}</p></div>
   </section>
   <div className="mp-pref-grid">
-   <PreferenceGroup title="Target Opportunities" icon={BriefcaseBusiness} empty={!hasTarget?"No target opportunities added yet.":undefined}>
+   <PreferenceGroup tone="violet" title="Target Opportunities" icon={BriefcaseBusiness} empty={!hasTarget?"No target opportunities added yet.":undefined}>
     <PreferenceChips label="Preferred job titles" values={p.roles}/>
     <PreferenceChips label="Preferred industries" values={p.industries}/>
     <PreferenceChips label="Seniority levels" values={p.levels}/>
    </PreferenceGroup>
-   <PreferenceGroup title="Work Preferences" icon={MapPin} empty={!hasWork?"No work preferences added yet.":undefined}>
+   <PreferenceGroup tone="teal" title="Work Preferences" icon={MapPin} empty={!hasWork?"No work preferences added yet.":undefined}>
     <PreferenceChips label="Work modes" values={p.modes}/>
     <PreferenceChips label="Preferred locations" values={p.locations}/>
     {p.relocation&&<div className="mp-pref-field"><span>Open to relocation</span><strong>{p.relocation}</strong></div>}
    </PreferenceGroup>
-   <PreferenceGroup title="Employment & Compensation" icon={Wallet} empty={!hasEmployment?"No employment or compensation preferences added yet.":undefined}>
+   <PreferenceGroup tone="amber" title="Employment & Compensation" icon={Wallet} empty={!hasEmployment?"No employment or compensation preferences added yet.":undefined}>
     {(hasCompensation||p.availability)&&<div className="mp-pref-metrics">
      {hasCompensation&&<div className="mp-pref-metric"><span>{p.currency==="INR"&&p.frequency==="Annually"?"Target CTC":"Expected compensation"}</span><strong>{compensation}</strong></div>}
      {p.availability&&<div className="mp-pref-metric"><span>{p.availability.startsWith("Within")?"Notice period":"Availability"}</span><strong>{p.availability.replace("Within ","")}</strong></div>}
     </div>}
     <PreferenceChips label="Employment types" values={p.employment}/>
    </PreferenceGroup>
-   <PreferenceGroup title="Career Priorities" icon={Target} empty={!p.priorities.length?"No career priorities added yet.":undefined}>
+   <PreferenceGroup tone="rose" title="Career Priorities" icon={Target} empty={!p.priorities.length?"No career priorities added yet.":undefined}>
     <ul className="mp-pref-priorities">{p.priorities.map(priority=><li key={priority}><span><Check size={15} aria-hidden="true"/></span>{priority}</li>)}</ul>
    </PreferenceGroup>
   </div>
