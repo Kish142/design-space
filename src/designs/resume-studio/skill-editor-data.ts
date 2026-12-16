@@ -1,5 +1,5 @@
 import type { ResumeSection, ResumeSkillCategory } from "./resume.types";
-import { createId } from "./resume-data";
+import { createId, record } from "./resume-data";
 import { normalize } from "../onboarding/pages/professional-background/skills/fixtures";
 
 export function cloneSkillCategories(categories:ResumeSkillCategory[]):ResumeSkillCategory[]{
@@ -30,7 +30,20 @@ export function appendSkillCategories(existing:ResumeSkillCategory[],incoming:Re
  for(const category of incoming){
    const target=next.find(c=>normalize(c.name)===normalize(category.name));
    if(!target){next.push({...category,id:createId(),skills:category.skills.map(s=>({...s,id:createId()}))});continue;}
-   for(const skill of category.skills)if(!target.skills.some(s=>normalize(s.name)===normalize(skill.name)))target.skills.push({...skill,id:createId()});
+   for(const skill of category.skills){
+     const old=target.skills.find(s=>normalize(s.name)===normalize(skill.name));
+     if(!old)target.skills.push({...skill,id:createId()});
+     else if(skill.level>0)old.level=skill.level;
+   }
  }
  return next;
+}
+
+/* Keep the existing flat document data compatible with export/preview while
+   storing the richer editor-only categories and reference proficiency. */
+export function updateSkillSection(section:ResumeSection,categories:ResumeSkillCategory[]):ResumeSection{
+ const skills=cloneSkillCategories(categories);
+ const names=[...new Map(skills.flatMap(c=>c.skills).map(s=>[normalize(s.name),s.name])).values()];
+ const existing=section.records[0];
+ return {...section,skillCategories:skills,records:[record({description:names.join(", ")},existing?.id)]};
 }

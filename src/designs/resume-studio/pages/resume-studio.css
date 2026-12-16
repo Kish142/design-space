@@ -308,25 +308,28 @@
 .rs-skill-category-head>.rs-section-menu {margin-left:auto;}
 .rs-skill-category-head .rs-grip {cursor:grab;}
 .rs-skill-chip-list {display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
-.rs-skill-chip {display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:30px;padding:4px 5px 4px 8px;background:#F8F5F9;border:1px solid #DCD4E0;border-radius:5px;color:#655B70;font:500 11px/17px var(--font-body);}
+.rs-skill-chip {--skill-bg:#F2F4F4;--skill-border:#C7CFCE;--skill-fg:#50616D;display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:33px;padding:4px 6px 4px 10px;background:var(--skill-bg);border:1px solid var(--skill-border);border-radius:999px;color:var(--skill-fg);font:600 12px/18px var(--font-body);}
 .rs-skill-chip>span:first-child {overflow-wrap:anywhere;min-width:0;}
-.rs-skill-chip button {display:grid;place-items:center;width:17px;height:19px;flex:none;border-radius:3px;color:#91869A;}
-.rs-skill-chip button:hover {background:#EBE2EF;color:#635A70;}
-.rs-skill-level {--level-bg:#EEF0F1;--level-fg:#59676E;--level-border:#D6DEE1;display:inline-flex;align-items:center;flex:none;white-space:nowrap;padding:1px 5px;border:1px solid var(--level-border);border-radius:4px;background:var(--level-bg);color:var(--level-fg);font:650 9px/15px var(--font-body);}
-.rs-skill-level[data-level="1"] {--level-bg:#E7ECEF;--level-fg:#50616D;--level-border:#CBD6DC;}
-.rs-skill-level[data-level="2"] {--level-bg:#F8EEDB;--level-fg:#85672F;--level-border:#E1CFAB;}
-.rs-skill-level[data-level="3"] {--level-bg:#E3EFF8;--level-fg:#365E80;--level-border:#BDD5E9;}
-.rs-skill-level[data-level="4"] {--level-bg:#EEE6F7;--level-fg:#73528F;--level-border:#D8C7E9;}
-.rs-skill-level[data-level="5"] {--level-bg:#E1F0E6;--level-fg:#2F6C49;--level-border:#BFDEC9;}
-.rs-skill-add {display:inline-flex;align-items:center;gap:5px;padding:5px 8px;min-height:30px;background:#fff;border:1px dashed #B6C8BF;border-radius:5px;color:#426E57;font:600 11px/17px var(--font-body);}
+.rs-skill-chip button {display:grid;place-items:center;width:17px;height:19px;flex:none;border-radius:3px;color:var(--skill-fg);opacity:.72;}
+.rs-skill-chip button:hover {background:#0000000D;color:var(--skill-fg);}
+.rs-skill-level {--level-bg:#EEF0F1;--level-fg:#59676E;--level-border:#D6DEE1;display:inline-flex;align-items:center;flex:none;white-space:nowrap;padding:1px 5px;border:1px solid var(--level-border);border-radius:999px;background:var(--level-bg);color:var(--level-fg);font:700 10px/16px var(--font-body);}
+/* Match the profile proficiency pills with stronger contrast for level 4. */
+.rs-skill-chip[data-level="1"] {--skill-bg:#F0F3F3;--skill-border:#ABB8B7;--skill-fg:#455A59;}
+.rs-skill-chip[data-level="2"] {--skill-bg:#FFF5E4;--skill-border:#E6C58C;--skill-fg:#80540D;}
+.rs-skill-chip[data-level="3"] {--skill-bg:#E9F3FA;--skill-border:#A6C6D9;--skill-fg:#245C7C;}
+.rs-skill-chip[data-level="4"] {--skill-bg:#F1EBFA;--skill-border:#BDAADC;--skill-fg:#59339E;}
+.rs-skill-chip[data-level="5"] {--skill-bg:#E7F3EA;--skill-border:#ACCDBA;--skill-fg:#235E43;}
+.rs-skill-level[data-level="1"] {--level-bg:#DFE5E5;--level-fg:#405451;--level-border:#CBD5D3;}
+.rs-skill-level[data-level="2"] {--level-bg:#F3D59D;--level-fg:#71470D;--level-border:#E7C785;}
+.rs-skill-level[data-level="3"] {--level-bg:#BDD9EB;--level-fg:#1B5275;--level-border:#A9CBDF;}
+.rs-skill-level[data-level="4"] {--level-bg:#CCB8EA;--level-fg:#48217D;--level-border:#B99EDC;}
+.rs-skill-level[data-level="5"] {--level-bg:#B9DCC4;--level-fg:#1C5A38;--level-border:#A7CFB5;}
+.rs-skill-add {display:inline-flex;align-items:center;gap:5px;padding:5px 10px;min-height:33px;background:#fff;border:1px dashed #B6C8BF;border-radius:999px;color:#426E57;font:600 11px/17px var(--font-body);}
 .rs-skill-add:hover {background:#EAF4EE;border-color:#8BB69C;}
 .rs-skill-add-form {display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 .rs-skill-add-form input {flex:1;min-width:110px;border:1px solid #BBCBC4;border-radius:6px;background:#fff;padding:7px 9px;color:var(--text-primary);font:500 12px/18px var(--font-body);}
 .rs-skill-add-form .rs-error {width:100%;margin:0;}
 .rs-skill-category-form {display:grid;gap:9px;padding:11px;border:1px solid #BDCBD1;border-radius:7px;background:#fff;}
-.rs-skill-suggestions {display:flex;flex-wrap:wrap;gap:6px;}
-.rs-skill-suggestions button {border:1px solid #DCD4E0;border-radius:5px;padding:4px 7px;background:#F8F5F9;color:#655B70;font:500 10px/16px var(--font-body);}
-.rs-skill-suggestions button:hover {background:#EDE7F0;}
 .rs-skill-form-actions {display:flex;justify-content:flex-end;gap:7px;}
 .rs-skill-submit,.rs-skill-cancel {display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #B7CABF;border-radius:5px;background:white;color:#40564B;font:600 11px/17px var(--font-body);}
 .rs-skill-submit {background:#044635;color:#fff;border-color:#044635;}
@@ -338,3 +341,6 @@
 .rs-skill-import-option:hover {background:#F6FAF8;}
 .rs-skill-import-option>span:nth-child(2) {flex:1;}
 .rs-skill-import-group input {accent-color:var(--primary);width:15px;height:15px;flex:none;}
+
+.rs-skill-already {display:block;font-size:10px;color:#667B70;margin-top:1px;}
+.rs-skill-import-summary {color:#506E60;font:500 12px/18px var(--font-body);}

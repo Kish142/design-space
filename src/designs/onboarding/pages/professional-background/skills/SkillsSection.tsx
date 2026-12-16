@@ -15,7 +15,11 @@ import { blankSkill, normalize, parseSkillsData, sampleCategories, suggestions }
 import type { SkillCategory, SkillDraft, Skill } from "./fixtures";
 import "./skills.css";
 
+const skillStorageKey="reskit:career-library:skill-categories-v1";
 let storedCategories: SkillCategory[] = [];
+let hasStoredCategories=false;
+try { const raw=localStorage.getItem(skillStorageKey);if(raw!==null){storedCategories=parseSkillsData({categories:JSON.parse(raw),draft:null}).categories;hasStoredCategories=true;} } catch { /* use session data */ }
+export function hasSavedSkillCategories(){return hasStoredCategories;}
 export function getSavedSkillCategories() { return structuredClone(storedCategories); }
 export function getSavedSkillCount() { return storedCategories.reduce((total, category) => total + category.skills.length, 0); }
 let storedDraft: SkillDraft | null = null;
@@ -42,7 +46,7 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
   const [deleteTarget,setDeleteTarget] = useState<SkillCategory | null>(null);
   const listId = useId();
   function updateDraft(next: SkillDraft | null) { storedDraft = next; setDraft(next); setError(""); }
-  function updateCategories(next: SkillCategory[]) { storedCategories = next; setCategories(next); }
+  function updateCategories(next: SkillCategory[]) { storedCategories = next; hasStoredCategories=true;try{localStorage.setItem(skillStorageKey,JSON.stringify(next));}catch{/* use session data */}setCategories(next); }
   useEffect(() => { onEditingChange(!!draft); }, [draft, onEditingChange]);
   useEffect(()=>{onRecordsChange?.();},[categories,onRecordsChange]);
   useEffect(() => useTestData.getState().register(pageKey, {

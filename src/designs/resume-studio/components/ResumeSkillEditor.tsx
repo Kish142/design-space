@@ -3,17 +3,17 @@ import { ArrowDown, ArrowUp, GripVertical, MoreHorizontal, Pencil, Plus, Trash2,
 import { proficiencyNames } from "../../../design-system/components/ProficiencyChip";
 import type { Proficiency } from "../../../design-system/components/ProficiencyChip";
 import { FormDialog } from "../../../design-system/components/FormDialog";
-import { normalize, suggestions } from "../../onboarding/pages/professional-background/skills/fixtures";
+import { normalize } from "../../onboarding/pages/professional-background/skills/fixtures";
 import { createId } from "../resume-data";
 import type { ResumeSkill, ResumeSkillCategory } from "../resume.types";
 import { appendSkillCategories, cloneSkillCategories } from "../skill-editor-data";
 
 function Level({level}:{level:Proficiency}){
- return <span className="rs-skill-level" data-level={level} title={level?`Level ${level} · ${proficiencyNames[level]}`:proficiencyNames[0]}>{level?proficiencyNames[level]:"Unrated"}</span>;
+ return <span className="rs-skill-level" data-level={level} title={level?`Level ${level} · ${proficiencyNames[level]}`:proficiencyNames[0]}>{level?`Lvl ${level}`:"Unrated"}</span>;
 }
 
 function SkillChip({skill,onRemove}:{skill:ResumeSkill;onRemove:()=>void}){
- return <span className="rs-skill-chip"><span>{skill.name}</span><Level level={skill.level}/><button type="button" title={`Remove ${skill.name}`} aria-label={`Remove ${skill.name}`} onClick={onRemove}><X size={13}/></button></span>;
+ return <span className="rs-skill-chip" data-level={skill.level} title={`${skill.name} · ${proficiencyNames[skill.level]}`}><span>{skill.name}</span><Level level={skill.level}/><button type="button" title={`Remove ${skill.name}`} aria-label={`Remove ${skill.name}`} onClick={onRemove}><X size={13}/></button></span>;
 }
 
 type Props={categories:ResumeSkillCategory[];referenceCategories:ResumeSkillCategory[];onChange:(categories:ResumeSkillCategory[])=>void};
@@ -40,7 +40,6 @@ export function ResumeSkillEditor({categories,referenceCategories,onChange}:Prop
  function reorder(id:string,target:number){const index=categories.findIndex(c=>c.id===id);if(index<0||target<0||target>=categories.length||index===target)return;const next=[...categories];const [item]=next.splice(index,1);next.splice(target,0,item);onChange(next);}
  function categoryForm(){return <div className="rs-skill-category-form">
    <div className="rs-field"><div className="rs-field-label"><label htmlFor="rs-skill-category-name">Category name</label></div><input id="rs-skill-category-name" value={categoryName} placeholder="e.g. Programming Languages" onChange={e=>{setCategoryName(e.target.value);setError("");}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();saveCategory();}}}/></div>
-   {editing==="new"&&<div className="rs-skill-suggestions">{suggestions.filter(s=>!categories.some(c=>normalize(c.name)===normalize(s))).map(s=><button type="button" key={s} onClick={()=>{setCategoryName(s);setError("");}}>{s}</button>)}</div>}
    {error&&<p className="rs-error" role="alert">{error}</p>}
    <div className="rs-skill-form-actions"><button type="button" className="rs-skill-cancel" onClick={()=>setEditing(null)}>Cancel</button><button type="button" className="rs-skill-submit" onClick={saveCategory}>{editing==="new"?"Add category":"Save name"}</button></div>
  </div>;}
@@ -62,12 +61,17 @@ export function ResumeSkillImport({source,existing,profileName,onApply,onCancel}
  const [mode,setMode]=useState<"append"|"replace">("append");
  const [error,setError]=useState("");
  const total=source.reduce((n,c)=>n+c.skills.length,0);
+ const existingSkill=(c:ResumeSkillCategory,s:ResumeSkill)=>existing.find(x=>normalize(x.name)===normalize(c.name))?.skills.find(x=>normalize(x.name)===normalize(s.name));
+ const selectedSkills=source.flatMap(c=>c.skills.filter(s=>selected.includes(key(c,s))).map(s=>({category:c,skill:s})));
+ const alreadyAdded=selectedSkills.filter(({category,skill})=>{const old=existingSkill(category,skill);return old&&(skill.level===0||old.level===skill.level);}).length;
+ const newOrUpdated=selectedSkills.length-alreadyAdded;
  function select(ids:string[],checked:boolean){setSelected(prev=>checked?[...new Set([...prev,...ids])]:prev.filter(id=>!ids.includes(id)));setError("");}
- function apply(){if(!selected.length){setError("Select at least one skill to import.");return;}const incoming=source.map(c=>({...c,skills:c.skills.filter(s=>selected.includes(key(c,s)))})).filter(c=>c.skills.length);onApply(mode==="append"?appendSkillCategories(existing,incoming):cloneSkillCategories(incoming));}
- return <FormDialog title="Import skills" description={`Choose categories and skills from ${profileName}. Proficiency is shown for reference.`} submitLabel={`Import ${selected.length} skills`} onSubmit={apply} onCancel={onCancel}>
+ function apply(){if(!selectedSkills.length){setError("Select at least one skill to import.");return;}const incoming=source.map(c=>({...c,skills:c.skills.filter(s=>selected.includes(key(c,s)))})).filter(c=>c.skills.length);onApply(mode==="append"?appendSkillCategories(existing,incoming):cloneSkillCategories(incoming));}
+ return <FormDialog title="Import skills" description={`Choose categories and skills from ${profileName}. Proficiency is shown for reference.`} submitLabel={mode==="append"&&newOrUpdated===0&&selected.length?"Done — already added":`Import ${selected.length} skills`} submitDisabled={!selectedSkills.length} onSubmit={apply} onCancel={onCancel}>
    <div className="rs-dialog-check-head"><strong>{total} skills available</strong><button type="button" onClick={()=>select(source.flatMap(c=>c.skills.map(s=>key(c,s))),selected.length!==total)}>{selected.length===total?"Clear all":"Select all"}</button></div>
-   {source.length?source.map(c=>{const ids=c.skills.map(s=>key(c,s));const all=ids.length>0&&ids.every(id=>selected.includes(id));return <section className="rs-skill-import-group" key={c.id}><label className="rs-skill-import-category"><input type="checkbox" checked={all} ref={el=>{if(el)el.indeterminate=!all&&ids.some(id=>selected.includes(id));}} onChange={e=>select(ids,e.target.checked)}/><strong>{c.name}</strong><span>{ids.filter(id=>selected.includes(id)).length}/{ids.length}</span></label><div className="rs-skill-import-list">{c.skills.map(s=><label key={s.id} className="rs-skill-import-option"><input type="checkbox" checked={selected.includes(key(c,s))} onChange={e=>select([key(c,s)],e.target.checked)}/><span>{s.name}</span><Level level={s.level}/></label>)}</div></section>;}):<p className="rs-dialog-empty">No skills are available in this career profile.</p>}
+   {source.length?source.map(c=>{const ids=c.skills.map(s=>key(c,s));const all=ids.length>0&&ids.every(id=>selected.includes(id));return <section className="rs-skill-import-group" key={c.id}><label className="rs-skill-import-category"><input type="checkbox" checked={all} ref={el=>{if(el)el.indeterminate=!all&&ids.some(id=>selected.includes(id));}} onChange={e=>select(ids,e.target.checked)}/><strong>{c.name}</strong><span>{ids.filter(id=>selected.includes(id)).length}/{ids.length}</span></label><div className="rs-skill-import-list">{c.skills.map(s=><label key={s.id} className="rs-skill-import-option"><input type="checkbox" checked={selected.includes(key(c,s))} onChange={e=>select([key(c,s)],e.target.checked)}/><span>{s.name}{existingSkill(c,s)&&mode==="append"&&(s.level===0||existingSkill(c,s)?.level===s.level)&&<small className="rs-skill-already">Already added</small>}</span><Level level={s.level}/></label>)}</div></section>;}):<p className="rs-dialog-empty">No skills are available in this career profile.</p>}
    <label className="rs-select-label">How to import<select value={mode} onChange={e=>setMode(e.target.value as "append"|"replace")}><option value="append">Add to existing skills</option><option value="replace">Replace current skills</option></select></label>
+   {mode==="append"&&selectedSkills.length>0&&<p className="rs-skill-import-summary">{newOrUpdated} new or updated · {alreadyAdded} already added. Existing skills will not be duplicated.</p>}
    {error&&<p className="rs-error" role="alert">{error}</p>}
  </FormDialog>;
 }

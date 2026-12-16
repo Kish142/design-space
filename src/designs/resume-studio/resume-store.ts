@@ -1,5 +1,6 @@
 import { getCareerProfiles } from "./career-library";
 import { cloneSections, createId, initialDocument, makeSection, record } from "./resume-data";
+import { skillCategoriesFor, updateSkillSection } from "./skill-editor-data";
 import type { CareerProfile, ResumeDocument } from "./resume.types";
 
 const profileKey="reskit:resume-studio:created-profiles-v1";
@@ -21,14 +22,16 @@ export function readStudioProfiles():CareerProfile[]{
   const base=getCareerProfiles();
   const software:CareerProfile={id:"software",name:"Software Engineer",sections:cloneSections(base[0].sections).map(s=>s.kind==="personal"?{...s,records:s.records.map(r=>({...r,values:{...r.values,headline:"Software Engineer"}}))}:s)};
   const saved=read<CareerProfile[]>(profileKey,[]);
+  const reference=base[0].sections.find(s=>s.kind==="skills");
+  const migrated=(Array.isArray(saved)?saved:[]).map(profile=>({...profile,sections:profile.sections.map(section=>section.kind==="skills"&&!section.skillCategories?{...section,skillCategories:skillCategoriesFor(section,reference)}:section)}));
   const m=meta();
-  return [base[0],software,base[1],...(Array.isArray(saved)?saved:[])].filter((p,i,all)=>all.findIndex(x=>x.id===p.id)===i&&!m.hidden.includes(p.id)).map(p=>({...p,name:m.names[p.id]??p.name}));
+  return [base[0],software,base[1],...migrated].filter((p,i,all)=>all.findIndex(x=>x.id===p.id)===i&&!m.hidden.includes(p.id)).map(p=>({...p,name:m.names[p.id]??p.name}));
 }
 function blankDocument(profile:CareerProfile):ResumeDocument {
   const doc=initialDocument();
   const sections=doc.sections.map(s=>{
     const source=profile.sections.find(x=>x.kind===s.kind);
-    if(source?.records.length)return {...s,records:cloneSections([source])[0].records,visible:s.visible&&source.visible};
+    if(source?.records.length){const copy=cloneSections([source])[0];const result={...s,records:copy.records,skillCategories:copy.skillCategories,visible:s.visible&&source.visible};return s.kind==="skills"&&copy.skillCategories?updateSkillSection(result,copy.skillCategories):result;}
     return {...makeSection(s.kind,[record()],false),title:s.title,visible:s.kind==="personal"};
   });
   return {title:profile.name+" Resume",sections,settings:{...doc.settings,template:profile.id==="software"?"classic":profile.id==="design"?"compact":"modern"}};
@@ -36,7 +39,7 @@ function blankDocument(profile:CareerProfile):ResumeDocument {
 function allDocuments(){return read<Record<string,StudioResume>>(documentKey,{});}
 export function readStudioResume(profile:CareerProfile):StudioResume{
   const existing=allDocuments()[profile.id];
-  if(existing)return existing;
+  if(existing)return {...existing,document:{...existing.document,sections:existing.document.sections.map(s=>s.kind==="skills"&&s.skillCategories?updateSkillSection(s,s.skillCategories):s)}};
   if(profile.id==="frontend"){
     const legacy=read<ResumeDocument|null>(legacyKey,null);
     const doc=legacy&&Array.isArray(legacy.sections)&&legacy.settings?legacy:initialDocument();
