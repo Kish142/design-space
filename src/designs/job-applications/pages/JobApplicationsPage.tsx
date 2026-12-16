@@ -132,7 +132,7 @@ export function JobApplicationsPage(){
            <header className="ja-detail-card-head"><h2>Personal notes</h2><button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={14}/> {detail.notes.trim()?"Edit notes":"Add note"}</button></header>
            <div className="ja-detail-card-body">
              {detail.notes.trim()?<p className="ja-prewrap ja-notes-text">{detail.notes}</p>:<div className="ja-notes-empty">
-               <span className="ja-resource-icon" data-tone="gold"><FileText size={19}/></span>
+               <span className="ja-resource-icon" data-tone="neutral"><FileText size={19}/></span>
                <div><strong>No notes added yet</strong><p>Keep track of recruiter conversations and interview insights.</p></div>
              </div>}
            </div>
@@ -162,10 +162,15 @@ export function JobApplicationsPage(){
              </li>)}</ol>:<div className="ja-timeline-empty"><StatusChip status={detail.status}/><p>No status history recorded yet.</p></div>}
            </div>
          </section>
-         <section className="ja-detail-followup" data-design-id="job-detail-followup" data-scheduled={Boolean(detail.followUp)}>
-           <span className="ja-resource-icon" data-tone="gold"><CalendarClock size={21}/></span>
-           <div className="ja-followup-copy"><h2>Next follow-up</h2><p>{detail.followUp?formatDate(detail.followUp):"No follow-up scheduled"}</p></div>
-           <button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"followup",id:detail.id,date:detail.followUp})}>{detail.followUp?<><Pencil size={14}/> Change</>:<><Plus size={14}/> Set date</>}</button>
+         <section className="ja-detail-card ja-detail-followup" data-design-id="job-detail-followup" data-scheduled={Boolean(detail.followUp)}>
+           <header className="ja-detail-card-head">
+             <h2>Next follow-up</h2>
+             <button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"followup",id:detail.id,date:detail.followUp})}>{detail.followUp?<><Pencil size={14}/> Change</>:<><Plus size={14}/> Set date</>}</button>
+           </header>
+           <div className="ja-detail-card-body ja-followup-date">
+             <span className="ja-resource-icon" data-tone="gold"><CalendarClock size={20}/></span>
+             <div className="ja-followup-copy">{detail.followUp?<time dateTime={detail.followUp}>{formatDate(detail.followUp)}</time>:<span>No follow-up scheduled</span>}</div>
+           </div>
          </section>
          <section className="ja-detail-prep" data-design-id="job-detail-preparation">
            <div className="ja-prep-heading"><span className="ja-resource-icon" data-tone="sage"><Sparkles size={20}/></span><h2>Interview preparation</h2></div>
