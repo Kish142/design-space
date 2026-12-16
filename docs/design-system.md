@@ -120,3 +120,7 @@ All expanded content headings (including Credential ID, skills, authors, descrip
 ### Additional accordion divider refinement
 
 Remove the outer accordion top divider for Additional saved entries only. Retain each inner heading's bottom divider and existing spacing. Experience and Education remain unchanged. Browser verification pending.
+
+## Application shell — refined layout
+
+The application layout is registered at `/designs/application-layout/shell` and uses the existing 1512 × 982 desktop frame. Reuse `ApplicationLayout` with page children and an active navigation item for subsequent application designs. The 264px sidebar preserves the grouped navigation and inset header/content cut from the layout reference. Sidebar uses the onboarding forest-green gradient, 20px navigation icons, 44px rows, 24px group spacing, 12px sage group labels, and a 4px mint inset accent for the active item. The header uses a 64px minimum height, 44px search/date surfaces, a 10px search radius, keyboard shortcut cue, soft green date, compact notification and account controls. The content surface has a 10px top-left radius and remains blank for layout review. The existing logo and shared color/typography tokens are reused; no new tokens or dependencies. Account initials and date are sample data. Navigation, search, calendar, notifications, and account controls are visual-only in this increment; no production routing or behavior. Build/browser verification pending.
