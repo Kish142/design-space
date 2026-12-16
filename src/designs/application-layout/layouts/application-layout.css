@@ -42,7 +42,6 @@
   align-items: center;
   gap: 14px;
   position: relative;
-  isolation: isolate;
   overflow: hidden;
   height: 44px;
   padding: 0 20px;
@@ -51,27 +50,14 @@
   color: var(--text-inverse);
   font: 500 14px/20px var(--font-body);
   white-space: nowrap;
-  transition: border-color 180ms ease-out;
+  transition: background-color 180ms ease-out;
 }
 .app-shell-nav-item svg { flex: none; color: var(--text-inverse-secondary); }
-.app-shell-nav-item:not(.is-active)::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--primary-200) 22%, transparent), transparent 100%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms ease-out;
-  content: "";
-}
 .app-shell-nav-item:not(.is-active):hover {
-  border-color: color-mix(in srgb, var(--primary-200) 30%, transparent);
+  background-color: color-mix(in srgb, var(--text-inverse) 7%, transparent);
 }
-.app-shell-nav-item:not(.is-active):hover::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .app-shell-nav-item,
-  .app-shell-nav-item:not(.is-active)::before { transition: none; }
+  .app-shell-nav-item { transition: none; }
 }
 .app-shell-nav-item.is-active {
   font-weight: 600;
@@ -114,7 +100,7 @@
   align-items: center;
   gap: 10px;
   height: 44px;
-  padding: 4px 10px 4px 5px;
+  padding: 4px 14px;
   border: 1px solid var(--secondary-400);
   border-radius: 9px;
   color: var(--primary);

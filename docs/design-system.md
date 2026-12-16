@@ -156,3 +156,7 @@ The application layout is registered at `/designs/application-layout/shell` and 
 ### Application header and sidebar hover refinement
 
 Approved Option B for date and profile: white 44px date surface with Mineral Blue outline, 9px radius, 32px soft green calendar icon tile, stacked weekday/date typography, and chevron. Account remains unboxed, with existing avatar and name plus a compact warm-ivory Free Plan badge using the existing warm-neutral text and warm-ivory border tokens. The header, separators, layout cut and overall navigation structure remain unchanged. Inactive navigation items use approved Option B gradient glow on hover: 100deg translucent primary-200 fading to transparent, subtle primary-200 outline, 180ms ease-out opacity/border transition. Reduced-motion preference disables transition. Existing active state retains its stronger tinted surface and 4px right accent, unchanged on hover. No new tokens or dependencies; other header controls are visual-only. Build/browser verification pending.
+
+### Sidebar soft tint and date padding
+
+Switch inactive navigation hover to Option A: solid 7% text-inverse tint, no gradient or added outline, with 180ms ease-out background-color transition. Preserve the existing selected state and reduced-motion behavior. Date selector uses 14px horizontal padding on both sides and retains its 44px height, icon tile, outline and typography. Other header styles are unchanged. Browser verification pending.
