@@ -205,3 +205,8 @@ Add 20px between the Work Experience section description and the outer timeline.
 ### Variant B — neutral Work Experience cards and detail heading pattern
 
 Use one near-white (#FDFEFD) company card surface and matching green accent border for current and previous companies; the Current chip carries status. Nested role summaries use a single solid light gray (#F0F1F2) in both open and closed states. Remove the visual Promoted chip while retaining promotion metadata and add/edit functionality. Use the role accordion's one enclosing border and a simple white detail body without an extra inset outline; single-role company details have only a top separator. Achievement highlights retain a pale green surface and left accent, with no redundant full outline. Expanded category headings across Work Experience, Education, Projects and Certifications use Option A: a 3px short accent, semibold text, and whitespace instead of full-width section divider lines. Both timeline levels draw per-card connectors ending at the next dot, and year labels use an opaque matching surface above the connector so the line cannot cross the text. Design A remains unchanged.
+
+
+### Variant B — expanded heading style revision
+
+Replace Option A's short accent line with Option B's solid soft-tinted heading strip (#EDF2F0). Keep semibold, icon-free labels and inset values by 10px. Apply consistently to Work Experience, Education, Projects and Certifications. Achievement headings stay text-only within their existing green highlight to avoid an unnecessary second tinted surface. Other card styling and Design A are unchanged.

@@ -27,7 +27,7 @@
  --mp-b-chip-text:#315d74;
  --mp-b-company:#fdfefd;
  --mp-b-accordion:#f0f1f2;
- --mp-b-heading-accent:#73968a;
+ --mp-b-heading-bg:#edf2f0;
  --mp-b-achievement:#e7f4eb;
 }
 [data-profile-variant="b"] .mp-section-head h2,
@@ -209,16 +209,15 @@
 [data-profile-variant="b"] .rk-additional-compact-row .rk-entry-toggle {flex:none;margin-left:auto;grid-column:auto;}
 [data-profile-variant="b"] .pb-edu-header>.rk-entry-toggle {margin:0;align-self:center;}
 
-/* Option A: text-only section headings with a short Mineral Green accent. */
+/* Option B: soft solid heading strips, with text-only semibold labels. */
 [data-profile-variant="b"] .pb-edu-details h4,
 [data-profile-variant="b"] .pb-cert-details h4,
-[data-profile-variant="b"] .pb-timeline-details h4 {font:600 14px/20px var(--font-heading);color:#26463c;gap:8px;}
-[data-profile-variant="b"] .pb-edu-details h4::before,
-[data-profile-variant="b"] .pb-cert-details h4::before,
-[data-profile-variant="b"] .pb-timeline-details h4::before {content:"";width:3px;height:14px;flex:0 0 3px;border-radius:2px;background:var(--mp-b-heading-accent);}
+[data-profile-variant="b"] .pb-timeline-details h4 {font:600 14px/20px var(--font-heading);color:#26483d;background:var(--mp-b-heading-bg);border-radius:4px;padding:8px 10px;}
+[data-profile-variant="b"] .pb-edu-details section>:not(h4),
+[data-profile-variant="b"] .pb-cert-details section:not(.pb-detail-impact)>:not(h4),
+[data-profile-variant="b"] .pb-timeline-details section:not(.pb-timeline-achievements)>:not(h4) {margin-inline:10px;min-width:0;}
 [data-profile-variant="b"] .pb-edu-details,
 [data-profile-variant="b"] .pb-cert-details {gap:19px;}
+/* Achievement panels already have a distinct tinted surface. */
 [data-profile-variant="b"] .pb-detail-impact h4,
-[data-profile-variant="b"] .pb-timeline-achievements h4 {color:#286245;}
-[data-profile-variant="b"] .pb-detail-impact h4::before,
-[data-profile-variant="b"] .pb-timeline-achievements h4::before {content:none;}
+[data-profile-variant="b"] .pb-timeline-achievements h4 {color:#286245;background:transparent;padding:0;}
