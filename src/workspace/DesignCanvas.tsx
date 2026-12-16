@@ -4,7 +4,7 @@ import { desktopFrame } from "../designs/types";
 import { useInspector } from "../inspector/store";
 import { inspectElement } from "../inspector/inspect-element";
 
-export function DesignCanvas({ page }: { page: DesignPage }) {
+export function DesignCanvas({ page, fullWidth = false }: { page: DesignPage; fullWidth?: boolean }) {
   const { inspecting, zoom, selected, select } = useInspector();
   const width = page.width ?? desktopFrame.width;
   const height = page.height ?? desktopFrame.height;
@@ -18,11 +18,11 @@ export function DesignCanvas({ page }: { page: DesignPage }) {
     select(target ? inspectElement(target) : null);
   }
   return (
-    <main className="ds-canvas">
-      <p className="ds-frame-label">{page.title} · {width} × {height}</p>
-      <div className="ds-frame-slot" style={{ width: width * zoom, height: height * zoom }}>
+    <main className="ds-canvas" data-full-width={fullWidth}>
+      {!fullWidth && <p className="ds-frame-label">{page.title} · {width} × {height}</p>}
+      <div className="ds-frame-slot" style={fullWidth ? undefined : { width: width * zoom, height: height * zoom }}>
         <div className={`ds-frame ${inspecting ? "ds-inspecting" : ""}`}
-          style={{ width, height, transform: `scale(${zoom})` }}
+          style={fullWidth ? undefined : { width, height, transform: `scale(${zoom})` }}
           onClickCapture={handleClick}>
           {Page ? <Page /> : (
             <section className="ds-placeholder" data-design-id="placeholder"

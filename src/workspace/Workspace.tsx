@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { useState, useLayoutEffect } from "react";
-import { Layers, MousePointer2, Scan, Minus, Plus } from "lucide-react";
+import { Layers, MousePointer2, Scan, Minus, Plus, Maximize2, Minimize2 } from "lucide-react";
 import { modules, designPath } from "../designs/registry";
 import { useInspector } from "../inspector/store";
 import { InspectorPanel } from "../inspector/InspectorPanel";
@@ -22,6 +22,7 @@ function WorkspacePage({ moduleId, pageId }: { moduleId: string; pageId: string 
   const page = module.pages.find((item) => item.id === pageId)!;
   const { inspecting, setInspecting, zoom, setZoom, select } = useInspector();
   const [params, setParams] = useSearchParams();
+  const [fullWidth, setFullWidth] = useState(false);
   const path = designPath(moduleId, pageId);
   const variants = page.variants ?? [];
   const storageKey = "reskit:default-variant:" + path;
@@ -36,6 +37,14 @@ function WorkspacePage({ moduleId, pageId }: { moduleId: string; pageId: string 
     select(null);
     setParams(previous => { const next = new URLSearchParams(previous); next.set("variant", id); return next; });
   }
+  function toggleFullWidth() {
+    if (!fullWidth) setInspecting(false);
+    setFullWidth(!fullWidth);
+  }
+  function openInspector() {
+    setFullWidth(false);
+    setInspecting(true);
+  }
   function saveDefault() {
     if (!variant) return;
     try { localStorage.setItem(storageKey, variant.id); } catch { /* storage unavailable */ }
@@ -49,10 +58,13 @@ function WorkspacePage({ moduleId, pageId }: { moduleId: string; pageId: string 
         <div className="ds-tools">
           <TestDataMenu pageKey={moduleId + "/" + pageId} />
           <button type="button" aria-pressed={!inspecting} onClick={() => setInspecting(false)}><MousePointer2 size={16} /> Preview</button>
-          <button type="button" aria-pressed={inspecting} onClick={() => setInspecting(true)}><Scan size={16} /> Inspect</button>
-          <button type="button" aria-label="Zoom out" onClick={() => setZoom(zoom - 0.1)}><Minus size={16} /></button>
-          <button type="button" title="Reset zoom to 100%" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
-          <button type="button" aria-label="Zoom in" onClick={() => setZoom(zoom + 0.1)}><Plus size={16} /></button>
+          <button type="button" aria-pressed={inspecting} onClick={openInspector}><Scan size={16} /> Inspect</button>
+          <button type="button" aria-pressed={fullWidth} title={fullWidth ? "Return to the fixed design frame" : "Use the entire browser width at actual size"} onClick={toggleFullWidth}>
+            {fullWidth ? <Minimize2 size={16} /> : <Maximize2 size={16} />} Full width
+          </button>
+          <button type="button" aria-label="Zoom out" disabled={fullWidth} onClick={() => setZoom(zoom - 0.1)}><Minus size={16} /></button>
+          <button type="button" title={fullWidth ? "Full width uses actual size" : "Reset zoom to 100%"} disabled={fullWidth} onClick={() => setZoom(1)}>{fullWidth ? 100 : Math.round(zoom * 100)}%</button>
+          <button type="button" aria-label="Zoom in" disabled={fullWidth} onClick={() => setZoom(zoom + 0.1)}><Plus size={16} /></button>
         </div>
       </header>
       {variants.length > 1 && <div className="ds-variant-bar">
@@ -63,9 +75,9 @@ function WorkspacePage({ moduleId, pageId }: { moduleId: string; pageId: string 
         <button className="ds-variant-default" type="button" disabled={variant?.id === defaultVariant?.id} onClick={saveDefault}>{variant?.id === defaultVariant?.id ? "Default design" : "Set as default"}</button>
       </div>}
       <div className="ds-workspace-body">
-        <div onClickCapture={() => select(null)}><DesignNavigator /></div>
-        <DesignCanvas key={variantPath} page={variant ? { ...page, component: variant.component, title: page.title + " · " + variant.title } : page} />
-        {inspecting && <InspectorPanel key={variantPath} pagePath={variantPath} />}
+        <div hidden={fullWidth} onClickCapture={() => select(null)}><DesignNavigator /></div>
+        <DesignCanvas key={variantPath} fullWidth={fullWidth} page={variant ? { ...page, component: variant.component, title: page.title + " · " + variant.title } : page} />
+        {!fullWidth && inspecting && <InspectorPanel key={variantPath} pagePath={variantPath} />}
       </div>
     </div>
   );
