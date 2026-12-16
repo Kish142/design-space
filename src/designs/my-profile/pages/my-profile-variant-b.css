@@ -65,6 +65,14 @@
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-library-item small {background:#e7eeeb;color:var(--mp-b-ink);}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-library-item.mp-selected {color:var(--primary);background:#d5ebe0;font-weight:700;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-library-item.mp-selected svg {color:var(--primary);}
+[data-profile-variant="c"] .mp-library-item small {
+  background:#E9EDF2;
+  color:var(--secondary);
+}
+[data-profile-variant="c"] .mp-library-item.mp-selected small {
+  background:#F6FAF8;
+  color:var(--primary);
+}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-overview-metrics {background:transparent;border:0;border-radius:0;border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default);padding:20px 0;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-overview-metrics>div {padding:0 18px;gap:8px;}
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-overview-metrics>div:first-child {padding-left:0;}
