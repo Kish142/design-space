@@ -4,7 +4,7 @@ import type { ResumeDocument, ResumeRecord, SectionKind } from "../resume.types"
 
 function Entry({entry,kind,doc}:{entry:ResumeRecord;kind:SectionKind;doc:ResumeDocument}) {
  const v=entry.values;
- const dates=dateRange(v,doc.settings,kind);
+ const dates=dateRange(v,doc.settings,kind,entry.current);
  const lines=(v.description||"").split(/\n/).map(l=>l.trim()).filter(Boolean);
  if(kind==="summary"||kind==="preferences")return <p>{v.description}</p>;
  if(kind==="skills")return <p>{v.description?.split(/[,\n]/).map(s=>s.trim()).filter(Boolean).join(" · ")}</p>;

@@ -1,8 +1,15 @@
+import { createElement } from "react";
 import type { DesignModule } from "../types";
 import { ResumeStudioPage } from "./pages/ResumeStudioPage";
 
+const Original=()=>createElement(ResumeStudioPage,{variant:"a"});
+const Refined=()=>createElement(ResumeStudioPage,{variant:"b"});
+
 export const resumeStudio: DesignModule = {
   id: "resume-studio", title: "Resume Studio", pages: [
-    {id:"builder",title:"Resume Builder",component:ResumeStudioPage},
+    {id:"builder",title:"Resume Builder",variants:[
+      {id:"a",title:"Design A · Original",component:Original},
+      {id:"b",title:"Design B · Refined editor",component:Refined},
+    ],defaultVariant:"b"},
   ],
 };

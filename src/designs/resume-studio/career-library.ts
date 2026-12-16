@@ -14,7 +14,7 @@ export function getCareerProfiles(): CareerProfile[] {
  const additional = getSavedAdditionalEntries();
  const library = cloneSections(profiles[0].sections);
  const updates:ResumeSection[]=[];
- if(experience.length) updates.push(makeSection("experience",experience.map(e=>record({title:e.job,organization:e.company,start:month(e.start),end:month(e.end),location:e.location,description:[...e.responsibilities.map(r=>r.value),...e.achievements.map(r=>r.value)].filter(Boolean).join("\n")||e.summary},e.id))));
+ if(experience.length) updates.push(makeSection("experience",experience.map(e=>({...record({title:e.job,organization:e.company,start:month(e.start),end:month(e.end),location:e.location,description:[...e.responsibilities.map(r=>r.value),...e.achievements.map(r=>r.value)].filter(Boolean).join("\n")||e.summary},e.id),current:e.current}))));
  if(education.length) updates.push(makeSection("education",education.map(e=>record({title:[e.degree,e.field].filter(Boolean).join(" · "),organization:e.institution,start:month(e.start),end:month(e.end),description:[e.description,e.coursework.length?"Relevant coursework: "+e.coursework.join(", "):""].filter(Boolean).join("\n")},e.id))));
  if(skills.length) updates.push(makeSection("skills",[record({description:skills.flatMap(c=>c.skills.map(s=>s.name)).join(", ")},"library-skills")]));
  const projects=additional.flatMap(e=>e.group==="projects"?[record({title:e.name,url:e.url,description:e.description},e.id)]:[]);

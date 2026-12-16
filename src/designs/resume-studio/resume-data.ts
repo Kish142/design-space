@@ -49,9 +49,9 @@ export function formatDate(value:string, format:ResumeDocument["settings"]["date
  const date=new Date(Number(year),Number(month)-1,1);
  return date.toLocaleDateString("en-US",{month:format==="long"?"long":"short",year:"numeric"});
 }
-export function dateRange(values:Record<string,string>, settings:ResumeDocument["settings"], kind:SectionKind) {
+export function dateRange(values:Record<string,string>, settings:ResumeDocument["settings"], kind:SectionKind, current?:boolean) {
  const start=formatDate(values.start||"",settings.dateFormat),end=formatDate(values.end||"",settings.dateFormat);
  if(!start&&!end)return "";
  if(kind==="certifications"||kind==="awards")return start||end;
- return [start,end||((kind==="experience"||kind==="volunteer")&&start?"Present":"")].filter(Boolean).join(" – ");
+ return [start,end||((kind==="experience"||kind==="volunteer")&&start&&current!==false?"Present":"")].filter(Boolean).join(" – ");
 }
