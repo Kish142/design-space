@@ -35,7 +35,9 @@
  --mp-b-achievement:#e7f4eb;
 }
 [data-profile-variant="c"] {
- --mp-b-accordion:linear-gradient(115deg,var(--surface-light-ivory) 0%,var(--surface-warm-ivory) 100%);
+ --mp-b-accordion:#F6FAF8;
+ --mp-c-category-bg:linear-gradient(115deg,var(--surface-light-ivory) 0%,var(--surface-warm-ivory) 100%);
+ --mp-c-category-border:#E4DAC6;
 }
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-section-head h2,
 :is([data-profile-variant="b"], [data-profile-variant="c"]) .mp-overview-head h2,
@@ -252,6 +254,12 @@
   color:var(--text-primary);
   border-radius:4px;
   padding:8px 10px;
+}
+
+[data-profile-variant="c"] .pb-timeline-details section > h4 {
+  background:var(--mp-c-category-bg);
+  border:1px solid var(--mp-c-category-border);
+  color:var(--text-warm-neutral);
 }
 
 /* Apply the same accent-card surface to the saved skill categories without changing their spacing. */
