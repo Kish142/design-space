@@ -42,6 +42,7 @@
   align-items: center;
   gap: 14px;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   height: 44px;
   padding: 0 20px;
@@ -50,8 +51,28 @@
   color: var(--text-inverse);
   font: 500 14px/20px var(--font-body);
   white-space: nowrap;
+  transition: border-color 180ms ease-out;
 }
 .app-shell-nav-item svg { flex: none; color: var(--text-inverse-secondary); }
+.app-shell-nav-item:not(.is-active)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--primary-200) 22%, transparent), transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+  content: "";
+}
+.app-shell-nav-item:not(.is-active):hover {
+  border-color: color-mix(in srgb, var(--primary-200) 30%, transparent);
+}
+.app-shell-nav-item:not(.is-active):hover::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell-nav-item,
+  .app-shell-nav-item:not(.is-active)::before { transition: none; }
+}
 .app-shell-nav-item.is-active {
   font-weight: 600;
   background: linear-gradient(90deg, color-mix(in srgb, var(--primary-200) 20%, transparent), color-mix(in srgb, var(--primary-200) 32%, transparent));
@@ -88,13 +109,47 @@
 .app-shell-search svg, .app-shell-header-actions svg { flex: none; }
 .app-shell-search kbd { flex: none; padding: 2px 6px; border: 1px solid var(--border-default); border-radius: 5px; background: var(--surface-card); font: 500 12px/16px var(--font-body); }
 .app-shell-header-actions { display: flex; flex: none; align-items: center; gap: 16px; }
-.app-shell-date { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 8px; color: var(--primary); background: var(--surface-tint); font-weight: 500; white-space: nowrap; }
+.app-shell-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid var(--secondary-400);
+  border-radius: 9px;
+  color: var(--primary);
+  background: var(--surface-card);
+  white-space: nowrap;
+}
+.app-shell-date-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--primary-300);
+  color: var(--primary);
+}
+.app-shell-date-copy { display: flex; flex-direction: column; gap: 1px; }
+.app-shell-date-copy small { color: var(--text-secondary); font: 500 11px/14px var(--font-body); }
+.app-shell-date-copy strong { color: var(--primary); font: 600 14px/18px var(--font-heading); }
+.app-shell-date > svg { margin-left: 4px; }
 .app-shell-divider { flex: none; background: var(--border-default); width: 1px; height: 36px; }
 .app-shell-notification { position: relative; display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--surface-muted); color: var(--primary); }
 .app-shell-notification-dot { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; background: var(--success); border: 1px solid var(--surface-muted); border-radius: 50%; }
-.app-shell-account { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.app-shell-account { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 4px; border-radius: 8px; white-space: nowrap; }
 .app-shell-avatar { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid var(--avatar-border); border-radius: 7px; background: var(--secondary-200); color: var(--secondary); font: 600 14px/20px var(--font-heading); }
-.app-shell-account-copy { display: flex; flex-direction: column; gap: 3px; }
+.app-shell-account-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .app-shell-account-copy strong { font: 600 15px/20px var(--font-heading); }
-.app-shell-account-copy small { color: var(--warning-100); font: 500 12px/16px var(--font-body); }
+.app-shell-plan {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--border-warm-ivory);
+  border-radius: 4px;
+  background: var(--surface-warm-ivory);
+  color: var(--text-warm-neutral);
+  font: 500 11px/14px var(--font-body);
+}
 .app-shell-content { flex: 1; min-width: 0; min-height: 0; overflow: auto; border-radius: 10px 0 0 0; background: var(--surface-page); }
