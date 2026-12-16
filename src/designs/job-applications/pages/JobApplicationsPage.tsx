@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, CalendarClock, 
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../design-system/components/ConfirmDialog";
-import { TextField, TextAreaField } from "../../../design-system/forms/FormControls";
+import { TextField, TextAreaField, SelectField } from "../../../design-system/forms/FormControls";
 import { readStudioProfiles, studioBuilderPath } from "../../resume-studio/resume-store";
 import { ApplicationStats } from "../components/ApplicationStats";
 import { ApplicationStatusOptions } from "../components/ApplicationStatusOptions";
@@ -16,7 +16,8 @@ import { readApplications, saveApplications } from "../application-store";
 import "./job-applications.css";
 
 const pageSize=5;
-type Modal={kind:"edit";draft:JobApplication;editing:boolean}|{kind:"status";ids:string[];status:ApplicationStatus}|{kind:"followup";id:string;date:string}|{kind:"delete";id:string}|{kind:"prepare";id:string}|{kind:"notes";id:string;notes:string};
+type RecruiterContact=Pick<JobApplication,"contact"|"contactRole"|"contactEmail"|"contactPhone">;
+type Modal={kind:"edit";draft:JobApplication;editing:boolean}|{kind:"status";ids:string[];status:ApplicationStatus}|{kind:"followup";id:string;date:string}|{kind:"delete";id:string}|{kind:"prepare";id:string}|{kind:"notes";id:string;notes:string}|{kind:"contact";id:string;draft:RecruiterContact}|{kind:"resume";id:string;profileId:string};
 const colors=["#E7EEF6","#E4EFE7","#EEE8F5","#F4EBDD","#E9EDF0"];
 function Avatar({item,index=0}:{item:JobApplication;index?:number}){
  const url=validWebUrl(item.logoUrl);
@@ -25,12 +26,22 @@ function Avatar({item,index=0}:{item:JobApplication;index?:number}){
  return <span className="ja-logo" style={{background:colors[index%colors.length]}}>{url&&!failed?<img src={url} alt="" onError={()=>setFailed(true)} loading="lazy"/>:item.company.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0].toUpperCase()).join("")}</span>;
 }
 function StatusChip({status}:{status:ApplicationStatus}){return <span className="ja-chip" data-status={status}><i/>{statusLabels[status]}</span>;}
-function RecruiterContactLinks({item}:{item:JobApplication}){
+function contactValues(item:JobApplication):RecruiterContact{
+ return {contact:item.contact,contactRole:item.contactRole,contactEmail:item.contactEmail,contactPhone:item.contactPhone};
+}
+function hasContact(item:JobApplication){return Object.values(contactValues(item)).some(value=>value.trim());}
+function RecruiterContactLinks({item,detail=false}:{item:JobApplication;detail?:boolean}){
  const phone=validContactPhone(item.contactPhone);
  if(!item.contactEmail&&!item.contactPhone)return null;
- return <div className="ja-recruiter-links">
-   {item.contactEmail&&<a href={"mailto:"+encodeURIComponent(item.contactEmail).replace(/%40/g,"@")} title={item.contactEmail}><Mail size={14} aria-hidden="true"/><span>{item.contactEmail}</span></a>}
-   {item.contactPhone&&(phone?<a href={"tel:"+phone} title={item.contactPhone}><Phone size={14} aria-hidden="true"/><span>{item.contactPhone}</span></a>:<span className="ja-recruiter-phone"><Phone size={14} aria-hidden="true"/><span>{item.contactPhone}</span></span>)}
+ return <div className={detail?"ja-recruiter-methods":"ja-recruiter-links"}>
+   {item.contactEmail&&<div className="ja-contact-method">
+     {detail&&<span className="ja-contact-method-label"><Mail size={14} aria-hidden="true"/> Email</span>}
+     <a href={"mailto:"+encodeURIComponent(item.contactEmail).replace(/%40/g,"@")} title={item.contactEmail}>{!detail&&<Mail size={14} aria-hidden="true"/>}<span>{item.contactEmail}</span></a>
+   </div>}
+   {item.contactPhone&&<div className="ja-contact-method">
+     {detail&&<span className="ja-contact-method-label"><Phone size={14} aria-hidden="true"/> Phone</span>}
+     {phone?<a href={"tel:"+phone} title={item.contactPhone}>{!detail&&<Phone size={14} aria-hidden="true"/>}<span>{item.contactPhone}</span></a>:<span className="ja-recruiter-phone">{!detail&&<Phone size={14} aria-hidden="true"/>}<span>{item.contactPhone}</span></span>}
+   </div>}
  </div>;
 }
 function applicationLink(id:string){return applicationPath+"?application="+encodeURIComponent(id);}
@@ -98,6 +109,18 @@ export function JobApplicationsPage(){
  }
  function saveStatus(){if(modal?.kind!=="status")return;commit(items.map(item=>modal.ids.includes(item.id)?changeApplicationStatus(item,modal.status):item),"Application status updated.");setSelected([]);closeModal();}
  function saveFollowUp(){if(modal?.kind!=="followup")return;commit(items.map(item=>item.id===modal.id?{...item,followUp:modal.date}:item),modal.date?"Follow-up date saved.":"Follow-up removed.");closeModal();}
+ function saveContact(){
+   if(modal?.kind!=="contact")return;
+   const draft={contact:modal.draft.contact.trim(),contactRole:modal.draft.contactRole.trim(),contactEmail:modal.draft.contactEmail.trim(),contactPhone:modal.draft.contactPhone.trim()};
+   if(draft.contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.contactEmail)){setError("Enter a valid contact email.");return;}
+   if(draft.contactPhone&&!validContactPhone(draft.contactPhone)){setError("Enter a valid contact phone number.");return;}
+   commit(items.map(item=>item.id===modal.id?{...item,...draft}:item),"Recruiter contact saved.");closeModal();
+ }
+ function saveResume(){
+   if(modal?.kind!=="resume")return;
+   if(modal.profileId&&!profiles.some(profile=>profile.id===modal.profileId)){setError("Choose an available resume profile.");return;}
+   commit(items.map(item=>item.id===modal.id?{...item,resumeProfileId:modal.profileId}:item),modal.profileId?"Resume linked.":"Resume link removed.");closeModal();
+ }
  function saveNotes(){if(modal?.kind!=="notes")return;commit(items.map(item=>item.id===modal.id?{...item,notes:modal.notes.trim()}:item),"Application notes saved.");closeModal();}
  function remove(){if(modal?.kind!=="delete")return;commit(items.filter(a=>a.id!==modal.id),"Application removed.");setSelected(old=>old.filter(id=>id!==modal.id));if(params.get("application")===modal.id)setParams({});closeModal();}
  function copyPreparation(item:JobApplication){const text=`Help me prepare for an interview for ${item.title} at ${item.company}.\nJob description: ${item.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`;if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(text).then(()=>setToast("Preparation prompt copied.")).catch(()=>setError("Could not copy. Select the preparation text manually."));else setError("Clipboard is unavailable. Select the preparation text manually.");}
@@ -148,25 +171,27 @@ export function JobApplicationsPage(){
            </div>
          </section>
          <div className="ja-resource-grid">
-           <section className="ja-detail-card" data-design-id="job-detail-contact">
-             <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="violet"><UserRound size={16} aria-hidden="true"/></span>Recruiter contact</h2></header>
-             <div className="ja-detail-card-body">
-               <div className="ja-resource">
-                 <span className="ja-contact-avatar" aria-hidden="true">{detail.contact.trim()?detail.contact.trim().split(/\s+/).slice(0,2).map(part=>part[0].toUpperCase()).join(""):<UserRound size={17}/>}</span>
-                 <div className="ja-resource-text">
-                   <strong>{detail.contact||"Recruiter"}</strong>{detail.contactRole&&<p>{detail.contactRole}</p>}
-                   <RecruiterContactLinks item={detail}/>
-                   {!detail.contactEmail&&!detail.contactPhone&&<button type="button" className="ja-link-button ja-add-contact" onClick={()=>openModal({kind:"edit",draft:{...detail},editing:true})}>Add contact details</button>}
+           <section className="ja-detail-card ja-recruiter-card" data-design-id="job-detail-contact">
+             <header className="ja-detail-card-head">
+               <h2><span className="ja-category-icon" data-tone="violet"><UserRound size={16} aria-hidden="true"/></span>Recruiter contact</h2>
+               <button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"contact",id:detail.id,draft:contactValues(detail)})}>{hasContact(detail)?<><Pencil size={14}/> Edit</>:<><Plus size={14}/> Add contact</>}</button>
+             </header>
+             <div className="ja-detail-card-body ja-recruiter-body">
+               {hasContact(detail)?<>
+                 <div className="ja-recruiter-identity">
+                   <span className="ja-contact-avatar" aria-hidden="true">{detail.contact.trim()?detail.contact.trim().split(/\s+/).slice(0,2).map(part=>part[0].toUpperCase()).join(""):<UserRound size={17}/>}</span>
+                   <div className="ja-resource-text"><strong>{detail.contact||"Recruiter"}</strong>{detail.contactRole&&<p>{detail.contactRole}</p>}</div>
                  </div>
-               </div>
+                 {detail.contactEmail||detail.contactPhone?<RecruiterContactLinks item={detail} detail/>:<p className="ja-contact-empty-details">No email or phone added.</p>}
+               </>:<p className="ja-contact-empty-details">No recruiter contact added.</p>}
              </div>
            </section>
            <section className="ja-detail-card" data-design-id="job-detail-resume">
-             <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="green"><FileCheck2 size={16} aria-hidden="true"/></span>Resume used</h2></header>
+             <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="green"><FileCheck2 size={16} aria-hidden="true"/></span>Resume used</h2>{detailProfile&&<button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"resume",id:detail.id,profileId:detail.resumeProfileId})}><Pencil size={14}/> Change</button>}</header>
              <div className="ja-detail-card-body">
                <div className="ja-resource ja-resume-row">
                  <div className="ja-resource-text"><strong>{detailProfile?.name||"No resume linked"}</strong></div>
-                 {detailProfile?<Link className="ja-outline ja-compact-action ja-resume-action" to={studioBuilderPath(detailProfile.id)}>Open resume <ArrowRight size={15}/></Link>:<button type="button" className="ja-outline ja-compact-action ja-resume-action" onClick={()=>openModal({kind:"edit",draft:{...detail},editing:true})}>Link resume <Plus size={15}/></button>}
+                 {detailProfile?<Link className="ja-outline ja-compact-action ja-resume-action" to={studioBuilderPath(detailProfile.id)}>Open resume <ArrowRight size={15}/></Link>:<button type="button" className="ja-outline ja-compact-action ja-resume-action" onClick={()=>openModal({kind:"resume",id:detail.id,profileId:detail.resumeProfileId})}>Link resume <Plus size={15}/></button>}
                </div>
              </div>
            </section>
@@ -221,6 +246,25 @@ export function JobApplicationsPage(){
    {modal?.kind==="status"&&<FormDialog headerTone="neutral" title="Update application status" description="Record the current stage of your application. Changes are added to its status history." submitLabel="Update status" onSubmit={saveStatus} onCancel={closeModal}><ApplicationStatusOptions value={modal.status} currentStatus={modal.ids.length===1?items.find(item=>item.id===modal.ids[0])?.status:undefined} onChange={status=>setModal({...modal,status})}/></FormDialog>}
    {modal?.kind==="followup"&&modalItem&&<FormDialog headerTone="neutral" title="Set follow-up" description={`Choose a date to follow up with ${modalItem.company}.`} submitLabel="Save follow-up" onSubmit={saveFollowUp} onCancel={closeModal}><TextField label="Follow-up date" type="date" value={modal.date} onChange={e=>setModal({...modal,date:e.target.value})} help="Clear the date to remove this reminder from the tracker."/></FormDialog>}
    {modal?.kind==="notes"&&modalItem&&<FormDialog headerTone="neutral" title="Personal notes" description={`Add or update notes for your application at ${modalItem.company}.`} submitLabel="Save notes" onSubmit={saveNotes} onCancel={closeModal}><TextAreaField label="Private notes" rows={6} value={modal.notes} onChange={e=>setModal({...modal,notes:e.target.value})} help="Record recruiter conversations, interview feedback or next steps."/></FormDialog>}
+   {modal?.kind==="contact"&&modalItem&&<FormDialog headerTone="neutral" title={hasContact(modalItem)?"Edit recruiter contact":"Add recruiter contact"} description={`Manage the contact details for your application at ${modalItem.company}.`} submitLabel="Save contact" onSubmit={saveContact} onCancel={closeModal}>
+     <div className="ja-form">
+       <div className="ja-form-pair">
+         <TextField label="Contact name" optional value={modal.draft.contact} onChange={e=>{setModal({...modal,draft:{...modal.draft,contact:e.target.value}});setError("");}}/>
+         <TextField label="Contact role" optional value={modal.draft.contactRole} onChange={e=>{setModal({...modal,draft:{...modal.draft,contactRole:e.target.value}});setError("");}} placeholder="e.g. Talent acquisition"/>
+         <TextField label="Email" optional type="email" value={modal.draft.contactEmail} onChange={e=>{setModal({...modal,draft:{...modal.draft,contactEmail:e.target.value}});setError("");}} placeholder="name@company.com"/>
+         <TextField label="Phone" optional type="tel" value={modal.draft.contactPhone} onChange={e=>{setModal({...modal,draft:{...modal.draft,contactPhone:e.target.value}});setError("");}} placeholder="+91 XXXXX XXXXX" help="Include the country code when applicable."/>
+       </div>
+       {error&&<p className="ja-error" role="alert">{error}</p>}
+     </div>
+   </FormDialog>}
+   {modal?.kind==="resume"&&modalItem&&<FormDialog headerTone="neutral" title="Resume used" description={`Select the resume you used for your application at ${modalItem.company}.`} submitLabel="Save resume" onSubmit={saveResume} onCancel={closeModal}>
+     <SelectField label="Resume profile" value={modal.profileId} onChange={e=>{setModal({...modal,profileId:e.target.value});setError("");}}>
+       <option value="">No resume linked</option>
+       {profiles.map(profile=><option value={profile.id} key={profile.id}>{profile.name}</option>)}
+       {modal.profileId&&!profiles.some(profile=>profile.id===modal.profileId)&&<option value={modal.profileId}>Unavailable profile</option>}
+     </SelectField>
+     {error&&<p className="ja-error" role="alert">{error}</p>}
+   </FormDialog>}
    {modal?.kind==="delete"&&modalItem&&<ConfirmDialog title="Delete application?" confirmLabel="Delete application" onCancel={closeModal} onConfirm={remove}><p>{modalItem.title} at {modalItem.company} will be removed from your application tracker.</p></ConfirmDialog>}
    {modal?.kind==="prepare"&&modalItem&&<FormDialog headerTone="neutral" title="Prepare for this job" description={`Plan your preparation for ${modalItem.title} at ${modalItem.company}.`} submitLabel="Copy preparation prompt" onSubmit={()=>copyPreparation(modalItem)} onCancel={closeModal}><div className="ja-prep"><h3>Preparation checklist</h3><ul><li>Review the job requirements and identify your relevant skills.</li><li>Prepare examples of your work and measurable achievements.</li><li>Practice technical and behavioral interview questions.</li></ul><textarea aria-label="Preparation prompt" className="rk-control" rows={5} readOnly value={`Help me prepare for an interview for ${modalItem.title} at ${modalItem.company}.\nJob description: ${modalItem.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`}/>{error&&<p className="ja-error" role="alert">{error}</p>}{toast==="Preparation prompt copied."&&<p role="status">{toast}</p>}</div></FormDialog>}
    {toast&&<div className="ja-toast" role="status">{toast}</div>}
