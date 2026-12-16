@@ -215,3 +215,8 @@ Replace Option A's short accent line with Option B's solid soft-tinted heading s
 ### Variant B — Sage Green accent cards
 
 Work Experience, Education, Skills, Projects and Certifications now share the approved sage gradient (#EAF3ED to #FAFCF9), left border (#397962) and outer border (#B1C8BA). Both nested role accordion states use solid #F5F8F6. Expanded details, technology chips, avatars, duration badges and academic scores retain their existing treatments. Design A and onboarding colors are unchanged.
+
+
+### Variant B — near-white accent card surface
+
+Use the approved Option A gradient `linear-gradient(140deg, #FDFFFD, #F8F8F8 72%)` for all saved accent cards. Preserve the existing green border, nested accordion solid #F5F8F6, and other treatments. Design A and onboarding are unchanged.
