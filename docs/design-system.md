@@ -14,14 +14,14 @@ Every design module owns its pages and local components. Register pages in the m
 
 Existing green, blue, amber and rose families reuse Success, Info, Warning and Error values for decorative cards (not status indicators). The exported ResKit palette lacks violet and teal families. Add these decorative color variables to Figma only after review:
 
-| Proposed Figma name | CSS variable | Hex | Purpose |
-| --- | --- | --- | --- |
-| Violet/violet-100 | --violet-100 | #6D40CB | Interview Hub icon |
-| Violet/violet-200 | --violet-200 | #DDD2FA | Interview Hub icon tile and wave |
-| Violet/violet-300 | --violet-300 | #F3EFFB | Interview Hub gradient |
-| Teal/teal-100 | --teal-100 | #087A70 | Career Library icon |
-| Teal/teal-200 | --teal-200 | #BCEBE4 | Career Library icon tile and wave |
-| Teal/teal-300 | --teal-300 | #EAF8F6 | Career Library gradient |
+| Proposed Figma name | CSS variable | Hex     | Purpose                           |
+| ------------------- | ------------ | ------- | --------------------------------- |
+| Violet/violet-100   | --violet-100 | #6D40CB | Interview Hub icon                |
+| Violet/violet-200   | --violet-200 | #DDD2FA | Interview Hub icon tile and wave  |
+| Violet/violet-300   | --violet-300 | #F3EFFB | Interview Hub gradient            |
+| Teal/teal-100       | --teal-100   | #087A70 | Career Library icon               |
+| Teal/teal-200       | --teal-200   | #BCEBE4 | Career Library icon tile and wave |
+| Teal/teal-300       | --teal-300   | #EAF8F6 | Career Library gradient           |
 
 Card gradient: 45% tint mixed with white at start, full tint at end, 115 degrees. Wave uses two overlapping cubic Bézier paths, 35% and 65% opacity. Existing token values unchanged.
 
