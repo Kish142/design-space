@@ -16,6 +16,7 @@ import type { SkillCategory, SkillDraft, Skill } from "./fixtures";
 import "./skills.css";
 
 let storedCategories: SkillCategory[] = [];
+export function getSavedSkillCategories() { return structuredClone(storedCategories); }
 export function getSavedSkillCount() { return storedCategories.reduce((total, category) => total + category.skills.length, 0); }
 let storedDraft: SkillDraft | null = null;
 const icons = { "technical skills": Cpu, "tools & platforms": Wrench, "soft skills": Users, languages: Languages };

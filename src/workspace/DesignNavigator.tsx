@@ -15,6 +15,7 @@ const pageIcons: Record<string, typeof File> = {
   completion: CircleCheck,
   shell: PanelsTopLeft,
   overview: IdCard,
+  builder: File,
 };
 
 export function DesignNavigator({ onNavigate }: { onNavigate: () => void }) {

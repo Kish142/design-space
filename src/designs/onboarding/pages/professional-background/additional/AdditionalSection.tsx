@@ -22,6 +22,7 @@ const sections=[
  {id:"volunteer",title:"Volunteer Experience",description:"Community involvement and contributions",Icon:HandHeart,tone:"error"},
 ] as const;
 let saved:Entry[]=[];
+export function getSavedAdditionalEntries() { return structuredClone(saved); }
 export function getSavedAdditionalCount(group?:Group) { return group?saved.filter(e=>e.group===group).length:saved.length; }
 let storedDraft:Entry|null=null;let expandedIds:Group[]=[];let activeGroup:Group="certifications";
 function status(c:Certification){

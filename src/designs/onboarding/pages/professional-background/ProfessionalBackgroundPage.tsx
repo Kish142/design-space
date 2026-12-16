@@ -23,6 +23,7 @@ import { ExperienceTimeline } from "./ExperienceTimeline";
 import "./professional-background.css";
 
 let savedEntries: Experience[] = [];
+export function getSavedExperiences() { return structuredClone(savedEntries); }
 export function getSavedExperienceCount() { return savedEntries.length; }
 let noExperienceDraft = false;
 let unsaved: Experience | null = null;

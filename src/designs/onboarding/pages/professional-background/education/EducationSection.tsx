@@ -15,6 +15,7 @@ import type { Education, GradingSystem } from "./fixtures";
 import "./education.css";
 
 let savedEducation: Education[] = [];
+export function getSavedEducation() { return structuredClone(savedEducation); }
 export function getSavedEducationCount() { return savedEducation.length; }
 let educationDraft: Education | null = null;
 
