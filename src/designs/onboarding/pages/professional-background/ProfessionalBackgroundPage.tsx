@@ -95,13 +95,12 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
   const [promotionSource,setPromotionSource]=useState<Experience|null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Experience | null>(null);
   const isEditingExisting = entries.some(item => item.id === entry.id);
-  const [pendingTab, setPendingTab] = useState<string | null>(null);
   const [dirty, setDirty] = useState(unsaved !== null);
   useEffect(() => {
     if (tab !== "experience") return;
     return useTestData.getState().register(pageKey, {
     run(action) {
-      setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null); setPromotionSource(null);
+      setTab("experience"); setAttempted(false); setDeleteTarget(null); setPromotionSource(null);
       if (action === "populate") {
         const sample = { ...(refined?sampleExperienceTimeline():sampleExperiences())[0], id: editing ? entry.id : crypto.randomUUID() };
         unsaved = sample; setEntry(sample); setEditing(true); setDirty(true); return;
@@ -115,7 +114,7 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
       savedEntries = imported.entries; setEntries(savedEntries);
       noExperienceDraft = imported.noExperience; setNoExperience(noExperienceDraft);
       unsaved = imported.draft; setEntry(imported.draft ?? blank()); setEditing(!!imported.draft); setDirty(!!imported.draft);
-      setTab("experience"); setAttempted(false); setDeleteTarget(null); setPendingTab(null);
+      setTab("experience"); setAttempted(false); setDeleteTarget(null);
     },
     exportData() { return { entries, draft: editing ? entry : null, noExperience }; },
   });
@@ -136,7 +135,7 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
   function changeTab(next: string) {
     if (next === tab) return;
     if ((tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) || (tab === "additional" && additionalEditing)) return;
-    if (editing && dirty) { setPendingTab(next); return; }
+    if (editing) return;
     discard(); setTab(next);
   }
   const startMissing = !entry.start.month || !entry.start.year;
@@ -157,7 +156,6 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
     }
     savedEntries = (isEditingExisting ? nextEntries.map(item => item.id === clean.id ? clean : item) : [clean, ...nextEntries]).sort((a,b) => Number(b.current) - Number(a.current) || monthIndex(b.start) - monthIndex(a.start)); setEntries(savedEntries); noExperienceDraft = false; setNoExperience(false); discard();
   }
-  function cancel() { if (dirty) setPendingTab("cancel"); else discard(); }
   function next() {
     const i = tabs.findIndex(item => item.id === tab);
     if (i < tabs.length - 1) changeTab(tabs[i + 1].id); else navigate(pagePath(base + "career-preferences"));
@@ -187,25 +185,21 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
       <div className="pb-body">
         {!embedded&&<Tabs id="background" items={tabs} value={tab} onChange={changeTab} />}
         <section className="pb-panel" id="background-panel" role={embedded?undefined:"tabpanel"} aria-labelledby={embedded?undefined:"background-tab-" + tab} data-design-id="professional-background-panel">
-          {tab === "experience" ? editing && !embedded ? <form id="experience-form" className="pb-form" noValidate onSubmit={e => { e.preventDefault(); save(); }}>
-            <div className="pb-form-heading"><span><BriefcaseBusiness size={24} /></span><div><h2>{isEditingExisting ? "Edit Work Experience" : "Add Work Experience"}</h2><p>Tell us about your role and contributions.</p></div></div>
-            {experienceFields}
-          </form> : <>
+          {tab === "experience" ? <>
             <div className="pb-section-heading"><div><h2>{refined&&<BriefcaseBusiness size={22} aria-hidden="true"/>}Work Experience</h2><p>Add your work experience, including internships and freelance work.</p></div>{entries.length > 0 && <button className="ob-form-next pb-add" type="button" onClick={open}><Plus size={18} /> Add experience</button>}</div>
             {entries.length ? refined?<ExperienceTimeline entries={entries} onEdit={edit} onDelete={setDeleteTarget} onPromotion={openPromotion}/>:<div className="pb-preview-list">{entries.map(item => <ExperienceCard key={item.id} item={item} onEdit={() => edit(item)} onDelete={() => setDeleteTarget(item)} />)}</div> : <EmptyState title={noExperience ? "Every career starts somewhere" : "No work experience added yet"} description={noExperience ? "You can build your profile with skills, education and projects." : "Add your first experience to build your professional background."}>
               <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={18} /> Add experience</button>
               <Checkbox checked={noExperience} onChange={e => { noExperienceDraft = e.target.checked; setNoExperience(e.target.checked); }}>I don't have work experience yet</Checkbox>
             </EmptyState>}
-          </> : tab === "skills" ? <SkillsSection refined={refined} onEditingChange={setSkillsEditing} /> : tab === "education" ? <EducationSection refined={refined} onEditingChange={setEducationEditing} /> : <AdditionalSection refined={refined} onEditingChange={setAdditionalEditing} />}
+          </> : tab === "skills" ? <SkillsSection dialogMode refined={refined} onEditingChange={setSkillsEditing} /> : tab === "education" ? <EducationSection dialogMode refined={refined} onEditingChange={setEducationEditing} /> : <AdditionalSection refined={refined} onEditingChange={setAdditionalEditing} />}
         </section>
       </div>
-      {!embedded&&<footer style={(tab === "skills" && skillsEditing) || (tab === "education" && educationEditing) ? {display:"none"} : undefined} className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
-        {editing ? <button type="button" className="ob-form-back" onClick={cancel}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={pagePath(base + "career-setup")}><ArrowLeft size={18} /> Back</Link>}
-        <div>{editing ? <><button className="ob-form-back" type="button" onClick={cancel}>Cancel</button><button className="ob-form-next" type="submit" form="experience-form" data-design-id="save-experience">{isEditingExisting ? "Save changes" : "Save experience"}</button></> : <button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button>}</div>
+      {!embedded&&<footer className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
+        <Link className="ob-form-back" to={pagePath(base + "career-setup")}><ArrowLeft size={18} /> Back</Link>
+        <div><button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button></div>
       </footer>}
-      {embedded&&editing&&<FormDialog title={promotionSource?"Add Internal Promotion":isEditingExisting?"Edit Work Experience":"Add Work Experience"} description="Tell us about your role and contributions." submitLabel={isEditingExisting?"Save changes":"Save experience"} onSubmit={save} onCancel={()=>{if(!dirty||window.confirm("Discard unsaved changes to this experience?"))discard();}}><div className="pb-form">{experienceFields}</div></FormDialog>}
+      {tab==="experience"&&editing&&<FormDialog title={promotionSource?"Add Internal Promotion":isEditingExisting?"Edit Work Experience":"Add Work Experience"} description="Tell us about your role and contributions." submitLabel={isEditingExisting?"Save changes":"Save experience"} onSubmit={save} onCancel={()=>{if(!dirty||window.confirm("Discard unsaved changes to this experience?"))discard();}}><div className="pb-form">{experienceFields}</div></FormDialog>}
       {deleteTarget && <ConfirmDialog title="Delete work experience?" confirmLabel="Delete experience" onCancel={() => setDeleteTarget(null)} onConfirm={() => remove(deleteTarget)}><div className="pb-delete-summary"><strong>{deleteTarget.job}</strong><span>{deleteTarget.company}</span></div><p>This experience and its associated work details will be removed from your career profile.</p></ConfirmDialog>}
-      {pendingTab && <div className="pb-confirm" role="dialog" aria-modal="true" aria-labelledby="pb-discard-title"><div><h2 id="pb-discard-title">Discard unsaved changes?</h2><p>Your changes to this work experience haven't been saved.</p><div className="pb-confirm-actions"><button className="ob-form-back" type="button" onClick={() => { discard(); if (pendingTab !== "cancel") setTab(pendingTab); setPendingTab(null); }}>Discard changes</button><button className="ob-form-next" type="button" onClick={() => setPendingTab(null)}>Keep editing</button></div></div></div>}
     </div>;
   return embedded?content:<OnboardingLayout active={3} completed={2}>{content}</OnboardingLayout>;
 }
