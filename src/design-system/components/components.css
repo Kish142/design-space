@@ -91,15 +91,17 @@
 .rk-form-dialog { position:fixed; inset:0; margin:auto; padding:0; width:min(800px,calc(100vw - 32px)); max-width:800px; max-height:90vh; border:1px solid var(--secondary-400); border-radius:16px; background:var(--surface-card); color:var(--text-primary); overflow:hidden; box-shadow:0 16px 56px rgb(0 0 0 / 14%); }
 .rk-form-dialog::backdrop { background:rgb(0 0 0 / 35%); }
 .rk-dialog-form { display:flex; flex-direction:column; max-height:calc(90vh - 2px); min-height:0; }
-.rk-form-dialog-header { flex:none; min-height:110px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:24px; background:linear-gradient(135deg,var(--surface-green-soft),var(--primary-300)); border-bottom:1px solid var(--border-strong); }
+.rk-form-dialog-header { flex:none; min-height:0; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:24px; background:linear-gradient(135deg,#F9FAFA 0%,#EEF0F2 100%); border-bottom:1px solid #D2D8DC; }
+.rk-form-dialog-header > div { min-width:0; overflow-wrap:anywhere; }
 .rk-form-dialog-header h2 { font:600 24px/32px var(--font-heading); color:var(--text-primary); }
 .rk-form-dialog-header p { margin-top:6px; font:400 14px/20px var(--font-body); color:var(--text-secondary); }
-.rk-form-dialog-close { width:32px; height:32px; display:grid; place-items:center; flex:none; border-radius:8px; color:var(--primary); cursor:pointer; }
-.rk-form-dialog-close:hover { background:var(--primary-300); }
+.rk-form-dialog-close { width:32px; height:32px; display:grid; place-items:center; flex:none; border-radius:8px; color:#50616D; cursor:pointer; }
+.rk-form-dialog-close:hover { background:#E1E5E8; }
 .rk-form-dialog-header[data-has-description="false"] { min-height:0; align-items:center; padding-block:17px; }
-.rk-form-dialog-header[data-tone="neutral"] { background:linear-gradient(135deg,#F9FAFA 0%,#EEF0F2 100%); border-bottom-color:#D2D8DC; }
-.rk-form-dialog-header[data-tone="neutral"] .rk-form-dialog-close { color:#50616D; }
-.rk-form-dialog-header[data-tone="neutral"] .rk-form-dialog-close:hover { background:#E1E5E8; }
+/* Legacy green header remains available only as an explicit opt-in. */
+.rk-form-dialog-header[data-tone="green"] { background:linear-gradient(135deg,var(--surface-green-soft),var(--primary-300)); border-bottom-color:var(--border-strong); }
+.rk-form-dialog-header[data-tone="green"] .rk-form-dialog-close { color:var(--primary); }
+.rk-form-dialog-header[data-tone="green"] .rk-form-dialog-close:hover { background:var(--primary-300); }
 
 .rk-form-dialog-body { display:flex; flex-direction:column; gap:24px; padding:24px; overflow-y:auto; min-height:0; overscroll-behavior:contain; }
 .rk-form-dialog-body hr { border:0; border-top:1px solid var(--border-default); margin:0; }
