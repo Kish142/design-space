@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import {
   ChevronRight, Layers, Maximize2, Minimize2, MousePointer2,
@@ -17,57 +17,34 @@ export function Workspace() {
   const { moduleId, pageId } = useParams();
   const module = modules.find((item) => item.id === moduleId);
   const page = module?.pages.find((item) => item.id === pageId);
-  const workspace = useRef<HTMLDivElement>(null);
   const launch = useRef<HTMLButtonElement>(null);
   const exit = useRef<HTMLButtonElement>(null);
   const [fullScreen, setFullScreen] = useState(false);
   const [navOpen, setNavOpen] = useState(() => !window.matchMedia("(max-width: 900px)").matches);
   const { inspecting, setInspecting, select } = useInspector();
 
-  function enterPreview() {
-    setFullScreen(true);
-    // Embedded previews may disallow native fullscreen. The same layout fills the tab.
-    const root = workspace.current;
-    if (root && document.fullscreenEnabled && !document.fullscreenElement) {
-      void root.requestFullscreen().catch(() => {});
-    }
-  }
-
-  const exitPreview = useCallback(() => {
-    if (document.fullscreenElement && document.fullscreenElement === workspace.current) {
-      void document.exitFullscreen().catch(() => {});
-    }
-    setFullScreen(false);
-  }, []);
-
   useEffect(() => {
     if (!fullScreen) return;
+    const launchButton = launch.current;
     exit.current?.focus({ preventScroll: true });
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented || event.repeat) return;
       if (document.querySelector("dialog[open]")) return;
-      exitPreview();
-    }
-
-    function onFullscreenChange() {
-      // Native Escape, browser controls and OS gestures can all end fullscreen.
-      if (document.fullscreenElement !== workspace.current) setFullScreen(false);
+      setFullScreen(false);
     }
 
     window.addEventListener("keydown", onKeyDown);
-    document.addEventListener("fullscreenchange", onFullscreenChange);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("fullscreenchange", onFullscreenChange);
-      launch.current?.focus({ preventScroll: true });
+      launchButton?.focus({ preventScroll: true });
     };
-  }, [fullScreen, exitPreview]);
+  }, [fullScreen]);
 
   if (!module || !page) return <Navigate to="/designs/onboarding/welcome" replace />;
   const navLabel = navOpen ? "Hide screens" : "Show screens";
   return (
-    <div className="ds-workspace" ref={workspace} data-fullscreen={fullScreen}>
+    <div className="ds-workspace" data-fullscreen={fullScreen}>
       <header className="ds-toolbar">
         <div className="ds-brand">
           <Link to="/" onClick={() => select(null)}>
@@ -93,7 +70,7 @@ export function Workspace() {
             </button>
           </div>
           <button className="ds-launch" ref={launch} type="button" aria-label="Full screen"
-            title="Full screen at actual size" onClick={enterPreview}>
+            title="Full screen at actual size" onClick={() => setFullScreen(true)}>
             <Maximize2 size={16} /><span>Full screen</span>
           </button>
         </div>
@@ -108,7 +85,7 @@ export function Workspace() {
         <WorkspacePage key={designPath(module.id, page.id)} module={module} page={page} fullScreen={fullScreen} />
       </div>
       {fullScreen && (
-        <button ref={exit} type="button" className="ds-exit" onClick={exitPreview}
+        <button ref={exit} type="button" className="ds-exit" onClick={() => setFullScreen(false)}
           aria-label="Exit full screen" aria-keyshortcuts="Escape" title="Exit full screen (Esc)">
           <Minimize2 size={18} aria-hidden="true" />
           <span aria-hidden="true">Exit full screen <kbd>Esc</kbd></span>
