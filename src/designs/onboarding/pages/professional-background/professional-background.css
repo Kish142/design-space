@@ -59,3 +59,10 @@
 .pb-role-narrative .pb-impact-panel > h4 { border-bottom-color:var(--warning-200); }
 .pb-overview-icon { background:var(--surface-card); color:var(--text-secondary); }
 .pb-impact-icon { background:var(--surface-card); color:var(--warning-100); }
+
+/* Keep the shared career-entry dialogs usable on narrow screens. */
+@media (max-width: 600px) {
+  .rk-form-dialog .pb-date-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .rk-form-dialog .pb-skill-form-row { grid-template-columns: minmax(0, 1fr) 36px; gap: 12px; }
+  .rk-form-dialog .pb-skill-form-row > :first-child { grid-column: 1 / -1; }
+}

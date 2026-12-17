@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import "./components.css";
 
-export function FormDialog({ title, description, children, submitLabel, submitDisabled=false, headerTone="green", onSubmit, onCancel }: { title: string; description?: string; children: ReactNode; submitLabel: string; submitDisabled?:boolean; headerTone?:"green"|"neutral"; onSubmit: () => void; onCancel: () => void }) {
+export function FormDialog({ title, description, children, submitLabel, submitDisabled=false, headerTone="neutral", onSubmit, onCancel }: { title: string; description?: string; children: ReactNode; submitLabel: string; submitDisabled?:boolean; headerTone?:"green"|"neutral"; onSubmit: () => void; onCancel: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
