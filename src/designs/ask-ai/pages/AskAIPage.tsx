@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, AudioLines, Bookmark, Brain, BriefcaseBusiness, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FilePlus2, FileText, FolderKanban, FolderOpen, Globe, GraduationCap, History, Info, Layers, LayoutGrid, Lightbulb, MessageSquare, Mic, MoreHorizontal, PanelRightClose, PanelRightOpen, Paperclip, Pencil, Plus, RefreshCw, Search, Send, Square, Target, Trash2, UserRound, X } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { AiIcon } from "../../../design-system/icons/AiIcon";
@@ -15,6 +15,50 @@ const contextOptions=[{id:"profile",icon:UserRound,description:"Use your profile
 const tools=[{id:"deeper",icon:Brain,description:"Get a more detailed answer."},{id:"learning",icon:GraduationCap,description:"Learn through step-by-step explanations."},{id:"brainstorm",icon:Lightbulb,description:"Explore ideas and creative solutions."}] as const;
 const getText=(blocks:ResponseBlock[]=[]):string=>blocks.map(b=>b.kind==="table"?[b.headers.join(" | "),...b.rows.map(r=>r.join(" | "))].join("\n"):b.kind==="list"?b.items.map(i=>"• "+i).join("\n"):b.text).join("\n\n");
 const dateLabel=(time:number)=>new Date(time).toDateString()===new Date().toDateString()?"Today":new Date(time).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+
+
+// Decorative artwork only: a celestial orbit at the top right and a separate
+// family of flowing contours at the bottom left. Unique IDs support multiple previews.
+function AskCornerArtwork(){
+ const id=useId();
+ const sphere=id+"-sphere",orbitFade=id+"-orbit-fade",orbitMask=id+"-orbit-mask",contourFade=id+"-contour-fade",contourMask=id+"-contour-mask",contourStroke=id+"-contour-stroke";
+ return <div className="ask-orbital-art" aria-hidden="true">
+  <svg className="ask-corner-top" viewBox="0 0 340 260" focusable="false" data-design-id="ask-celestial-orbit">
+   <defs>
+    <linearGradient id={sphere} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D5DFEB"/><stop offset=".6" stopColor="#DCD8EE"/><stop offset="1" stopColor="#E4DCEF"/></linearGradient>
+    <linearGradient id={orbitFade} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff" stopOpacity="0"/><stop offset=".12" stopColor="#fff" stopOpacity=".15"/><stop offset=".52" stopColor="#fff" stopOpacity=".86"/><stop offset=".86" stopColor="#fff"/></linearGradient>
+    <mask id={orbitMask}><rect width="340" height="260" fill={`url(#${orbitFade})`}/></mask>
+   </defs>
+   <g mask={`url(#${orbitMask})`}>
+    <circle cx="325" cy="29" r="102" fill={`url(#${sphere})`}/>
+    <g transform="translate(325 29) rotate(-32)">
+     {[137,154,171,188,205].map(radius=><ellipse key={radius} rx={radius} ry={radius*.91} stroke="#A4ABC5" strokeWidth=".85" strokeOpacity=".62" fill="none"/>)}
+     {[{radius:154,angle:157,size:5.8,color:"#A9B9D0"},{radius:188,angle:129,size:4.5,color:"#AEA8CB"},{radius:205,angle:209,size:3.2,color:"#A5B8B7"}].map(node=><circle key={node.radius} cx={node.radius*Math.cos(node.angle*Math.PI/180)} cy={node.radius*.91*Math.sin(node.angle*Math.PI/180)} r={node.size} fill={node.color} stroke="#F9FAFC" strokeWidth="1.5"/>)}
+    </g>
+    <ellipse cx="325" cy="29" rx="183" ry="122" transform="rotate(-42 325 29)" stroke="#ABB9CD" strokeWidth=".85" strokeDasharray="3 5" opacity=".65" fill="none"/>
+    <ellipse cx="325" cy="29" rx="164" ry="104" transform="rotate(-26 325 29)" stroke="#B9B1CE" strokeWidth=".85" opacity=".6" fill="none"/>
+    <path d="M126 115Q128 123 136 125Q128 127 126 135Q124 127 116 125Q124 123 126 115Z" fill="#B5AECF" opacity=".85"/>
+    <path d="M263 202Q264 206 268 207Q264 208 263 212Q262 208 258 207Q262 206 263 202Z" fill="#B4C1D3" opacity=".8"/>
+   </g>
+  </svg>
+  <svg className="ask-corner-bottom" viewBox="0 0 330 280" focusable="false" data-design-id="ask-flowing-contours">
+   <defs>
+    <linearGradient id={contourFade} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#fff"/><stop offset=".42" stopColor="#fff"/><stop offset=".94" stopColor="#fff" stopOpacity="0"/></linearGradient>
+    <mask id={contourMask}><rect width="330" height="280" fill={`url(#${contourFade})`}/></mask>
+    <linearGradient id={contourStroke} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#95B8A7"/><stop offset="1" stopColor="#A7B9CB"/></linearGradient>
+   </defs>
+   <g mask={`url(#${contourMask})`}>
+    <path d="M-60 70C45 75 102 106 102 171C102 231 157 264 284 280H-60Z" fill="#DDEBE3" opacity=".42"/>
+    {Array.from({length:7},(_,n)=><path key={n} d="M-50 75C49 78 105 122 102 171S158 258 300 276" transform={`translate(${n*11} ${n*12})`} stroke={`url(#${contourStroke})`} strokeWidth=".85" strokeOpacity=".68" fill="none"/>)}
+    <path d="M-12 31 61 72Q116 102 126 151Q140 219 269 244" fill="none" stroke="#A0B9BD" strokeWidth=".85" strokeDasharray="3 5" opacity=".72"/>
+    <circle cx="126" cy="151" r="5.8" fill="#A9C5B8" stroke="#F7FBF8" strokeWidth="1.8"/>
+    <circle cx="168.75" cy="208.25" r="4.2" fill="#ADBDCF" stroke="#F7FAF9" strokeWidth="1.4"/>
+    <circle cx="244.63" cy="238.57" r="3" fill="#B7BAD0"/>
+    <path d="M47 23V37M40 30H54" stroke="#ACBFB8" strokeWidth="1" fill="none"/>
+   </g>
+  </svg>
+ </div>;
+}
 
 export function AskAIPage(){
  const [state,setState]=useState(readAskState);
@@ -115,7 +159,7 @@ export function AskAIPage(){
   <header className="ask-page-heading"><div><h1><AiIcon size={27}/> Ask AI </h1><p>Your personal space for ideas, career guidance and professional growth.</p></div><span className="ask-demo">Design preview</span></header>
   <div className="ask-workspace">
    <section className="ask-main" data-design-id="ask-chat" data-welcome={!hasMessages}>
-    {!hasMessages&&<div className="ask-orbital-art" aria-hidden="true"><div className="ask-orbital-planet"><span/><span/><span/><span/><i/><i/></div><div className="ask-orbital-planet ask-orbital-sage"><span/><span/><span/><i/></div></div>}
+    {!hasMessages&&<AskCornerArtwork/>}
     <div className="ask-chat-heading"><div><strong><MessageSquare size={15}/>{hasMessages?chat?.title:"New conversation"}</strong>{chat?.projectId&&<small><FolderOpen size={13}/>{state.projects.find(p=>p.id===chat.projectId)?.name}</small>}</div><span className="ask-ai-status"><span/> ResKit AI</span></div>
     <div className={"ask-chat-body "+(!hasMessages?"ask-welcome-body":"")} ref={scroll}>
      {!hasMessages?<div className="ask-welcome"><div className="ask-welcome-icon"><AiIcon size={40}/></div><h2>Your next idea<br/><span>starts here.</span></h2><p>Ask anything, bring your context, and explore what’s possible.</p></div>:<div className="ask-messages">{messages.map(m=><article key={m.id} className={"ask-message "+m.role}>
