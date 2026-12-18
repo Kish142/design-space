@@ -44,7 +44,7 @@ button.ja-stat:hover { transform:translateY(-2px); box-shadow:0 5px 13px #173A32
 .ja-stat[data-status=all] { --ja-stat-from:#044635; --ja-stat-to:#286B54; --ja-art:#A6D6C4; }
 .ja-stat[data-status=shortlisted] { --ja-stat-from:#31516F; --ja-stat-to:#4B6E83; --ja-art:#BCDCEB; }
 .ja-stat[data-status=interviewing] { --ja-stat-from:#454563; --ja-stat-to:#64688B; --ja-art:#D2C9F1; }
-.ja-stat[data-status=offer] { --ja-stat-from:#505D36; --ja-stat-to:#677646; --ja-art:#D5E2B1; }
+.ja-stat[data-status=offer] { --ja-stat-from:#74541F; --ja-stat-to:#8B672D; --ja-art:#F2DBA3; }
 .ja-stat[data-status=rejected] { --ja-stat-from:#744C4D; --ja-stat-to:#90665F; --ja-art:#ECC3BA; }
 .ja-stat[data-status=progress] { --ja-stat-from:#38556B; --ja-stat-to:#606784; --ja-art:#D6E2F2; }
 .ja-stat[data-status=outcomes] { --ja-stat-from:#5F5842; --ja-stat-to:#775A50; --ja-art:#E9D9BA; }
