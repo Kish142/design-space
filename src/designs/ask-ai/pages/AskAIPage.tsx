@@ -64,38 +64,39 @@ function AskCornerArtwork(){
 // Design B: corner-focused artwork with parallel curves that do not cross.
 function AskRefinedCornerArtwork(){
  const id=useId();
- const sphere=id+"-sphere",topFade=id+"-top-fade",topMask=id+"-top-mask",bottomFade=id+"-bottom-fade",bottomMask=id+"-bottom-mask",bottomFill=id+"-bottom-fill";
+ const sphere=id+"-sphere",topFade=id+"-top-fade",topMask=id+"-top-mask",topEndFade=id+"-top-end-fade",topEndMask=id+"-top-end-mask",bottomFade=id+"-bottom-fade",bottomMask=id+"-bottom-mask",bottomEndFade=id+"-bottom-end-fade",bottomEndMask=id+"-bottom-end-mask",bottomFill=id+"-bottom-fill";
  return <div className="ask-orbital-art ask-orbital-refined" aria-hidden="true">
   <svg className="ask-corner-top" viewBox="0 0 340 280" focusable="false" data-design-id="ask-refined-celestial-orbit">
    <defs>
-    <linearGradient id={sphere} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D6DFED"/><stop offset=".55" stopColor="#DCD7ED"/><stop offset="1" stopColor="#EAE3F2"/></linearGradient>
-    <linearGradient id={topFade} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#fff" stopOpacity="0"/><stop offset=".28" stopColor="#fff" stopOpacity=".15"/><stop offset=".65" stopColor="#fff" stopOpacity=".85"/><stop offset="1" stopColor="#fff"/></linearGradient>
+    <linearGradient id={sphere} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#C4DEDF"/><stop offset=".55" stopColor="#D2E5E5"/><stop offset="1" stopColor="#E3EFEF"/></linearGradient>
+    <linearGradient id={topFade} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff" stopOpacity="0"/><stop offset=".22" stopColor="#fff" stopOpacity=".15"/><stop offset=".67" stopColor="#fff" stopOpacity=".92"/><stop offset="1" stopColor="#fff"/></linearGradient>
+    <linearGradient id={topEndFade} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".57" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
+    <mask id={topEndMask}><rect width="340" height="280" fill={`url(#${topEndFade})`}/></mask>
     <mask id={topMask}><rect width="340" height="280" fill={`url(#${topFade})`}/></mask>
    </defs>
-   <g mask={`url(#${topMask})`}>
+   <g mask={`url(#${topMask})`}><g mask={`url(#${topEndMask})`}>
     <circle cx="332" cy="9" r="94" fill={`url(#${sphere})`} opacity=".82"/>
-    <g transform="translate(332 9) rotate(-28)" fill="none" stroke="#A9AFC8" strokeWidth="1">
+    <g transform="translate(332 9) rotate(-28)" fill="none" stroke="#8EB0B4" strokeWidth="1">
      {[126,144,162,180,198].map(radius=><ellipse key={radius} rx={radius} ry={radius*8/9} strokeOpacity={radius===198?.65:1}/>)}
-     {[{radius:144,angle:150,size:5,color:"#B2BFD2"},{radius:162,angle:135,size:4,color:"#B7AFD0"},{radius:180,angle:180,size:3,color:"#A5B9BC"}].map(node=><circle key={node.radius} cx={node.radius*Math.cos(node.angle*Math.PI/180)} cy={node.radius*8/9*Math.sin(node.angle*Math.PI/180)} r={node.size} fill={node.color} stroke="#F8F9FC" strokeWidth="1.5"/>)}
+     {[{radius:144,angle:150,size:5,color:"#92B6B8"},{radius:162,angle:135,size:4,color:"#A0C0C2"},{radius:180,angle:180,size:3,color:"#89AAAD"}].map(node=><circle key={node.radius} cx={node.radius*Math.cos(node.angle*Math.PI/180)} cy={node.radius*8/9*Math.sin(node.angle*Math.PI/180)} r={node.size} fill={node.color} stroke="#F6FAFA" strokeWidth="1.5"/>)}
     </g>
-    <path d="M215 62V76M208 69H222" fill="none" stroke="#A9B4C6" strokeWidth=".8"/>
-    <path d="M159 101Q161 109 169 111Q161 113 159 121Q157 113 149 111Q157 109 159 101Z" fill="#B1A9CC" opacity=".7"/>
-   </g>
+   </g></g>
   </svg>
   <svg className="ask-corner-bottom" viewBox="0 0 310 270" focusable="false" data-design-id="ask-refined-flowing-contours">
    <defs>
-    <linearGradient id={bottomFade} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#fff"/><stop offset=".4" stopColor="#fff" stopOpacity=".8"/><stop offset=".93" stopColor="#fff" stopOpacity="0"/></linearGradient>
+    <linearGradient id={bottomFade} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff"/><stop offset=".30" stopColor="#fff" stopOpacity=".9"/><stop offset=".68" stopColor="#fff" stopOpacity=".32"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
+    <linearGradient id={bottomEndFade} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff" stopOpacity="0"/><stop offset=".26" stopColor="#fff" stopOpacity=".35"/><stop offset=".56" stopColor="#fff"/><stop offset="1" stopColor="#fff"/></linearGradient>
+    <mask id={bottomEndMask}><rect width="310" height="270" fill={`url(#${bottomEndFade})`}/></mask>
     <mask id={bottomMask}><rect width="310" height="270" fill={`url(#${bottomFade})`}/></mask>
-    <linearGradient id={bottomFill} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#D3E6DA"/><stop offset="1" stopColor="#EEF5EF" stopOpacity=".1"/></linearGradient>
+    <linearGradient id={bottomFill} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#C4DEDF"/><stop offset="1" stopColor="#E3EFEF" stopOpacity=".1"/></linearGradient>
    </defs>
-   <g mask={`url(#${bottomMask})`} stroke="#9CBCAC" strokeWidth=".9" fill="none">
-    <path d="M0 120C83 120 113 170 159 217Q206 267 310 270H0Z" stroke="none" fill={`url(#${bottomFill})`} opacity=".5"/>
-    {Array.from({length:6},(_,n)=><path key={n} d="M-18 77C60 77 92 105 133 159S208 239 310 246" transform={`translate(0 ${n*17})`}/>)}
-    <path d="M-18 60C60 60 92 88 133 142S208 222 310 229" stroke="#B3C4CB" strokeDasharray="3 4"/>
-    <circle cx="133" cy="193" r="4.7" fill="#AAC5B6" stroke="#F8FCF9" strokeWidth="1.5"/>
-    <circle cx="133" cy="142" r="3.5" fill="#AEBDCE" stroke="#F8FCF9" strokeWidth="1"/>
-    <path d="M64 63V75M58 69H70" stroke="#B1C5BF"/>
-   </g>
+   <g mask={`url(#${bottomMask})`} stroke="#8EB0B4" strokeWidth=".9" fill="none"><g mask={`url(#${bottomEndMask})`}>
+    <path d="M0 120C83 120 113 170 159 217Q206 267 340 285H0Z" stroke="none" fill={`url(#${bottomFill})`} opacity=".5"/>
+    {Array.from({length:6},(_,n)=><path key={n} d="M-18 77C60 77 92 105 133 159S208 239 340 252" transform={`translate(0 ${n*17})`}/>)}
+    <path d="M-18 60C60 60 92 88 133 142S208 222 340 235" stroke="#A5BEC0" strokeDasharray="3 4"/>
+    <circle cx="133" cy="193" r="4.7" fill="#92B6B8" stroke="#F6FAFA" strokeWidth="1.5"/>
+    <circle cx="133" cy="142" r="3.5" fill="#A0C0C2" stroke="#F8FCF9" strokeWidth="1"/>
+   </g></g>
   </svg>
  </div>;
 }

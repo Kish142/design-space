@@ -322,7 +322,7 @@
 
 
 /* Design B – refined welcome with compact controls and text-only prompts. */
-.ask-page[data-ask-variant="b"] .ask-main[data-welcome=true]{background:radial-gradient(ellipse at 100% 0%,#EEEBF6 0%,transparent 35%),radial-gradient(ellipse at 0% 100%,#E5EFE8 0%,transparent 33%),#FDFDFC}
+.ask-page[data-ask-variant="b"] .ask-main[data-welcome=true]{background:radial-gradient(ellipse at 100% 0%,#E2EEEE 0%,transparent 35%),radial-gradient(ellipse at 0% 100%,#E2EEEE 0%,transparent 33%),#FDFDFC}
 .ask-page[data-ask-variant="b"] .ask-corner-top{width:43%;max-width:340px;max-height:60%}
 .ask-page[data-ask-variant="b"] .ask-corner-bottom{width:36%;max-width:300px;max-height:55%}
 .ask-page[data-ask-variant="b"] .ask-welcome p{max-width:460px;margin:11px auto 0;line-height:1.65}
@@ -360,3 +360,6 @@
  .ask-page[data-ask-variant="b"] .ask-starter-grid{grid-template-columns:1fr;gap:5px}
  .ask-page[data-ask-variant="b"] .ask-starter-grid button{min-height:32px;padding:6px 8px;font-size:10px}
 }
+
+/* Keep the composer clean; text fields still scroll when content exceeds their height. */
+.ask-page[data-ask-variant="b"] .ask-composer>textarea,.ask-page[data-ask-variant="b"] .ask-inline-edit textarea{resize:none;overflow-y:auto}
