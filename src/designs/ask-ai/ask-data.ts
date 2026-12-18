@@ -6,7 +6,10 @@ export type Prompt = {id:string;text:string;projectId?:string};
 export type Project = {id:string;name:string;instructions:string;files:Attachment[]};
 export type ResponseBlock = {kind:"paragraph";text:string}|{kind:"heading";text:string}|{kind:"table";headers:string[];rows:string[][]}|{kind:"list";items:string[]}|{kind:"code";language:string;text:string}|{kind:"action";text:string;prompt:string};
 export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
-export type Chat = {id:string;title:string;updatedAt:number;projectId?:string;contextProjectId?:string;pinned?:boolean;archived?:boolean;titleManuallyEdited?:boolean;messages:ChatMessage[]};
+export type AssociationKind = "company"|"job"|"role";
+export type ChatAssociation = {kind:AssociationKind;id:string;label:string;detail?:string};
+export type HistoryGrouping = "date"|"company"|"job"|"role";
+export type Chat = {id:string;title:string;updatedAt:number;projectId?:string;contextProjectId?:string;pinned?:boolean;archived?:boolean;titleManuallyEdited?:boolean;associations?:ChatAssociation[];primaryAssociationKey?:string;dismissedAssociationKeys?:string[];messages:ChatMessage[]};
 export type AskState = {chats:Chat[];projects:Project[];files:Attachment[];prompts:Prompt[]};
 export const makeId=()=>crypto.randomUUID();
 export const starters=["Review my resume and suggest improvements.","Rewrite my work experience for better impact.","Suggest skills to add based on my experience.","What skills should I learn for a frontend role?"];
@@ -66,11 +69,11 @@ export function initialAskState():AskState{
  const mixed=sample("chat-4","Swiggy interview preparation","What frontend interview questions are asked at Swiggy?",3);
  const followUp="What about Zepto? How should I prepare for its React interview?";
  mixed.messages.push({id:"chat-4-u2",role:"user",text:followUp},{id:"chat-4-a2",role:"assistant",text:"",blocks:demoResponse(followUp,"standard"),state:"done"});
- return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)],projects:[project,other,third],files:[],prompts};
+ return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)].map(seedHistoryAssociations),projects:[project,other,third],files:[],prompts};
 }
 const storageKey="reskit:ask-ai:design-v1";
 export function readAskState():AskState{
- try{const raw=localStorage.getItem(storageKey);if(raw){const state=JSON.parse(raw) as AskState;if(Array.isArray(state.chats)&&Array.isArray(state.projects)&&Array.isArray(state.files)&&Array.isArray(state.prompts))return {...state,chats:state.chats.map(c=>({...c,messages:c.messages.map(m=>m.state==="generating"?{...m,state:"stopped"}:m)}))};}}catch{/* use sample data */}
+ try{const raw=localStorage.getItem(storageKey);if(raw){const state=JSON.parse(raw) as AskState;if(Array.isArray(state.chats)&&Array.isArray(state.projects)&&Array.isArray(state.files)&&Array.isArray(state.prompts))return {...state,chats:state.chats.map(c=>({...seedHistoryAssociations(c),messages:c.messages.map(m=>m.state==="generating"?{...m,state:"stopped"}:m)}))};}}catch{/* use sample data */}
  return initialAskState();
 }
 export function saveAskState(state:AskState){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{/* session-only prototype */}}
@@ -92,7 +95,7 @@ export function chatTopics(chat:Chat):string[]{
  const stop=new Set("what which where when why how can could would should please help give tell show explain review compare improve suggest prepare learn want need about from with into this that have been will your my the and are for not let's start make some more any user questions question".split(" "));
  const extra=source.match(/\b[A-Z][A-Za-z0-9.+-]{2,}\b/g)??[];
  for(const term of extra){if(!stop.has(term.toLowerCase())&&!found.some(t=>t.toLowerCase()===term.toLowerCase()))found.push(term);}
- return found.slice(0,8);
+ return [...new Set([...(chat.associations??[]).map(a=>a.label),...found])].slice(0,12);
 }
 export function historyBlockText(blocks:ResponseBlock[]=[]):string{
  return blocks.map(b=>b.kind==="table"?[...b.headers,...b.rows.flat()].join(" "):b.kind==="list"?b.items.join(" "):b.kind==="action"?b.text+" "+b.prompt:b.text).join("\n");
@@ -100,7 +103,7 @@ export function historyBlockText(blocks:ResponseBlock[]=[]):string{
 export function searchHistory(chats:Chat[],query:string,filter:HistoryFilter="all"):HistoryEntry[]{
  const q=query.trim().toLowerCase();
  return [...chats].sort((a,b)=>b.updatedAt-a.updatedAt).filter(c=>filter==="archived"?!!c.archived:!c.archived&&(filter==="pinned"?!!c.pinned:filter==="projects"?!!c.projectId:true)).flatMap(chat=>{
-  const topics=chatTopics(chat),titleMatch=!!q&&chat.title.toLowerCase().includes(q),topicMatch=!!q&&topics.some(t=>t.toLowerCase().includes(q));
+  const topics=chatTopics(chat),titleMatch=!!q&&chat.title.toLowerCase().includes(q),topicMatch=!!q&&(topics.some(t=>t.toLowerCase().includes(q))||(chat.associations??[]).some(a=>[a.label,a.detail??"",a.id].some(t=>t.toLowerCase().includes(q))));
   const matches:HistoryMatch[]=[];
   if(q)for(const m of chat.messages){
    if(m.text.toLowerCase().includes(q)){matches.push({messageId:m.id,text:m.text});continue;}
@@ -130,4 +133,52 @@ export function historySnippet(text:string,query:string):{before:string;match:st
  if(!q||index<0)return {before:text.slice(0,110),match:"",after:text.length>110?"…":""};
  const start=Math.max(0,index-38),end=Math.min(text.length,index+q.length+72);
  return {before:(start?"…":"")+text.slice(start,index),match:text.slice(index,index+q.length),after:text.slice(index+q.length,end)+(end<text.length?"…":"")};
+}
+
+export const associationLabels:Record<AssociationKind,string>={company:"Company",job:"Job application",role:"Role profile"};
+export const groupingLabels:Record<HistoryGrouping,string>={date:"By date",company:"By company",job:"By job application",role:"By role profile"};
+export const companyAssociation=(label:string):ChatAssociation=>({kind:"company",id:label.trim().replace(/\s+/g," ").toLowerCase(),label:label.trim().replace(/\s+/g," ")});
+export const associationKey=(a:ChatAssociation)=>a.kind+":"+a.id;
+export function uniqueAssociations(items:ChatAssociation[]):ChatAssociation[]{
+ return [...new Map(items.filter(a=>a.id.trim()&&a.label.trim()).map(a=>[associationKey(a),a])).values()];
+}
+export function associationPatch(items:ChatAssociation[],primary?:string):Pick<Chat,"associations"|"primaryAssociationKey">{
+ const associations=uniqueAssociations(items);
+ return {associations,primaryAssociationKey:associations.some(a=>associationKey(a)===primary)?primary:undefined};
+}
+const frontendRole:ChatAssociation={kind:"role",id:"frontend",label:"Frontend Developer"};
+// Seed only the original example conversations, never overwrite saved user choices.
+export function seedHistoryAssociations(chat:Chat):Chat{
+ if(chat.associations!==undefined)return chat;
+ const examples:Record<string,{title:string;items:ChatAssociation[]}>={
+  "chat-1":{title:"Frontend learning roadmap",items:[frontendRole]},
+  "chat-3":{title:"Interview practice plan",items:[frontendRole]},
+  "chat-4":{title:"Swiggy interview preparation",items:[companyAssociation("Swiggy"),companyAssociation("Zepto"),frontendRole]},
+  "chat-5":{title:"Zepto frontend interview questions",items:[companyAssociation("Zepto"),frontendRole]},
+ };
+ const example=examples[chat.id];
+ if(!example||chat.title!==example.title)return chat;
+ return {...chat,...associationPatch(example.items,associationKey(example.items[0]))};
+}
+// A discussion may suggest multiple companies or roles, but never infer an application ID.
+export function suggestAssociations(chat:Chat,catalog:ChatAssociation[]):ChatAssociation[]{
+ const accepted=new Set((chat.associations??[]).map(associationKey)),ignored=new Set(chat.dismissedAssociationKeys??[]);
+ const messages=chat.messages.filter(m=>m.role==="user");
+ return uniqueAssociations(catalog).filter(a=>{
+  if(a.kind==="job"||accepted.has(associationKey(a))||ignored.has(associationKey(a)))return false;
+  const escaped=a.label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const phrase=new RegExp("(^|[^a-z0-9])"+escaped+"([^a-z0-9]|$)");
+  return messages.some(m=>phrase.test(m.text.toLowerCase())&&(a.kind==="role"||/interview|prepar|apply|application|job|role|hiring|salary|offer|recruit|company|compare|career|about/i.test(m.text)));
+ });
+}
+export type HistoryGroup={key:string;label:string;detail?:string;entries:HistoryEntry[]};
+export function groupHistoryBy(entries:HistoryEntry[],grouping:HistoryGrouping,now=Date.now()):HistoryGroup[]{
+ if(grouping==="date"||entries.every(e=>e.chat.archived))return groupHistory(entries,now).map(g=>({...g,key:g.label}));
+ const groups=new Map<string,HistoryGroup>();
+ for(const entry of entries){
+  const links=uniqueAssociations(entry.chat.associations??[]).filter(a=>a.kind===grouping);
+  if(!links.length){const key="unlinked";const group=groups.get(key)??{key,label:"Unlinked conversations",entries:[]};group.entries.push(entry);groups.set(key,group);continue;}
+  for(const link of links){const key=associationKey(link),group=groups.get(key)??{key,label:link.label,detail:link.kind==="job"?[link.detail,link.id].filter(Boolean).join(" · "):link.detail,entries:[]};group.entries.push(entry);groups.set(key,group);}
+ }
+ return [...groups.values()].sort((a,b)=>a.key==="unlinked"?1:b.key==="unlinked"?-1:a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
 }
