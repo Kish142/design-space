@@ -3,7 +3,7 @@ export type ToolMode = "standard" | "deeper" | "learning" | "brainstorm";
 export type ContextItem = "profile" | "skills" | "experience" | "role" | "jd" | "custom";
 export type ContextSelection = Partial<Record<ContextItem, string>>;
 export type Prompt = {id:string;text:string;projectId?:string};
-export type Project = {id:string;name:string;instructions:string;files:Attachment[]};
+export type Project = {id:string;name:string;description?:string;instructions:string;files:Attachment[]};
 export type ResponseBlock = {kind:"paragraph";text:string}|{kind:"heading";text:string}|{kind:"table";headers:string[];rows:string[][]}|{kind:"list";items:string[]}|{kind:"code";language:string;text:string}|{kind:"action";text:string;prompt:string};
 export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
 export type AssociationKind = "company"|"job"|"role";
@@ -61,15 +61,15 @@ export function completeResponse(message:ChatMessage,prompt:string,mode:ToolMode
  return {state:"done",blocks,versions:[...previous,blocks],versionIndex:previous.length};
 }
 export function initialAskState():AskState{
- const project:Project={id:"portfolio",name:"Frontend Portfolio",instructions:"Focus on accessible frontend projects and clear explanations.",files:[]};
- const other={id:"preparation",name:"Job Preparation",instructions:"",files:[]};
- const third={id:"growth",name:"Career Growth",instructions:"",files:[]};
+ const project:Project={id:"portfolio",name:"Frontend Portfolio",description:"Plan, build and improve your frontend portfolio.",instructions:"Focus on accessible frontend projects and clear explanations.",files:[]};
+ const other={id:"preparation",name:"Job Preparation",description:"Prepare for technical and behavioral interviews.",instructions:"",files:[]};
+ const third={id:"growth",name:"Career Growth",description:"Explore career goals and learning opportunities.",instructions:"",files:[]};
  const prompts=[{id:"prompt-1",text:starters[0]},{id:"prompt-2",text:starters[3],projectId:"portfolio"}];
  const sample=(id:string,title:string,prompt:string,days:number,projectId?:string):Chat=>({id,title,updatedAt:Date.now()-days*86400000,projectId,contextProjectId:projectId,messages:[{id:id+"-u",role:"user",text:prompt},{id:id+"-a",role:"assistant",text:"",blocks:demoResponse(prompt,"standard"),state:"done"}]});
  const mixed=sample("chat-4","Swiggy interview preparation","What frontend interview questions are asked at Swiggy?",3);
  const followUp="What about Zepto? How should I prepare for its React interview?";
  mixed.messages.push({id:"chat-4-u2",role:"user",text:followUp},{id:"chat-4-a2",role:"assistant",text:"",blocks:demoResponse(followUp,"standard"),state:"done"});
- return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)].map(seedHistoryAssociations),projects:[project,other,third],files:[],prompts};
+ return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),{...sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),pinned:true},sample("project-chat-1","React rendering and performance","Explain React rendering and performance optimization for interviews.",0,"preparation"),sample("project-chat-2","Behavioral interview practice","Help me structure behavioral interview answers using the STAR method.",1,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)].map(seedHistoryAssociations),projects:[project,other,third],files:[],prompts};
 }
 const storageKey="reskit:ask-ai:design-v1";
 export function readAskState():AskState{
@@ -181,4 +181,16 @@ export function groupHistoryBy(entries:HistoryEntry[],grouping:HistoryGrouping,n
   for(const link of links){const key=associationKey(link),group=groups.get(key)??{key,label:link.label,detail:link.kind==="job"?[link.detail,link.id].filter(Boolean).join(" · "):link.detail,entries:[]};group.entries.push(entry);groups.set(key,group);}
  }
  return [...groups.values()].sort((a,b)=>a.key==="unlinked"?1:b.key==="unlinked"?-1:a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
+}
+
+// Workspace membership and optional AI context are independent.
+export function createConversation(id:string,user:ChatMessage,assistant:ChatMessage,options:{ownerId?:string;contextProjectId?:string;associations?:ChatAssociation[]}={}):Chat{
+ const links=options.associations??[];
+ return {id,title:user.text.slice(0,64),updatedAt:Date.now(),projectId:options.ownerId,contextProjectId:options.contextProjectId,...associationPatch(links,links[0]?associationKey(links[0]):undefined),messages:[user,assistant]};
+}
+export function projectHistory(state:AskState,projectId:string,query="",archived=false):HistoryEntry[]{
+ return searchHistory(state.chats.filter(c=>c.projectId===projectId),query,archived?"archived":"all");
+}
+export function removeChatFromProject(state:AskState,chatId:string):AskState{
+ return {...state,chats:state.chats.map(c=>c.id===chatId?{...c,projectId:undefined}:c)};
 }
