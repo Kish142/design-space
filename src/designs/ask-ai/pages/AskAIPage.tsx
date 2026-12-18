@@ -60,7 +60,54 @@ function AskCornerArtwork(){
  </div>;
 }
 
-export function AskAIPage(){
+
+// Design B: corner-focused artwork with parallel curves that do not cross.
+function AskRefinedCornerArtwork(){
+ const id=useId();
+ const sphere=id+"-sphere",topFade=id+"-top-fade",topMask=id+"-top-mask",bottomFade=id+"-bottom-fade",bottomMask=id+"-bottom-mask",bottomFill=id+"-bottom-fill";
+ return <div className="ask-orbital-art ask-orbital-refined" aria-hidden="true">
+  <svg className="ask-corner-top" viewBox="0 0 340 280" focusable="false" data-design-id="ask-refined-celestial-orbit">
+   <defs>
+    <linearGradient id={sphere} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D6DFED"/><stop offset=".55" stopColor="#DCD7ED"/><stop offset="1" stopColor="#EAE3F2"/></linearGradient>
+    <linearGradient id={topFade} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#fff" stopOpacity="0"/><stop offset=".28" stopColor="#fff" stopOpacity=".15"/><stop offset=".65" stopColor="#fff" stopOpacity=".85"/><stop offset="1" stopColor="#fff"/></linearGradient>
+    <mask id={topMask}><rect width="340" height="280" fill={`url(#${topFade})`}/></mask>
+   </defs>
+   <g mask={`url(#${topMask})`}>
+    <circle cx="332" cy="9" r="94" fill={`url(#${sphere})`} opacity=".82"/>
+    <g transform="translate(332 9) rotate(-28)" fill="none" stroke="#A9AFC8" strokeWidth="1">
+     {[126,144,162,180,198].map(radius=><ellipse key={radius} rx={radius} ry={radius*8/9} strokeOpacity={radius===198?.65:1}/>)}
+     {[{radius:144,angle:150,size:5,color:"#B2BFD2"},{radius:162,angle:135,size:4,color:"#B7AFD0"},{radius:180,angle:180,size:3,color:"#A5B9BC"}].map(node=><circle key={node.radius} cx={node.radius*Math.cos(node.angle*Math.PI/180)} cy={node.radius*8/9*Math.sin(node.angle*Math.PI/180)} r={node.size} fill={node.color} stroke="#F8F9FC" strokeWidth="1.5"/>)}
+    </g>
+    <path d="M215 62V76M208 69H222" fill="none" stroke="#A9B4C6" strokeWidth=".8"/>
+    <path d="M159 101Q161 109 169 111Q161 113 159 121Q157 113 149 111Q157 109 159 101Z" fill="#B1A9CC" opacity=".7"/>
+   </g>
+  </svg>
+  <svg className="ask-corner-bottom" viewBox="0 0 310 270" focusable="false" data-design-id="ask-refined-flowing-contours">
+   <defs>
+    <linearGradient id={bottomFade} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#fff"/><stop offset=".4" stopColor="#fff" stopOpacity=".8"/><stop offset=".93" stopColor="#fff" stopOpacity="0"/></linearGradient>
+    <mask id={bottomMask}><rect width="310" height="270" fill={`url(#${bottomFade})`}/></mask>
+    <linearGradient id={bottomFill} x1="0" y1="1" x2="1" y2="0"><stop stopColor="#D3E6DA"/><stop offset="1" stopColor="#EEF5EF" stopOpacity=".1"/></linearGradient>
+   </defs>
+   <g mask={`url(#${bottomMask})`} stroke="#9CBCAC" strokeWidth=".9" fill="none">
+    <path d="M0 120C83 120 113 170 159 217Q206 267 310 270H0Z" stroke="none" fill={`url(#${bottomFill})`} opacity=".5"/>
+    {Array.from({length:6},(_,n)=><path key={n} d="M-18 77C60 77 92 105 133 159S208 239 310 246" transform={`translate(0 ${n*17})`}/>)}
+    <path d="M-18 60C60 60 92 88 133 142S208 222 310 229" stroke="#B3C4CB" strokeDasharray="3 4"/>
+    <circle cx="133" cy="193" r="4.7" fill="#AAC5B6" stroke="#F8FCF9" strokeWidth="1.5"/>
+    <circle cx="133" cy="142" r="3.5" fill="#AEBDCE" stroke="#F8FCF9" strokeWidth="1"/>
+    <path d="M64 63V75M58 69H70" stroke="#B1C5BF"/>
+   </g>
+  </svg>
+ </div>;
+}
+const refinedStarters=[
+ {title:"Review my resume",description:"Get actionable improvements",prompt:"Review my resume and suggest improvements."},
+ {title:"Improve my work experience",description:"Highlight achievements",prompt:"Rewrite my work experience for better impact."},
+ {title:"Discover skills to learn next",description:"Explore a learning path",prompt:"What skills should I learn next?"},
+ {title:"Prepare for my next interview",description:"Build confidence and practice",prompt:"Help me prepare for my next interview."},
+];
+
+export function AskAIPage({variant="a"}:{variant?:"a"|"b"}){
+ const refined=variant==="b";
  const [state,setState]=useState(readAskState);
  const [active,setActive]=useState<string|null>(null);
  const [projectId,setProjectId]=useState<string|undefined>();
@@ -155,14 +202,14 @@ export function AskAIPage(){
  const sorted=[...state.chats].sort((a,b)=>b.updatedAt-a.updatedAt);
  const visibleChats=sorted.filter(c=>[c.title,...c.messages.filter(m=>m.role==="user").map(m=>m.text)].some(t=>t.toLowerCase().includes(search.toLowerCase())));
  const panelTitle=panel==="history"?"Chat history":panel==="projects"?"Projects":panel==="library"?"Library":"Saved prompts";
- return <ApplicationLayout activeItem="ask-reskit" designVariant="c"><div className="ask-page" data-design-id="ask-ai">
+ return <ApplicationLayout activeItem="ask-reskit" designVariant="c"><div className="ask-page" data-design-id="ask-ai" data-ask-variant={variant}>
   <header className="ask-page-heading"><div><h1><AiIcon size={27}/> Ask AI </h1><p>Your personal space for ideas, career guidance and professional growth.</p></div><span className="ask-demo">Design preview</span></header>
   <div className="ask-workspace">
    <section className="ask-main" data-design-id="ask-chat" data-welcome={!hasMessages}>
-    {!hasMessages&&<AskCornerArtwork/>}
+    {!hasMessages&&(refined?<AskRefinedCornerArtwork/>:<AskCornerArtwork/>)}
     <div className="ask-chat-heading"><div><strong><MessageSquare size={15}/>{hasMessages?chat?.title:"New conversation"}</strong>{chat?.projectId&&<small><FolderOpen size={13}/>{state.projects.find(p=>p.id===chat.projectId)?.name}</small>}</div><span className="ask-ai-status"><span/> ResKit AI</span></div>
     <div className={"ask-chat-body "+(!hasMessages?"ask-welcome-body":"")} ref={scroll}>
-     {!hasMessages?<div className="ask-welcome"><div className="ask-welcome-icon"><AiIcon size={40}/></div><h2>Your next idea<br/><span>starts here.</span></h2><p>Ask anything, bring your context, and explore what’s possible.</p></div>:<div className="ask-messages">{messages.map(m=><article key={m.id} className={"ask-message "+m.role}>
+     {!hasMessages?<div className="ask-welcome"><div className="ask-welcome-icon"><AiIcon size={40}/></div><h2>Your next idea<br/><span>starts here.</span></h2><p>{refined?"Explore ideas, get clear explanations, and find personalized guidance for your career, skills, or everyday questions.":"Ask anything, bring your context, and explore what’s possible."}</p></div>:<div className="ask-messages">{messages.map(m=><article key={m.id} className={"ask-message "+m.role}>
       {m.role==="user"?<div className="ask-user-group" data-editing={editing===m.id}>
        {editing===m.id?<div className="ask-inline-edit"><textarea autoFocus aria-label="Edit message" value={editText} onChange={e=>setEditText(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")cancelEdit();if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();sendEdit(m);}}}/><div className="ask-inline-edit-footer"><small>Sending replaces subsequent replies.</small><button className="ask-outline" onClick={cancelEdit}><X size={15}/> Cancel</button><button className="ask-primary" onClick={()=>sendEdit(m)} disabled={!editText.trim()||!!pending}><Send size={15}/> Send</button></div></div>:<><div className="ask-user-bubble">{m.projectName&&<span className="ask-message-context"><FolderOpen size={12}/>{m.projectName}</span>}<p>{m.text}</p>{m.files?.map(f=><span className="ask-message-context" key={f.id}><Paperclip size={13}/>{f.name}</span>)}{Object.keys(m.context??{}).length>0&&<small>Context: {Object.keys(m.context??{}).map(id=>contextLabels[id as ContextItem]).join(", ")}</small>}</div><div className="ask-message-actions ask-user-actions"><button className="ask-icon-btn" aria-pressed={state.prompts.some(p=>p.text===m.text&&p.projectId===chat?.projectId)} data-tooltip="Save prompt" aria-label="Save prompt" onClick={()=>{if(state.prompts.some(p=>p.text===m.text&&p.projectId===chat?.projectId))setNotice("This prompt is already saved.");else openModal({kind:"prompt",text:m.text,projectId:chat?.projectId});}}><Bookmark size={15}/></button><button className="ask-icon-btn" data-copied={copied===m.id} data-tooltip={copied===m.id?"Copied":"Copy message"} aria-label={copied===m.id?"Copied":"Copy message"} onClick={()=>copy(m.text,m.id)}>{copied===m.id?<Check size={15}/>:<Copy size={15}/>}</button><button className="ask-icon-btn" data-tooltip="Edit message" aria-label="Edit message" disabled={!!pending} onClick={()=>editMessage(m)}><Pencil size={15}/></button></div></>}
       </div>:<div className="ask-answer"><div className="ask-answer-name"><span className="ask-ai-avatar"><AiIcon size={21}/></span>ResKit AI <small>Demo response</small></div>
@@ -177,10 +224,10 @@ export function AskAIPage(){
      <p className="ask-footnote"><Info size={13}/> ResKit can make mistakes. Please double-check important information.</p>
      <div className="ask-composer" data-design-id="ask-composer">
       <div className="ask-composer-top">
-       <div className="ask-menu-anchor"><button className="ask-outline ask-select-button ask-context-trigger" aria-expanded={menu==="context"} onClick={()=>toggleMenu("context")}><span className="ask-selector-icon"><FilePlus2 size={17}/></span><span className="ask-selector-label"><strong>Add context</strong><small>{Object.keys(context).length?Object.keys(context).length+" selected":"Optional · personalize answers"}</small></span><ChevronDown size={14}/></button>
+       <div className="ask-menu-anchor"><button className="ask-outline ask-select-button ask-context-trigger" aria-expanded={menu==="context"} onClick={()=>toggleMenu("context")}><span className="ask-selector-icon"><FilePlus2 size={17}/></span><span className="ask-selector-label"><strong>Add context</strong><small>{Object.keys(context).length?Object.keys(context).length+" selected":refined?"Personalize your answers":"Optional · personalize answers"}</small></span><ChevronDown size={14}/></button>
         {menu==="context"&&<div className="ask-popover ask-context-menu"><div className="ask-selector-header"><span className="ask-selector-icon"><FilePlus2 size={20}/></span><span><strong>Add context</strong><small>Choose what ResKit AI should know.</small></span><button className="ask-icon-btn" aria-label="Close context selector" onClick={()=>setMenu(null)}><X size={16}/></button></div><div className="ask-selector-body">{contextOptions.map(({id,icon:Icon,description},index)=><div key={id}>{(index===0||index===3)&&<div className="ask-selector-group">{index===0?"From your career profile":"Additional context"}</div>}<div className="ask-context-option" data-selected={id in contextDraft}><label><span className="ask-context-icon" data-context={id}><Icon size={17}/></span><span><strong>{contextLabels[id]}</strong><small>{description}</small></span><input type="checkbox" checked={id in contextDraft} onChange={e=>setContextDraft(prev=>{const next={...prev};if(e.target.checked)next[id]=["role","jd","custom"].includes(id)?"":"Included";else delete next[id];return next;})}/></label>{id in contextDraft&&["role","jd","custom"].includes(id)&&<textarea rows={id==="role"?1:3} aria-label={contextLabels[id]} placeholder={id==="role"?"e.g. Frontend developer":"Add your context…"} value={contextDraft[id]} onChange={e=>setContextDraft(c=>({...c,[id]:e.target.value}))}/>}</div></div>)}</div><div className="ask-selector-footer"><small>{Object.keys(contextDraft).length} selected</small><span/><button className="ask-outline" onClick={()=>setContextDraft({})}>Clear</button><button className="ask-primary" onClick={applyContext}>Apply context</button></div></div>}
        </div>
-       <div className="ask-menu-anchor ask-project-anchor"><button className="ask-outline ask-select-button ask-project-trigger" aria-expanded={menu==="project"} onClick={()=>{setProjectSearch("");toggleMenu("project");}}><span className="ask-selector-icon"><FolderKanban size={17}/></span><span className="ask-selector-label"><strong>{project?.name??"Choose project"}</strong><small>{project?"Project context selected":"Optional workspace"}</small></span><ChevronDown size={14}/></button>
+       <div className="ask-menu-anchor ask-project-anchor"><button className="ask-outline ask-select-button ask-project-trigger" aria-expanded={menu==="project"} onClick={()=>{setProjectSearch("");toggleMenu("project");}}><span className="ask-selector-icon"><FolderKanban size={17}/></span><span className="ask-selector-label"><strong>{project?.name??"Choose project"}</strong><small>{project?"Project context selected":refined?"Optional workspace context":"Optional workspace"}</small></span><ChevronDown size={14}/></button>
         {menu==="project"&&<div className="ask-popover ask-project-menu"><div className="ask-selector-header"><span className="ask-selector-icon"><FolderKanban size={20}/></span><span><strong>Project workspace</strong><small>Associate context with this conversation.</small></span><button className="ask-icon-btn" aria-label="Close project selector" onClick={()=>setMenu(null)}><X size={16}/></button></div><div className="ask-selector-body"><label className="ask-search"><Search size={16}/><input placeholder="Search projects…" value={projectSearch} onChange={e=>setProjectSearch(e.target.value)}/></label><div className="ask-selector-group">General</div><button className="ask-project-option ask-project-choice" data-active={!project} onClick={()=>selectProject(undefined)}><span className="ask-project-icon ask-no-project"><MessageSquare size={17}/></span><span><strong>No project</strong><small>Keep this chat independent.</small></span><span className="ask-tool-radio">{!project&&<Check size={12}/>}</span></button><div className="ask-selector-group">Your projects</div>{state.projects.filter(p=>p.name.toLowerCase().includes(projectSearch.toLowerCase())).map((p,index)=><button className="ask-project-option ask-project-choice" key={p.id} data-active={p.id===projectId} onClick={()=>selectProject(p.id)}><span className="ask-project-icon" data-palette={index%3}><FolderOpen size={18}/></span><span><strong>{p.name}</strong><small>{state.chats.filter(c=>c.projectId===p.id).length} chats · {p.files.length} files</small></span><span className="ask-tool-radio">{p.id===projectId&&<Check size={12}/>}</span></button>)}{!state.projects.some(p=>p.name.toLowerCase().includes(projectSearch.toLowerCase()))&&<p className="ask-empty-list">No matching projects.</p>}</div><div className="ask-selector-footer"><button className="ask-primary ask-wide" onClick={()=>openModal({kind:"project",name:"",instructions:""})}><Plus size={16}/> Create new project</button></div></div>}
        </div>
       </div>
@@ -190,7 +237,7 @@ export function AskAIPage(){
       <div className="ask-menu-anchor"><button className="ask-tools-button" aria-expanded={menu==="tools"} onClick={()=>toggleMenu("tools")}><AiIcon size={17}/>{mode==="standard"?"AI Tools":toolLabels[mode]}<ChevronDown size={15}/></button>{menu==="tools"&&<div className="ask-popover ask-tools-menu"><div className="ask-popover-head"><strong><AiIcon size={17}/> AI Tools</strong><button className="ask-icon-btn" title="Reset tools" aria-label="Reset tools" onClick={()=>{setMode("standard");setMenu(null);}}><X size={15}/></button></div>{tools.map(({id,icon:Icon,description})=><button className="ask-project-option ask-tool-option" data-tool={id} data-active={mode===id} key={id} onClick={()=>{setMode(mode===id?"standard":id);setMenu(null);}}><span className="ask-tool-icon"><Icon size={19}/></span><span><strong>{toolLabels[id]}</strong><small>{description}</small></span><span className="ask-tool-radio">{mode===id&&<Check size={12}/>}</span></button>)}<label className="ask-test-toggle"><input type="checkbox" checked={simulateError} onChange={e=>setSimulateError(e.target.checked)}/> Simulate next response error</label></div>}</div>
       </div><div className="ask-composer-right"><button className="ask-icon-btn ask-dictate" data-tooltip="Dictate message" aria-label="Dictate message" onClick={()=>setNotice("Dictation is not connected in this design preview.")}><Mic size={19}/></button><button className="ask-voice-button" data-tooltip="Start voice conversation" aria-label="Start voice conversation" onClick={()=>setVoiceOpen(true)}><AudioLines size={18}/><span>Voice</span></button>{pending?<button className="ask-send" aria-label="Stop generation" title="Stop generation" onClick={stop}><Square size={17} fill="currentColor"/></button>:<button className="ask-send" aria-label="Send message" title="Send message" disabled={!input.trim()||!!editing} onClick={send}><Send size={20}/></button>}</div></div>
      </div>
-     {!hasMessages&&<div className="ask-starters"><h3>Try asking</h3><div className="ask-starter-grid">{starters.map(prompt=><button key={prompt} onClick={()=>fill(prompt)}>{prompt}</button>)}</div></div>}
+     {!hasMessages&&<div className="ask-starters"><h3>{refined?"Try a ready-made question or start your own":"Try asking"}</h3><div className="ask-starter-grid">{refined?refinedStarters.map(({title,description,prompt})=><button key={prompt} onClick={()=>fill(prompt)}><strong>{title}</strong><small>{description}</small></button>):starters.map(prompt=><button key={prompt} onClick={()=>fill(prompt)}>{prompt}</button>)}</div></div>}
     </div>
    </section>
    {panel&&<aside className="ask-panel" data-design-id="ask-history-sidebar"><div className="ask-panel-header"><h2>{panelTitle}</h2><button className="ask-icon-btn" title="Close sidebar" aria-label="Close sidebar" onClick={()=>setPanel(null)}><PanelRightClose size={19}/></button></div><div className="ask-panel-body">
