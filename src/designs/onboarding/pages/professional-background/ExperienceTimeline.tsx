@@ -21,7 +21,7 @@ function Details({item}:{item:Experience}){
   {item.summary&&<section><h4>Role overview</h4><p>{item.summary}</p></section>}
   {responsibilities.length>0&&<section><h4>Key responsibilities</h4><ul className="pb-timeline-bullets">{responsibilities.map(r=><li key={r.id}>{r.value}</li>)}</ul></section>}
   {skills.length>0&&<section><h4>Technologies / skills</h4><div className="rk-tags">{skills.map(skill=><span className="rk-tag" key={skill}>{skill}</span>)}</div></section>}
-  {achievements.length>0&&<section className="pb-timeline-achievements"><h4>Key achievements</h4><ul>{achievements.map(a=><li key={a.id}><CircleCheck size={16} aria-hidden="true"/>{a.value}</li>)}</ul></section>}
+  {achievements.length>0&&<section className="pb-timeline-achievements"><h4>Key achievements</h4><ul>{achievements.map(a=><li key={a.id}><CircleCheck size={14} aria-hidden="true"/>{a.value}</li>)}</ul></section>}
  </div>;
 }
 function hasDetails(item:Experience){return !!(item.summary||item.responsibilities.length||item.skills.length||item.achievements.length);}
@@ -29,9 +29,9 @@ function RoleCard({item,initialOpen,onEdit,onDelete}:{item:Experience;initialOpe
  const [open,setOpen]=useState(initialOpen);const id=useId();
  return <article className="pb-timeline-role" data-open={open} data-design-id="experience-timeline-role">
   <div className="pb-timeline-marker"><small>{item.start.year}</small><i/></div>
-  <header className="pb-timeline-role-head"><div className="pb-timeline-copy"><h4>{item.job}</h4><div className="rk-entry-meta"><span><CalendarDays size={14}/>{format(item.start)} – {item.current?"Present":format(item.end)}</span>{item.employment&&<span><BriefcaseBusiness size={14}/>{item.employment}</span>}</div></div>
+  <header className="pb-timeline-role-head"><div className="pb-timeline-copy"><h4>{item.job}</h4><div className="rk-entry-meta"><span><CalendarDays size={13}/>{format(item.start)} – {item.current?"Present":format(item.end)}</span>{item.employment&&<span><BriefcaseBusiness size={13}/>{item.employment}</span>}</div></div>
    <ActionGroup label={item.job} onEdit={()=>onEdit(item)} actions={[{label:"Delete role",destructive:true,onSelect:()=>onDelete(item)}]}/>
-   {hasDetails(item)&&<button type="button" className="pb-timeline-toggle-icon" aria-expanded={open} aria-controls={id} aria-label={open?"Hide role details":"View role details"} onClick={()=>setOpen(v=>!v)}><ChevronDown size={20} className={open?"rk-chevron-open":""}/></button>}
+   {hasDetails(item)&&<button type="button" className="pb-timeline-toggle-icon" aria-expanded={open} aria-controls={id} aria-label={open?"Hide role details":"View role details"} onClick={()=>setOpen(v=>!v)}><ChevronDown size={18} className={open?"rk-chevron-open":""}/></button>}
   </header>
   {hasDetails(item)&&<div className="pb-timeline-role-body" id={id} hidden={!open}><Details item={item}/></div>}
  </article>;
@@ -49,8 +49,8 @@ function CompanyCard({roles,onEdit,onDelete,onPromotion}:{roles:Experience[];onE
    </div>
    <ActionGroup label={latest.company} onEdit={()=>onEdit(latest)} actions={[{label:"Add internal promotion",onSelect:()=>onPromotion(latest)},{label:"Delete "+(roles.length>1?"latest role":"experience"),destructive:true,onSelect:()=>onDelete(latest)}]}/>
    <div className="pb-timeline-company-meta">
-    <div className="rk-entry-meta"><span><CalendarDays size={14}/>{format(earliest.start)} – {active?"Present":format({month:String((end-1)%12+1),year:String(Math.floor((end-1)/12))})}</span>{latest.location&&<span><MapPin size={14}/>{latest.location}</span>}{latest.mode&&<span><Monitor size={14}/>{latest.mode}</span>}<span className="pb-timeline-duration">{duration(earliest.start,end)}</span></div>
-    {roles.length===1&&hasDetails(latest)&&<button type="button" className="rk-entry-toggle pb-timeline-single-toggle" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={14} className={open?"rk-chevron-open":""}/></button>}
+    <div className="rk-entry-meta"><span><CalendarDays size={13}/>{format(earliest.start)} – {active?"Present":format({month:String((end-1)%12+1),year:String(Math.floor((end-1)/12))})}</span>{latest.location&&<span><MapPin size={13}/>{latest.location}</span>}{latest.mode&&<span><Monitor size={13}/>{latest.mode}</span>}<span className="pb-timeline-duration">{duration(earliest.start,end)}</span></div>
+    {roles.length===1&&hasDetails(latest)&&<button type="button" className="rk-entry-toggle pb-timeline-single-toggle" aria-expanded={open} aria-controls={id} onClick={()=>setOpen(v=>!v)}>{open?"Hide details":"View details"}<ChevronDown size={13} className={open?"rk-chevron-open":""}/></button>}
    </div>
   </div>
   {roles.length>1?<div className="pb-timeline-roles">{roles.map((role,i)=><RoleCard key={role.id} item={role} initialOpen={i===0} onEdit={onEdit} onDelete={onDelete}/>)}</div>:hasDetails(latest)&&<>

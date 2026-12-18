@@ -121,47 +121,47 @@ function CareerSetup({ variant }: { variant: Variant }) {
                       <span className="cs-description">{compact ? short : description}</span>
                     </span>
                     {!compact && <>
-                      <span className="cs-benefits">{benefits.map(item => <span key={item}><Check size={16} aria-hidden="true" />{item}</span>)}</span>
+                      <span className="cs-benefits">{benefits.map(item => <span key={item}><Check size={14} aria-hidden="true" />{item}</span>)}</span>
                       <span className={"cs-note cs-" + id}>{note}</span>
                     </>}
                   </SelectionCard>
                 ))}
               </div>
             </fieldset>
-            {!uploadVisible && <p className="cs-chip" data-design-id="career-method-info"><Info size={16} />{method === "manual" ? "Continue to add your professional background manually." : "Both methods allow you to review and update your details."}</p>}
+            {!uploadVisible && <p className="cs-chip" data-design-id="career-method-info"><Info size={14} />{method === "manual" ? "Continue to add your professional background manually." : "Both methods allow you to review and update your details."}</p>}
           </>}
           {uploadVisible && <section className="cs-upload-panel" data-design-id="resume-upload-panel" data-design-tokens="--surface-card --border-default">
             <h2>{compact ? "Resume upload" : "Upload your resume"}</h2>
             <p className="cs-description">Select one resume to import your professional background.</p>
             <input ref={input} type="file" accept=".pdf,.docx" hidden onChange={event => { selectFile(event.target.files?.[0]); event.target.value = ""; }} />
             {!file ? <div className={"cs-drop " + (dragging ? "cs-dragging" : "")} data-design-id="resume-dropzone" onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); selectFile(event.dataTransfer.files[0]); }}>
-              <CloudUpload size={40} aria-hidden="true" />
+              <CloudUpload size={36} aria-hidden="true" />
               <strong>Drag and drop your resume here</strong>
               <span>or browse files from your device</span>
               <button type="button" className="cs-secondary" onClick={() => input.current?.click()}>Browse files</button>
               <small>PDF or DOCX · Max 10 MB</small>
             </div> : <div className="cs-file" data-design-id="selected-resume-file">
-              <span className="cs-file-icon"><FileText size={24} /></span>
+              <span className="cs-file-icon"><FileText size={22} /></span>
               <div><strong>{file.name}</strong><small>{Math.max(1, Math.round(file.size / 1024))} KB · {status === "success" ? "Import preview complete" : "Ready to import"}</small></div>
-              <button type="button" className="cs-icon-button" aria-label="Remove resume" disabled={busy} onClick={removeFile}><X size={20} /></button>
+              <button type="button" className="cs-icon-button" aria-label="Remove resume" disabled={busy} onClick={removeFile}><X size={18} /></button>
             </div>}
             {file && !busy && status !== "success" && <button type="button" className="cs-text-button" onClick={() => input.current?.click()}>Choose a different file</button>}
-            {error && <p className="cs-error" role="alert"><AlertCircle size={18} />{error}</p>}
+            {error && <p className="cs-error" role="alert"><AlertCircle size={16} />{error}</p>}
             {busy && <div className="cs-state" role="status" data-design-id="resume-processing">
-              <AiIcon size={28} /><div><strong>Extracting your career details</strong><p>Simulating resume extraction for this design preview.</p><div className="cs-progress"><span /></div></div>
+              <AiIcon size={25} /><div><strong>Extracting your career details</strong><p>Simulating resume extraction for this design preview.</p><div className="cs-progress"><span /></div></div>
               <button type="button" className="cs-secondary" onClick={cancelImport}>Cancel</button>
             </div>}
             {status === "success" && <div className="cs-result" role="status" data-design-id="resume-import-success">
-              <div className="cs-state"><CheckCircle size={28} /><div><strong>Resume import preview complete</strong><p>Example results only. Review extracted information in the next step in the production flow.</p></div></div>
+              <div className="cs-state"><CheckCircle size={25} /><div><strong>Resume import preview complete</strong><p>Example results only. Review extracted information in the next step in the production flow.</p></div></div>
               <div className="cs-counts">{[{ count: 3, label: "Experiences" }, { count: 2, label: "Education" }, { count: 12, label: "Skills" }].map(item => <div key={item.label}><strong>{item.count}</strong><small>{item.label}</small></div>)}</div>
             </div>}
-            {status === "error" && <div className="cs-state cs-error" role="alert" data-design-id="resume-import-error"><AlertCircle size={24} /><div><strong>Couldn't extract your resume</strong><p>Try again, choose a different file, or enter your details manually.</p></div><button type="button" className="cs-secondary" onClick={manual}>Enter manually</button></div>}
+            {status === "error" && <div className="cs-state cs-error" role="alert" data-design-id="resume-import-error"><AlertCircle size={22} /><div><strong>Couldn't extract your resume</strong><p>Try again, choose a different file, or enter your details manually.</p></div><button type="button" className="cs-secondary" onClick={manual}>Enter manually</button></div>}
             <div className="cs-demo"><span>Prototype only · No real upload or AI processing.</span>{!busy && status !== "success" && <Checkbox checked={simulateFailure} onChange={event => setSimulateFailure(event.target.checked)}>Simulate import failure</Checkbox>}</div>
           </section>}
         </div>
         <footer className="ob-form-footer cs-footer" data-design-id="onboarding-footer">
-          {!compact && phase === "upload" ? <button type="button" className="ob-form-back" onClick={() => { cancelImport(); setPhase("choose"); }}><ArrowLeft size={18} /> Back</button> : <Link className="ob-form-back" to={pagePath(base + "personal-information")}><ArrowLeft size={18} /> Back</Link>}
-          <button className="ob-form-next" type="submit" disabled={disabled} data-design-id="continue-button">{busy ? "Importing…" : nextLabel}<ArrowRight size={18} /></button>
+          {!compact && phase === "upload" ? <button type="button" className="ob-form-back" onClick={() => { cancelImport(); setPhase("choose"); }}><ArrowLeft size={16} /> Back</button> : <Link className="ob-form-back" to={pagePath(base + "personal-information")}><ArrowLeft size={16} /> Back</Link>}
+          <button className="ob-form-next" type="submit" disabled={disabled} data-design-id="continue-button">{busy ? "Importing…" : nextLabel}<ArrowRight size={16} /></button>
         </footer>
       </form>
     </OnboardingLayout>

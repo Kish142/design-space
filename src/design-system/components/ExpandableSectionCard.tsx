@@ -6,7 +6,7 @@ export function ExpandableSectionCard({title,description,icon,count,open,onToggl
   const id=useId();
   return <SurfaceCard className="rk-section-card" data-design-id="expandable-section-card">
     <h3><button type="button" className="rk-section-trigger" aria-expanded={open} aria-controls={id} onClick={onToggle}>
-      {icon}<span className="rk-section-identity"><strong>{title}</strong><small>{description}</small></span><span className="rk-section-count">{count} added</span><ChevronDown size={18} className={open?"rk-chevron-open":""}/>
+      {icon}<span className="rk-section-identity"><strong>{title}</strong><small>{description}</small></span><span className="rk-section-count">{count} added</span><ChevronDown size={16} className={open?"rk-chevron-open":""}/>
     </button></h3>
     <div id={id} hidden={!open} className="rk-section-content">{children}</div>
   </SurfaceCard>;

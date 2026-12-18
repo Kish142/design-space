@@ -92,7 +92,7 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
             <ul>
               {group.items.map(({ id, label, Icon }) => {
                 const props = {className:`app-shell-nav-item${activeItem === id ? " is-active" : ""}`, "aria-current":activeItem === id ? "page" as const : undefined,title:!expanded ? `${label} · ${group.title}` : undefined,"data-design-id":`app-nav-${id}`,"data-design-name":label,"data-design-tokens":"--text-inverse --text-inverse-secondary --primary-200 --success-200"};
-                const content=<><span className="app-shell-nav-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span><span className="app-shell-nav-label">{label}</span></>;
+                const content=<><span className="app-shell-nav-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span><span className="app-shell-nav-label">{label}</span></>;
                 return <li key={id}>{(id==="resume-studio"||id==="job-applications")?<Link {...props} to={`/designs/${id}/overview`}>{content}</Link>:<span {...props}>{content}</span>}</li>;
               })}
             </ul>
@@ -101,7 +101,7 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
       </nav>
       <div className="app-shell-sidebar-footer">
         <button type="button" className="app-shell-menu" aria-label={pinned ? "Collapse sidebar" : "Pin sidebar open"} aria-pressed={pinned} title={pinned ? "Collapse sidebar" : "Pin sidebar open"} onClick={togglePinned} data-design-id="app-sidebar-toggle">
-          <span className="app-shell-nav-icon">{pinned ? <PanelLeftClose size={20} strokeWidth={1.8} aria-hidden="true" /> : <PanelLeftOpen size={20} strokeWidth={1.8} aria-hidden="true" />}</span>
+          <span className="app-shell-nav-icon">{pinned ? <PanelLeftClose size={18} strokeWidth={1.8} aria-hidden="true" /> : <PanelLeftOpen size={18} strokeWidth={1.8} aria-hidden="true" />}</span>
           <span className="app-shell-nav-label">{pinned ? "Collapse sidebar" : "Expand sidebar"}</span>
         </button>
       </div>

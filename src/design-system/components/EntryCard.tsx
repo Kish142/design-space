@@ -15,7 +15,7 @@ export function EntryCard({ title, name, metadata, children, onEdit, onDelete }:
       <div className="rk-entry-heading"><h3>{title}</h3><p>{name}</p></div>
       <ActionGroup label={title} onEdit={onEdit} actions={[{label:"Delete",onSelect:onDelete,destructive:true}]} />
       <div className="rk-entry-meta">{metadata}</div>
-      {children && <button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(value => !value)} data-design-id="entry-details-toggle">{open ? "Hide details" : "View details"}<ChevronDown size={14} className={open ? "rk-chevron-open" : ""} /></button>}
+      {children && <button type="button" className="rk-entry-toggle" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(value => !value)} data-design-id="entry-details-toggle">{open ? "Hide details" : "View details"}<ChevronDown size={13} className={open ? "rk-chevron-open" : ""} /></button>}
     </div>
     {children && <div id={detailsId} className="rk-entry-collapse" inert={!open} data-open={open}><div><div className="rk-entry-details">{children}</div></div></div>}
   </SurfaceCard>;

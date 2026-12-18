@@ -18,7 +18,7 @@ export function FormDialog({ title, description, children, submitLabel, submitDi
     <form className="rk-dialog-form" noValidate onSubmit={event => { event.preventDefault(); if(!submitDisabled)onSubmit(); }}>
       <header className="rk-form-dialog-header" data-has-description={hasDescription} data-tone={headerTone} data-design-id="form-dialog-header" data-design-tokens={headerTone==="neutral"?"--surface-muted --border-default --text-secondary":"--surface-green-soft --primary-300 --border-strong --primary"}>
         <div><h2 id={titleId}>{title}</h2>{hasDescription && <p id={descriptionId}>{description}</p>}</div>
-        <button type="button" className="rk-form-dialog-close" aria-label="Close dialog" onClick={onCancel}><X size={20}/></button>
+        <button type="button" className="rk-form-dialog-close" aria-label="Close dialog" onClick={onCancel}><X size={18}/></button>
       </header>
       <div className="rk-form-dialog-body">{children}</div>
       <footer className="rk-form-dialog-footer">

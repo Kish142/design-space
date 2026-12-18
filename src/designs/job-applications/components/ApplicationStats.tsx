@@ -18,7 +18,7 @@ export function ApplicationStats({items,selected,onSelect}:{items:JobApplication
       const Icon=icons[status];
       return <button className="ja-stat" data-status={status} key={status} type="button" aria-pressed={selected===status} onClick={()=>onSelect(status)} data-design-id={`job-stat-${status}`}>
         <StatusIllustration status={status}/>
-        <span className="ja-stat-label"><span className="ja-stat-icon"><Icon size={15}/></span>{label(status)}</span>
+        <span className="ja-stat-label"><span className="ja-stat-icon"><Icon size={14}/></span>{label(status)}</span>
         <strong className="ja-stat-number">{count(status)}</strong>
       </button>;
     })}
@@ -26,7 +26,7 @@ export function ApplicationStats({items,selected,onSelect}:{items:JobApplication
       const Icon=group.icon;
       return <section key={group.id} className="ja-stat ja-stat-group" data-status={group.id} aria-label={group.title} data-design-id={`job-stat-${group.id}`}>
         <StatusIllustration status={group.illustration}/>
-        <div className="ja-stat-label"><span className="ja-stat-icon"><Icon size={15}/></span>{group.title}</div>
+        <div className="ja-stat-label"><span className="ja-stat-icon"><Icon size={14}/></span>{group.title}</div>
         <div className="ja-stat-metrics">
           {group.statuses.map(status=><button type="button" className="ja-stat-metric" key={status} aria-pressed={selected===status} onClick={()=>onSelect(status)}>
             <strong className="ja-stat-number">{count(status)}</strong>
