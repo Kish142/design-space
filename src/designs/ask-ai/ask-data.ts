@@ -5,7 +5,7 @@ export type ContextSelection = Partial<Record<ContextItem, string>>;
 export type Prompt = {id:string;text:string;projectId?:string};
 export type Project = {id:string;name:string;instructions:string;files:Attachment[]};
 export type ResponseBlock = {kind:"paragraph";text:string}|{kind:"heading";text:string}|{kind:"table";headers:string[];rows:string[][]}|{kind:"list";items:string[]}|{kind:"code";language:string;text:string}|{kind:"action";text:string;prompt:string};
-export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
+export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
 export type Chat = {id:string;title:string;updatedAt:number;projectId?:string;contextProjectId?:string;messages:ChatMessage[]};
 export type AskState = {chats:Chat[];projects:Project[];files:Attachment[];prompts:Prompt[]};
 export const makeId=()=>crypto.randomUUID();
@@ -15,7 +15,7 @@ export const toolLabels:Record<ToolMode,string>={standard:"Standard",deeper:"Thi
 export const previewFile=(file:File):Attachment=>({id:makeId(),name:file.name,size:file.size,type:file.type});
 export const formatSize=(bytes:number)=>bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1)+" MB":Math.max(1,Math.round(bytes/1024))+" KB";
 
-export function demoResponse(prompt:string,mode:ToolMode):ResponseBlock[]{
+function baseDemoResponse(prompt:string,mode:ToolMode):ResponseBlock[]{
  const lower=prompt.toLowerCase();
  if(/code|javascript|typescript|react hook|example function/.test(lower))return [
   {kind:"paragraph",text:"Here's a small illustrative TypeScript example. Adapt the names and behavior to your actual project."},
@@ -38,6 +38,24 @@ export function demoResponse(prompt:string,mode:ToolMode):ResponseBlock[]{
   {kind:"list",items:["Choose one specific target role.","Set a realistic weekly practice goal.","Track your progress and revisit your plan."]},
   {kind:"action",text:"Create a weekly learning plan",prompt:"Create a weekly learning plan for my target role."}
  ];
+}
+export function demoResponse(prompt:string,mode:ToolMode,version=0):ResponseBlock[]{
+ const blocks=baseDemoResponse(prompt,mode);
+ if(version===0)return blocks;
+ const introductions=["Start with the highest-impact changes, then work through the details in order.","Use this as a practical checklist and adapt each step to your situation.","Consider the following approach and prioritize what is relevant to your goal."];
+ return blocks.map((block,index)=>index===0&&block.kind==="paragraph"?{...block,text:introductions[(version-1)%introductions.length]+" "+block.text}:block);
+}
+export function responseVersions(message:ChatMessage):ResponseBlock[][]{
+ return message.versions?.length?message.versions:message.blocks?.length?[message.blocks]:[];
+}
+export function responseVersionIndex(message:ChatMessage):number{
+ const count=responseVersions(message).length;
+ return Math.max(0,Math.min(message.versionIndex??count-1,count-1));
+}
+export function completeResponse(message:ChatMessage,prompt:string,mode:ToolMode):Partial<ChatMessage>{
+ const previous=responseVersions(message);
+ const blocks=demoResponse(prompt,mode,previous.length);
+ return {state:"done",blocks,versions:[...previous,blocks],versionIndex:previous.length};
 }
 export function initialAskState():AskState{
  const project:Project={id:"portfolio",name:"Frontend Portfolio",instructions:"Focus on accessible frontend projects and clear explanations.",files:[]};
