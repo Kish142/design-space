@@ -6,7 +6,7 @@ export type Prompt = {id:string;text:string;projectId?:string};
 export type Project = {id:string;name:string;instructions:string;files:Attachment[]};
 export type ResponseBlock = {kind:"paragraph";text:string}|{kind:"heading";text:string}|{kind:"table";headers:string[];rows:string[][]}|{kind:"list";items:string[]}|{kind:"code";language:string;text:string}|{kind:"action";text:string;prompt:string};
 export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
-export type Chat = {id:string;title:string;updatedAt:number;projectId?:string;contextProjectId?:string;messages:ChatMessage[]};
+export type Chat = {id:string;title:string;updatedAt:number;projectId?:string;contextProjectId?:string;pinned?:boolean;archived?:boolean;titleManuallyEdited?:boolean;messages:ChatMessage[]};
 export type AskState = {chats:Chat[];projects:Project[];files:Attachment[];prompts:Prompt[]};
 export const makeId=()=>crypto.randomUUID();
 export const starters=["Review my resume and suggest improvements.","Rewrite my work experience for better impact.","Suggest skills to add based on my experience.","What skills should I learn for a frontend role?"];
@@ -63,7 +63,10 @@ export function initialAskState():AskState{
  const third={id:"growth",name:"Career Growth",instructions:"",files:[]};
  const prompts=[{id:"prompt-1",text:starters[0]},{id:"prompt-2",text:starters[3],projectId:"portfolio"}];
  const sample=(id:string,title:string,prompt:string,days:number,projectId?:string):Chat=>({id,title,updatedAt:Date.now()-days*86400000,projectId,contextProjectId:projectId,messages:[{id:id+"-u",role:"user",text:prompt},{id:id+"-a",role:"assistant",text:"",blocks:demoResponse(prompt,"standard"),state:"done"}]});
- return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation")],projects:[project,other,third],files:[],prompts};
+ const mixed=sample("chat-4","Swiggy interview preparation","What frontend interview questions are asked at Swiggy?",3);
+ const followUp="What about Zepto? How should I prepare for its React interview?";
+ mixed.messages.push({id:"chat-4-u2",role:"user",text:followUp},{id:"chat-4-a2",role:"assistant",text:"",blocks:demoResponse(followUp,"standard"),state:"done"});
+ return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)],projects:[project,other,third],files:[],prompts};
 }
 const storageKey="reskit:ask-ai:design-v1";
 export function readAskState():AskState{
@@ -73,3 +76,58 @@ export function readAskState():AskState{
 export function saveAskState(state:AskState){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{/* session-only prototype */}}
 export function appendMessage(state:AskState,chatId:string,message:ChatMessage){return {...state,chats:state.chats.map(c=>c.id===chatId?{...c,messages:[...c.messages,message],updatedAt:Date.now()}:c)};}
 export function patchMessage(state:AskState,chatId:string,messageId:string,patch:Partial<ChatMessage>){return {...state,chats:state.chats.map(c=>c.id===chatId?{...c,messages:c.messages.map(m=>m.id===messageId?{...m,...patch}:m)}:c)};}
+
+export type HistoryFilter = "all" | "pinned" | "projects" | "archived";
+export type HistoryMatch = {messageId:string;versionIndex?:number;text:string};
+export type HistoryEntry = {chat:Chat;topics:string[];titleMatch:boolean;topicMatch:boolean;matches:HistoryMatch[]};
+const topicVocabulary=["Zepto","Swiggy","React","JavaScript","TypeScript","Next.js","HTML","CSS","Node.js","Python","SQL","frontend","backend","system design","interview","resume","portfolio","career","salary","negotiation","skills","learning","roadmap","job application","cover letter","accessibility","testing","performance","architecture","leadership","management"];
+// Local keyword extraction for the design prototype, not a model-generated classification.
+export function chatTopics(chat:Chat):string[]{
+ const source=[chat.title,...chat.messages.filter(m=>m.role==="user").map(m=>m.text)].join(" ");
+ const normalized=source.toLowerCase();
+ const found=topicVocabulary.filter(topic=>{
+  const at=normalized.indexOf(topic.toLowerCase());
+  return at>=0 && new RegExp("(^|[^a-z0-9])"+topic.toLowerCase().replace(/\./g,"\\.")+"([^a-z0-9]|$)").test(normalized);
+ });
+ const stop=new Set("what which where when why how can could would should please help give tell show explain review compare improve suggest prepare learn want need about from with into this that have been will your my the and are for not let's start make some more any user questions question".split(" "));
+ const extra=source.match(/\b[A-Z][A-Za-z0-9.+-]{2,}\b/g)??[];
+ for(const term of extra){if(!stop.has(term.toLowerCase())&&!found.some(t=>t.toLowerCase()===term.toLowerCase()))found.push(term);}
+ return found.slice(0,8);
+}
+export function historyBlockText(blocks:ResponseBlock[]=[]):string{
+ return blocks.map(b=>b.kind==="table"?[...b.headers,...b.rows.flat()].join(" "):b.kind==="list"?b.items.join(" "):b.kind==="action"?b.text+" "+b.prompt:b.text).join("\n");
+}
+export function searchHistory(chats:Chat[],query:string,filter:HistoryFilter="all"):HistoryEntry[]{
+ const q=query.trim().toLowerCase();
+ return [...chats].sort((a,b)=>b.updatedAt-a.updatedAt).filter(c=>filter==="archived"?!!c.archived:!c.archived&&(filter==="pinned"?!!c.pinned:filter==="projects"?!!c.projectId:true)).flatMap(chat=>{
+  const topics=chatTopics(chat),titleMatch=!!q&&chat.title.toLowerCase().includes(q),topicMatch=!!q&&topics.some(t=>t.toLowerCase().includes(q));
+  const matches:HistoryMatch[]=[];
+  if(q)for(const m of chat.messages){
+   if(m.text.toLowerCase().includes(q)){matches.push({messageId:m.id,text:m.text});continue;}
+   const versions=responseVersions(m),current=responseVersionIndex(m);
+   for(const index of [current,...versions.map((_,i)=>i).filter(i=>i!==current)]){
+    const text=historyBlockText(versions[index]);
+    if(text.toLowerCase().includes(q)){matches.push({messageId:m.id,versionIndex:index,text});break;}
+   }
+  }
+  return !q||titleMatch||topicMatch||matches.length?[{chat,topics,titleMatch,topicMatch,matches}]:[];
+ });
+}
+export function groupHistory(entries:HistoryEntry[],now=Date.now()):{label:string;entries:HistoryEntry[]}[]{
+ const groups=new Map<string,HistoryEntry[]>();
+ const day=(time:number)=>{const d=new Date(time);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;};
+ for(const entry of entries){
+  const c=entry.chat,age=day(now)-day(c.updatedAt);
+  const label=c.archived?"Archived":c.pinned?"Pinned":age<=0?"Today":age===1?"Yesterday":age<=7?"Previous 7 days":age<=30?"Previous 30 days":new Date(c.updatedAt).toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  const items=groups.get(label)??[];items.push(entry);groups.set(label,items);
+ }
+ const order=["Pinned","Today","Yesterday","Previous 7 days","Previous 30 days"];
+ const rank=(label:string)=>order.includes(label)?order.indexOf(label):order.length;
+ return [...groups].sort(([a],[b])=>rank(a)-rank(b)).map(([label,entries])=>({label,entries}));
+}
+export function historySnippet(text:string,query:string):{before:string;match:string;after:string}{
+ const q=query.trim(),index=text.toLowerCase().indexOf(q.toLowerCase());
+ if(!q||index<0)return {before:text.slice(0,110),match:"",after:text.length>110?"…":""};
+ const start=Math.max(0,index-38),end=Math.min(text.length,index+q.length+72);
+ return {before:(start?"…":"")+text.slice(start,index),match:text.slice(index,index+q.length),after:text.slice(index+q.length,end)+(end<text.length?"…":"")};
+}
