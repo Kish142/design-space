@@ -8,7 +8,7 @@ No new product color tokens are introduced in this foundation. Workspace-specifi
 
 When adding a product token, document its proposed Figma group/name, value, purpose and reason existing tokens are insufficient here before requesting Figma synchronization.
 
-Every design module owns its pages and local components. Register pages in the module index and modules in src/designs/registry.ts. Default desktop frame is 1512 by 982 CSS pixels. Use stable data-design-id, data-design-name and data-design-tokens attributes on inspectable elements. Token metadata is explicitly declared, not inferred by matching colors.
+Every design module owns its pages and local components. Register pages in the module index and modules in src/designs/registry.ts. Default desktop frame is 1366 by 768 CSS pixels (compact scale: controls 40px, body 14px, titles 28/22/20/18, sidebar 256–272px; values were reduced ~10% from the former 1512 × 982 frame, and text above 14px was stepped down). Numbers quoted below in older sections reflect the pre-1366 scale. Use stable data-design-id, data-design-name and data-design-tokens attributes on inspectable elements. Token metadata is explicitly declared, not inferred by matching colors.
 
 ## Pending Figma tokens — Welcome card palettes
 

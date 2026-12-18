@@ -28,10 +28,10 @@ export function getSavedExperienceCount() { return savedEntries.length; }
 let noExperienceDraft = false;
 let unsaved: Experience | null = null;
 const tabs = [
-  { id: "experience", label: "Experience", icon: <BriefcaseBusiness size={20} /> },
-  { id: "skills", label: "Skills", icon: <Star size={20} /> },
-  { id: "education", label: "Education", icon: <GraduationCap size={20} /> },
-  { id: "additional", label: "Additional", icon: <Layers size={20} /> },
+  { id: "experience", label: "Experience", icon: <BriefcaseBusiness size={18} /> },
+  { id: "skills", label: "Skills", icon: <Star size={18} /> },
+  { id: "education", label: "Education", icon: <GraduationCap size={18} /> },
+  { id: "additional", label: "Additional", icon: <Layers size={18} /> },
 ];
 const base = "/designs/onboarding/";
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -53,28 +53,28 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
   const hasLeft = hasRole || skills.length > 0;
   const hasRight = !!(item.summary.trim() || responsibilities.length || achievements.length);
   return <EntryCard title={item.job} name={item.company} onEdit={onEdit} onDelete={onDelete} metadata={<>
-    {item.location.trim() && <><span><MapPin size={14} />{item.location}</span><span aria-hidden="true">·</span></>}
-    <span><CalendarDays size={14} />{formatDate(item.start)} – {item.current ? "Present" : formatDate(item.end)} ({duration(item)})</span>
+    {item.location.trim() && <><span><MapPin size={13} />{item.location}</span><span aria-hidden="true">·</span></>}
+    <span><CalendarDays size={13} />{formatDate(item.start)} – {item.current ? "Present" : formatDate(item.end)} ({duration(item)})</span>
   </>}>
     {hasLeft || hasRight ? <div className={"pb-entry-details" + (hasLeft && hasRight ? " pb-entry-split" : "")}>
       {hasLeft && <aside className="pb-role-panel" data-design-id="experience-role-panel" data-design-tokens="--surface-card --border-default">
         {hasRole && <section>
           <h4 className="pb-panel-label">Role information</h4>
           <div className="pb-role-items">
-            {item.employment.trim() && <div className="pb-role-item"><span className="pb-role-icon"><BriefcaseBusiness size={18} /></span><div><small>Employment type</small><p>{item.employment}</p></div></div>}
-            {item.mode.trim() && <div className="pb-role-item"><span className="pb-role-icon pb-role-mode"><Monitor size={18} /></span><div><small>Work mode</small><p>{item.mode}</p></div></div>}
+            {item.employment.trim() && <div className="pb-role-item"><span className="pb-role-icon"><BriefcaseBusiness size={16} /></span><div><small>Employment type</small><p>{item.employment}</p></div></div>}
+            {item.mode.trim() && <div className="pb-role-item"><span className="pb-role-icon pb-role-mode"><Monitor size={16} /></span><div><small>Work mode</small><p>{item.mode}</p></div></div>}
           </div>
         </section>}
         {skills.length > 0 && <section className={hasRole ? "pb-tech-section pb-tech-divider" : "pb-tech-section"}>
           <div className="pb-tech-heading"><h4 className="pb-panel-label">Tech stack</h4><small>{skills.length}</small></div>
           <div className="rk-tags">{skills.slice(0, allSkills ? skills.length : 6).map(skill => <span className="rk-tag" key={skill}>{skill}</span>)}</div>
-          {skills.length > 6 && <button type="button" className="pb-tech-toggle" aria-expanded={allSkills} onClick={() => setAllSkills(value => !value)}>{allSkills ? "Show fewer skills" : "+" + (skills.length - 6) + " more skills"}<ChevronDown size={14} className={allSkills ? "rk-chevron-open" : ""} /></button>}
+          {skills.length > 6 && <button type="button" className="pb-tech-toggle" aria-expanded={allSkills} onClick={() => setAllSkills(value => !value)}>{allSkills ? "Show fewer skills" : "+" + (skills.length - 6) + " more skills"}<ChevronDown size={13} className={allSkills ? "rk-chevron-open" : ""} /></button>}
         </section>}
       </aside>}
       {hasRight && <div className="pb-role-narrative" data-design-id="experience-narrative">
-        {item.summary.trim() && <section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={18} /></span>Role overview</h4><p>{item.summary}</p></section>}
-        {responsibilities.length > 0 && <section><h4><span className="pb-role-icon"><ListChecks size={18} /></span>Responsibilities</h4><ul className="pb-responsibility-list">{responsibilities.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
-        {achievements.length > 0 && <section className="pb-impact-panel" data-design-id="experience-impact" data-design-tokens="--warning-300 --warning-100"><h4><span className="pb-role-icon pb-impact-icon"><Trophy size={18} /></span>Achievements / Impact</h4><ul>{achievements.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
+        {item.summary.trim() && <section><h4><span className="pb-role-icon pb-overview-icon"><FileText size={16} /></span>Role overview</h4><p>{item.summary}</p></section>}
+        {responsibilities.length > 0 && <section><h4><span className="pb-role-icon"><ListChecks size={16} /></span>Responsibilities</h4><ul className="pb-responsibility-list">{responsibilities.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
+        {achievements.length > 0 && <section className="pb-impact-panel" data-design-id="experience-impact" data-design-tokens="--warning-300 --warning-100"><h4><span className="pb-role-icon pb-impact-icon"><Trophy size={16} /></span>Achievements / Impact</h4><ul>{achievements.map(value => <li key={value.id}>{value.value}</li>)}</ul></section>}
       </div>}
     </div> : null}
   </EntryCard>;
@@ -186,17 +186,17 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
         {!embedded&&<Tabs id="background" items={tabs} value={tab} onChange={changeTab} />}
         <section className="pb-panel" id="background-panel" role={embedded?undefined:"tabpanel"} aria-labelledby={embedded?undefined:"background-tab-" + tab} data-design-id="professional-background-panel">
           {tab === "experience" ? <>
-            <div className="pb-section-heading"><div><h2>{refined&&<BriefcaseBusiness size={22} aria-hidden="true"/>}Work Experience</h2><p>Add your work experience, including internships and freelance work.</p></div>{entries.length > 0 && <button className="ob-form-next pb-add" type="button" onClick={open}><Plus size={18} /> Add experience</button>}</div>
+            <div className="pb-section-heading"><div><h2>{refined&&<BriefcaseBusiness size={20} aria-hidden="true"/>}Work Experience</h2><p>Add your work experience, including internships and freelance work.</p></div>{entries.length > 0 && <button className="ob-form-next pb-add" type="button" onClick={open}><Plus size={16} /> Add experience</button>}</div>
             {entries.length ? refined?<ExperienceTimeline entries={entries} onEdit={edit} onDelete={setDeleteTarget} onPromotion={openPromotion}/>:<div className="pb-preview-list">{entries.map(item => <ExperienceCard key={item.id} item={item} onEdit={() => edit(item)} onDelete={() => setDeleteTarget(item)} />)}</div> : <EmptyState title={noExperience ? "Every career starts somewhere" : "No work experience added yet"} description={noExperience ? "You can build your profile with skills, education and projects." : "Add your first experience to build your professional background."}>
-              <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={18} /> Add experience</button>
+              <button type="button" className={noExperience ? "ob-form-back" : "ob-form-next pb-add"} onClick={open} data-design-id="add-experience"><Plus size={16} /> Add experience</button>
               <Checkbox checked={noExperience} onChange={e => { noExperienceDraft = e.target.checked; setNoExperience(e.target.checked); }}>I don't have work experience yet</Checkbox>
             </EmptyState>}
           </> : tab === "skills" ? <SkillsSection dialogMode refined={refined} onEditingChange={setSkillsEditing} /> : tab === "education" ? <EducationSection dialogMode refined={refined} onEditingChange={setEducationEditing} /> : <AdditionalSection refined={refined} onEditingChange={setAdditionalEditing} />}
         </section>
       </div>
       {!embedded&&<footer className="ob-form-footer pb-footer" data-design-id="onboarding-footer">
-        <Link className="ob-form-back" to={pagePath(base + "career-setup")}><ArrowLeft size={18} /> Back</Link>
-        <div><button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={18} /></button></div>
+        <Link className="ob-form-back" to={pagePath(base + "career-setup")}><ArrowLeft size={16} /> Back</Link>
+        <div><button className="ob-form-next" type="button" onClick={next}>{tab === "additional" ? "Continue" : "Next section"}<ArrowRight size={16} /></button></div>
       </footer>}
       {tab==="experience"&&editing&&<FormDialog title={promotionSource?"Add Internal Promotion":isEditingExisting?"Edit Work Experience":"Add Work Experience"} description="Tell us about your role and contributions." submitLabel={isEditingExisting?"Save changes":"Save experience"} onSubmit={save} onCancel={()=>{if(!dirty||window.confirm("Discard unsaved changes to this experience?"))discard();}}><div className="pb-form">{experienceFields}</div></FormDialog>}
       {deleteTarget && <ConfirmDialog title="Delete work experience?" confirmLabel="Delete experience" onCancel={() => setDeleteTarget(null)} onConfirm={() => remove(deleteTarget)}><div className="pb-delete-summary"><strong>{deleteTarget.job}</strong><span>{deleteTarget.company}</span></div><p>This experience and its associated work details will be removed from your career profile.</p></ConfirmDialog>}

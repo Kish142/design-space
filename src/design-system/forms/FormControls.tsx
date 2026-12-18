@@ -22,7 +22,7 @@ export function TextField({ id, label, optional, help, error, designId, locked, 
   return <FormField id={fieldId} label={label} required={required} optional={optional} help={help} error={error}>
     <div className={locked ? "rk-locked" : undefined}>
       <input {...props} className={"rk-control " + (props.className ?? "")} id={fieldId} required={required} readOnly={locked || readOnly} aria-invalid={error ? true : props["aria-invalid"]} aria-describedby={describedBy} data-design-id={designId} data-design-tokens={locked || readOnly ? "--surface-muted --form-border --text-secondary" : "--surface-card --form-border --text-primary"} />
-      {locked && <LockKeyhole size={16} aria-hidden="true" />}
+      {locked && <LockKeyhole size={14} aria-hidden="true" />}
     </div>
   </FormField>;
 }

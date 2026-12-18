@@ -22,13 +22,13 @@ export function ResumeTemplatePicker({value,onChange}:{value:ResumeSettings["tem
    return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape);};
  },[open]);
  return <div className="rs-template-picker" ref={root}>
-   <button ref={trigger} type="button" className="rs-template-trigger" aria-label={`Resume template: ${templateName(value)}`} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><Files size={17}/><span>{templateName(value)}</span><ChevronDown size={15}/></button>
+   <button ref={trigger} type="button" className="rs-template-trigger" aria-label={`Resume template: ${templateName(value)}`} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><Files size={15}/><span>{templateName(value)}</span><ChevronDown size={14}/></button>
    {open&&<div className="rs-template-dropdown" aria-label="Choose template" role="group">
      <h3>Choose template</h3>
      {resumeTemplates.map(t=><button type="button" className="rs-template-option" key={t.id} aria-pressed={value===t.id} onClick={()=>{onChange(t.id);setOpen(false);trigger.current?.focus();}}>
        <span className="rs-template-thumb" data-tone={t.tone} aria-hidden="true"><i/><b/><em/><em/><em/></span>
        <span className="rs-template-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
-       {value===t.id&&<span className="rs-template-selected"><Check size={13}/></span>}
+       {value===t.id&&<span className="rs-template-selected"><Check size={12}/></span>}
      </button>)}
    </div>}
  </div>;

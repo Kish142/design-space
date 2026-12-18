@@ -38,14 +38,14 @@ function BulletEditor({value,onChange,onPolish,label,help}:{value:string;onChang
     setDrag(null);setOver(null);
   }
   return <div className="rs-bullet-editor">
-    <div className="rs-bullet-heading"><h4>{label}</h4><button type="button" className="rs-polish" disabled={!value.trim()} onClick={onPolish}><AiIcon size={13}/> Polish with AI</button></div>
+    <div className="rs-bullet-heading"><h4>{label}</h4><button type="button" className="rs-polish" disabled={!value.trim()} onClick={onPolish}><AiIcon size={12}/> Polish with AI</button></div>
     {lines.map((line,index)=><div key={index} className="rs-bullet-row" data-over={over===index&&drag!==index} onDragOver={e=>{if(drag!==null){e.preventDefault();e.stopPropagation();setOver(index);}}} onDrop={e=>drop(e,index)}>
-      <button className="rs-grip rs-bullet-grip" draggable type="button" aria-label={`Reorder bullet ${index+1}; use up or down arrow`} title="Drag or use up/down arrow to reorder" onKeyDown={e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();reorder(index,index+(e.key==="ArrowUp"?-1:1));}}} onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData("text/plain",String(index));e.dataTransfer.effectAllowed="move";setDrag(index);}} onDragEnd={e=>{e.stopPropagation();setDrag(null);setOver(null);}}><GripVertical size={15}/></button>
+      <button className="rs-grip rs-bullet-grip" draggable type="button" aria-label={`Reorder bullet ${index+1}; use up or down arrow`} title="Drag or use up/down arrow to reorder" onKeyDown={e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();reorder(index,index+(e.key==="ArrowUp"?-1:1));}}} onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData("text/plain",String(index));e.dataTransfer.effectAllowed="move";setDrag(index);}} onDragEnd={e=>{e.stopPropagation();setDrag(null);setOver(null);}}><GripVertical size={14}/></button>
       <textarea aria-describedby={help?helpId:undefined} aria-label={`Bullet point ${index+1}`} rows={2} value={line} onChange={e=>update(index,e.target.value)} placeholder="Describe a responsibility or achievement" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();}}}/>
-      <button type="button" className="rs-bullet-remove" title="Remove bullet" aria-label={`Remove bullet ${index+1}`} onClick={()=>onChange(lines.filter((_,i)=>i!==index).join("\n"))}><X size={15}/></button>
+      <button type="button" className="rs-bullet-remove" title="Remove bullet" aria-label={`Remove bullet ${index+1}`} onClick={()=>onChange(lines.filter((_,i)=>i!==index).join("\n"))}><X size={14}/></button>
     </div>)}
     {help&&<FieldHint id={helpId}>{help}</FieldHint>}
-    <button type="button" className="rs-add-bullet" onClick={()=>onChange(value+"\n")}><Plus size={15}/> Add bullet point</button>
+    <button type="button" className="rs-add-bullet" onClick={()=>onChange(value+"\n")}><Plus size={14}/> Add bullet point</button>
   </div>;
 }
 
@@ -79,13 +79,13 @@ export function ResumeRecordEditor({section,icon:Icon,Field,settings,onChange,on
         onDragOver={e=>{if(drag){e.preventDefault();e.stopPropagation();setOver(r.id);}}}
         onDrop={e=>{if(!drag)return;e.preventDefault();e.stopPropagation();reorder(section.records.findIndex(x=>x.id===drag),index);setDrag(null);setOver(null);}}>
         <header className="rs-nested-head">
-          <span className="rs-grip" draggable title="Drag to reorder entry" onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData("text/plain",r.id);e.dataTransfer.effectAllowed="move";setDrag(r.id);}} onDragEnd={e=>{e.stopPropagation();setDrag(null);setOver(null);}}><GripVertical size={16}/></span>
+          <span className="rs-grip" draggable title="Drag to reorder entry" onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData("text/plain",r.id);e.dataTransfer.effectAllowed="move";setDrag(r.id);}} onDragEnd={e=>{e.stopPropagation();setDrag(null);setOver(null);}}><GripVertical size={14}/></span>
           <button className="rs-nested-toggle" type="button" aria-expanded={opened} onClick={()=>setActive(opened?null:r.id)}>
-            <span className="rs-record-avatar">{initials||<Icon size={19}/>}</span>
+            <span className="rs-record-avatar">{initials||<Icon size={17}/>}</span>
             <span className="rs-record-info"><span className="rs-record-name"><strong title={name}>{name}</strong>{current&&<span className="rs-current-badge">Current</span>}</span>{secondary&&secondary!==primary&&<small title={secondary}>{secondary}</small>}{dates&&<small className="rs-record-dates">{dates}</small>}</span>
           </button>
-          <details className="rs-section-menu"><summary aria-label={`Actions for ${name}`}><MoreHorizontal size={17}/></summary><div className="rs-menu" onClick={e=>{const details=e.currentTarget.closest("details");if(details)details.open=false;}}><button type="button" disabled={index===0} onClick={()=>reorder(index,index-1)}><ArrowUp size={15}/> Move up</button><button type="button" disabled={index===section.records.length-1} onClick={()=>reorder(index,index+1)}><ArrowDown size={15}/> Move down</button><button type="button" className="rs-danger" onClick={()=>remove(r.id)}><Trash2 size={15}/> Remove entry</button></div></details>
-          <button className="rs-chevron" type="button" aria-label={`${opened?"Collapse":"Expand"} ${name}`} onClick={()=>setActive(opened?null:r.id)}>{opened?<ChevronUp size={17}/>:<ChevronDown size={17}/>}</button>
+          <details className="rs-section-menu"><summary aria-label={`Actions for ${name}`}><MoreHorizontal size={15}/></summary><div className="rs-menu" onClick={e=>{const details=e.currentTarget.closest("details");if(details)details.open=false;}}><button type="button" disabled={index===0} onClick={()=>reorder(index,index-1)}><ArrowUp size={14}/> Move up</button><button type="button" disabled={index===section.records.length-1} onClick={()=>reorder(index,index+1)}><ArrowDown size={14}/> Move down</button><button type="button" className="rs-danger" onClick={()=>remove(r.id)}><Trash2 size={14}/> Remove entry</button></div></details>
+          <button className="rs-chevron" type="button" aria-label={`${opened?"Collapse":"Expand"} ${name}`} onClick={()=>setActive(opened?null:r.id)}>{opened?<ChevronUp size={15}/>:<ChevronDown size={15}/>}</button>
         </header>
         {opened&&<div className="rs-nested-body">
           <h4 className="rs-category-heading">{heading}</h4>
@@ -94,6 +94,6 @@ export function ResumeRecordEditor({section,icon:Icon,Field,settings,onChange,on
         </div>}
       </article>;
     })}
-    <button type="button" className="rs-add-record" onClick={add}><Plus size={16}/> Add {isExperience?"work experience":spec.singular}</button>
+    <button type="button" className="rs-add-record" onClick={add}><Plus size={14}/> Add {isExperience?"work experience":spec.singular}</button>
   </div>;
 }
