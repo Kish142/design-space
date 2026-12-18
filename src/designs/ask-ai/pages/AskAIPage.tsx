@@ -197,7 +197,7 @@ export function AskAIPage({variant="a"}:{variant?:"a"|"b"}){
  const visibleChats=sorted.filter(c=>[c.title,...c.messages.filter(m=>m.role==="user").map(m=>m.text)].some(t=>t.toLowerCase().includes(search.toLowerCase())));
  const panelTitle=panel==="history"?"Chat history":panel==="projects"?"Projects":panel==="library"?"Library":"Saved prompts";
  return <ApplicationLayout activeItem="ask-reskit" designVariant="c"><div className="ask-page" data-design-id="ask-ai" data-ask-variant={variant}>
-  <header className="ask-page-heading"><div><h1><AiIcon size={27}/> Ask AI </h1><p>Your personal space for ideas, career guidance and professional growth.</p></div><span className="ask-demo">Design preview</span></header>
+  {refined?<header className="ask-page-heading ask-signature-heading"><span className="ask-signature-logo"><AiIcon size={27}/></span><div className="ask-signature-content"><div className="ask-signature-title-row"><h1>Ask AI</h1><span className="ask-signature-powered"><AiIcon size={13}/> Powered by ResKit AI</span></div><p>Your AI workspace for answers, ideas and personalized career guidance.</p></div></header>:<header className="ask-page-heading"><div><h1><AiIcon size={27}/> Ask AI </h1><p>Your personal space for ideas, career guidance and professional growth.</p></div><span className="ask-demo">Design preview</span></header>}
   <div className="ask-workspace">
    <section className="ask-main" data-design-id="ask-chat" data-welcome={!hasMessages}>
     {!hasMessages&&(refined?<AskRefinedCornerArtwork/>:<AskCornerArtwork/>)}

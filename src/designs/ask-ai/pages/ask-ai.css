@@ -363,3 +363,22 @@
 
 /* Keep the composer clean; text fields still scroll when content exceeds their height. */
 .ask-page[data-ask-variant="b"] .ask-composer>textarea,.ask-page[data-ask-variant="b"] .ask-inline-edit textarea{resize:none;overflow-y:auto}
+
+/* Signature AI – Design B page heading. */
+.ask-page[data-ask-variant="b"] .ask-signature-heading{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:59px;padding:1px 3px 11px}
+.ask-page[data-ask-variant="b"] .ask-signature-heading::after{content:"";position:absolute;left:3px;right:3px;bottom:0;height:1px;background:linear-gradient(90deg,#87AD9A,#CAC0DF 45%,#DDE4E1 78%,transparent)}
+.ask-signature-logo{display:grid;place-items:center;width:43px;height:43px;flex:none;border:1px solid #DCD6EE;border-radius:12px;background:linear-gradient(140deg,#FDFCFD,#E9E4F5);box-shadow:0 2px 8px #795EA415;color:#7155A3}
+.ask-signature-content{min-width:0;flex:1}
+.ask-signature-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ask-page[data-ask-variant="b"] .ask-signature-title-row h1{display:block;font-size:23px;line-height:29px;letter-spacing:-.6px;font-weight:700;background:linear-gradient(100deg,#044635,#526F92,#73559E);background-clip:text;-webkit-background-clip:text;color:transparent}
+.ask-signature-powered{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:3px 8px;border:1px solid #D8CCE9;border-radius:6px;background:#EDE8F6;color:#72569E;font:600 10px/16px var(--font-body)}
+.ask-page[data-ask-variant="b"] .ask-signature-content p{margin-top:3px;font-size:11.5px;line-height:1.5;color:#62756B}
+@container(max-width:550px){
+ .ask-page[data-ask-variant="b"] .ask-signature-heading{gap:8px;min-height:50px;padding-bottom:8px}
+ .ask-signature-logo{width:35px;height:35px;border-radius:9px}
+ .ask-signature-logo svg{width:23px;height:23px}
+ .ask-page[data-ask-variant="b"] .ask-signature-title-row h1{font-size:20px;line-height:24px}
+ .ask-signature-title-row{gap:6px}
+ .ask-signature-powered{font-size:9px;padding:2px 5px;line-height:14px}
+ .ask-page[data-ask-variant="b"] .ask-signature-content p{font-size:10.5px}
+}
