@@ -18,4 +18,4 @@ export type DesignModule = {
   pages: DesignPage[];
 };
 
-export const desktopFrame = { width: 1512, height: 982 } as const;
+export const desktopFrame = { width: 1366, height: 768 } as const;
