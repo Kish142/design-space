@@ -1,21 +1,22 @@
 export const documentCategories=["Documents","Images","Spreadsheets","Presentations","Text & code","Other"] as const;
 export type DocumentCategory=typeof documentCategories[number];
-export type Attachment = { id: string; name: string; size: number; type: string; category?:DocumentCategory; favorite?:boolean; addedAt?:number };
+export type Attachment = { id: string; name: string; size: number; type: string; category?:DocumentCategory; favorite?:boolean; addedAt?:number; folderId?:string };
+export type LibraryFolder={id:string;name:string;projectId?:string;pinned?:boolean};
 export type LibraryDocument=Attachment & {projectId?:string};
 export type ToolMode = "standard" | "deeper" | "learning" | "brainstorm";
 export type ContextItem = "profile" | "skills" | "experience" | "role" | "jd" | "custom";
 export type ContextSelection = Partial<Record<ContextItem, string>>;
-export const promptCategories=["Resume","Interview","Career","General"] as const;
+export const promptCategories=["Resume","Interview","Career","General","Learning","Writing","Development"] as const;
 export type PromptCategory=typeof promptCategories[number];
 export type Prompt = {id:string;text:string;title?:string;category?:PromptCategory;favorite?:boolean;projectId?:string};
-export type Project = {id:string;name:string;description?:string;instructions:string;files:Attachment[]};
+export type Project = {id:string;name:string;description?:string;instructions:string;files:Attachment[];pinned?:boolean;archived?:boolean};
 export type ResponseBlock = {kind:"paragraph";text:string}|{kind:"heading";text:string}|{kind:"table";headers:string[];rows:string[][]}|{kind:"list";items:string[]}|{kind:"code";language:string;text:string}|{kind:"action";text:string;prompt:string};
 export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
 export type AssociationKind = "company"|"job"|"role";
 export type ChatAssociation = {kind:AssociationKind;id:string;label:string;detail?:string};
 export type HistoryGrouping = "date"|"company"|"job"|"role";
 export type Chat = {id:string;title:string;updatedAt:number;projectId?:string;contextProjectId?:string;pinned?:boolean;archived?:boolean;titleManuallyEdited?:boolean;associations?:ChatAssociation[];primaryAssociationKey?:string;dismissedAssociationKeys?:string[];messages:ChatMessage[]};
-export type AskState = {chats:Chat[];projects:Project[];files:Attachment[];prompts:Prompt[]};
+export type AskState = {chats:Chat[];projects:Project[];files:Attachment[];prompts:Prompt[];folders?:LibraryFolder[]};
 export const makeId=()=>crypto.randomUUID();
 export const starters=["Review my resume and suggest improvements.","Rewrite my work experience for better impact.","Suggest skills to add based on my experience.","What skills should I learn for a frontend role?"];
 export const contextLabels:Record<ContextItem,string>={profile:"Career profile",skills:"Skills",experience:"Experience",role:"Target role",jd:"Job description",custom:"Custom context"};
@@ -66,15 +67,15 @@ export function completeResponse(message:ChatMessage,prompt:string,mode:ToolMode
  return {state:"done",blocks,versions:[...previous,blocks],versionIndex:previous.length};
 }
 export function initialAskState():AskState{
- const project:Project={id:"portfolio",name:"Frontend Portfolio",description:"Plan, build and improve your frontend portfolio.",instructions:"Focus on accessible frontend projects and clear explanations.",files:[{id:"library-portfolio",name:"Portfolio Requirements.pdf",type:"application/pdf",size:319488,addedAt:Date.now()-86400000,favorite:true},{id:"library-code",name:"Component Examples.tsx",type:"text/plain",size:18432,addedAt:Date.now()-172800000}]};
+ const project:Project={id:"portfolio",name:"Frontend Portfolio",description:"Plan, build and improve your frontend portfolio.",instructions:"Focus on accessible frontend projects and clear explanations.",files:[{id:"library-portfolio",name:"Portfolio Requirements.pdf",type:"application/pdf",size:319488,folderId:"folder-work",addedAt:Date.now()-86400000,favorite:true},{id:"library-code",name:"Component Examples.tsx",type:"text/plain",size:18432,folderId:"folder-work",addedAt:Date.now()-172800000}]};
  const other={id:"preparation",name:"Job Preparation",description:"Prepare for technical and behavioral interviews.",instructions:"",files:[]};
  const third={id:"growth",name:"Career Growth",description:"Explore career goals and learning opportunities.",instructions:"",files:[]};
- const prompts:Prompt[]=[{id:"prompt-1",title:"Review my resume",text:starters[0],category:"Resume",favorite:true},{id:"prompt-2",title:"Frontend skills roadmap",text:starters[3],category:"Career",projectId:"portfolio"},{id:"prompt-3",title:"Technical interview preparation",text:"Generate technical interview questions for my target role. Include fundamentals, practical scenarios and follow-up questions.",category:"Interview",favorite:true,projectId:"preparation"},{id:"prompt-4",title:"Improve work experience",text:starters[1],category:"Resume"},{id:"prompt-5",title:"Explain with practical examples",text:"Explain this concept step by step with practical examples and relevant code.",category:"General",projectId:"portfolio"}];
+ const prompts:Prompt[]=[{id:"prompt-1",title:"Review my resume",text:starters[0],category:"Resume",favorite:true},{id:"prompt-2",title:"Frontend skills roadmap",text:starters[3],category:"Career",projectId:"portfolio"},{id:"prompt-3",title:"Technical interview preparation",text:"Generate technical interview questions for my target role. Include fundamentals, practical scenarios and follow-up questions.",category:"Interview",favorite:true,projectId:"preparation"},{id:"prompt-4",title:"Improve work experience",text:starters[1],category:"Resume"},{id:"prompt-5",title:"Explain with practical examples",text:"Explain this concept step by step with practical examples and relevant code.",category:"General",projectId:"portfolio"},{id:"prompt-learning",title:"Explain any topic simply",text:"Explain the following topic with simple examples and practical applications.",category:"Learning",favorite:true},{id:"prompt-writing",title:"Review and improve my writing",text:"Improve clarity, tone and structure while preserving meaning.",category:"Writing"}];
  const sample=(id:string,title:string,prompt:string,days:number,projectId?:string):Chat=>({id,title,updatedAt:Date.now()-days*86400000,projectId,contextProjectId:projectId,messages:[{id:id+"-u",role:"user",text:prompt},{id:id+"-a",role:"assistant",text:"",blocks:demoResponse(prompt,"standard"),state:"done"}]});
  const mixed=sample("chat-4","Swiggy interview preparation","What frontend interview questions are asked at Swiggy?",3);
  const followUp="What about Zepto? How should I prepare for its React interview?";
  mixed.messages.push({id:"chat-4-u2",role:"user",text:followUp},{id:"chat-4-a2",role:"assistant",text:"",blocks:demoResponse(followUp,"standard"),state:"done"});
- return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),{...sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),pinned:true},sample("project-chat-1","React rendering and performance","Explain React rendering and performance optimization for interviews.",0,"preparation"),sample("project-chat-2","Behavioral interview practice","Help me structure behavioral interview answers using the STAR method.",1,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)].map(seedHistoryAssociations),projects:[project,other,third],files:[{id:"library-resume",name:"Frontend Developer Resume.pdf",type:"application/pdf",size:253952,addedAt:Date.now(),favorite:true},{id:"library-notes",name:"Research Notes.docx",type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",size:86016,addedAt:Date.now()-7200000},{id:"library-budget",name:"Personal Budget.xlsx",type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",size:43008,addedAt:Date.now()-86400000},{id:"library-photo",name:"Workspace Reference.png",type:"image/png",size:512000,addedAt:Date.now()-172800000}],prompts};
+ return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),{...sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),pinned:true},sample("project-chat-1","React rendering and performance","Explain React rendering and performance optimization for interviews.",0,"preparation"),sample("project-chat-2","Behavioral interview practice","Help me structure behavioral interview answers using the STAR method.",1,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)].map(seedHistoryAssociations),projects:[project,other,third],files:[{id:"library-resume",name:"Frontend Developer Resume.pdf",type:"application/pdf",size:253952,folderId:"folder-personal",addedAt:Date.now(),favorite:true},{id:"library-notes",name:"Research Notes.docx",type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",size:86016,folderId:"folder-learning",addedAt:Date.now()-7200000},{id:"library-budget",name:"Personal Budget.xlsx",type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",size:43008,folderId:"folder-personal",addedAt:Date.now()-86400000},{id:"library-photo",name:"Workspace Reference.png",type:"image/png",size:512000,addedAt:Date.now()-172800000}],prompts,folders:[{id:"folder-personal",name:"Personal documents"},{id:"folder-learning",name:"Learning resources",pinned:true},{id:"folder-work",name:"Work & projects",projectId:"portfolio"},{id:"folder-research",name:"Research"}]};
 }
 const storageKey="reskit:ask-ai:design-v1";
 export function readAskState():AskState{
@@ -205,7 +206,10 @@ export function promptCategory(prompt:Prompt):PromptCategory{
  if(prompt.category&&promptCategories.includes(prompt.category))return prompt.category;
  if(/resume|cover letter|work experience/i.test(prompt.text))return "Resume";
  if(/interview/i.test(prompt.text))return "Interview";
- if(/career|roadmap|skills|learning/i.test(prompt.text))return "Career";
+ if(/career|roadmap|skills/i.test(prompt.text))return "Career";
+ if(/review.*code|programming|debug|software/i.test(prompt.text))return "Development";
+ if(/writing|rewrite|grammar|tone/i.test(prompt.text))return "Writing";
+ if(/learn|explain|teach|tutorial/i.test(prompt.text))return "Learning";
  return "General";
 }
 export function filterPrompts(prompts:Prompt[],options:{query?:string;category?:PromptCategory|"All";scope?:string;favorites?:boolean}={}):Prompt[]{
@@ -248,9 +252,33 @@ export function removeLibraryDocument(state:AskState,id:string):AskState{
 export function saveLibraryDocument(state:AskState,item:LibraryDocument):AskState{
  if(item.projectId&&!state.projects.some(p=>p.id===item.projectId))return state;
  const {projectId,...file}=item;
+ if(file.folderId&&!state.folders?.some(f=>f.id===file.folderId&&f.projectId===projectId))delete file.folderId;
  const next=removeLibraryDocument(state,item.id);
  return projectId?{...next,projects:next.projects.map(p=>p.id===projectId?{...p,files:[file,...p.files]}:p)}:{...next,files:[file,...next.files]};
 }
 export function attachDocument(items:Attachment[],file:Attachment):Attachment[]{
  return items.some(f=>f.id===file.id)?items:[...items,file];
+}
+
+export function saveLibraryFolder(state:AskState,folder:LibraryFolder):AskState{
+ if(!folder.name.trim()||(folder.projectId&&!state.projects.some(p=>p.id===folder.projectId)))return state;
+ const old=state.folders??[];
+ if(old.some(f=>f.id!==folder.id&&f.projectId===folder.projectId&&f.name.toLowerCase()===folder.name.trim().toLowerCase()))return state;
+ const normalized={...folder,name:folder.name.trim()};
+ const files=libraryDocuments(state).filter(f=>f.folderId===folder.id);
+ let next={...state,folders:old.some(f=>f.id===folder.id)?old.map(f=>f.id===folder.id?normalized:f):[normalized,...old]};
+ return files.reduce<AskState>((s,f)=>saveLibraryDocument(s,{...f,projectId:folder.projectId}),next);
+}
+export function removeLibraryFolder(state:AskState,id:string):AskState{
+ const files=libraryDocuments(state).filter(f=>f.folderId===id);
+ return files.reduce<AskState>((s,f)=>saveLibraryDocument(s,{...f,folderId:undefined}),{...state,folders:(state.folders??[]).filter(f=>f.id!==id)});
+}
+export function removeProjectPreservingResources(state:AskState,id:string):AskState{
+ const project=state.projects.find(p=>p.id===id);
+ if(!project)return state;
+ const folders=(state.folders??[]).map(f=>f.projectId===id?{...f,projectId:undefined}:f);
+ return {...state,projects:state.projects.filter(p=>p.id!==id),folders,files:[...state.files,...project.files],prompts:state.prompts.map(p=>p.projectId===id?{...p,projectId:undefined}:p),chats:state.chats.map(c=>({...c,projectId:c.projectId===id?undefined:c.projectId,contextProjectId:c.contextProjectId===id?undefined:c.contextProjectId}))};
+}
+export function conversationText(chat:Chat):string{
+ return chat.title+"\n\n"+chat.messages.map(m=>{const blocks=m.blocks??[];const content=m.role==="user"?m.text:blocks.map(b=>b.kind==="list"?b.items.join("\n"):b.kind==="table"?[b.headers,...b.rows].map(r=>r.join(" | ")).join("\n"):b.text).join("\n")||m.text;return (m.role==="user"?"User":"ResKit AI")+": "+content}).join("\n\n");
 }
