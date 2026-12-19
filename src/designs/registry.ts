@@ -4,6 +4,7 @@ import { myProfile } from "./my-profile";
 import { resumeStudio } from "./resume-studio";
 import { jobApplications } from "./job-applications";
 import { browserExtension } from "./browser-extension";
+import { interviewHub } from "./interview-hub";
 import type { DesignModule } from "./types";
 
 export const modules: DesignModule[] = [
@@ -11,6 +12,7 @@ export const modules: DesignModule[] = [
   applicationLayout,
   myProfile,
   { id: "ask-ai", title: "Ask AI", pages: [] },
+  interviewHub,
   resumeStudio,
   jobApplications,
   browserExtension,
