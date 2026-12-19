@@ -72,7 +72,6 @@ export const prepJobs: PrepJob[] = [
 
 export function scoreTone(score: number) { return score >= 75 ? "good" : score >= 50 ? "fair" : "low"; }
 
-export const interviewHubPath = "/designs/interview-hub/overview";
 export const hubSections = [
   { id: "overview", label: "Overview" },
   { id: "assessments", label: "Assessments" },

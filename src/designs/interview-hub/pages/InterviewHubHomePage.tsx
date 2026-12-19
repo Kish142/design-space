@@ -1,17 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { ArrowRight, BriefcaseBusiness, ChevronDown, Clock3, Gauge, ListChecks, PenLine, Sparkles, Target, TrendingUp } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { AiIcon } from "../../../design-system/icons/AiIcon";
 import { HubHeader, HubNav, InterviewStage, JobSwitcher, ReadinessRing, RecentActivity, RecommendedList, SkillPriorities } from "../components/HubParts";
 import { kindLabels, prepJobs } from "../prep-data";
+import { hubPath } from "../practice-data";
 import type { PrepJob } from "../prep-data";
 import "./interview-hub.css";
-
-function useNotice() {
-  const [notice, setNotice] = useState("");
-  useEffect(() => { if (!notice) return; const t = window.setTimeout(() => setNotice(""), 3200); return () => window.clearTimeout(t); }, [notice]);
-  return [notice, setNotice] as const;
-}
 
 /** Design A: job switcher, then a green readiness hero for the chosen job. */
 function ReadinessHero({ job, onStart }: { job: PrepJob; onStart: () => void }) {
@@ -29,7 +25,7 @@ function ReadinessHero({ job, onStart }: { job: PrepJob; onStart: () => void }) 
       </div>
       <div className="ih-hero-actions">
         <button type="button" className="ih-light" onClick={onStart}><Sparkles size={16} /> Start recommended practice</button>
-        <button type="button" className="ih-ghost">Customise practice</button>
+        <Link to={hubPath("setup")} className="ih-ghost">Customise practice</Link>
       </div>
     </div>
     <div className="ih-hero-score">
@@ -85,7 +81,7 @@ function CoachCard({ job, onStart, setJobId }: { job: PrepJob; onStart: () => vo
       </ul>
       <div className="ih-coach-actions">
         <button type="button" className="ih-primary ih-large" onClick={onStart}><PenLine size={17} /> Start this practice <ArrowRight size={16} /></button>
-        <button type="button" className="ih-outline ih-large">Choose something else</button>
+        <Link to={hubPath("setup")} className="ih-outline ih-large">Choose something else</Link>
       </div>
     </div>
     <aside className="ih-coach-side" aria-label="Readiness for this job">
@@ -128,15 +124,14 @@ function DesignB({ job, setJobId, onStart }: { job: PrepJob; setJobId: (id: stri
 
 export function InterviewHubHomePage({ variant = "a" }: { variant?: "a" | "b" }) {
   const [jobId, setJobId] = useState(prepJobs[0].id);
-  const [notice, setNotice] = useNotice();
+  const navigate = useNavigate();
   const job = prepJobs.find(j => j.id === jobId) ?? prepJobs[0];
-  const start = () => setNotice("Assessment setup is the next screen we'll design.");
+  const start = () => navigate(hubPath("setup") + "?rec=" + job.recommendations[0].id);
   return <ApplicationLayout activeItem="interview-hub">
     <div className="ih-page" data-variant={variant} data-design-id="interview-hub-home" data-design-name={`Interview Hub home · Design ${variant.toUpperCase()}`}>
-      <HubHeader onStart={start} />
+      <HubHeader />
       <HubNav active="overview" />
       {variant === "a" ? <DesignA job={job} setJobId={setJobId} onStart={start} /> : <DesignB job={job} setJobId={setJobId} onStart={start} />}
-      {notice && <div className="ih-toast" role="status">{notice}</div>}
     </div>
   </ApplicationLayout>;
 }

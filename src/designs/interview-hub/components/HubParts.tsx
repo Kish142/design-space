@@ -1,28 +1,27 @@
 import { Link } from "react-router";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Clock3, FileQuestion, ListChecks, Minus, NotebookPen, PenLine } from "lucide-react";
 import { AiIcon } from "../../../design-system/icons/AiIcon";
-import { hubSections, importanceLabels, interviewHubPath, kindLabels, scoreTone } from "../prep-data";
+import { hubSections, importanceLabels, kindLabels, scoreTone } from "../prep-data";
+import { hubPath } from "../practice-data";
 import type { Activity, PracticeKind, PrepJob, Recommendation, SkillScore } from "../prep-data";
 
 
-export function HubHeader({ onStart }: { onStart: () => void }) {
+export function HubHeader({ title = "Interview Hub", description = "Practise for the jobs you're applying to, and see exactly where to improve." }: { title?: string; description?: string }) {
   return <header className="ih-header" data-design-id="ih-header" data-design-name="Interview Hub header">
     <div>
-      <h1>Interview Hub</h1>
-      <p>Practise for the jobs you're applying to, and see exactly where to improve.</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
     </div>
     <div className="ih-header-actions">
       <button type="button" className="ih-outline" data-design-id="ih-ask"><AiIcon size={15} /> Ask ResKit</button>
-      <button type="button" className="ih-primary" onClick={onStart} data-design-id="ih-start" data-design-tokens="--primary --text-inverse"><PenLine size={16} /> Start practice</button>
+      <Link to={hubPath("setup")} className="ih-primary" data-design-id="ih-start" data-design-tokens="--primary --text-inverse"><PenLine size={16} /> Start practice</Link>
     </div>
   </header>;
 }
 
 export function HubNav({ active }: { active: (typeof hubSections)[number]["id"] }) {
   return <nav className="ih-nav" aria-label="Interview Hub sections" data-design-id="ih-nav" data-design-tokens="--surface-card --border-default --primary-300 --primary">
-    {hubSections.map(section => section.id === "overview"
-      ? <Link key={section.id} to={interviewHubPath} aria-current={active === section.id ? "page" : undefined}>{section.label}</Link>
-      : <span key={section.id} aria-disabled="true" title="Designed in a later step">{section.label}</span>)}
+    {hubSections.map(section => <Link key={section.id} to={hubPath(section.id)} aria-current={active === section.id ? "page" : undefined}>{section.label}</Link>)}
   </nav>;
 }
 
@@ -75,7 +74,7 @@ export function SkillPriorities({ job, compact = false }: { job: PrepJob; compac
         <div className="ih-bar" aria-hidden="true"><i style={{ width: skill.score + "%" }} /></div>
         <span className="ih-skill-score">{skill.score}%</span>
         <Trend change={skill.change} />
-        {!compact && <button type="button" className="ih-text-link">Practise <ArrowRight size={14} /></button>}
+        {!compact && <Link to={hubPath("setup") + "?skill=" + encodeURIComponent(skill.name)} className="ih-text-link">Practise <ArrowRight size={14} /></Link>}
       </li>)}
     </ul>
     {!compact && <div className="ih-insight" data-design-id="ih-ai-insight" data-design-tokens="--info-300 --info-100 --info-200">
@@ -99,7 +98,7 @@ export function RecommendedList({ items, title = "Recommended next", skipFirst =
           <small>{kindLabels[item.kind]} · {item.questions} questions · <Clock3 size={12} /> {item.minutes} min</small>
           <span className="ih-rec-reason">{item.reason}</span>
         </div>
-        <button type="button" className="ih-outline ih-compact">Start</button>
+        <Link to={hubPath("setup") + "?rec=" + item.id} className="ih-outline ih-compact">Start</Link>
       </li>; })}
     </ul> : <p className="ih-muted">You're up to date. New suggestions appear after your next assessment.</p>}
   </section>;
@@ -107,7 +106,7 @@ export function RecommendedList({ items, title = "Recommended next", skipFirst =
 
 export function RecentActivity({ items }: { items: Activity[] }) {
   return <section className="ih-card" data-design-id="ih-recent" data-design-name="Recent activity">
-    <header className="ih-card-head"><div><h2>Recent activity</h2></div><span className="ih-text-link" aria-disabled="true">View all</span></header>
+    <header className="ih-card-head"><div><h2>Recent activity</h2></div><Link to={hubPath("assessments")} className="ih-text-link">View all <ArrowRight size={14} /></Link></header>
     <ul className="ih-activity">
       {items.map(item => <li key={item.id}>
         <span className="ih-activity-icon">{item.score >= 75 ? <CircleCheck size={16} /> : <NotebookPen size={16} />}</span>
