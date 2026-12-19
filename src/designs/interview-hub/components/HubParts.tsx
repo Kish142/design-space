@@ -13,7 +13,7 @@ export function HubHeader({ title = "Interview Hub", description = "Practise for
       <p>{description}</p>
     </div>
     <div className="ih-header-actions">
-      <button type="button" className="ih-outline" data-design-id="ih-ask"><AiIcon size={15} /> Ask ResKit</button>
+      <Link to="/designs/ask-ai/new" className="ih-outline" data-design-id="ih-ask"><AiIcon size={15} /> Ask ResKit</Link>
       <Link to={hubPath("setup")} className="ih-primary" data-design-id="ih-start" data-design-tokens="--primary --text-inverse"><PenLine size={16} /> Start practice</Link>
     </div>
   </header>;

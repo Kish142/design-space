@@ -5,13 +5,14 @@ import { resumeStudio } from "./resume-studio";
 import { jobApplications } from "./job-applications";
 import { browserExtension } from "./browser-extension";
 import { interviewHub } from "./interview-hub";
+import { askAi } from "./ask-ai";
 import type { DesignModule } from "./types";
 
 export const modules: DesignModule[] = [
   onboarding,
   applicationLayout,
   myProfile,
-  { id: "ask-ai", title: "Ask AI", pages: [] },
+  askAi,
   interviewHub,
   resumeStudio,
   jobApplications,

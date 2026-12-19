@@ -93,7 +93,7 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
               {group.items.map(({ id, label, Icon }) => {
                 const props = {className:`app-shell-nav-item${activeItem === id ? " is-active" : ""}`, "aria-current":activeItem === id ? "page" as const : undefined,title:!expanded ? `${label} · ${group.title}` : undefined,"data-design-id":`app-nav-${id}`,"data-design-name":label,"data-design-tokens":"--text-inverse --text-inverse-secondary --primary-200 --success-200"};
                 const content=<><span className="app-shell-nav-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span><span className="app-shell-nav-label">{label}</span></>;
-                return <li key={id}>{(id==="resume-studio"||id==="job-applications"||id==="interview-hub")?<Link {...props} to={`/designs/${id}/overview`}>{content}</Link>:<span {...props}>{content}</span>}</li>;
+                return <li key={id}>{(id==="resume-studio"||id==="job-applications"||id==="interview-hub"||id==="ask-reskit")?<Link {...props} to={id==="ask-reskit"?"/designs/ask-ai/new":`/designs/${id}/overview`}>{content}</Link>:<span {...props}>{content}</span>}</li>;
               })}
             </ul>
           </section>
