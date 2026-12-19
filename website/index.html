@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ResKit — AI career workspace. Build. Apply. Prepare. Advance.</title>
-  <meta name="claude:search" content="Marketing website for ResKit, an AI-powered career workspace for resumes, job applications, interview practice and career growth. Scroll through animated sections, product mockups, a browser extension demo and a roadmap. Dark forest green and ivory design with yellow accents; similar to a SaaS landing page." />
+  <meta name="claude:search" content="Marketing website for ResKit, an AI-powered career workspace for resumes, job applications, interview practice and career growth. Scroll through hand-sketched animated illustrations, UI mockups, a browser extension demo and a roadmap. Calm forest-green and ivory design, similar to a modern SaaS landing page." />
   <meta name="description" content="ResKit is the AI-powered career workspace that connects your resume, job applications, interview practice and career growth in one place. Web app and browser extension." />
-  <meta name="theme-color" content="#022b21" />
+  <meta name="theme-color" content="#044635" />
   <meta property="og:title" content="ResKit — Build. Apply. Prepare. Advance." />
   <meta property="og:description" content="One connected, context-aware workspace for your entire job search." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -16,6 +16,8 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>
+    <filter id="rough-s" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3"/></filter>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
@@ -27,21 +29,13 @@
     <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v6H4V6h6z"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M21 5h-4"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
-    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
-    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
-    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
-    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
-    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
-    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></symbol>
-    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4-1.5-6-5l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 15"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
   </defs>
 </svg>
 
@@ -52,13 +46,9 @@
   <div class="nav-in">
     <a href="#top" class="logo" aria-label="ResKit home"><span class="logo-mark"><svg class="icon"><use href="#i-spark"/></svg></span>ResKit</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#pillars">Why ResKit</a>
-      <a href="#modules">Product</a>
-      <a href="#extension">Extension</a>
-      <a href="#ai">Jobzzi AI</a>
-      <a href="#roadmap">Roadmap</a>
+      <a href="#pillars">Why ResKit</a><a href="#extension">Extension</a><a href="#modules">Product</a><a href="#ai">Jobzzi AI</a><a href="#roadmap">Roadmap</a>
     </nav>
-    <a href="#access" class="btn btn-spark">Get early access <svg class="icon"><use href="#i-arrow"/></svg></a>
+    <a href="#access" class="btn btn-primary">Get early access <svg class="icon"><use href="#i-arrow"/></svg></a>
     <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
   </div>
 </header>
@@ -66,82 +56,40 @@
 <main id="main">
 <!-- ================= HERO ================= -->
 <section class="hero" id="top">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="hero-grid"></div>
-  <div class="wrap">
-    <div class="hero-copy">
-      <span class="pill"><span class="dot"></span> AI career workspace · Web app + browser extension</span>
-      <h1 aria-label="Build. Apply. Prepare. Advance."><span class="w">Build.</span> <span class="w">Apply.</span> <span class="w">Prepare.</span> <span class="w">Advance.</span></h1>
-      <p class="lede">ResKit connects your resume, job applications, interview practice and career growth in one intelligent workspace — so every step of your job search makes the next one smarter.</p>
+  <div class="dots-bg"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill"><i></i>AI career workspace · Web app + browser extension</span>
+      <h1 aria-label="Build. Apply. Prepare. Advance."><span class="w">Build.</span> <span class="w">Apply.</span> <span class="w">Prepare.</span> <span class="w">Advance.<svg class="squig" viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 10 C 30 0, 40 18, 70 9 S 120 0, 140 10 S 180 16, 196 6"/></svg></span></h1>
+      <p class="lede">ResKit connects your resume, job applications, interview practice and career growth in one intelligent workspace, so every step makes the next one smarter.</p>
       <div class="hero-cta">
-        <a href="#access" class="btn btn-spark">Get early access <svg class="icon"><use href="#i-arrow"/></svg></a>
-        <a href="#journey" class="btn btn-ghost">See how it works</a>
+        <a href="#access" class="btn btn-primary">Get early access <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a href="#pillars" class="btn btn-line">See how it works</a>
       </div>
-      <p class="hero-note">Built first for job seekers in India · Illustrative previews below</p>
+      <div class="trust-row"><span><svg class="icon"><use href="#i-shield"/></svg>Never invents experience</span><span><svg class="icon"><use href="#i-hand"/></svg>You confirm what matters</span></div>
     </div>
 
-    <div class="stage in-view-hero" id="stage">
-      <div class="float f1"><span class="ic"><svg class="icon"><use href="#i-puzzle"/></svg></span><div><b>Job detected</b><span>Frontend Engineer · Northwind</span></div></div>
-      <div class="float f2"><span class="ic"><svg class="icon"><use href="#i-cal"/></svg></span><div><b>Interview · Thu 11:00</b><span>Prep plan ready</span></div></div>
-      <div class="float f3"><span class="ic"><svg class="icon"><use href="#i-bolt"/></svg></span><div><b>Follow up with recruiter</b><span>Applied 6 days ago</span></div></div>
-      <div class="window" id="tilt">
-        <div class="win-bar"><i></i><i></i><i></i><span class="win-url">ResKit · Resume Builder</span></div>
-        <div class="win-body">
-          <aside class="side">
-            <div class="logo"><span class="logo-mark"><svg class="icon"><use href="#i-spark"/></svg></span>ResKit</div>
-            <div class="it"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</div>
-            <div class="it"><svg class="icon"><use href="#i-user"/></svg>My Profile</div>
-            <div class="it on"><svg class="icon"><use href="#i-file"/></svg>Resume Builder</div>
-            <div class="it"><svg class="icon"><use href="#i-brief"/></svg>Applications</div>
-            <div class="it"><svg class="icon"><use href="#i-chat"/></svg>Ask AI</div>
-            <div class="it"><svg class="icon"><use href="#i-target"/></svg>Practice</div>
-          </aside>
-          <div class="doc">
-            <div class="doc-h"><b>Resume · Frontend Engineer</b><span class="tag spark"><svg class="icon"><use href="#i-spark"/></svg> Tailored for Northwind</span></div>
-            <div class="sk dark"></div><div class="sk l"></div><div class="sk m"></div>
-            <div class="line-hl ai">Built a design-system used by 14 teams, improving <mark>React performance</mark> and <mark>accessibility</mark> across the product.</div>
-            <div class="sk dark"></div><div class="sk l"></div><div class="sk s"></div>
-            <div class="line-hl">Led migration to <mark>TypeScript</mark> and shipped component tests that cut regressions.</div>
-            <div class="sk m"></div>
-          </div>
-          <div class="panel">
-            <div class="mini-label">Job match</div>
-            <div class="ring" data-ring="87"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg><b><span data-count="87">0</span><small>%</small></b></div>
-            <div class="chips"><span class="chip ok">React</span><span class="chip ok">TypeScript</span><span class="chip ok">Accessibility</span><span class="chip miss">GraphQL</span></div>
-            <div class="ai-bubble"><span class="ic"><svg class="icon"><use href="#i-spark"/></svg></span><span>Only your real experience is used. GraphQL isn't on your profile, so I've flagged it instead of adding it.</span></div>
-          </div>
-        </div>
+    <div class="stage" id="stage" aria-label="Illustrative product preview">
+      <div class="blobshape"></div>
+      <div class="ui ui-resume bob">
+        <div class="ui-h"><b>Resume · Frontend Engineer</b><span class="tag solid"><svg class="icon"><use href="#i-spark"/></svg>Tailored</span></div>
+        <div class="line h"></div><div class="line l"></div><div class="line m"></div>
+        <div class="sent ai">Built a design system used by 14 teams, improving <mark>React performance</mark> and <mark>accessibility</mark>.</div>
+        <div class="line h"></div><div class="line l"></div>
+        <div class="sent">Led migration to <mark>TypeScript</mark> and shipped component tests.</div>
       </div>
-    </div>
-  </div>
-</section>
-
-<div class="marquee" aria-label="Supported job portals">
-  <p class="lbl">Works where you already search</p>
-  <div class="track" aria-hidden="true">
-    <span>LinkedIn</span><span>Naukri</span><span>Indeed</span><span>Foundit</span><span>Instahyre</span><span>Wellfound</span><span>Company career sites</span>
-    <span>LinkedIn</span><span>Naukri</span><span>Indeed</span><span>Foundit</span><span>Instahyre</span><span>Wellfound</span><span>Company career sites</span>
-  </div>
-</div>
-
-<!-- ================= PROBLEMS ================= -->
-<section class="sec" id="problems">
-  <div class="wrap">
-    <span class="eyebrow rv">The problem</span>
-    <h2 class="sec-h rv">Job searching shouldn't take <em>six different tools.</em></h2>
-    <p class="sec-p rv">Resume builders, spreadsheets, inbox searches, question banks and chatbots that know nothing about you. ResKit replaces the juggling with one connected workspace.</p>
-    <div class="problems">
-      <div class="prob rv" style="--d:.0s"><p class="before">Same resume for every application</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Job-specific AI resume tailoring</p></div>
-      <div class="prob rv" style="--d:.06s"><p class="before">Hours spent editing resumes by hand</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Automated resume customization</p></div>
-      <div class="prob rv" style="--d:.12s"><p class="before">Not sure what the job really needs</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">AI-powered job analysis</p></div>
-      <div class="prob rv" style="--d:.0s"><p class="before">Wondering if you're a fit</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Skill matching and gap analysis</p></div>
-      <div class="prob rv" style="--d:.06s"><p class="before">Retyping details on every portal</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Browser extension and form autofill</p></div>
-      <div class="prob rv" style="--d:.12s"><p class="before">Losing track of where you applied</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Centralized application management</p></div>
-      <div class="prob rv" style="--d:.0s"><p class="before">Missing recruiter emails and updates</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Email classification and status tracking</p></div>
-      <div class="prob rv" style="--d:.06s"><p class="before">Forgetting upcoming interviews</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Calendar sync and prep reminders</p></div>
-      <div class="prob rv" style="--d:.12s"><p class="before">No idea what to prepare</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Personalized interview preparation</p></div>
-      <div class="prob rv" style="--d:.0s"><p class="before">Weak spots you can't see</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">AI assessments and performance analytics</p></div>
-      <div class="prob rv" style="--d:.06s"><p class="before">Paying for many career tools</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">One unified career platform</p></div>
-      <div class="prob rv" style="--d:.12s"><p class="before">Unsure where your career is heading</p><span class="arrow"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="after">Career recommendations and roadmaps</p></div>
+      <div class="ui ui-match bob" style="--bd:-2s">
+        <div class="row"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg><b>87<small>%</small></b></div><div><b style="font:800 15px var(--font-head)">Strong match</b><div class="muted">3 of 4 skills found</div></div></div>
+        <div class="chips"><span class="chip ok">React</span><span class="chip ok">TypeScript</span><span class="chip ok">A11y</span><span class="chip miss">GraphQL</span></div>
+      </div>
+      <div class="ui ui-job bob" style="--bd:-4s"><span class="ico-sq"><svg class="icon"><use href="#i-puzzle"/></svg></span><div><b>Job detected</b><span class="muted">Frontend Engineer · Northwind</span></div></div>
+      <div class="ui ui-chat bob" style="--bd:-1s"><div class="row"><span class="ico-sq" style="width:30px;height:30px;font-size:15px;border-radius:50%"><svg class="icon"><use href="#i-spark"/></svg></span><b>Jobzzi</b></div><div class="bubble" id="typed" data-text="Only your real experience is used. GraphQL isn't on your profile, so I flagged it instead of adding it."></div></div>
+      <svg class="stage-doodle" viewBox="0 0 560 560" aria-hidden="true"><g filter="url(#rough)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="twinkle" style="--d:0s" fill="#77b69d" d="M36 70 l5 -16 5 16 16 5 -16 5 -5 16 -5 -16 -16 -5z"/>
+        <path class="twinkle" style="--d:1s" fill="#476b77" d="M500 60 l4 -12 4 12 12 4 -12 4 -4 12 -4 -12 -12 -4z"/>
+        <path class="dd" pathLength="1" style="--d:2.6s" stroke="#77b69d" stroke-width="3" d="M420 520 q10 -14 20 0 t20 0 t20 0 t20 0"/>
+        <circle class="twinkle" cx="470" cy="120" r="5" fill="#92b1bc" style="--d:.5s"/><circle class="twinkle" cx="20" cy="330" r="4" fill="#77b69d" style="--d:1.5s"/>
+      </g></svg>
     </div>
   </div>
 </section>
@@ -149,125 +97,187 @@
 <!-- ================= PILLARS ================= -->
 <section class="sec pillars" id="pillars">
   <div class="wrap">
-    <span class="eyebrow rv">Four pillars</span>
-    <h2 class="sec-h rv">From your next opportunity to your <em>next level.</em></h2>
-    <p class="sec-p rv">ResKit is not just an AI resume builder. It's an end-to-end career workspace for every stage of the journey.</p>
-    <div class="pil-wrap">
-      <div class="pil-tabs" role="tablist" aria-label="Pillars">
-        <button class="pil-tab on" role="tab" aria-selected="true" data-i="0"><h3><span class="n">1</span>Build</h3><p>Create and personalize professional resumes from a single career profile — ATS-friendly, polished, and never fabricated.</p><span class="bar"></span></button>
-        <button class="pil-tab" role="tab" aria-selected="false" data-i="1"><h3><span class="n">2</span>Apply</h3><p>Analyze jobs as you browse, tailor each application, and track every status, contact and follow-up in one place.</p><span class="bar"></span></button>
-        <button class="pil-tab" role="tab" aria-selected="false" data-i="2"><h3><span class="n">3</span>Prepare</h3><p>Practise the right questions for the right role. Adaptive assessments find your weak spots and fix them systematically.</p><span class="bar"></span></button>
-        <button class="pil-tab" role="tab" aria-selected="false" data-i="3"><h3><span class="n">4</span>Advance</h3><p>Discover suitable career paths, close skill gaps with personal roadmaps, and keep growing long after the offer.</p><span class="bar"></span></button>
+    <div class="center">
+      <span class="eyebrow rv">One workspace, four pillars</span>
+      <h2 class="sec-h rv">From your next opportunity to <span class="hl">your next level.</span></h2>
+      <p class="sec-p rv">ResKit isn't just an AI resume builder. It follows you from the first draft to the next promotion.</p>
+    </div>
+    <div class="pgrid">
+      <!-- BUILD -->
+      <article class="pcard build rv">
+        <div class="pill-art"><svg viewBox="0 0 360 250" class="sk-svg" role="img" aria-label="Sketch of a resume being written and highlighted by AI">
+          <g filter="url(#rough)">
+            <rect x="96" y="14" width="168" height="222" rx="12" class="f-white"/>
+            <rect pathLength="1" class="s-line dr" x="96" y="14" width="168" height="222" rx="12"/>
+            <circle pathLength="1" class="s-c dr" cx="126" cy="46" r="14" style="--d:.3s"/>
+            <path pathLength="1" class="s-soft dr" d="M150 40H232" style="--d:.5s"/><path pathLength="1" class="s-soft dr" d="M150 54H206" style="--d:.6s"/>
+            <path pathLength="1" class="s-c dr" d="M114 86H164" style="--d:.7s"/>
+            <rect class="hlbar" x="108" y="112" width="144" height="14" rx="4" fill="#77b69d" opacity=".5"/>
+            <path pathLength="1" class="s-soft dr" d="M114 106H246" style="--d:.9s"/><path pathLength="1" class="s-soft dr" d="M114 120H236" style="--d:1s"/><path pathLength="1" class="s-soft dr" d="M114 134H212" style="--d:1.1s"/>
+            <path pathLength="1" class="s-c dr" d="M114 164H154" style="--d:1.2s"/>
+            <path pathLength="1" class="s-soft dr" d="M114 184H246" style="--d:1.3s"/><path pathLength="1" class="s-soft dr" d="M114 198H226" style="--d:1.4s"/><path pathLength="1" class="s-soft dr" d="M114 212H238" style="--d:1.5s"/>
+            <path pathLength="1" class="s-c dr" d="M24 70 q8 -12 16 0 t16 0 t16 0" style="--d:1.6s"/>
+            <path class="twinkle f-c" d="M316 190 l4 -12 4 12 12 4 -12 4 -4 12 -4 -12 -12 -4z" style="--d:.4s"/>
+            <path pathLength="1" class="s-c dr" d="M300 90 l12 -8 M306 104 l16 0 M300 118 l12 8" style="--d:1.8s"/>
+          </g>
+          <g class="pen"><g transform="translate(300 56)"><circle r="17" class="f-c"/><path d="M0-9L2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4z" fill="#fff"/></g></g>
+          <g class="pop" style="--d:2.2s"><circle cx="262" cy="224" r="20" class="f-c"/><path d="M253 224l7 7 12-15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+        </svg></div>
+        <h3><span class="n">1</span>Build</h3>
+        <p>Create professional, ATS-friendly resumes from one career profile. AI sharpens the wording and never makes anything up.</p>
+        <ul><li>My Profile</li><li>Resume Builder</li><li>Cover letters</li></ul>
+      </article>
+
+      <!-- APPLY -->
+      <article class="pcard apply rv" style="--d:.1s">
+        <div class="pill-art"><svg viewBox="0 0 360 250" class="sk-svg" role="img" aria-label="Sketch of a job page and an application moving across a tracking board">
+          <g filter="url(#rough)">
+            <rect x="12" y="26" width="150" height="128" rx="10" class="f-white"/>
+            <rect pathLength="1" class="s-line dr" x="12" y="26" width="150" height="128" rx="10"/>
+            <path pathLength="1" class="s-line dr" d="M12 48H162" style="--d:.2s"/>
+            <circle cx="26" cy="37" r="3" class="f-c"/><circle cx="38" cy="37" r="3" class="f-c"/><circle cx="50" cy="37" r="3" class="f-c"/>
+            <path pathLength="1" class="s-c dr" d="M28 70H104" style="--d:.4s"/>
+            <path pathLength="1" class="s-soft dr" d="M28 88H146" style="--d:.55s"/><path pathLength="1" class="s-soft dr" d="M28 102H128" style="--d:.65s"/><path pathLength="1" class="s-soft dr" d="M28 116H140" style="--d:.75s"/><path pathLength="1" class="s-soft dr" d="M28 130H110" style="--d:.85s"/>
+            <rect pathLength="1" class="s-c dr" x="188" y="26" width="50" height="170" rx="8" stroke-dasharray="4 5" style="--d:.6s"/>
+            <rect pathLength="1" class="s-c dr" x="244" y="26" width="50" height="170" rx="8" stroke-dasharray="4 5" style="--d:.7s"/>
+            <rect pathLength="1" class="s-c dr" x="300" y="26" width="50" height="170" rx="8" stroke-dasharray="4 5" style="--d:.8s"/>
+            <rect x="194" y="110" width="38" height="22" rx="6" class="f-white"/><rect x="250" y="120" width="38" height="22" rx="6" class="f-white"/>
+            <path pathLength="1" class="s-soft dr" d="M200 121H224M256 131H280" style="--d:1.2s"/>
+            <path pathLength="1" class="s-c dr" d="M168 92H184M178 85L185 92L178 99" style="--d:1.1s"/>
+            <path pathLength="1" class="s-c dr" d="M30 182 q10 -12 20 0 t20 0 t20 0" style="--d:1.5s"/>
+          </g>
+          <text class="svg-t" x="213" y="42" text-anchor="middle">Saved</text><text class="svg-t" x="269" y="42" text-anchor="middle">Applied</text><text class="svg-t" x="325" y="42" text-anchor="middle">Interview</text>
+          <g class="kcard"><rect x="194" y="56" width="38" height="24" rx="6" class="f-c"/><path d="M200 65H224M200 72H215" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>
+          <g class="badge-ok"><circle cx="340" cy="56" r="10" fill="#218653"/><path d="M335 56l4 4 6-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g class="pop" style="--d:1s"><circle cx="140" cy="66" r="12" class="f-c"/><path d="M135 66h10M140 61v10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>
+        </svg></div>
+        <h3><span class="n">2</span>Apply</h3>
+        <p>Analyze jobs while you browse, tailor each application, and track every status, contact and follow-up in one place.</p>
+        <ul><li>Browser extension</li><li>Applications</li><li>Mail &amp; Calendar</li></ul>
+      </article>
+
+      <!-- PREPARE -->
+      <article class="pcard prepare rv">
+        <div class="pill-art"><svg viewBox="0 0 360 250" class="sk-svg" role="img" aria-label="Sketch of an interview question, an answer, rising skill bars and a score">
+          <g filter="url(#rough)">
+            <rect x="14" y="14" width="190" height="62" rx="14" class="f-white"/>
+            <rect pathLength="1" class="s-line dr" x="14" y="14" width="190" height="62" rx="14"/>
+            <path pathLength="1" class="s-line dr" d="M34 76L28 94L56 76" style="--d:.3s"/>
+            <path pathLength="1" class="s-soft dr" d="M30 36H176M30 54H140" style="--d:.5s"/>
+            <rect x="150" y="98" width="196" height="50" rx="14" class="f-c"/>
+            <path pathLength="1" d="M166 116H306M166 132H262" stroke="#fff" stroke-width="2.4" stroke-linecap="round" class="dr" style="--d:.9s"/>
+            <path d="M326 148L338 164L310 148z" class="f-c"/>
+            <rect x="14" y="106" width="66" height="32" rx="16" class="f-white"/><rect pathLength="1" class="s-c dr" x="14" y="106" width="66" height="32" rx="16" style="--d:1.2s"/>
+            <path pathLength="1" class="s-c dr" d="M24 220H196" style="--d:1.2s"/>
+            <rect class="barg" x="34" y="180" width="24" height="40" rx="4" fill="#6d40cb" style="--d:0s"/><rect class="barg" x="74" y="156" width="24" height="64" rx="4" fill="#6d40cb" style="--d:.15s"/>
+            <rect class="barg" x="114" y="190" width="24" height="30" rx="4" fill="#ddd2fa" stroke="#6d40cb" stroke-width="2" style="--d:.3s"/><rect class="barg" x="154" y="142" width="24" height="78" rx="4" fill="#6d40cb" style="--d:.45s"/>
+            <circle cx="290" cy="196" r="30" fill="none" stroke="#ddd2fa" stroke-width="9"/>
+            <circle class="scorering" cx="290" cy="196" r="30" fill="none" stroke="#6d40cb" stroke-width="9" stroke-linecap="round" transform="rotate(-90 290 196)"/>
+          </g>
+          <circle class="dotty" cx="34" cy="122" r="3.5" fill="#6d40cb" style="--d:0s"/><circle class="dotty" cx="47" cy="122" r="3.5" fill="#6d40cb" style="--d:.2s"/><circle class="dotty" cx="60" cy="122" r="3.5" fill="#6d40cb" style="--d:.4s"/>
+          <text x="290" y="203" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="19" fill="#6d40cb">78</text>
+          <text class="svg-t" x="116" y="240" text-anchor="middle" style="fill:#6d40cb">weak spot found</text>
+        </svg></div>
+        <h3><span class="n">3</span>Prepare</h3>
+        <p>Practise the right questions for the right role. Adaptive assessments find your weak spots and help you fix them.</p>
+        <ul><li>Ask AI</li><li>Interview Practice</li><li>Analytics</li></ul>
+      </article>
+
+      <!-- ADVANCE -->
+      <article class="pcard advance rv" style="--d:.1s">
+        <div class="pill-art"><svg viewBox="0 0 360 250" class="sk-svg" role="img" aria-label="Sketch of a winding career path with milestones leading to a flag">
+          <g filter="url(#rough)">
+            <path class="s-soft" stroke-dasharray="3 8" d="M24 214 C 96 214, 78 150, 150 150 S 222 86, 262 80 S 316 52, 330 44"/>
+            <path pathLength="1" class="s-c dr" d="M24 214 C 96 214, 78 150, 150 150 S 222 86, 262 80 S 316 52, 330 44" style="--d:.4s;animation-duration:2.4s"/>
+            <circle cx="24" cy="214" r="9" class="f-white"/><circle class="s-c" cx="24" cy="214" r="9"/>
+            <circle cx="150" cy="150" r="9" class="f-white"/><circle class="s-c" cx="150" cy="150" r="9"/>
+            <circle cx="262" cy="80" r="9" class="f-white"/><circle class="s-c" cx="262" cy="80" r="9"/>
+            <path pathLength="1" class="s-line dr" d="M330 44V8" style="--d:2.4s"/>
+            <path d="M54 188 q10 -14 20 0 t20 0" class="s-soft"/>
+            <path d="M200 40 q8 -10 16 0 q8 -10 16 0 M214 40 v6 h-22" class="s-soft" opacity=".7"/>
+          </g>
+          <path class="flag f-c" d="M330 8 L358 17 L330 27z"/>
+          <text class="svg-t" x="24" y="238" text-anchor="middle" style="fill:#087a70">Skills</text><text class="svg-t" x="150" y="176" text-anchor="middle" style="fill:#087a70">Roles</text><text class="svg-t" x="262" y="106" text-anchor="middle" style="fill:#087a70">Lead</text>
+          <g class="walker"><circle r="8" fill="#087a70"/><circle r="3" fill="#fff"/></g>
+          <path class="twinkle f-c" d="M60 70 l4 -12 4 12 12 4 -12 4 -4 12 -4 -12 -12 -4z" style="--d:.2s"/>
+          <path class="twinkle f-c" d="M300 130 l3 -9 3 9 9 3 -9 3 -3 9 -3 -9 -9 -3z" style="--d:1.2s"/>
+        </svg></div>
+        <h3><span class="n">4</span>Advance</h3>
+        <p>Discover suitable career paths, close skill gaps with a personal roadmap, and keep growing long after the offer.</p>
+        <ul><li>Career Opportunities</li><li>Skill roadmaps</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXTENSION ================= -->
+<section class="sec dark" id="extension">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow rv">Browser extension</span>
+      <h2 class="sec-h rv">Know your fit <span class="hl">before you apply.</span></h2>
+      <p class="sec-p rv">ResKit works inside the job sites you already use. Detect a role, analyze it, tailor your resume and track the application without leaving the page.</p>
+    </div>
+    <div class="ext-grid ext" id="ext" data-step="0">
+      <div class="browser rv">
+        <div class="bar"><i></i><i></i><i></i><span>naukri.com/job/frontend-engineer-northwind</span></div>
+        <div class="jb">
+          <div class="ext-badge"><svg class="icon"><use href="#i-spark"/></svg>ResKit</div>
+          <h4>Frontend Engineer</h4><p class="co">Northwind · Bengaluru · 3–6 yrs</p>
+          <div class="line l"></div><div class="line m"></div>
+          <p>We're looking for someone strong in <span class="sel">React</span> and <span class="sel">TypeScript</span>, who cares about <span class="sel">accessibility</span> and has exposure to <span class="sel">GraphQL</span>.</p>
+          <div class="line l"></div><div class="line s"></div><div class="line m"></div>
+        </div>
       </div>
-      <div class="pil-stage">
-        <!-- build -->
-        <div class="pil-pane on">
-          <div class="stack">
-            <div class="row sp"><b style="font-family:var(--font-head);font-size:20px">Work experience</b><span class="tag"><svg class="icon"><use href="#i-shield"/></svg>ATS-friendly</span></div>
-            <div class="card"><div class="muted">Original</div><p style="font-size:15px;margin-top:4px;color:var(--ink-2)">Worked on the website and fixed bugs.</p></div>
-            <div class="ai-bubble"><span class="ic"><svg class="icon"><use href="#i-pen"/></svg></span><span>Improved from your profile: <span data-type="Shipped and maintained the customer web app, resolving 40+ production bugs and improving page load speed.">&nbsp;</span></span></div>
-            <div class="row" style="flex-wrap:wrap"><span class="tag spark"><svg class="icon"><use href="#i-spark"/></svg>Keywords added</span><span class="tag">Cover letter</span><span class="tag">Quality review</span><span class="tag">Multiple templates</span><span class="tag">Version history</span></div>
-            <div class="card row" style="background:var(--warn-soft)"><svg class="icon" style="color:var(--warn);font-size:22px"><use href="#i-flag"/></svg><span style="font-size:14px;color:var(--warn-100,#8e5a12)"><b>No invented experience.</b> ResKit only rephrases what's true and flags what's missing.</span></div>
-          </div>
+      <div class="panel rv" style="--d:.15s">
+        <div class="steps" role="tablist">
+          <button class="stp on" data-i="0" role="tab">1 · Detect</button><button class="stp" data-i="1" role="tab">2 · Analyze</button><button class="stp" data-i="2" role="tab">3 · Tailor</button><button class="stp" data-i="3" role="tab">4 · Track</button>
         </div>
-        <!-- apply -->
-        <div class="pil-pane">
-          <div class="stack">
-            <div class="row sp"><b style="font-family:var(--font-head);font-size:20px">Applications</b><span class="tag info">4 active</span></div>
-            <div class="card row sp"><div><b>Frontend Engineer</b><div class="muted">Northwind · Applied via Naukri</div></div><span class="tag info">Interviewing</span></div>
-            <div class="card row sp"><div><b>Product Engineer</b><div class="muted">Lumen Labs · Tailored resume v3</div></div><span class="tag">Shortlisted</span></div>
-            <div class="card row sp"><div><b>UI Developer</b><div class="muted">Orbit · Follow-up due tomorrow</div></div><span class="tag warn">Follow up</span></div>
-            <div class="card row sp"><div><b>Web Engineer</b><div class="muted">Fieldwork · Saved to wishlist</div></div><span class="tag mute">Saved</span></div>
-            <div class="row" style="flex-wrap:wrap"><span class="tag">Recruiter contacts</span><span class="tag">Notes</span><span class="tag">Status history</span><span class="tag">Reminders</span></div>
+        <div class="scenes">
+          <div class="scene on">
+            <div class="dcard"><div class="row sp"><b>Frontend Engineer</b><span class="tag solid">Job detected</span></div><div class="muted">Northwind · extracted from the page</div></div>
+            <div class="chips"><span class="chip" style="--i:0">React</span><span class="chip" style="--i:1">TypeScript</span><span class="chip" style="--i:2">Accessibility</span><span class="chip" style="--i:3">GraphQL</span><span class="chip" style="--i:4">3–6 yrs</span></div>
+            <div class="dcard row"><svg class="icon" style="font-size:20px;color:var(--primary-200)"><use href="#i-check"/></svg><span style="font-size:13.5px">Saved to your wishlist</span></div>
           </div>
-        </div>
-        <!-- prepare -->
-        <div class="pil-pane">
-          <div class="stack">
-            <div class="row sp"><b style="font-family:var(--font-head);font-size:20px">Interview practice</b><span class="tag violet">Frontend · Mid-level</span></div>
-            <div class="card"><div class="muted">Question 4 of 10 · Scenario</div><p style="margin-top:6px;font-weight:600">A page you own loads slowly on low-end phones. How would you find and fix the cause?</p></div>
-            <div class="bars">
-              <div class="bar-row"><span>React</span><div class="tr"><i style="--w:86%"></i></div><span>86%</span></div>
-              <div class="bar-row"><span>JavaScript</span><div class="tr"><i style="--w:78%;--d:.15s"></i></div><span>78%</span></div>
-              <div class="bar-row"><span>System design</span><div class="tr"><i class="gap" style="--w:46%;--d:.3s"></i></div><span>46%</span></div>
-            </div>
-            <div class="ai-bubble"><span class="ic"><svg class="icon"><use href="#i-bulb"/></svg></span><span>System design is your biggest gap for this role. I've queued a short practice plan.</span></div>
+          <div class="scene">
+            <div class="dcard row" style="gap:18px"><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg><b>87<small>%</small></b></div><div><b>Strong match</b><div class="muted">3 of 4 key skills on your profile</div></div></div>
+            <div class="chips"><span class="chip ok" style="--i:0">React</span><span class="chip ok" style="--i:1">TypeScript</span><span class="chip ok" style="--i:2">Accessibility</span><span class="chip miss" style="--i:3">GraphQL gap</span></div>
           </div>
-        </div>
-        <!-- advance -->
-        <div class="pil-pane">
-          <div class="stack">
-            <div class="row sp"><b style="font-family:var(--font-head);font-size:20px">Career path</b><span class="tag teal">Engineering Lead</span></div>
-            <div class="card"><div class="muted">Based on your profile</div><p style="margin-top:4px;font-weight:600">3 transferable skills · 4 skills to build</p></div>
-            <div class="bars">
-              <div class="bar-row"><span>Mentoring</span><div class="tr"><i style="--w:72%"></i></div><span>72%</span></div>
-              <div class="bar-row"><span>Architecture</span><div class="tr"><i class="gap" style="--w:40%;--d:.15s"></i></div><span>40%</span></div>
-              <div class="bar-row"><span>Roadmapping</span><div class="tr"><i class="gap" style="--w:25%;--d:.3s"></i></div><span>25%</span></div>
-            </div>
-            <div class="row" style="flex-wrap:wrap"><span class="tag teal">Learning roadmap</span><span class="tag teal">Career assessments</span><span class="tag teal">Transition guidance</span><span class="tag fut" style="background:#eee9fa;color:var(--violet)">Coming in V2</span></div>
+          <div class="scene">
+            <div class="dcard"><div class="row sp"><b>Tailored resume</b><span class="tag solid">Cover letter ready</span></div>
+              <div style="display:grid;gap:9px;margin-top:14px"><div class="wline" style="--i:0;width:90%"></div><div class="wline" style="--i:1;width:74%"></div><div class="wline" style="--i:2;width:84%"></div><div class="wline" style="--i:3;width:56%"></div></div></div>
+            <div class="pdf"><svg class="icon"><use href="#i-file"/></svg>Frontend_Engineer_Northwind.pdf<span class="tag" style="margin-left:auto">Validated</span></div>
+          </div>
+          <div class="scene">
+            <div class="dcard row sp"><div><b>Frontend Engineer</b><div class="muted">Northwind · via Naukri</div></div><span class="tag solid"><svg class="icon"><use href="#i-check"/></svg>Applied · confirmed</span></div>
+            <div class="dcard row sp"><div><b>Product Engineer</b><div class="muted">Lumen Labs</div></div><span class="tag info">Needs confirmation</span></div>
+            <div class="muted" style="color:var(--inverse-2)">Synced with your ResKit dashboard. Unsure submissions always ask you first.</div>
           </div>
         </div>
       </div>
     </div>
+    <div class="portals rv"><span class="portal">LinkedIn</span><span class="portal">Naukri</span><span class="portal">Indeed</span><span class="portal">Foundit</span><span class="portal">Instahyre</span><span class="portal">Wellfound</span><span class="portal">Company career sites</span></div>
   </div>
 </section>
 
 <!-- ================= MODULES ================= -->
 <section class="sec" id="modules">
   <div class="wrap">
-    <span class="eyebrow rv">The workspace</span>
-    <h2 class="sec-h rv">Everything your search needs, <em>in one place.</em></h2>
-    <p class="sec-p rv">Nine connected modules share one career profile and one AI layer, so nothing starts from zero.</p>
-    <div class="bento">
-      <article class="mod w4 hero-mod rv">
-        <div class="mi"><svg class="icon"><use href="#i-user"/></svg></div>
-        <h3>My Profile <span class="ver">V1</span></h3>
-        <p>The foundation of everything. Import your resume or enter details once, and every other module draws on it.</p>
-        <ul><li>Experience, skills, education, projects, certifications and achievements</li><li>Career preferences, target roles and multiple career profiles</li><li>Shareable public profile with visibility controls</li></ul>
-      </article>
-      <article class="mod rv" style="--d:.08s">
-        <div class="mi"><svg class="icon"><use href="#i-grid"/></svg></div>
-        <h3>Dashboard <span class="ver">V1</span></h3>
-        <p>See what's happening and what to do next: stats, interviews, follow-ups and recommended actions.</p>
-      </article>
-      <article class="mod info rv">
-        <div class="mi"><svg class="icon"><use href="#i-file"/></svg></div>
-        <h3>Resume Builder <span class="ver">V1</span></h3>
-        <p>Templates, live preview, custom sections, typography and versions, plus AI that improves content and writes cover letters.</p>
-      </article>
-      <article class="mod mineral rv" style="--d:.08s">
-        <div class="mi"><svg class="icon"><use href="#i-brief"/></svg></div>
-        <h3>Applications <span class="ver">V1</span></h3>
-        <p>Saved to Offer Received, with the tailored resume, contacts, notes and reminders attached to each job.</p>
-      </article>
-      <article class="mod warn rv" style="--d:.16s">
-        <div class="mi"><svg class="icon"><use href="#i-chat"/></svg></div>
-        <h3>Ask AI <span class="ver">V1</span></h3>
-        <p>A conversational assistant that can use your profile, a job, a company or a resume as context.</p>
-      </article>
-      <article class="mod violet w3 rv">
-        <div class="mi"><svg class="icon"><use href="#i-target"/></svg></div>
-        <h3>Interview Practice <span class="ver">V1</span> <span class="ver v2">More in V2</span></h3>
-        <p>Personalized assessments with explanations, skill-wise scores and improvement plans.</p>
-        <ul><li>MCQ and written answers at launch</li><li>Coding, voice and adaptive practice to follow</li></ul>
-      </article>
-      <article class="mod teal w3 rv" style="--d:.08s">
-        <div class="mi"><svg class="icon"><use href="#i-mail"/></svg></div>
-        <h3>Mail &amp; Calendar <span class="ver v2">V2</span></h3>
-        <p>Connect Gmail and your calendar. ResKit classifies recruiter emails, spots status changes, and reminds you before interviews.</p>
-        <ul><li>You confirm sends and uncertain status changes</li><li>AI-drafted replies in your voice</li></ul>
-      </article>
-      <article class="mod rv" style="--d:.0s">
-        <div class="mi"><svg class="icon"><use href="#i-compass"/></svg></div>
-        <h3>Career Opportunities <span class="ver v2">V2</span></h3>
-        <p>Career paths, skill-gap analysis and personal learning roadmaps.</p>
-      </article>
-      <article class="mod w4 info rv" style="--d:.08s">
-        <div class="mi"><svg class="icon"><use href="#i-puzzle"/></svg></div>
-        <h3>Browser Extension <span class="ver">V1</span></h3>
-        <p>ResKit inside the job sites you already use: detect a job, analyze it, tailor your resume and track the application without leaving the page.</p>
-        <ul><li>Match score and skill gaps on any job page</li><li>Save to wishlist and sync with the web app</li></ul>
-      </article>
+    <div class="center">
+      <span class="eyebrow rv">The workspace</span>
+      <h2 class="sec-h rv">Nine modules. <span class="hl">One career profile.</span></h2>
+      <p class="sec-p rv">Everything shares the same context, so nothing starts from zero.</p>
+    </div>
+    <div class="mods">
+      <article class="mod rv"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-user"/></svg></div><h3>My Profile <span class="ver">V1</span></h3><p>Your career story, entered once and used everywhere.</p></article>
+      <article class="mod t-sec rv" style="--d:.06s"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-grid"/></svg></div><h3>Dashboard <span class="ver">V1</span></h3><p>See what's happening and what to do next.</p></article>
+      <article class="mod t-info rv" style="--d:.12s"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-file"/></svg></div><h3>Resume Builder <span class="ver">V1</span></h3><p>Templates, live preview, ATS-friendly output and AI writing help.</p></article>
+      <article class="mod t-sec rv"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-brief"/></svg></div><h3>Applications <span class="ver">V1</span></h3><p>Saved to Offer Received, with resumes, contacts and reminders attached.</p></article>
+      <article class="mod t-teal rv" style="--d:.06s"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-chat"/></svg></div><h3>Ask AI <span class="ver">V1</span></h3><p>A career-aware assistant that knows your profile, jobs and resume.</p></article>
+      <article class="mod t-violet rv" style="--d:.12s"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-target"/></svg></div><h3>Interview Practice <span class="ver">V1</span></h3><p>Personalized assessments, feedback and skill-wise scores.</p></article>
+      <article class="mod t-info rv"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-mail"/></svg></div><h3>Mail &amp; Calendar <span class="ver v2">V2</span></h3><p>Recruiter emails sorted, statuses detected, interviews on your calendar.</p></article>
+      <article class="mod t-teal rv" style="--d:.06s"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-compass"/></svg></div><h3>Career Opportunities <span class="ver v2">V2</span></h3><p>Career paths, skill gaps and personal learning roadmaps.</p></article>
+      <article class="mod rv" style="--d:.12s"><svg class="scrib" viewBox="0 0 70 50"><path pathLength="1" d="M6 36 C 20 6, 40 6, 50 24 S 58 40, 64 14 M56 14 L64 14 L62 24"/></svg><div class="mi"><svg class="icon"><use href="#i-puzzle"/></svg></div><h3>Browser Extension <span class="ver">V1</span></h3><p>Job analysis, tailoring and tracking on the sites you already use.</p></article>
     </div>
   </div>
 </section>
@@ -276,224 +286,86 @@
 <section class="sec journey" id="journey">
   <div class="wrap">
     <div class="center">
-      <span class="eyebrow rv">End-to-end journey</span>
-      <h2 class="sec-h rv">Ten steps. <em>One connected flow.</em></h2>
-      <p class="sec-p rv">Each step feeds the next. Your profile informs your resume, your resume informs your applications, and your applications shape your practice.</p>
+      <span class="eyebrow rv">The journey</span>
+      <h2 class="sec-h rv">Ten steps. <span class="hl">One connected flow.</span></h2>
     </div>
-    <div class="jr" id="jr"><div class="fillbar"></div>
-      <div class="step rv"><span class="num">1</span><div class="box"><h3>Join ResKit <span class="pil-tag build">Build</span></h3><p>Register, complete onboarding and create your career profile.</p></div></div>
-      <div class="step rv"><span class="num">2</span><div class="box"><h3>Build a resume <span class="pil-tag build">Build</span></h3><p>Create a professional base resume from your existing career information.</p></div></div>
-      <div class="step rv"><span class="num">3</span><div class="box"><h3>Discover a job <span class="pil-tag apply">Apply</span></h3><p>Browse job portals or company career sites as you normally would.</p></div></div>
-      <div class="step rv"><span class="num">4</span><div class="box"><h3>Analyze the opportunity <span class="pil-tag apply">Apply</span></h3><p>The extension extracts the job details and shows personalized fit insights.</p></div></div>
-      <div class="step rv"><span class="num">5</span><div class="box"><h3>Tailor the application <span class="pil-tag apply">Apply</span></h3><p>Generate a customized resume and cover letter from your real experience.</p></div></div>
-      <div class="step rv"><span class="num">6</span><div class="box"><h3>Apply for the job <span class="pil-tag apply">Apply</span></h3><p>Use the tailored documents and application assistance.</p></div></div>
-      <div class="step rv"><span class="num">7</span><div class="box"><h3>Track the application <span class="pil-tag apply">Apply</span></h3><p>Manage status, contacts and follow-ups in ResKit.</p></div></div>
-      <div class="step rv"><span class="num">8</span><div class="box"><h3>Prepare for the interview <span class="pil-tag prepare">Prepare</span></h3><p>Generate assessments specific to the company, role and job requirements.</p></div></div>
-      <div class="step rv"><span class="num">9</span><div class="box"><h3>Improve performance <span class="pil-tag prepare">Prepare</span></h3><p>Review AI feedback, identify weaknesses and keep practising.</p></div></div>
-      <div class="step rv"><span class="num">10</span><div class="box"><h3>Advance your career <span class="pil-tag advance">Advance</span></h3><p>Explore new opportunities and build skills for your future roles.</p></div></div>
+    <div class="jrow" id="jrow">
+      <div class="jline"><i></i></div>
+      <div class="jcol rv"><div class="jnode"><svg class="icon"><use href="#i-pen"/></svg></div><h3>Build</h3><p>Set up your foundation</p>
+        <ul class="jsteps"><li><b>1</b>Join and create your profile</li><li><b>2</b>Build a base resume</li></ul></div>
+      <div class="jcol rv" style="--d:.1s"><div class="jnode"><svg class="icon"><use href="#i-brief"/></svg></div><h3>Apply</h3><p>Find it, fit it, send it</p>
+        <ul class="jsteps"><li><b>3</b>Discover a job</li><li><b>4</b>Analyze the opportunity</li><li><b>5</b>Tailor resume and cover letter</li><li><b>6</b>Apply for the job</li><li><b>7</b>Track the application</li></ul></div>
+      <div class="jcol rv" style="--d:.2s"><div class="jnode"><svg class="icon"><use href="#i-target"/></svg></div><h3>Prepare</h3><p>Walk in ready</p>
+        <ul class="jsteps"><li><b>8</b>Prepare for the interview</li><li><b>9</b>Improve with AI feedback</li></ul></div>
+      <div class="jcol rv" style="--d:.3s"><div class="jnode"><svg class="icon"><use href="#i-trend"/></svg></div><h3>Advance</h3><p>Keep growing</p>
+        <ul class="jsteps"><li><b>10</b>Explore new roles and build skills</li></ul></div>
     </div>
   </div>
 </section>
 
-<!-- ================= EXTENSION ================= -->
-<section class="sec" id="extension">
+<!-- ================= AI ================= -->
+<section class="sec dark" id="ai">
   <div class="wrap">
-    <span class="eyebrow rv">Browser extension</span>
-    <h2 class="sec-h rv">Know your fit <em>before you apply.</em></h2>
-    <p class="sec-p rv">ResKit detects job pages, pulls out the requirements and compares them with your profile, right inside LinkedIn, Naukri, Indeed and more.</p>
-    <div class="ext-grid in-view-watch" id="extGrid">
-      <div class="job-page rv rv-l">
-        <div class="win-bar"><i></i><i></i><i></i><span class="win-url">naukri.com/job/frontend-engineer-northwind</span></div>
-        <div class="job-body">
-          <h4>Frontend Engineer</h4><p class="co">Northwind · Bengaluru · 3–6 yrs</p>
-          <div class="sk l"></div><div class="sk m"></div>
-          <p style="font-size:14.5px;color:var(--ink-2);margin:12px 0">We're looking for someone strong in <span class="sel">React</span> and <span class="sel">TypeScript</span>, who cares about <span class="sel">accessibility</span> and has exposure to GraphQL.</p>
-          <div class="sk l"></div><div class="sk s"></div>
-        </div>
+    <span class="eyebrow rv">Jobzzi · AI intelligence layer</span>
+    <h2 class="sec-h rv">Not a chatbot. <span class="hl">A shared brain</span> for your search.</h2>
+    <div class="ai-grid">
+      <div class="rv">
+        <div class="orbit-wrap"><div class="orbit" role="img" aria-label="Your profile, skills, jobs, applications, assessments and preferences orbit Jobzzi, which produces tailored resumes, job insights, interview questions and career recommendations.">
+          <div class="ring-o r1"></div><div class="ring-o r2"></div>
+          <div class="core"><div>Jobzzi<small>AI LAYER</small></div></div>
+          <div class="orb-spin">
+            <div class="slot" style="--a:0deg;--r:200px"><div class="up"><div><span class="oc">Profile</span></div></div></div>
+            <div class="slot" style="--a:60deg;--r:200px"><div class="up"><div><span class="oc">Skills</span></div></div></div>
+            <div class="slot" style="--a:120deg;--r:200px"><div class="up"><div><span class="oc">Job descriptions</span></div></div></div>
+            <div class="slot" style="--a:180deg;--r:200px"><div class="up"><div><span class="oc">Applications</span></div></div></div>
+            <div class="slot" style="--a:240deg;--r:200px"><div class="up"><div><span class="oc">Assessments</span></div></div></div>
+            <div class="slot" style="--a:300deg;--r:200px"><div class="up"><div><span class="oc">Preferences</span></div></div></div>
+          </div>
+          <div class="orb-spin rev">
+            <div class="slot" style="--a:45deg;--r:140px"><div class="up"><div><span class="oc out">Tailored resumes</span></div></div></div>
+            <div class="slot" style="--a:135deg;--r:140px"><div class="up"><div><span class="oc out">Job insights</span></div></div></div>
+            <div class="slot" style="--a:225deg;--r:140px"><div class="up"><div><span class="oc out">Interview questions</span></div></div></div>
+            <div class="slot" style="--a:315deg;--r:140px"><div class="up"><div><span class="oc out">Career paths</span></div></div></div>
+          </div>
+        </div></div>
+        <div class="legend" style="justify-content:center"><span><i></i>Your context</span><span><i class="o"></i>What Jobzzi creates</span></div>
       </div>
-      <div class="ext-panel rv rv-r" style="--d:.15s">
-        <div class="row sp"><b style="font-family:var(--font-head)">ResKit</b><span class="tag spark">Job detected</span></div>
-        <div class="row" style="gap:18px"><div class="ring" style="margin:0" data-ring="87"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg><b><span data-count="87">0</span><small>%</small></b></div><div><b style="font-family:var(--font-head);font-size:18px">Strong match</b><div style="color:var(--mint);font-size:14px">3 of 4 key skills found</div></div></div>
-        <div><div class="mini-label" style="margin-bottom:8px">Skills</div><div class="chips"><span class="chip ok">React</span><span class="chip ok">TypeScript</span><span class="chip ok">Accessibility</span><span class="chip miss">GraphQL</span></div></div>
-        <div class="row"><a class="btn btn-spark" style="padding:11px 18px;font-size:14px;flex:1;justify-content:center">Tailor resume</a><a class="btn btn-ghost" style="padding:11px 18px;font-size:14px">Save</a></div>
-        <div style="font-size:12.5px;color:var(--sage)">Submission confirmed? ResKit asks you when it can't be sure.</div>
+      <div class="principles">
+        <div class="pr rv"><span class="ico-sq"><svg class="icon"><use href="#i-shield"/></svg></span><div><h3>Never fabricated</h3><p>AI improves what's true and flags what's missing. It won't invent skills, achievements or experience.</p></div></div>
+        <div class="pr rv" style="--d:.1s"><span class="ico-sq"><svg class="icon"><use href="#i-hand"/></svg></span><div><h3>You stay in control</h3><p>Sending an email or changing an uncertain application status always asks you first.</p></div></div>
+        <div class="pr rv" style="--d:.2s"><span class="ico-sq"><svg class="icon"><use href="#i-lock"/></svg></span><div><h3>Only the context it needs</h3><p>Each request gets just the context required for the task, subject to your permissions.</p></div></div>
       </div>
-    </div>
-    <div class="feat-list rv">
-      <div><svg class="icon"><use href="#i-target"/></svg>Detect job pages and extract role, company and skills</div>
-      <div><svg class="icon"><use href="#i-file"/></svg>Generate tailored resumes and cover letters, validated before download</div>
-      <div><svg class="icon"><use href="#i-bolt"/></svg>Autofill application details where supported</div>
-      <div><svg class="icon"><use href="#i-brief"/></svg>Save to wishlist and sync every application with ResKit</div>
-      <div><svg class="icon"><use href="#i-pen"/></svg>Select the job description manually if auto-detect fails</div>
-      <div><svg class="icon"><use href="#i-shield"/></svg>Separates confirmed submissions from ones you need to confirm</div>
-    </div>
-    <div class="portals rv"><span class="portal">LinkedIn</span><span class="portal">Naukri</span><span class="portal">Indeed</span><span class="portal">Foundit</span><span class="portal">Instahyre</span><span class="portal">Wellfound</span><span class="portal">Company career sites</span></div>
-  </div>
-</section>
-
-<!-- ================= LIFECYCLE ================= -->
-<section class="sec" id="applications" style="padding-top:0">
-  <div class="wrap">
-    <span class="eyebrow rv">Application tracking</span>
-    <h2 class="sec-h rv">Every application, <em>from saved to offer.</em></h2>
-    <div class="life rv">
-      <div class="life-track">
-        <div class="ls" style="--i:1"><div class="dot"><svg class="icon"><use href="#i-flag"/></svg></div><b>Saved</b><span>Interested in the opportunity</span></div>
-        <div class="ls" style="--i:2"><div class="dot"><svg class="icon"><use href="#i-arrow"/></svg></div><b>Applied</b><span>Application submitted</span></div>
-        <div class="ls" style="--i:3"><div class="dot"><svg class="icon"><use href="#i-check"/></svg></div><b>Shortlisted</b><span>Selected for the next stage</span></div>
-        <div class="ls" style="--i:4"><div class="dot"><svg class="icon"><use href="#i-chat"/></svg></div><b>Interviewing</b><span>Interview rounds in progress</span></div>
-        <div class="ls" style="--i:5"><div class="dot"><svg class="icon"><use href="#i-spark"/></svg></div><b>Offer Received</b><span>Received an employment offer</span></div>
-      </div>
-      <div class="life-side"><span class="mini-label">Also tracked</span><span class="tag mute">Rejected</span><span class="tag mute">Withdrawn</span><span class="tag warn">Needs confirmation</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= AI LAYER ================= -->
-<section class="sec dark ai-sec" id="ai">
-  <div class="wrap">
-    <div class="center">
-      <span class="eyebrow rv">Jobzzi · AI intelligence layer</span>
-      <h2 class="sec-h rv">Not a chatbot. <em>A shared brain</em> for your whole search.</h2>
-      <p class="sec-p rv">Jobzzi connects your profile, job requirements and activity across every module, so the help you get is specific to you.</p>
-    </div>
-    <div class="diagram rv rv-s">
-      <svg viewBox="0 0 1000 520" role="img" aria-label="Context flows into the Jobzzi AI layer, which produces tailored resumes, job insights, interview questions, recommendations, feedback and assistance.">
-        <g class="flows">
-          <path class="flow" d="M250 52 C 380 52, 400 260, 440 260"/><path class="flow" d="M250 135 C 380 135, 400 260, 440 260"/><path class="flow" d="M250 218 C 380 218, 400 260, 440 260"/>
-          <path class="flow" d="M250 302 C 380 302, 400 260, 440 260"/><path class="flow" d="M250 385 C 380 385, 400 260, 440 260"/><path class="flow" d="M250 468 C 380 468, 400 260, 440 260"/>
-          <path class="flow out" d="M560 260 C 600 260, 620 52, 750 52"/><path class="flow out" d="M560 260 C 600 260, 620 135, 750 135"/><path class="flow out" d="M560 260 C 600 260, 620 218, 750 218"/>
-          <path class="flow out" d="M560 260 C 600 260, 620 302, 750 302"/><path class="flow out" d="M560 260 C 600 260, 620 385, 750 385"/><path class="flow out" d="M560 260 C 600 260, 620 468, 750 468"/>
-        </g>
-        <circle class="core-ring r1" cx="500" cy="260" r="92"/><circle class="core-ring r2" cx="500" cy="260" r="108"/>
-        <g class="core"><circle cx="500" cy="260" r="72" fill="#ffda5e"/><text x="500" y="264" text-anchor="middle">Jobzzi</text><text class="sub" x="500" y="286" text-anchor="middle">AI LAYER</text></g>
-        <g class="node"><rect x="20" y="30" width="230" height="44" rx="22"/><text x="40" y="57">Career profile</text></g>
-        <g class="node"><rect x="20" y="113" width="230" height="44" rx="22"/><text x="40" y="140">Skills &amp; experience</text></g>
-        <g class="node"><rect x="20" y="196" width="230" height="44" rx="22"/><text x="40" y="223">Job descriptions</text></g>
-        <g class="node"><rect x="20" y="280" width="230" height="44" rx="22"/><text x="40" y="307">Application history</text></g>
-        <g class="node"><rect x="20" y="363" width="230" height="44" rx="22"/><text x="40" y="390">Assessment results</text></g>
-        <g class="node"><rect x="20" y="446" width="230" height="44" rx="22"/><text x="40" y="473">Career preferences</text></g>
-        <g class="node out"><rect x="750" y="30" width="230" height="44" rx="22"/><text x="770" y="57">Tailored resumes</text></g>
-        <g class="node out"><rect x="750" y="113" width="230" height="44" rx="22"/><text x="770" y="140">Job insights</text></g>
-        <g class="node out"><rect x="750" y="196" width="230" height="44" rx="22"/><text x="770" y="223">Interview questions</text></g>
-        <g class="node out"><rect x="750" y="280" width="230" height="44" rx="22"/><text x="770" y="307">Career recommendations</text></g>
-        <g class="node out"><rect x="750" y="363" width="230" height="44" rx="22"/><text x="770" y="390">Personalized feedback</text></g>
-        <g class="node out"><rect x="750" y="446" width="230" height="44" rx="22"/><text x="770" y="473">Intelligent assistance</text></g>
-      </svg>
-      <div class="ai-mobile">
-        <div class="grp"><h4>Context in</h4><div class="chips"><span class="chip">Career profile</span><span class="chip">Skills &amp; experience</span><span class="chip">Job descriptions</span><span class="chip">Application history</span><span class="chip">Assessment results</span><span class="chip">Career preferences</span></div></div>
-        <div class="grp"><h4>Jobzzi · context retrieval · analysis · generation · evaluation</h4></div>
-        <div class="grp"><h4>Help out</h4><div class="chips"><span class="chip">Tailored resumes</span><span class="chip">Job insights</span><span class="chip">Interview questions</span><span class="chip">Career recommendations</span><span class="chip">Personalized feedback</span><span class="chip">Intelligent assistance</span></div></div>
-      </div>
-    </div>
-    <div class="principles">
-      <div class="principle rv"><svg class="icon"><use href="#i-shield"/></svg><h3>Never fabricated</h3><p>AI won't invent skills, qualifications, achievements or experience. It improves what's true and flags what's missing.</p></div>
-      <div class="principle rv" style="--d:.1s"><svg class="icon"><use href="#i-check"/></svg><h3>You stay in control</h3><p>Sending an email or changing an uncertain application status always asks for your confirmation first.</p></div>
-      <div class="principle rv" style="--d:.2s"><svg class="icon"><use href="#i-lock"/></svg><h3>Only the context it needs</h3><p>Each AI request receives only the context necessary for the task, subject to your permissions.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= PRACTICE ================= -->
-<section class="sec" id="practice">
-  <div class="wrap">
-    <span class="eyebrow rv">Interview practice</span>
-    <h2 class="sec-h rv">Practise the <em>right</em> questions, not just more of them.</h2>
-    <p class="sec-p rv">Assessments are generated for your skills, role and the actual job. Difficulty adapts to your performance, and weak areas get more attention.</p>
-    <div class="prac-grid">
-      <div class="ptypes">
-        <div class="ptype rv"><span class="pi"><svg class="icon"><use href="#i-list"/></svg></span><div><b>Multiple-choice <span class="ver">V1</span></b><span class="d">Test conceptual understanding</span></div></div>
-        <div class="ptype rv" style="--d:.05s"><span class="pi"><svg class="icon"><use href="#i-pen"/></svg></span><div><b>Written answers <span class="ver">V1</span></b><span class="d">Evaluate knowledge and explanation</span></div></div>
-        <div class="ptype rv" style="--d:.1s"><span class="pi"><svg class="icon"><use href="#i-code"/></svg></span><div><b>Coding challenges <span class="ver v2">V2</span></b><span class="d">Improve programming and problem-solving</span></div></div>
-        <div class="ptype rv" style="--d:.15s"><span class="pi"><svg class="icon"><use href="#i-compass"/></svg></span><div><b>Scenario-based <span class="ver">V1</span></b><span class="d">Evaluate practical understanding</span></div></div>
-        <div class="ptype rv" style="--d:.2s"><span class="pi"><svg class="icon"><use href="#i-chat"/></svg></span><div><b>Behavioural <span class="ver">V1</span></b><span class="d">Improve professional communication</span></div></div>
-        <div class="ptype rv" style="--d:.25s"><span class="pi"><svg class="icon"><use href="#i-mic"/></svg></span><div><b>Voice interviews <span class="ver v2">V2</span></b><span class="d">Simulate verbal interviews</span></div></div>
-        <div class="ptype rv" style="--d:.3s"><span class="pi"><svg class="icon"><use href="#i-video"/></svg></span><div><b>Video interviews <span class="ver fut">Future</span></b><span class="d">Simulate realistic interview experiences</span></div></div>
-      </div>
-      <div class="analytics rv rv-r">
-        <div class="row sp"><b style="font-family:var(--font-head);font-size:20px">Your progress</b><span class="tag spark"><svg class="icon"><use href="#i-trend"/></svg>Improving</span></div>
-        <svg class="curve" viewBox="0 0 400 150"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffda5e" stop-opacity=".35"/><stop offset="1" stop-color="#ffda5e" stop-opacity="0"/></linearGradient></defs>
-          <path class="area" d="M10 120 C 70 112, 100 100, 150 88 S 240 70, 280 50 S 350 28, 390 22 L390 140 L10 140z"/>
-          <path class="ln" d="M10 120 C 70 112, 100 100, 150 88 S 240 70, 280 50 S 350 28, 390 22"/>
-          <circle cx="10" cy="120" r="5"/><circle cx="150" cy="88" r="5"/><circle cx="280" cy="50" r="5"/><circle cx="390" cy="22" r="5"/>
-          <text x="10" y="148">Session 1</text><text x="345" y="148">Session 8</text></svg>
-        <div class="bars">
-          <div class="bar-row"><span>React</span><div class="tr"><i style="--w:86%"></i></div><span>86%</span></div>
-          <div class="bar-row"><span>JavaScript</span><div class="tr"><i style="--w:78%;--d:.15s"></i></div><span>78%</span></div>
-          <div class="bar-row"><span>System design</span><div class="tr"><i class="gap" style="--w:46%;--d:.3s"></i></div><span>46%</span></div>
-        </div>
-        <div class="muted" style="color:var(--mint)">Skill-wise scores, answer explanations, notes and assessment history. Illustrative data.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= COMPARE ================= -->
-<section class="sec" id="compare" style="padding-top:0">
-  <div class="wrap">
-    <div class="center">
-      <span class="eyebrow rv">What makes ResKit different</span>
-      <h2 class="sec-h rv">Connected, <em>context-aware</em> career intelligence.</h2>
-    </div>
-    <div class="compare rv">
-      <div class="col old"><h3>The usual way</h3>
-        <div class="cr"><svg class="icon"><use href="#i-x"/></svg>One generic resume</div>
-        <div class="cr"><svg class="icon"><use href="#i-x"/></svg>Manual job application tracking</div>
-        <div class="cr"><svg class="icon"><use href="#i-x"/></svg>Generic interview question banks</div>
-        <div class="cr"><svg class="icon"><use href="#i-x"/></svg>AI without career context</div>
-        <div class="cr"><svg class="icon"><use href="#i-x"/></svg>Static interview preparation</div>
-        <div class="cr"><svg class="icon"><use href="#i-x"/></svg>Multiple disconnected tools</div>
-        <div class="cr"><svg class="icon"><use href="#i-x"/></svg>Focused only on getting a job</div>
-      </div>
-      <div class="col new"><h3>The ResKit way</h3>
-        <div class="cr"><svg class="icon"><use href="#i-check"/></svg>Personalized resume for every job</div>
-        <div class="cr"><svg class="icon"><use href="#i-check"/></svg>Centralized, intelligent tracking</div>
-        <div class="cr"><svg class="icon"><use href="#i-check"/></svg>Personalized AI assessments</div>
-        <div class="cr"><svg class="icon"><use href="#i-check"/></svg>Context-aware career assistant</div>
-        <div class="cr"><svg class="icon"><use href="#i-check"/></svg>Adaptive practice based on performance</div>
-        <div class="cr"><svg class="icon"><use href="#i-check"/></svg>Unified career workspace</div>
-        <div class="cr"><svg class="icon"><use href="#i-check"/></svg>Continuous career advancement</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= AUDIENCE ================= -->
-<section class="sec pillars" id="audience">
-  <div class="wrap">
-    <span class="eyebrow rv">Who it's for</span>
-    <h2 class="sec-h rv">Built for people moving their <em>career forward.</em></h2>
-    <div class="aud">
-      <div class="box rv"><h3>Primary</h3><div class="chips"><span class="chip">Fresh graduates</span><span class="chip">Early-career professionals</span><span class="chip">Experienced professionals</span><span class="chip">Active job seekers</span><span class="chip">Software engineers &amp; IT professionals</span><span class="chip">Career switchers</span></div></div>
-      <div class="box alt rv" style="--d:.1s"><h3>Also great for</h3><div class="chips"><span class="chip">Placement-prep students</span><span class="chip">Returning professionals</span><span class="chip">Passive job seekers</span><span class="chip">Promotion seekers</span></div></div>
     </div>
   </div>
 </section>
 
 <!-- ================= ROADMAP ================= -->
-<section class="sec dark" id="roadmap">
+<section class="sec" id="roadmap">
   <div class="wrap">
-    <span class="eyebrow rv">Roadmap</span>
-    <h2 class="sec-h rv">Launching with the core. <em>Growing into your career copilot.</em></h2>
-    <p class="sec-p rv">Release plan is a current recommendation and may evolve as we learn from users.</p>
+    <div class="center">
+      <span class="eyebrow rv">Roadmap</span>
+      <h2 class="sec-h rv">Launching with the core. <span class="hl">Growing with you.</span></h2>
+    </div>
     <div class="road">
-      <div class="rd v1 rv"><div class="vl">V1</div><h3>Core job search platform</h3><ul><li>Accounts and onboarding</li><li>My Profile and Dashboard</li><li>Resume Builder</li><li>Browser extension</li><li>AI job analysis and resume tailoring</li><li>Cover letter generation</li><li>Application tracking</li><li>Ask AI</li><li>MCQ and written practice</li><li>Basic performance analytics</li></ul></div>
-      <div class="rd v2 rv" style="--d:.1s"><div class="vl">V2</div><h3>Intelligent automation and preparation</h3><ul><li>Mail and calendar integration</li><li>Automated status updates</li><li>Advanced application autofill</li><li>Coding practice environment</li><li>Advanced prep analytics</li><li>Adaptive assessments</li><li>Voice mock interviews</li><li>Career Opportunities and roadmaps</li></ul></div>
-      <div class="rd fu rv" style="--d:.2s"><div class="vl">Future</div><h3>Comprehensive career intelligence</h3><ul><li>Video mock interviews</li><li>Advanced AI career coaching</li><li>Deeper career analytics</li><li>More job portal integrations</li><li>Global market expansion</li><li>Advanced job recommendations</li></ul></div>
+      <div class="rd v1 rv"><div class="vl">V1</div><h3>Core job search platform</h3><ul><li>Profile, Dashboard, Resume Builder</li><li>Browser extension and job analysis</li><li>Resume tailoring and cover letters</li><li>Application tracking and Ask AI</li><li>MCQ and written practice</li></ul></div>
+      <div class="rd v2 rv" style="--d:.1s"><div class="vl">V2</div><h3>Automation and preparation</h3><ul><li>Mail and calendar integration</li><li>Automatic status updates, autofill</li><li>Coding practice, voice interviews</li><li>Adaptive assessments</li><li>Career Opportunities and roadmaps</li></ul></div>
+      <div class="rd fu rv" style="--d:.2s"><div class="vl">Future</div><h3>Career intelligence</h3><ul><li>Video mock interviews</li><li>Advanced AI career coaching</li><li>Deeper career analytics</li><li>More job portals, global expansion</li></ul></div>
     </div>
   </div>
 </section>
 
 <!-- ================= CTA ================= -->
 <section class="cta" id="access">
+  <svg class="cta-doodle" style="left:6%;top:18%;width:120px" viewBox="0 0 120 120" aria-hidden="true"><g filter="url(#rough)" fill="none" stroke="#77b69d" stroke-width="3" stroke-linecap="round"><path class="dd-loop" d="M10 70 C 30 10, 90 10, 100 60 M92 44 L101 62 L84 64"/></g></svg>
+  <svg class="cta-doodle" style="right:7%;bottom:16%;width:110px" viewBox="0 0 110 110" aria-hidden="true"><path class="twinkle" fill="#77b69d" d="M55 10 l9 28 28 9 -28 9 -9 28 -9 -28 -28 -9 28 -9z"/></svg>
   <div class="wrap">
-    <span class="eyebrow rv" style="color:var(--sage)">Early access</span>
+    <span class="eyebrow rv" style="color:var(--primary-200)">Early access</span>
     <h2 class="rv" style="margin-top:16px">Your next role starts with a better workspace.</h2>
-    <p class="rv">Join the list and be first to try ResKit when we open the doors.</p>
+    <p class="sub rv">Join the list and be first to try ResKit when we open the doors.</p>
     <form class="wl rv" id="wl" novalidate>
       <label for="email" style="position:absolute;left:-999px">Email address</label>
       <input id="email" type="email" placeholder="you@email.com" autocomplete="email" required />
-      <button class="btn btn-spark" type="submit">Join the waitlist <svg class="icon"><use href="#i-arrow"/></svg></button>
+      <button class="btn btn-light" type="submit">Join the waitlist <svg class="icon"><use href="#i-arrow"/></svg></button>
     </form>
     <p class="wl-msg" id="wlMsg" role="status" aria-live="polite"></p>
     <div class="pillar-row"><span>Build</span><span>Apply</span><span>Prepare</span><span>Advance</span></div>
@@ -505,12 +377,11 @@
   <div class="wrap">
     <div class="foot">
       <div><a href="#top" class="logo"><span class="logo-mark"><svg class="icon"><use href="#i-spark"/></svg></span>ResKit</a><p>The AI-powered career workspace. Simplifying the job search journey, one connected step at a time.</p></div>
-      <nav aria-label="Footer"><a href="#pillars">Why ResKit</a><a href="#modules">Product</a><a href="#extension">Extension</a><a href="#ai">Jobzzi AI</a><a href="#roadmap">Roadmap</a></nav>
+      <nav aria-label="Footer"><a href="#pillars">Why ResKit</a><a href="#extension">Extension</a><a href="#modules">Product</a><a href="#ai">Jobzzi AI</a><a href="#roadmap">Roadmap</a></nav>
     </div>
     <p class="copy">© 2026 ResKit. Product previews are illustrative. Job portal names belong to their respective owners and do not imply endorsement.</p>
   </div>
 </footer>
-
 <script src="main.js"></script>
 </body>
 </html>
