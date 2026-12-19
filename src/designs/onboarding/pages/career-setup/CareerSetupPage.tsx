@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Check, CheckCircle, CloudUpload, FileText, FileUp, FilePenLine, FileCheck, ScanText, Info, AlertCircle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, BriefcaseBusiness, GraduationCap, Layers, FolderKanban, CloudUpload, FileText, FileUp, FilePenLine, FileCheck, ScanText, Info, AlertCircle, X } from "lucide-react";
 import { AiIcon } from "../../../../design-system/icons/AiIcon";
 import { useOnboardingPath } from "../../OnboardingVariant";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
@@ -160,9 +160,9 @@ function CareerSetup({ variant }: { variant: Variant }) {
               <span>or browse files from your device</span>
               <button type="button" className="cs-secondary" onClick={() => input.current?.click()}>Browse files</button>
               <small>PDF or DOCX · Max 10 MB</small>
-            </div> : !busy ? <div className="cs-file" data-design-id="selected-resume-file">
+            </div> : !busy && status !== "success" ? <div className="cs-file" data-design-id="selected-resume-file">
               <span className="cs-file-icon"><FileText size={22} /></span>
-              <div><strong>{file.name}</strong><small>{Math.max(1, Math.round(file.size / 1024))} KB · {status === "success" ? "Import preview complete" : "Ready to import"}</small></div>
+              <div><strong>{file.name}</strong><small>{Math.max(1, Math.round(file.size / 1024))} KB · Ready to import</small></div>
               <button type="button" className="cs-icon-button" aria-label="Remove resume" disabled={busy} onClick={removeFile}><X size={18} /></button>
             </div> : null}
             {file && !busy && status !== "success" && <button type="button" className="cs-text-button" onClick={() => input.current?.click()}>Choose a different file</button>}
@@ -200,10 +200,28 @@ function CareerSetup({ variant }: { variant: Variant }) {
               </div>
               <p className="cs-extraction-notice"><Info size={14} aria-hidden="true" /><span>Keep this page open; leaving it stops the import.</span></p>
             </section>}
-            {status === "success" && <div className="cs-result" role="status" data-design-id="resume-import-success">
-              <div className="cs-state"><CheckCircle size={25} /><div><strong>Resume import preview complete</strong><p>Example results only. Review extracted information in the next step in the production flow.</p></div></div>
-              <div className="cs-counts">{[{ count: 3, label: "Experiences" }, { count: 2, label: "Education" }, { count: 12, label: "Skills" }].map(item => <div key={item.label}><strong>{item.count}</strong><small>{item.label}</small></div>)}</div>
-            </div>}
+            {status === "success" && file && <section className="cs-result" aria-label="Resume extraction result" data-design-id="resume-import-success" data-design-tokens="--primary --surface-green-soft --primary-300 --success-300 --info-300 --violet-300 --warning-300">
+              <div className="cs-result-header">
+                <span className="cs-result-check"><Check size={26} aria-hidden="true" /></span>
+                <div className="cs-result-heading" role="status">
+                  <strong>Your resume is ready to review</strong>
+                  <span className="cs-result-filename"><FileText size={14} aria-hidden="true" />{file.name}</span>
+                </div>
+                <button className="cs-secondary cs-result-replace" type="button" onClick={() => input.current?.click()}><FileUp size={15} aria-hidden="true" /> Use a different file</button>
+              </div>
+              <div className="cs-result-summary" aria-label="Example extracted section counts">
+                {[
+                  { count: 2, label: "Experience", Icon: BriefcaseBusiness, tone: "experience" },
+                  { count: 1, label: "Education", Icon: GraduationCap, tone: "education" },
+                  { count: 25, label: "Skills", Icon: Layers, tone: "skills" },
+                  { count: 2, label: "Projects", Icon: FolderKanban, tone: "projects" },
+                ].map(({ count, label, Icon, tone }) => <div className="cs-result-stat" key={tone}>
+                  <span className={"cs-result-stat-icon cs-result-" + tone}><Icon size={17} aria-hidden="true" /></span>
+                  <div><strong>{count}</strong><small>{label}</small></div>
+                </div>)}
+              </div>
+              <p className="cs-result-note"><Info size={14} aria-hidden="true" /><span>Example results only. You'll review everything in the next step before saving.</span></p>
+            </section>}
             {status === "error" && <div className="cs-state cs-error" role="alert" data-design-id="resume-import-error"><AlertCircle size={22} /><div><strong>Couldn't extract your resume</strong><p>Try again, choose a different file, or enter your details manually.</p></div><button type="button" className="cs-secondary" onClick={manual}>Enter manually</button></div>}
             <div className="cs-demo"><span>Prototype only · No real upload or AI processing.</span>{!busy && status !== "success" && <Checkbox checked={simulateFailure} onChange={event => setSimulateFailure(event.target.checked)}>Simulate import failure</Checkbox>}</div>
           </section>}

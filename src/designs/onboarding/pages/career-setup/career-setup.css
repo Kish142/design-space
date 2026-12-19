@@ -42,12 +42,6 @@
 .cs-state { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--border-default); border-radius:10px; color:var(--primary); }
 .cs-state p { font:400 14px/20px var(--font-body); color:var(--text-secondary); }
 .cs-state > svg,.cs-error > svg { flex:none; }
-.cs-result { border:1px solid var(--success-200); border-radius:10px; background:var(--success-300); padding:10px; }
-.cs-result .cs-state { border:0; padding:4.0px 4.0px 10px; color:var(--success-100); }
-.cs-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.cs-counts > div { background:var(--surface-card); border-radius:8.0px; padding:9px; display:flex; flex-direction:column; align-items:center; gap:4.0px; }
-.cs-counts strong { font:600 22px/30px var(--font-heading); color:var(--primary); }
-.cs-counts small { color:var(--text-secondary); font-size:12px; }
 .cs-error { color:var(--error-100); display:flex; align-items:center; gap:8.0px; font:400 14px/20px var(--font-body); }
 .cs-state.cs-error { background:var(--error-300); border-color:var(--error-200); }
 .cs-demo { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font:400 12px/16px var(--font-body); color:var(--text-secondary); }
@@ -117,4 +111,51 @@
 @media (prefers-reduced-motion:reduce) {
   .cs-extraction-spinner,.cs-extraction-track > span::after { animation:none; }
   .cs-extraction-track > span { transition:none; }
+}
+
+/* Resume extraction result — mirrors the progress panel, with category accents. */
+.cs-result {
+  position:relative; isolation:isolate; overflow:hidden; container-type:inline-size;
+  padding:16px 17px 12px; border:1px solid color-mix(in srgb,var(--primary-200) 46%,var(--border-strong));
+  border-top:2px solid var(--primary-200); border-radius:12px;
+  background:linear-gradient(115deg,var(--surface-green-soft) 8%,var(--success-300) 57%,var(--primary-300) 100%);
+  box-shadow:inset 0 1px 0 var(--surface-card),0 2px 6px color-mix(in srgb,var(--primary) 5%,transparent);
+}
+.cs-result::before {
+  content:""; position:absolute; z-index:-1; right:-75px; top:-160px; width:345px; height:345px; border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--primary) 10%,transparent);
+  box-shadow:0 0 0 15px color-mix(in srgb,var(--primary) 4%,transparent),0 0 0 31px color-mix(in srgb,var(--primary) 3%,transparent),0 0 0 47px color-mix(in srgb,var(--primary) 2%,transparent);
+  pointer-events:none;
+}
+.cs-result-header { display:flex; align-items:center; gap:12px; min-width:0; }
+.cs-result-check { width:48px; height:48px; flex:none; border-radius:13px; display:grid; place-items:center; color:var(--text-inverse); background:linear-gradient(145deg,var(--success),var(--primary)); border:1px solid var(--success-100); box-shadow:0 3px 10px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--text-inverse) 28%,transparent); }
+.cs-result-heading { flex:1; min-width:0; }
+.cs-result-heading > strong { display:block; color:var(--text-primary); font:600 18px/24px var(--font-heading); letter-spacing:-.3px; }
+.cs-result-filename { display:flex; align-items:center; gap:5px; margin-top:4px; color:var(--text-secondary); font:400 13px/18px var(--font-body); overflow-wrap:anywhere; }
+.cs-result-filename > svg { flex:none; }
+.cs-result-replace { flex:none; min-height:34px; padding:6px 11px; border-color:var(--border-strong); color:var(--primary); background:color-mix(in srgb,var(--surface-card) 80%,transparent); font:600 13px/20px var(--font-body); }
+.cs-result-replace:hover { background:var(--surface-card); border-color:var(--primary-200); }
+.cs-result-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid color-mix(in srgb,var(--primary-200) 25%,var(--border-default)); border-radius:9px; margin-top:15px; background:linear-gradient(145deg,color-mix(in srgb,var(--surface-card) 92%,transparent),color-mix(in srgb,var(--surface-green-soft) 85%,transparent)); box-shadow:0 2px 5px color-mix(in srgb,var(--primary) 5%,transparent); overflow:hidden; }
+.cs-result-stat { position:relative; display:flex; align-items:center; gap:9px; min-width:0; padding:11px 10px; }
+.cs-result-stat + .cs-result-stat::before { content:""; position:absolute; left:0; top:11px; bottom:11px; width:1px; background:var(--border-default); }
+.cs-result-stat > div { min-width:0; }
+.cs-result-stat strong { display:block; color:var(--primary); font:650 22px/25px var(--font-heading); font-variant-numeric:tabular-nums; letter-spacing:-.5px; }
+.cs-result-stat small { display:block; margin-top:3px; color:var(--text-muted); font:500 12px/16px var(--font-body); overflow-wrap:anywhere; }
+.cs-result-stat-icon { width:33px; height:33px; flex:none; display:grid; place-items:center; border:1px solid var(--stat-border); border-radius:9px; color:var(--stat-color); background:var(--stat-background); box-shadow:inset 0 1px 0 color-mix(in srgb,var(--surface-card) 50%,transparent); }
+.cs-result-experience { --stat-background:var(--primary-300); --stat-color:var(--success-100); --stat-border:var(--success-200); }
+.cs-result-education { --stat-background:var(--info-300); --stat-color:var(--info-100); --stat-border:var(--info-200); }
+.cs-result-skills { --stat-background:var(--violet-300); --stat-color:var(--violet-100); --stat-border:var(--violet-200); }
+.cs-result-projects { --stat-background:var(--warning-300); --stat-color:var(--warning-100); --stat-border:var(--warning-200); }
+.cs-result-note { display:flex; align-items:flex-start; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-default); color:var(--text-muted); font:400 12px/18px var(--font-body); }
+.cs-result-note > svg { flex:none; margin-top:2px; }
+@container (max-width:580px) {
+  .cs-result-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cs-result-stat:nth-child(3)::before { display:none; }
+  .cs-result-stat:nth-child(n+3) { border-top:1px solid var(--border-default); }
+}
+@container (max-width:460px) {
+  .cs-result-header { flex-wrap:wrap; gap:9px; }
+  .cs-result-check { width:40px; height:40px; }
+  .cs-result-heading > strong { font-size:16px; }
+  .cs-result-replace { margin-left:49px; }
 }
