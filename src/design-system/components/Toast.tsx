@@ -5,9 +5,11 @@ import { ToastIcon } from "../icons/ToastIcon";
 import "./toast.css";
 
 export type ToastTone = "success" | "error" | "info" | "warning";
+export type ToastAppearance = "light" | "dark";
 
 export type ToastProps = {
   tone: ToastTone;
+  appearance?: ToastAppearance;
   title: string;
   description: string;
   action?: { label: string; onClick: () => void };
@@ -19,7 +21,7 @@ export type ToastProps = {
   designId?: string;
 };
 
-export function Toast({ tone, title, description, action, onDismiss, duration, previewProgress, designId }: ToastProps) {
+export function Toast({ tone, appearance = "light", title, description, action, onDismiss, duration, previewProgress, designId }: ToastProps) {
   const [remaining, setRemaining] = useState(duration ?? 0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -48,18 +50,19 @@ export function Toast({ tone, title, description, action, onDismiss, duration, p
     <article
       className="rk-toast"
       data-tone={tone}
+      data-appearance={appearance}
       data-timed={progress !== undefined}
       data-live={!!onDismiss}
       data-design-id={designId}
       data-design-name={tone + " toast"}
-      data-design-tokens="--toast-start --toast-end --toast-border --toast-foreground --toast-body --toast-icon-tint --toast-accent"
+      data-design-tokens={"--toast-start --toast-end --toast-border --toast-foreground --toast-body --toast-icon-tint --toast-accent" + (appearance === "dark" ? " --toast-title --toast-symbol" : "")}
       style={{ "--toast-remaining": Math.min(100, Math.max(0, progress ?? 0)) + "%" } as CSSProperties}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={handleBlur}
     >
-      <ToastIcon tone={tone} />
+      <ToastIcon tone={tone} appearance={appearance} />
       <div className="rk-toast-copy">
         <div role={onDismiss ? (tone === "error" ? "alert" : "status") : undefined} aria-atomic="true">
           <h3 className="rk-toast-title">{title}</h3>

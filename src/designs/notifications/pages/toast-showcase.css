@@ -77,3 +77,25 @@
   .rk-toast-showcase-footer { align-items: flex-start; }
   .rk-toast-viewport { position: sticky; margin: 20px 0 0 auto; bottom: 16px; right: auto; width: min(420px, 100%); }
 }
+
+/* Dark preview is scoped to this variant; the design workspace is unchanged. */
+.rk-toast-showcase[data-appearance="dark"] {
+  background: #111714;
+  color: #F3F6F4;
+  color-scheme: dark;
+}
+.rk-toast-showcase[data-appearance="dark"] .rk-toast-showcase-heading p,
+.rk-toast-showcase[data-appearance="dark"] .rk-toast-showcase-footer p {
+  color: #D1D9D5;
+}
+.rk-toast-showcase[data-appearance="dark"] .rk-toast-sample {
+  background: #1B2420;
+  border-color: #36463C;
+}
+.rk-toast-showcase[data-appearance="dark"] .rk-toast-trigger {
+  background: #26372E;
+  border-color: #496653;
+  color: #E1EEE5;
+}
+.rk-toast-showcase[data-appearance="dark"] .rk-toast-trigger:hover:enabled { background: #30483A; }
+.rk-toast-showcase[data-appearance="dark"] .rk-toast-trigger:focus-visible { outline-color: #9CE9BB; }

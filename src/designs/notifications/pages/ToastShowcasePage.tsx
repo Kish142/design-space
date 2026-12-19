@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { Toast } from "../../../design-system/components/Toast";
-import type { ToastTone } from "../../../design-system/components/Toast";
+import type { ToastTone, ToastAppearance } from "../../../design-system/components/Toast";
 import "./toast-showcase.css";
 
 const examples: Record<ToastTone, {
@@ -46,6 +46,14 @@ const tones: ToastTone[] = ["success", "error", "info", "warning"];
 type DemoToast = { id: number; tone: ToastTone };
 
 export function ToastShowcasePage() {
+  return <ToastShowcase appearance="light" />;
+}
+
+export function DarkToastShowcasePage() {
+  return <ToastShowcase appearance="dark" />;
+}
+
+function ToastShowcase({ appearance }: { appearance: ToastAppearance }) {
   const sequence = useRef(0);
   const [active, setActive] = useState<DemoToast[]>([]);
 
@@ -64,7 +72,7 @@ export function ToastShowcasePage() {
   }
 
   return (
-    <section className="rk-toast-showcase">
+    <section className="rk-toast-showcase" data-appearance={appearance}>
       <header className="rk-toast-showcase-heading">
         <div>
           <h1 className="type-primary-h1">Toast notifications</h1>
@@ -83,7 +91,7 @@ export function ToastShowcasePage() {
                 </button>
               </div>
               <div className="rk-toast-preview">
-                <Toast tone={tone} title={example.title} description={example.description}
+                <Toast appearance={appearance} tone={tone} title={example.title} description={example.description}
                   designId={"toast-" + tone}
                   previewProgress={example.progress}
                   action={example.actionLabel ? { label: example.actionLabel, onClick: () => {} } : undefined} />
@@ -101,7 +109,7 @@ export function ToastShowcasePage() {
       <div className="rk-toast-viewport" aria-label="Live notification preview">
         {active.map(({ id, tone }) => {
           const example = examples[tone];
-          return <Toast key={id} tone={tone} title={example.title} description={example.description}
+          return <Toast key={id} appearance={appearance} tone={tone} title={example.title} description={example.description}
             duration={example.duration} designId={"live-toast-" + id}
             onDismiss={() => dismiss(id)}
             action={example.actionLabel ? { label: example.actionLabel, onClick: () => handleDemoAction(id) } : undefined} />;
