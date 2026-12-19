@@ -1,6 +1,6 @@
 .rk-app-loader {
-  /* Use a light veil rather than the darker dialog backdrop. */
-  --loader-background: rgb(255 255 255 / 65%);
+  /* Subtle dimming keeps the underlying page visible without washing it out. */
+  --loader-background: rgb(0 0 0 / 12%);
   --loader-blur: 4px;
   --loader-dot-color: var(--primary);
   box-sizing: border-box;
@@ -34,6 +34,8 @@
   width: max-content;
   margin: 0;
   height: 20px;
+  /* Optical alignment with the text glyphs, rather than just the line box. */
+  transform: translateY(2px);
 }
 .rk-app-loader-dots > span {
   display: block;
