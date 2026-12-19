@@ -918,7 +918,6 @@
 .ask-page .ask-search:focus-within{border-color:#336D51;box-shadow:none}
 .ask-page .ask-search input:focus-visible{outline:none;box-shadow:none}
 .ask-page .ask-history-panel[data-history-mode=search]{width:340px}
-.ask-page .ask-history-panel[data-history-mode=search] .ask-panel-header{padding:14px 12px;min-height:66px}
 .ask-page .ask-history-panel[data-history-mode=search] .ask-panel-header h2{font-size:16px}
 .ask-page .ask-search-hint{font-size:11px;line-height:1.5;color:var(--ask-meta);margin:0}
 .ask-page .ask-search-scopes{flex-wrap:wrap;gap:6px}
@@ -947,3 +946,7 @@
  .ask-page .ask-footnote{font-size:10.5px}
  .ask-page .ask-composer>textarea{font-size:13px}
 }
+
+/* Search uses the same illustrated header geometry as the other resource panels. */
+.ask-page .ask-history-panel[data-history-mode=search] .ask-resource-art{width:110px;height:110px;right:7px;bottom:2px}
+@container(max-width:550px){.ask-page .ask-history-panel[data-history-mode=search] .ask-resource-art{width:80px;height:80px;right:4px;bottom:5px}}
