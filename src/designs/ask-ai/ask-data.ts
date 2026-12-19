@@ -2,7 +2,9 @@ export type Attachment = { id: string; name: string; size: number; type: string 
 export type ToolMode = "standard" | "deeper" | "learning" | "brainstorm";
 export type ContextItem = "profile" | "skills" | "experience" | "role" | "jd" | "custom";
 export type ContextSelection = Partial<Record<ContextItem, string>>;
-export type Prompt = {id:string;text:string;projectId?:string};
+export const promptCategories=["Resume","Interview","Career","General"] as const;
+export type PromptCategory=typeof promptCategories[number];
+export type Prompt = {id:string;text:string;title?:string;category?:PromptCategory;favorite?:boolean;projectId?:string};
 export type Project = {id:string;name:string;description?:string;instructions:string;files:Attachment[]};
 export type ResponseBlock = {kind:"paragraph";text:string}|{kind:"heading";text:string}|{kind:"table";headers:string[];rows:string[][]}|{kind:"list";items:string[]}|{kind:"code";language:string;text:string}|{kind:"action";text:string;prompt:string};
 export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
@@ -64,7 +66,7 @@ export function initialAskState():AskState{
  const project:Project={id:"portfolio",name:"Frontend Portfolio",description:"Plan, build and improve your frontend portfolio.",instructions:"Focus on accessible frontend projects and clear explanations.",files:[]};
  const other={id:"preparation",name:"Job Preparation",description:"Prepare for technical and behavioral interviews.",instructions:"",files:[]};
  const third={id:"growth",name:"Career Growth",description:"Explore career goals and learning opportunities.",instructions:"",files:[]};
- const prompts=[{id:"prompt-1",text:starters[0]},{id:"prompt-2",text:starters[3],projectId:"portfolio"}];
+ const prompts:Prompt[]=[{id:"prompt-1",title:"Review my resume",text:starters[0],category:"Resume",favorite:true},{id:"prompt-2",title:"Frontend skills roadmap",text:starters[3],category:"Career",projectId:"portfolio"},{id:"prompt-3",title:"Technical interview preparation",text:"Generate technical interview questions for my target role. Include fundamentals, practical scenarios and follow-up questions.",category:"Interview",favorite:true,projectId:"preparation"},{id:"prompt-4",title:"Improve work experience",text:starters[1],category:"Resume"},{id:"prompt-5",title:"Explain with practical examples",text:"Explain this concept step by step with practical examples and relevant code.",category:"General",projectId:"portfolio"}];
  const sample=(id:string,title:string,prompt:string,days:number,projectId?:string):Chat=>({id,title,updatedAt:Date.now()-days*86400000,projectId,contextProjectId:projectId,messages:[{id:id+"-u",role:"user",text:prompt},{id:id+"-a",role:"assistant",text:"",blocks:demoResponse(prompt,"standard"),state:"done"}]});
  const mixed=sample("chat-4","Swiggy interview preparation","What frontend interview questions are asked at Swiggy?",3);
  const followUp="What about Zepto? How should I prepare for its React interview?";
@@ -193,4 +195,24 @@ export function projectHistory(state:AskState,projectId:string,query="",archived
 }
 export function removeChatFromProject(state:AskState,chatId:string):AskState{
  return {...state,chats:state.chats.map(c=>c.id===chatId?{...c,projectId:undefined}:c)};
+}
+
+export function promptTitle(prompt:Prompt):string{return prompt.title?.trim()||prompt.text.trim().replace(/\s+/g," ").slice(0,65)||"Untitled prompt";}
+export function promptCategory(prompt:Prompt):PromptCategory{
+ if(prompt.category&&promptCategories.includes(prompt.category))return prompt.category;
+ if(/resume|cover letter|work experience/i.test(prompt.text))return "Resume";
+ if(/interview/i.test(prompt.text))return "Interview";
+ if(/career|roadmap|skills|learning/i.test(prompt.text))return "Career";
+ return "General";
+}
+export function filterPrompts(prompts:Prompt[],options:{query?:string;category?:PromptCategory|"All";scope?:string;favorites?:boolean}={}):Prompt[]{
+ const query=options.query?.trim().toLowerCase()??"";
+ return prompts.filter(p=>(!options.scope||options.scope==="all"||(options.scope==="personal"?!p.projectId:p.projectId===options.scope))&&(!options.category||options.category==="All"||promptCategory(p)===options.category)&&(!options.favorites||p.favorite)&&[promptTitle(p),p.text].some(value=>value.toLowerCase().includes(query)));
+}
+export function savePrompt(state:AskState,prompt:Prompt):AskState{
+ const normalized={...prompt,title:promptTitle(prompt),text:prompt.text.trim(),category:promptCategory(prompt)};
+ return {...state,prompts:state.prompts.some(p=>p.id===prompt.id)?state.prompts.map(p=>p.id===prompt.id?normalized:p):[normalized,...state.prompts]};
+}
+export function appendPromptToDraft(draft:string,prompt:string):string{
+ return draft.trim()?draft.trimEnd()+"\n\n"+prompt:prompt;
 }

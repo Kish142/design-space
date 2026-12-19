@@ -579,3 +579,64 @@
 .ask-project-switcher-open>span.ask-project-icon{display:grid;place-items:center;width:31px;height:31px;flex:none;border:1px solid #C9D9D2;border-radius:7px;background:#E5F0E9;color:#4A765C}
 .ask-project-switcher-open>span.ask-project-icon[data-palette="1"]{background:#E8EDF6;border-color:#D5DFEA;color:#567497}
 .ask-project-switcher-open>span.ask-project-icon[data-palette="2"]{background:#EDE8F6;border-color:#DED4EB;color:#78639F}
+
+/* Prompt library: quick access alongside the current chat, shared with project workspaces. */
+.ask-prompt-panel{width:330px}
+.ask-prompt-panel .ask-panel-header{position:relative;overflow:hidden;min-height:104px;align-items:flex-end;padding:14px 12px;background:linear-gradient(115deg,#E8F2EB,#E6EDF4);border-bottom-color:#CDDCD5}
+.ask-prompt-heading{display:grid;gap:7px;position:relative;z-index:1;min-width:0}
+.ask-prompt-heading-icon{display:grid;place-items:center;width:32px;height:32px;border:1px solid #C2D2C9;border-radius:8px;background:#FFFFFFB0;color:#387056}
+.ask-prompt-heading h2{font:700 17px/22px var(--font-heading);color:#23543F}
+.ask-prompt-heading small{display:block;margin-top:3px;font-size:10px;line-height:15px;color:#5B7667;max-width:195px}
+.ask-prompt-art{width:133px;height:115px;position:absolute;right:0;bottom:0;pointer-events:none}
+.ask-prompt-panel .ask-panel-header>.ask-icon-btn{position:absolute;right:7px;top:7px;z-index:2;background:#FFFFFFA0;border-radius:6px;width:29px;height:29px}
+.ask-prompt-panel .ask-panel-body{padding:0;gap:0;overflow:hidden;display:flex;flex-direction:column}
+.ask-prompt-library{display:flex;flex-direction:column;min-height:0;flex:1;min-width:0}
+.ask-prompt-controls{display:grid;gap:8px;padding:11px;border-bottom:1px solid #E0E9E3;background:#FFFFFF;flex:none}
+.ask-prompt-controls .ask-primary{min-height:34px}
+.ask-prompt-controls .ask-search{padding:8px;background:#F9FBF9;border-color:#CDDBD3}
+.ask-prompt-scope-row{display:flex;align-items:center;gap:7px;min-width:0}
+.ask-prompt-scope-row select{flex:1;min-width:0;padding:7px;border:1px solid #D3DDD6;border-radius:6px;background:#F9FBFA;color:#4B6859;font:inherit;font-size:11px}
+.ask-prompt-favorites{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #D5DFD8;border-radius:6px;background:#FFFFFF;padding:6px;color:#687D71;font-size:10px;white-space:nowrap}
+.ask-prompt-favorites[aria-pressed=true]{background:#F6EFDE;border-color:#DBCCAA;color:#886E36}
+.ask-prompt-categories{display:flex;gap:4px;overflow:auto;scrollbar-width:none}
+.ask-prompt-categories button{padding:6px 7px;border:1px solid #DCE5DF;border-radius:5px;background:#FFFFFF;color:#617B6C;font-size:10px;white-space:nowrap}
+.ask-prompt-categories button[aria-pressed=true]{background:#E6F1E9;border-color:#BCD6C5;color:#2C694B;font-weight:650}
+.ask-prompt-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#B9C9C0 transparent;padding:10px;background:#FCFDFC}
+.ask-prompt-list-title{display:flex;align-items:center;justify-content:space-between;color:#70887B;font-weight:650;font-size:10px;padding:0 2px 8px}
+.ask-prompt-card{border:1px solid #D6E1DA;border-radius:9px;padding:10px;background:#FFFFFF;margin-bottom:8px;min-width:0}
+.ask-prompt-card:hover{border-color:#ABC9B8;box-shadow:0 2px 7px #234F3510}
+.ask-prompt-card-head{display:flex;gap:7px;align-items:center;min-width:0}
+.ask-prompt-category-icon{display:grid;place-items:center;width:33px;height:33px;flex:none;border:1px solid #CADFD1;border-radius:7px;color:#438061;background:#E7F1E9}
+.ask-prompt-category-icon[data-category=Interview]{background:#ECEBF6;border-color:#DDD6ED;color:#7964A5}
+.ask-prompt-category-icon[data-category=Career]{background:#E7EFF4;border-color:#D0E0E9;color:#537E96}
+.ask-prompt-category-icon[data-category=General]{background:#F5EFDF;border-color:#E4D8BA;color:#9B7E43}
+.ask-prompt-card-name{min-width:0;flex:1}
+.ask-prompt-card-name strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:17px;color:#344F41;font-weight:650}
+.ask-prompt-card-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;font-size:10px;color:#73897C}
+.ask-prompt-star,.ask-prompt-more{width:25px;height:26px;color:#758A7C}
+.ask-prompt-star[aria-pressed=true]{color:#AB8843}
+.ask-prompt-more[aria-expanded=true]{background:#EAF3ED;border-color:#C6DBCD}
+.ask-prompt-card-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.6;color:#5D7467;margin:8px 0;overflow-wrap:anywhere}
+.ask-prompt-card-footer{display:flex;align-items:center;gap:5px;border-top:1px solid #EDF1EE;padding-top:8px}
+.ask-prompt-category-tag{padding:3px 5px;border:1px solid #DFE5DF;border-radius:4px;background:#F3F6F3;color:#688071;font-size:9px}
+.ask-prompt-use{display:flex;align-items:center;gap:5px;margin-left:auto;border:1px solid #CBDFD1;background:#EBF4EE;color:#316F4F;border-radius:5px;padding:6px 8px;font-size:10px;font-weight:650}
+.ask-prompt-use:hover{background:#DCECE1;border-color:#ABC9B8}
+.ask-prompt-action-menu{display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin-top:6px;background:#F6F9F6;border:1px solid #DCE7DF;border-radius:6px}
+.ask-prompt-action-menu button{border:0;background:transparent;border-radius:4px;color:#577362;font-size:10px;padding:5px}
+.ask-prompt-action-menu button:hover{background:#E4EEE6}
+.ask-prompt-action-menu .ask-prompt-delete{color:#A64F50}
+.ask-prompt-empty{display:grid;place-items:center;gap:7px;text-align:center;padding:29px 10px;color:#74897C}
+.ask-prompt-empty strong{font-size:12px;color:#476B56}
+.ask-prompt-empty small{font-size:11px;line-height:16px}
+.ask-prompt-form-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ask-prompt-form-options label{display:grid;gap:6px;font-size:12px;color:var(--text-primary);font-weight:600;min-width:0}
+.ask-prompt-form-options select{width:100%;min-width:0;padding:9px;border:1px solid var(--form-border);border-radius:6px;background:var(--surface-card);color:var(--text-primary);font:inherit;font-weight:400}
+.ask-project-workspace-content .ask-prompt-library{border:1px solid #D6E1DA;border-radius:9px;overflow:hidden}
+.ask-project-workspace-content .ask-prompt-controls{grid-template-columns:1fr 1fr;align-items:center}
+.ask-project-workspace-content .ask-prompt-categories{justify-content:flex-end}
+.ask-project-workspace-content .ask-prompt-list{overflow:visible}
+@container(max-width:850px){.ask-prompt-panel{width:min(330px,calc(100% - 69px))}}
+@container(max-width:550px){.ask-prompt-panel{width:min(330px,calc(100% - 50px))}.ask-prompt-heading small{max-width:155px}.ask-prompt-art{width:105px;opacity:.83}.ask-project-workspace-content .ask-prompt-controls{grid-template-columns:1fr}.ask-project-workspace-content .ask-prompt-categories{justify-content:flex-start}}
+
+.ask-prompt-shortcut[aria-pressed=true]{background:#E5EFE8;border-color:#C4D9CC;color:#316B4C}
+@container(max-width:550px){.ask-prompt-shortcut{width:25px}.ask-prompt-shortcut svg{width:15px}}
