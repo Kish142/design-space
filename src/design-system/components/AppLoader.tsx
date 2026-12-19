@@ -7,12 +7,12 @@ export function AppLoader() {
       data-design-id="app-loader" data-design-name="Application loader"
       data-design-tokens="--loader-background --loader-blur --loader-dot-color --text-primary">
       <div className="rk-app-loader-content">
+        <p className="rk-app-loader-label">Loading...</p>
         <div className="rk-app-loader-dots" aria-hidden="true">
           <span />
           <span />
           <span />
         </div>
-        <p className="rk-app-loader-label">Loading...</p>
       </div>
     </div>
   );

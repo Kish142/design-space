@@ -1,6 +1,6 @@
 .rk-app-loader {
-  /* Match the existing form-dialog dimming surface, with a soft blur. */
-  --loader-background: rgb(0 0 0 / 35%);
+  /* Use a light veil rather than the darker dialog backdrop. */
+  --loader-background: rgb(255 255 255 / 65%);
   --loader-blur: 4px;
   --loader-dot-color: var(--primary);
   box-sizing: border-box;
@@ -17,29 +17,29 @@
   font-family: var(--font-body);
 }
 .rk-app-loader-content {
-  display: grid;
-  justify-items: center;
-  align-content: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: max-content;
   max-width: 100%;
   margin: 0 auto;
-  gap: 12px;
+  gap: 10px;
   text-align: center;
 }
 .rk-app-loader-dots {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   width: max-content;
-  margin: 0 auto;
+  margin: 0;
   height: 20px;
 }
 .rk-app-loader-dots > span {
   display: block;
-  flex: 0 0 9px;
-  width: 9px;
-  height: 9px;
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--loader-dot-color);
   animation: rk-app-loader-fade 1.3s ease-in-out infinite;
@@ -47,11 +47,15 @@
 .rk-app-loader-dots > span:nth-child(2) { animation-delay: 150ms; }
 .rk-app-loader-dots > span:nth-child(3) { animation-delay: 300ms; }
 .rk-app-loader-label {
-  width: 100%;
   margin: 0;
   padding: 0;
   font: 600 14px/20px var(--font-body);
   text-align: center;
+  white-space: nowrap;
+}
+:where(.dark, [data-theme="dark"]) .rk-app-loader,
+.rk-app-loader:where(.dark, [data-theme="dark"]) {
+  --loader-background: rgb(20 26 24 / 68%);
 }
 @keyframes rk-app-loader-fade {
   0%, 100% { opacity: .2; }
