@@ -1,0 +1,79 @@
+.rk-toast-showcase {
+  position: relative;
+  min-height: 100%;
+  padding: 36px 40px 40px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+.rk-toast-showcase-heading { margin-bottom: 24px; }
+.rk-toast-showcase-heading h1 { margin: 0 0 6px; }
+.rk-toast-showcase-heading p, .rk-toast-showcase-footer p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.rk-toast-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1100px;
+}
+.rk-toast-sample {
+  padding: 20px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+}
+.rk-toast-sample-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.rk-toast-sample-header h2 { margin: 0; }
+.rk-toast-preview { max-width: 420px; container-type: inline-size; }
+.rk-toast-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--primary);
+  font: 600 12px/18px var(--font-body);
+  cursor: pointer;
+}
+.rk-toast-trigger:hover:enabled { background: var(--surface-tint); }
+.rk-toast-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rk-toast-trigger:disabled { opacity: .5; cursor: default; }
+.rk-toast-showcase-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1100px;
+  margin-top: 20px;
+  gap: 16px;
+}
+.rk-toast-viewport {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  z-index: 10;
+  display: grid;
+  gap: 10px;
+  width: min(420px, calc(100% - 48px));
+  container-type: inline-size;
+}
+@media (max-width: 760px) {
+  .rk-toast-showcase { padding: 20px; }
+  .rk-toast-showcase-grid { grid-template-columns: 1fr; }
+  .rk-toast-sample { padding: 14px; }
+  .rk-toast-showcase-footer { align-items: flex-start; }
+  .rk-toast-viewport { position: sticky; margin: 20px 0 0 auto; bottom: 16px; right: auto; width: min(420px, 100%); }
+}
