@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Check, CheckCircle, CloudUpload, FileText, FileUp, FilePenLine, Info, AlertCircle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle, CloudUpload, FileText, FileUp, FilePenLine, FileCheck, ScanText, Info, AlertCircle, X } from "lucide-react";
 import { AiIcon } from "../../../../design-system/icons/AiIcon";
 import { useOnboardingPath } from "../../OnboardingVariant";
 import { OnboardingLayout } from "../../layouts/OnboardingLayout";
@@ -12,6 +12,7 @@ type Method = "upload" | "manual";
 type Status = "idle" | "processing" | "success" | "error";
 type Variant = "a" | "b";
 const base = "/designs/onboarding/";
+const extractionMessages = ["Reading your personal information...", "Identifying work experience...", "Finding education details...", "Finding your projects...", "Finding your skills...", "Finding additional details..."] as const;
 const options = [
   { id: "upload", title: "Upload your resume", description: "Already have a resume? Let ResKit extract your professional details and save you time.", short: "Import your existing professional details.", Icon: FileUp, benefits: ["Import experience, education and skills", "AI-assisted information extraction", "Review and edit before saving"], note: "Faster setup" },
   { id: "manual", title: "Start from scratch", description: "Build your career profile step by step, with or without previous professional experience.", short: "Build your career profile step by step.", Icon: FilePenLine, benefits: ["Add your professional details manually", "Guided sections for your career background", "Build at your own pace"], note: "No resume required" },
@@ -31,6 +32,7 @@ function CareerSetup({ variant }: { variant: Variant }) {
   const [phase, setPhase] = useState<"choose" | "upload">("choose");
   const [status, setStatus] = useState<Status>(draft.imported ? "success" : "idle");
   const [error, setError] = useState("");
+  const [extractionProgress, setExtractionProgress] = useState(-1);
   const [dragging, setDragging] = useState(false);
   const [simulateFailure, setSimulateFailure] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -39,12 +41,18 @@ function CareerSetup({ variant }: { variant: Variant }) {
   const uploadVisible = method === "upload" && (compact || phase === "upload");
   const busy = status === "processing";
   const showChoices = compact || phase === "choose";
+  const sectionCount = extractionMessages.length;
+  const completedSections = Math.max(0, extractionProgress);
+  const readingFile = extractionProgress < 0;
+  const extractionComplete = completedSections === sectionCount;
+  const processingMessage = readingFile ? "Reading your resume..." : extractionMessages[completedSections] ?? "Preparing your review...";
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
 
   function cancelImport() {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
     setStatus(draft.imported ? "success" : "idle");
+    setExtractionProgress(-1);
     setError("");
   }
   function choose(value: Method) {
@@ -74,17 +82,29 @@ function CareerSetup({ variant }: { variant: Variant }) {
     if (!file || busy) return;
     setError("");
     setStatus("processing");
+    setExtractionProgress(-1);
     draft = { ...draft, imported: false };
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      if (simulateFailure) {
+
+    // Simulate individual extraction events for the design preview only.
+    function advance(step: number) {
+      if (step === sectionCount && simulateFailure) {
+        timer.current = null;
         setStatus("error");
         setSimulateFailure(false);
-      } else {
-        draft = { ...draft, imported: true };
-        setStatus("success");
+        return;
       }
-    }, 1800);
+      setExtractionProgress(step);
+      if (step < sectionCount) {
+        timer.current = setTimeout(() => advance(step + 1), 700);
+      } else {
+        timer.current = setTimeout(() => {
+          timer.current = null;
+          draft = { ...draft, imported: true };
+          setStatus("success");
+        }, 400);
+      }
+    }
+    timer.current = setTimeout(() => advance(0), 650);
   }
   function manual() {
     cancelImport();
@@ -140,17 +160,46 @@ function CareerSetup({ variant }: { variant: Variant }) {
               <span>or browse files from your device</span>
               <button type="button" className="cs-secondary" onClick={() => input.current?.click()}>Browse files</button>
               <small>PDF or DOCX · Max 10 MB</small>
-            </div> : <div className="cs-file" data-design-id="selected-resume-file">
+            </div> : !busy ? <div className="cs-file" data-design-id="selected-resume-file">
               <span className="cs-file-icon"><FileText size={22} /></span>
               <div><strong>{file.name}</strong><small>{Math.max(1, Math.round(file.size / 1024))} KB · {status === "success" ? "Import preview complete" : "Ready to import"}</small></div>
               <button type="button" className="cs-icon-button" aria-label="Remove resume" disabled={busy} onClick={removeFile}><X size={18} /></button>
-            </div>}
+            </div> : null}
             {file && !busy && status !== "success" && <button type="button" className="cs-text-button" onClick={() => input.current?.click()}>Choose a different file</button>}
             {error && <p className="cs-error" role="alert"><AlertCircle size={16} />{error}</p>}
-            {busy && <div className="cs-state" role="status" data-design-id="resume-processing">
-              <AiIcon size={25} /><div><strong>Extracting your career details</strong><p>Simulating resume extraction for this design preview.</p><div className="cs-progress"><span /></div></div>
-              <button type="button" className="cs-secondary" onClick={cancelImport}>Cancel</button>
-            </div>}
+            {busy && <section className="cs-extraction" aria-label="Resume extraction" data-design-id="resume-processing" data-design-tokens="--primary --surface-green-soft --primary-300 --border-strong">
+              <div className="cs-extraction-header">
+                <div className="cs-extraction-ai"><AiIcon size={25} /></div>
+                <div className="cs-extraction-heading" role="status">
+                  <strong>Extracting your career details</strong>
+                  <p>{processingMessage}</p>
+                </div>
+                <button type="button" className="cs-secondary cs-extraction-cancel" onClick={cancelImport}>Cancel</button>
+              </div>
+              <div className="cs-extraction-progress-area">
+                <div className="cs-extraction-progress-label"><span>Extraction progress</span><strong>{completedSections} <span>of {sectionCount} sections</span></strong></div>
+                <div className="cs-extraction-track" role="progressbar" aria-label="Simulated extracted sections" aria-valuenow={completedSections} aria-valuemin={0} aria-valuemax={sectionCount}>
+                  <span style={{ width: `${(completedSections / sectionCount) * 100}%` }} />
+                </div>
+              </div>
+              <div className="cs-extraction-steps">
+                <div className={"cs-extraction-step " + (readingFile ? "is-active" : "is-complete")}>
+                  <span className="cs-extraction-marker">{readingFile ? <FileText size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}</span>
+                  <div><strong>Read your file</strong><small>{readingFile ? <><span className="cs-extraction-spinner" aria-hidden="true" /> In progress</> : "Completed"}</small></div>
+                </div>
+                <span className={"cs-extraction-connector " + (!readingFile ? "is-complete" : "")} aria-hidden="true" />
+                <div className={"cs-extraction-step " + (readingFile ? "is-pending" : extractionComplete ? "is-complete" : "is-active")}>
+                  <span className="cs-extraction-marker">{extractionComplete ? <Check size={15} aria-hidden="true" /> : <ScanText size={15} aria-hidden="true" />}</span>
+                  <div><strong>Extract details</strong><small>{readingFile ? "Waiting" : extractionComplete ? "Completed" : <><span className="cs-extraction-spinner" aria-hidden="true" /> In progress</>}</small></div>
+                </div>
+                <span className={"cs-extraction-connector " + (extractionComplete ? "is-complete" : "")} aria-hidden="true" />
+                <div className={"cs-extraction-step " + (extractionComplete ? "is-complete" : "is-pending")}>
+                  <span className="cs-extraction-marker">{extractionComplete ? <Check size={15} aria-hidden="true" /> : <FileCheck size={15} aria-hidden="true" />}</span>
+                  <div><strong>Ready to review</strong><small>{extractionComplete ? "Completed" : "Waiting"}</small></div>
+                </div>
+              </div>
+              <p className="cs-extraction-notice"><Info size={14} aria-hidden="true" /><span>Keep this page open; leaving it stops the import.</span></p>
+            </section>}
             {status === "success" && <div className="cs-result" role="status" data-design-id="resume-import-success">
               <div className="cs-state"><CheckCircle size={25} /><div><strong>Resume import preview complete</strong><p>Example results only. Review extracted information in the next step in the production flow.</p></div></div>
               <div className="cs-counts">{[{ count: 3, label: "Experiences" }, { count: 2, label: "Education" }, { count: 12, label: "Skills" }].map(item => <div key={item.label}><strong>{item.count}</strong><small>{item.label}</small></div>)}</div>

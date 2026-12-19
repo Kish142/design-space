@@ -42,10 +42,6 @@
 .cs-state { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--border-default); border-radius:10px; color:var(--primary); }
 .cs-state p { font:400 14px/20px var(--font-body); color:var(--text-secondary); }
 .cs-state > svg,.cs-error > svg { flex:none; }
-.cs-progress { overflow:hidden; height:5.0px; border-radius:4.0px; background:var(--primary-300); margin-top:8.0px; }
-.cs-progress span { display:block; height:100%; width:35%; border-radius:4.0px; background:var(--primary); animation:cs-progress 1.3s ease-in-out infinite alternate; }
-@keyframes cs-progress { from { transform:translateX(0); } to { transform:translateX(185%); } }
-@media (prefers-reduced-motion:reduce) { .cs-progress span { animation:none; } }
 .cs-result { border:1px solid var(--success-200); border-radius:10px; background:var(--success-300); padding:10px; }
 .cs-result .cs-state { border:0; padding:4.0px 4.0px 10px; color:var(--success-100); }
 .cs-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
@@ -59,3 +55,66 @@
 .cs-page button:disabled { cursor:not-allowed; opacity:.55; }
 .cs-page .ob-form-next:disabled { background:var(--surface-muted); color:var(--text-secondary); opacity:1; }
 .cs-page button:focus-visible,.cs-page a:focus-visible { outline:2px solid var(--info-100); outline-offset:3px; }
+
+/* Resume extraction — compact status panel, scoped to the processing state. */
+.cs-extraction {
+  position:relative; isolation:isolate; overflow:hidden; container-type:inline-size;
+  border:1px solid color-mix(in srgb,var(--primary-200) 36%,var(--border-strong));
+  border-top:2px solid var(--primary-200); border-radius:12px; padding:16px 17px 12px;
+  background:linear-gradient(120deg,var(--surface-green-soft) 15%,var(--surface-tint) 62%,color-mix(in srgb,var(--surface-tint) 72%,var(--secondary-200)));
+  box-shadow:inset 0 1px 0 var(--surface-card),0 2px 4px color-mix(in srgb,var(--primary) 5%,transparent);
+}
+.cs-extraction::before {
+  content:""; position:absolute; z-index:-1; right:-70px; top:-135px; width:320px; height:320px;
+  border-radius:50%; border:1px solid color-mix(in srgb,var(--primary) 9%,transparent);
+  box-shadow:0 0 0 16px color-mix(in srgb,var(--primary) 4%,transparent),0 0 0 33px color-mix(in srgb,var(--primary) 3%,transparent),0 0 0 51px color-mix(in srgb,var(--primary) 2%,transparent);
+  pointer-events:none;
+}
+.cs-extraction-header { display:flex; align-items:center; gap:12px; min-width:0; }
+.cs-extraction-ai { display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:13px; color:var(--text-inverse); background:linear-gradient(145deg,var(--success),var(--primary)); border:1px solid var(--success-100); box-shadow:0 3px 10px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 0 color-mix(in srgb,var(--text-inverse) 28%,transparent); }
+.cs-extraction-heading { flex:1; min-width:0; }
+.cs-extraction-heading > strong { display:block; font:600 18px/24px var(--font-heading); letter-spacing:-.3px; color:var(--text-primary); }
+.cs-extraction-heading > p { margin-top:4px; color:var(--text-secondary); font:400 14px/20px var(--font-body); }
+.cs-extraction-cancel { flex:none; min-height:34px; padding:6px 13px; border-color:var(--border-strong); color:var(--text-secondary); background:color-mix(in srgb,var(--surface-card) 80%,transparent); font:600 13px/20px var(--font-body); }
+.cs-extraction-cancel:hover { background:var(--surface-card); border-color:var(--primary-200); }
+.cs-extraction-progress-area { margin:17px 0 13px; }
+.cs-extraction-progress-label { display:flex; justify-content:space-between; align-items:center; gap:8px; color:var(--text-muted); font:500 12px/17px var(--font-body); margin-bottom:7px; }
+.cs-extraction-progress-label > strong { color:var(--primary); font:700 14px/18px var(--font-body); font-variant-numeric:tabular-nums; }
+.cs-extraction-progress-label > strong span { color:var(--text-muted); font:500 12px/17px var(--font-body); }
+.cs-extraction-track { height:7px; border-radius:9px; background:color-mix(in srgb,var(--primary-300) 65%,var(--border-strong)); overflow:hidden; }
+.cs-extraction-track > span { display:block; position:relative; height:100%; background:linear-gradient(90deg,var(--primary),var(--success) 67%,var(--primary-200)); border-radius:9px; overflow:hidden; transition:width .35s ease; }
+.cs-extraction-track > span::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 45%,color-mix(in srgb,var(--text-inverse) 26%,transparent) 68%,transparent 85%); transform:translateX(-100%); animation:cs-extraction-shine 2.8s ease-in-out infinite; }
+@keyframes cs-extraction-shine { to { transform:translateX(100%); } }
+.cs-extraction-steps { display:grid; grid-template-columns:minmax(0,1fr) 20px minmax(0,1.15fr) 20px minmax(0,1fr); align-items:center; gap:8px; }
+.cs-extraction-step { display:flex; align-items:center; min-width:0; gap:8px; padding:8px; border:1px solid transparent; border-radius:9px; }
+.cs-extraction-step > div { min-width:0; }
+.cs-extraction-marker { width:28px; height:28px; flex:none; border-radius:50%; display:grid; place-items:center; }
+.cs-extraction-step strong { display:block; color:var(--text-secondary); font:600 13px/18px var(--font-body); overflow-wrap:anywhere; }
+.cs-extraction-step small { display:flex; align-items:center; gap:5px; color:var(--text-muted); font:500 12px/16px var(--font-body); margin-top:2px; }
+.cs-extraction-step.is-complete .cs-extraction-marker { color:var(--text-inverse); background:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 6%,transparent); }
+.cs-extraction-step.is-active { background:linear-gradient(100deg,var(--primary-300),color-mix(in srgb,var(--primary-300) 62%,var(--surface-green-soft))); border-color:color-mix(in srgb,var(--primary-200) 35%,var(--border-strong)); box-shadow:0 1px 2px color-mix(in srgb,var(--primary) 5%,transparent); }
+.cs-extraction-step.is-active strong { color:var(--primary); }
+.cs-extraction-step.is-active small { color:var(--success-100); }
+.cs-extraction-step.is-active .cs-extraction-marker { color:var(--primary); background:var(--surface-card); border:1px solid var(--primary-200); }
+.cs-extraction-step.is-pending .cs-extraction-marker { color:var(--text-muted); background:var(--surface-green-soft); border:1px solid var(--border-strong); }
+.cs-extraction-step.is-pending strong { color:var(--text-muted); }
+.cs-extraction-spinner { display:inline-block; box-sizing:border-box; width:11px; height:11px; flex:none; border:1.5px solid var(--primary-200); border-top-color:var(--primary); border-right-color:var(--primary); border-radius:50%; animation:cs-extraction-spin .95s linear infinite; }
+@keyframes cs-extraction-spin { to { transform:rotate(360deg); } }
+.cs-extraction-connector { height:1px; background:var(--border-strong); }
+.cs-extraction-connector.is-complete { background:var(--primary-200); }
+.cs-extraction-notice { display:flex; align-items:flex-start; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-default); color:var(--text-muted); font:400 12px/18px var(--font-body); }
+.cs-extraction-notice > svg { flex:none; color:var(--text-muted); margin-top:2px; }
+@container (max-width:520px) {
+  .cs-extraction-steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .cs-extraction-connector { display:none; }
+  .cs-extraction-step { flex-direction:column; align-items:flex-start; gap:5px; padding:6px; }
+  .cs-extraction-step strong { font-size:12px; }
+  .cs-extraction-step small { font-size:11px; gap:4px; }
+  .cs-extraction-heading > strong { font-size:16px; }
+  .cs-extraction-ai { width:40px; height:40px; }
+  .cs-extraction-cancel { padding-inline:9px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cs-extraction-spinner,.cs-extraction-track > span::after { animation:none; }
+  .cs-extraction-track > span { transition:none; }
+}
