@@ -1,4 +1,7 @@
-export type Attachment = { id: string; name: string; size: number; type: string };
+export const documentCategories=["Documents","Images","Spreadsheets","Presentations","Text & code","Other"] as const;
+export type DocumentCategory=typeof documentCategories[number];
+export type Attachment = { id: string; name: string; size: number; type: string; category?:DocumentCategory; favorite?:boolean; addedAt?:number };
+export type LibraryDocument=Attachment & {projectId?:string};
 export type ToolMode = "standard" | "deeper" | "learning" | "brainstorm";
 export type ContextItem = "profile" | "skills" | "experience" | "role" | "jd" | "custom";
 export type ContextSelection = Partial<Record<ContextItem, string>>;
@@ -17,7 +20,7 @@ export const makeId=()=>crypto.randomUUID();
 export const starters=["Review my resume and suggest improvements.","Rewrite my work experience for better impact.","Suggest skills to add based on my experience.","What skills should I learn for a frontend role?"];
 export const contextLabels:Record<ContextItem,string>={profile:"Career profile",skills:"Skills",experience:"Experience",role:"Target role",jd:"Job description",custom:"Custom context"};
 export const toolLabels:Record<ToolMode,string>={standard:"Standard",deeper:"Think deeper",learning:"Learning mode",brainstorm:"Brainstorm"};
-export const previewFile=(file:File):Attachment=>({id:makeId(),name:file.name,size:file.size,type:file.type});
+export const previewFile=(file:File):Attachment=>({id:makeId(),name:file.name,size:file.size,type:file.type,addedAt:Date.now()});
 export const formatSize=(bytes:number)=>bytes>=1024*1024?(bytes/(1024*1024)).toFixed(1)+" MB":Math.max(1,Math.round(bytes/1024))+" KB";
 
 function baseDemoResponse(prompt:string,mode:ToolMode):ResponseBlock[]{
@@ -63,7 +66,7 @@ export function completeResponse(message:ChatMessage,prompt:string,mode:ToolMode
  return {state:"done",blocks,versions:[...previous,blocks],versionIndex:previous.length};
 }
 export function initialAskState():AskState{
- const project:Project={id:"portfolio",name:"Frontend Portfolio",description:"Plan, build and improve your frontend portfolio.",instructions:"Focus on accessible frontend projects and clear explanations.",files:[]};
+ const project:Project={id:"portfolio",name:"Frontend Portfolio",description:"Plan, build and improve your frontend portfolio.",instructions:"Focus on accessible frontend projects and clear explanations.",files:[{id:"library-portfolio",name:"Portfolio Requirements.pdf",type:"application/pdf",size:319488,addedAt:Date.now()-86400000,favorite:true},{id:"library-code",name:"Component Examples.tsx",type:"text/plain",size:18432,addedAt:Date.now()-172800000}]};
  const other={id:"preparation",name:"Job Preparation",description:"Prepare for technical and behavioral interviews.",instructions:"",files:[]};
  const third={id:"growth",name:"Career Growth",description:"Explore career goals and learning opportunities.",instructions:"",files:[]};
  const prompts:Prompt[]=[{id:"prompt-1",title:"Review my resume",text:starters[0],category:"Resume",favorite:true},{id:"prompt-2",title:"Frontend skills roadmap",text:starters[3],category:"Career",projectId:"portfolio"},{id:"prompt-3",title:"Technical interview preparation",text:"Generate technical interview questions for my target role. Include fundamentals, practical scenarios and follow-up questions.",category:"Interview",favorite:true,projectId:"preparation"},{id:"prompt-4",title:"Improve work experience",text:starters[1],category:"Resume"},{id:"prompt-5",title:"Explain with practical examples",text:"Explain this concept step by step with practical examples and relevant code.",category:"General",projectId:"portfolio"}];
@@ -71,7 +74,7 @@ export function initialAskState():AskState{
  const mixed=sample("chat-4","Swiggy interview preparation","What frontend interview questions are asked at Swiggy?",3);
  const followUp="What about Zepto? How should I prepare for its React interview?";
  mixed.messages.push({id:"chat-4-u2",role:"user",text:followUp},{id:"chat-4-a2",role:"assistant",text:"",blocks:demoResponse(followUp,"standard"),state:"done"});
- return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),{...sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),pinned:true},sample("project-chat-1","React rendering and performance","Explain React rendering and performance optimization for interviews.",0,"preparation"),sample("project-chat-2","Behavioral interview practice","Help me structure behavioral interview answers using the STAR method.",1,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)].map(seedHistoryAssociations),projects:[project,other,third],files:[],prompts};
+ return {chats:[sample("chat-1","Frontend learning roadmap",starters[3],0,"portfolio"),sample("chat-2","Improve resume summary",starters[0],1),{...sample("chat-3","Interview practice plan","Help me prepare for a frontend interview.",2,"preparation"),pinned:true},sample("project-chat-1","React rendering and performance","Explain React rendering and performance optimization for interviews.",0,"preparation"),sample("project-chat-2","Behavioral interview practice","Help me structure behavioral interview answers using the STAR method.",1,"preparation"),mixed,sample("chat-5","Zepto frontend interview questions","Help me practice Zepto frontend interview questions.",4)].map(seedHistoryAssociations),projects:[project,other,third],files:[{id:"library-resume",name:"Frontend Developer Resume.pdf",type:"application/pdf",size:253952,addedAt:Date.now(),favorite:true},{id:"library-notes",name:"Research Notes.docx",type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",size:86016,addedAt:Date.now()-7200000},{id:"library-budget",name:"Personal Budget.xlsx",type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",size:43008,addedAt:Date.now()-86400000},{id:"library-photo",name:"Workspace Reference.png",type:"image/png",size:512000,addedAt:Date.now()-172800000}],prompts};
 }
 const storageKey="reskit:ask-ai:design-v1";
 export function readAskState():AskState{
@@ -215,4 +218,39 @@ export function savePrompt(state:AskState,prompt:Prompt):AskState{
 }
 export function appendPromptToDraft(draft:string,prompt:string):string{
  return draft.trim()?draft.trimEnd()+"\n\n"+prompt:prompt;
+}
+
+export function documentCategory(file:Attachment):DocumentCategory {
+ if(file.category)return file.category;
+ const ext=documentType(file);
+ if(file.type.startsWith("image/")||["PNG","JPG","JPEG","WEBP","GIF","SVG","HEIC","BMP"].includes(ext))return "Images";
+ if(["XLS","XLSX","CSV","TSV","ODS"].includes(ext))return "Spreadsheets";
+ if(["PPT","PPTX","ODP","KEY"].includes(ext))return "Presentations";
+ if(["TXT","MD","JSON","JS","TS","TSX","JSX","PY","HTML","CSS","XML","YAML","YML","SQL","JAVA","C","CPP","GO","RS","SH","LOG"].includes(ext))return "Text & code";
+ if(["PDF","DOC","DOCX","ODT","RTF"].includes(ext))return "Documents";
+ return "Other";
+}
+export function documentType(file:Attachment):string {
+ const ext=file.name.match(/\.([a-z0-9]+)$/i)?.[1]?.toUpperCase();
+ if(ext)return ext;
+ return file.type.split("/").pop()?.toUpperCase()||"FILE";
+}
+export function libraryDocuments(state:AskState):LibraryDocument[]{
+ return [...state.files.map(f=>({...f,projectId:undefined})),...state.projects.flatMap(p=>p.files.map(f=>({...f,projectId:p.id})))];
+}
+export function filterDocuments(items:LibraryDocument[],options:{query?:string;scope?:string;category?:DocumentCategory|"All"|"Favorites";sort?:"recent"|"name"}={}):LibraryDocument[]{
+ const q=options.query?.trim().toLowerCase()??"";
+ return items.filter(f=>(!q||[f.name,documentCategory(f),documentType(f)].some(v=>v.toLowerCase().includes(q)))&&(!options.scope||options.scope==="all"||(options.scope==="personal"?!f.projectId:f.projectId===options.scope))&&(!options.category||options.category==="All"||(options.category==="Favorites"?!!f.favorite:documentCategory(f)===options.category))).sort((a,b)=>options.sort==="name"?a.name.localeCompare(b.name):(b.addedAt??0)-(a.addedAt??0));
+}
+export function removeLibraryDocument(state:AskState,id:string):AskState{
+ return {...state,files:state.files.filter(f=>f.id!==id),projects:state.projects.map(p=>({...p,files:p.files.filter(f=>f.id!==id)}))};
+}
+export function saveLibraryDocument(state:AskState,item:LibraryDocument):AskState{
+ if(item.projectId&&!state.projects.some(p=>p.id===item.projectId))return state;
+ const {projectId,...file}=item;
+ const next=removeLibraryDocument(state,item.id);
+ return projectId?{...next,projects:next.projects.map(p=>p.id===projectId?{...p,files:[file,...p.files]}:p)}:{...next,files:[file,...next.files]};
+}
+export function attachDocument(items:Attachment[],file:Attachment):Attachment[]{
+ return items.some(f=>f.id===file.id)?items:[...items,file];
 }
