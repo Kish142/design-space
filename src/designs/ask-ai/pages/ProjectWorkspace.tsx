@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { PromptLibrary } from "./PromptLibrary";
 import { ResourceMenu } from "./ResourceMenu";
-import { Copy } from "lucide-react";
+import { ResourceArtwork } from "./ResourceArtwork";
+import { Copy, Info } from "lucide-react";
 import { DocumentLibrary } from "./DocumentLibrary";
 import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Bookmark, Check, FileText, FolderOpen, History, Link2, MessageSquare, Paperclip, Pencil, Pin, PinOff, Plus, Search, Send, Trash2, X } from "lucide-react";
 import { groupHistory, historySnippet, projectHistory } from "../ask-data";
@@ -17,9 +18,7 @@ type Props={
 };
 const tabs:{id:ProjectTab;label:string}[]=[{id:"chats",label:"Conversations"},{id:"files",label:"Files"},{id:"instructions",label:"Instructions"},{id:"prompts",label:"Prompts"}];
 
-function ProjectArtwork(){
- return <svg className="ask-project-art" viewBox="0 0 180 143" aria-hidden="true" focusable="false" fill="none"><g stroke="#96B7B0" strokeWidth=".8" opacity=".7"><ellipse cx="174" cy="66" rx="63" ry="56"/><ellipse cx="174" cy="66" rx="76" ry="68"/><ellipse cx="174" cy="66" rx="89" ry="80"/></g><g transform="translate(57 25) rotate(-8 50 40)"><path d="M15 18H43L53 28H103V79H15Z" fill="#BED7D0" stroke="#80A89A"/><rect x="29" y="8" width="55" height="61" rx="6" fill="#F4F9F7" stroke="#A1BEB4"/><path d="M39 21H72M39 29H65M39 37H70" stroke="#91B3A8" strokeWidth="2" strokeLinecap="round"/><path d="M9 39H106L98 86H15Z" fill="#D1E5DC" stroke="#82AB98"/><rect x="62" y="48" width="48" height="30" rx="6" fill="#F5FAF7" stroke="#9BBDB0"/><path d="M78 77L71 84V77M72 58H99M72 65H89" stroke="#78A392" strokeWidth="1.6"/></g><path d="M148 16L151 23L158 26L151 29L148 36L145 29L138 26L145 23Z" fill="#8CB2A8"/></svg>;
-}
+
 export function ProjectWorkspace({state,project,busy,notice,onBack,onSend,onOpenChat,onPin,onRename,onMove,onRemove,onArchive,onDelete,onContexts,onCopyChat,projectActions,libraryActions,attachments,onRemoveAttachment,onSaveInstructions,promptActions,tab,onTabChange,prompt,onPromptChange}:Props){
  const [query,setQuery]=useState("");
  const [archived,setArchived]=useState(false);
@@ -39,7 +38,7 @@ export function ProjectWorkspace({state,project,busy,notice,onBack,onSend,onOpen
  const act=(action:(chat:Chat)=>void,chat:Chat)=>{action(chat);};
  return <section className="ask-main ask-project-workspace" data-design-id="ask-project-workspace">
   <div className="ask-project-breadcrumb"><button onClick={onBack}><ArrowLeft size={15}/> Ask AI</button><span>/</span><span>Projects</span><span>/</span><strong>{project.name}</strong></div>
-  <header className="ask-project-hero"><ProjectArtwork/><div className="ask-project-hero-content"><div className="ask-project-identity"><span className="ask-project-hero-icon"><FolderOpen size={27}/></span><div><h2>{project.name}</h2>{project.description&&<p>{project.description}</p>}</div></div><div className="ask-project-hero-meta"><span><MessageSquare size={13}/>{chats.filter(c=>!c.archived).length} conversations</span><span><FileText size={13}/>{project.files.length} files</span><span><Bookmark size={13}/>{prompts.length} prompts</span><span className="ask-project-memory"><History size={13}/> Conversation-only memory</span></div></div><div className="ask-project-settings">{projectActions}</div></header>
+  <header className="ask-project-hero"><ResourceArtwork kind="projects"/><div className="ask-project-hero-content"><div className="ask-project-identity"><span className="ask-project-hero-icon"><FolderOpen size={27}/></span><div><h2>{project.name}</h2>{project.description&&<p>{project.description}</p>}</div></div><div className="ask-project-hero-meta"><span><MessageSquare size={13}/>{chats.filter(c=>!c.archived).length} conversations</span><span><FileText size={13}/>{project.files.length} files</span><span><Bookmark size={13}/>{prompts.length} prompts</span><span className="ask-project-memory"><History size={13}/> Conversation-only memory</span></div></div><div className="ask-project-settings">{projectActions}</div></header>
   <nav className="ask-project-tabs" aria-label="Project workspace sections">{tabs.map(t=><button key={t.id} aria-pressed={tab===t.id} onClick={()=>changeTab(t.id)}>{t.label}</button>)}</nav>
   <div className="ask-project-workspace-scroll"><div className="ask-project-workspace-content">
    {notice&&<div className="ask-notice" role="status">{notice}</div>}
@@ -57,7 +56,7 @@ export function ProjectWorkspace({state,project,busy,notice,onBack,onSend,onOpen
     {!entries.length&&<div className="ask-project-empty"><MessageSquare size={24}/><strong>{query?"No matching conversations":archived?"No archived conversations":"No conversations yet"}</strong><span>{query?"Try another title, topic or keyword.":archived?"Archived project chats will appear here.":"Start a conversation using the composer above."}</span></div>}
    </>}
    {tab==="files"&&<DocumentLibrary {...libraryActions} projectId={project.id}/>}
-   {tab==="instructions"&&<><div className="ask-project-section-head"><div><h3>Project instructions</h3><p>Set the background and preferences for this workspace.</p></div></div><textarea className="ask-project-instructions-input" aria-label="Project instructions" placeholder="Add project instructions…" rows={6} value={instructions} onChange={e=>{setInstructions(e.target.value);setSaved(false);}}/><div className="ask-project-instructions-footer"><button className="ask-primary" onClick={()=>{onSaveInstructions(instructions);setSaved(true);}} disabled={instructions===project.instructions}>{saved?<Check size={15}/>:null}{saved?"Saved":"Save instructions"}</button></div><div className="ask-project-memory-note"><History size={18}/><span><strong>Conversation-only memory</strong><small>Instructions are stored for this project. Live AI context processing and cross-conversation memory are not connected in this prototype.</small></span></div></>}
+   {tab==="instructions"&&<><div className="ask-project-section-head"><div><h3>Project instructions</h3></div></div><textarea className="ask-project-instructions-input" aria-label="Project instructions" placeholder="Add project instructions…" rows={6} value={instructions} onChange={e=>{setInstructions(e.target.value);setSaved(false);}}/><div className="ask-project-instruction-hint"><Info size={14}/><span>Add goals, background information or response preferences for this project.</span></div><div className="ask-project-instructions-footer"><button className="ask-primary" onClick={()=>{onSaveInstructions(instructions);setSaved(true);}} disabled={instructions===project.instructions}>{saved?<Check size={15}/>:null}{saved?"Saved":"Save instructions"}</button></div><div className="ask-project-memory-note"><History size={18}/><span><strong>Conversation-only memory</strong><small>Instructions are stored for this project. Live AI context processing and cross-conversation memory are not connected in this prototype.</small></span></div></>}
    {tab==="prompts"&&<PromptLibrary prompts={state.prompts} projects={state.projects} projectId={project.id} {...promptActions}/>}
   </div></div>
  </section>;
