@@ -1,11 +1,11 @@
 import "./app-loader.css";
 
-/** Generic indeterminate app loading screen. */
+/** Generic indeterminate overlay. Mount inside a positioned application container. */
 export function AppLoader() {
   return (
     <div className="rk-app-loader" role="status"
       data-design-id="app-loader" data-design-name="Application loader"
-      data-design-tokens="--loader-background --loader-dot-color --text-secondary">
+      data-design-tokens="--loader-background --loader-blur --loader-dot-color --text-primary">
       <div className="rk-app-loader-content">
         <div className="rk-app-loader-dots" aria-hidden="true">
           <span />
