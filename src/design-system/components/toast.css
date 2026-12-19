@@ -41,13 +41,14 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 9px;
   width: 100%;
+  max-width: 360px;
   min-width: 0;
-  min-height: 94px;
-  padding: 14px 14px 16px 12px;
+  min-height: 70px;
+  padding: 9px 10px 10px 9px;
   border: 1px solid var(--toast-border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: linear-gradient(125deg, var(--toast-start), var(--toast-end) 95%);
   color: var(--toast-foreground);
   box-shadow: 0 4px 12px #1729230c;
@@ -75,10 +76,10 @@
   width: var(--toast-remaining);
   background: var(--toast-accent);
 }
-.rk-toast-icon { width: 68px; height: 68px; flex: 0 0 68px; }
+.rk-toast-icon { width: 48px; height: 48px; flex: 0 0 48px; }
 .rk-toast-copy { flex: 1; min-width: 0; }
 .rk-toast-title {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   font: 700 14px/20px var(--font-body);
   letter-spacing: -.15px;
   overflow-wrap: anywhere;
@@ -93,7 +94,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 3px;
   font: 700 12px/18px var(--font-body);
   color: inherit;
 }
@@ -125,8 +126,8 @@ button.rk-toast-close:hover { opacity: 1; background: #ffffff35; border-radius: 
   .rk-toast[data-live="true"] { animation: none; }
 }
 @container (max-width: 340px) {
-  .rk-toast { gap: 8px; padding: 10px 10px 13px 8px; }
-  .rk-toast-icon { width: 50px; height: 50px; flex-basis: 50px; }
+  .rk-toast { gap: 7px; padding: 8px 9px 10px 8px; }
+  .rk-toast-icon { width: 42px; height: 42px; flex-basis: 42px; }
 }
 
 /* Variant B — deep semantic gradients with luminous ring icons. */
@@ -172,8 +173,4 @@ button.rk-toast-close:hover { opacity: 1; background: #ffffff35; border-radius: 
 }
 .rk-toast[data-appearance="dark"] .rk-toast-title { color: var(--toast-title); }
 .rk-toast[data-appearance="dark"] .rk-toast-close { color: var(--toast-body); }
-.rk-toast[data-appearance="dark"] .rk-toast-icon { width: 74px; height: 74px; flex-basis: 74px; }
 .rk-toast[data-appearance="dark"] button.rk-toast-close:hover { background: #ffffff18; }
-@container (max-width: 340px) {
-  .rk-toast[data-appearance="dark"] .rk-toast-icon { width: 50px; height: 50px; flex-basis: 50px; }
-}

@@ -34,7 +34,7 @@
   margin-bottom: 18px;
 }
 .rk-toast-sample-header h2 { margin: 0; }
-.rk-toast-preview { max-width: 420px; container-type: inline-size; }
+.rk-toast-preview { max-width: 360px; container-type: inline-size; }
 .rk-toast-trigger {
   display: inline-flex;
   align-items: center;
@@ -67,7 +67,7 @@
   z-index: 10;
   display: grid;
   gap: 10px;
-  width: min(420px, calc(100% - 48px));
+  width: min(360px, calc(100% - 48px));
   container-type: inline-size;
 }
 @media (max-width: 760px) {
