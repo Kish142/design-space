@@ -243,3 +243,7 @@ Third toast variant in Notifications (`/designs/notifications/toasts`, variant C
 ## My Profile Design D — Career Snapshot job pass
 
 Design D keeps Design B's refined page and replaces the Career Snapshot metric grid with a "job pass" ticket: a brand-primary gradient card (primary-100 → primary), Target CTC as the hero value with an uppercase primary-200 kicker, a dashed perforation with card-colored notches, then notice, work mode and locations (first two plus a +N count) in a three-column row. Gradient end, ring and dividers are color-mix tints of primary and text-inverse, not new tokens. Designs A–C are unchanged. No new dependencies. Figma sync pending.
+
+## My Profile Designs E and F — Career Snapshot forest band
+
+Both keep Design B's page and give Career Snapshot a forest green header band (primary-100 → primary, same gradient as the Design D job pass) holding the title, primary-200 gauge icon, inverse description and a translucent edit action. Design E floats four white tiles over the band edge (icon tiles keep the violet/teal/secondary/warm-ivory accents). Design F floats one white ticket: Target CTC on a violet-300 tint with a violet-100 kicker, a dashed border-strong perforation, then notice, work mode and locations (first two plus +N). Tints are color-mix values of primary/inverse, not new tokens. Designs A–D unchanged. No new dependencies. Figma sync pending.

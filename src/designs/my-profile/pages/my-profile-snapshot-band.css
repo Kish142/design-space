@@ -1,0 +1,38 @@
+/* Career Snapshot · Forest band (My Profile Designs E and F). Existing tokens; band end, ring and translucent controls are color-mix tints of primary/inverse. */
+.mp-snapshot-band { padding:0; overflow:hidden; }
+.mp-band-head { position:relative; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:18px 18px 46px; color:var(--text-inverse); background:linear-gradient(125deg,var(--primary-100),var(--primary) 60%,color-mix(in srgb,var(--primary) 82%,var(--text-inverse))); }
+.mp-band-head::after { position:absolute; inset:0; background:radial-gradient(circle at 85% 120%,color-mix(in srgb,var(--text-inverse) 14%,transparent),transparent 45%); content:""; pointer-events:none; }
+.mp-band-head>div:first-child { position:relative; z-index:1; min-width:0; }
+.mp-band-head h2 { display:flex; align-items:center; gap:8px; font:600 20px/28px var(--font-heading); }
+.mp-band-head h2 svg { flex:none; color:var(--primary-200); }
+.mp-band-head p { margin-top:4px; color:var(--text-inverse-secondary); font-size:13px; line-height:18px; }
+.mp-band-head .rk-action-root { position:relative; z-index:2; }
+.mp-band-head .rk-action-group { background:color-mix(in srgb,var(--text-inverse) 12%,transparent); border-color:color-mix(in srgb,var(--text-inverse) 26%,transparent); }
+.mp-band-head .rk-action-group>button { color:var(--text-inverse); }
+.mp-band-head .rk-action-group>button:hover { background:color-mix(in srgb,var(--text-inverse) 18%,transparent); color:var(--text-inverse); }
+.mp-band-icon { display:grid; place-items:center; flex:none; width:30px; height:30px; border:1px solid var(--metric-border); border-radius:8px; background:var(--surface-card); color:var(--metric-accent); }
+/* E · tiles */
+.mp-band-tiles { position:relative; z-index:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:-30px; padding:0 18px 18px; }
+.mp-band-tile { display:flex; align-items:flex-start; gap:9px; min-width:0; padding:11px; border:1px solid var(--border-default); border-radius:10px; background:var(--surface-card); box-shadow:0 6px 18px rgb(23 41 35 / 7%); }
+.mp-band-tile>div { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.mp-band-tile>div>span { color:var(--text-secondary); font:500 12px/16px var(--font-body); }
+.mp-band-tile strong { font:600 14px/21px var(--font-heading); min-width:0; }
+.mp-band-places { display:flex; align-items:center; gap:6px; min-width:0; }
+.mp-band-places>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.mp-band-places small { flex:none; padding:0 7px; border:1px solid var(--border-warm-ivory); border-radius:999px; background:var(--surface-card); color:var(--text-warm-neutral); font:600 12px/16px var(--font-body); }
+/* F · ticket */
+.mp-band-ticket-wrap { position:relative; z-index:1; margin-top:-30px; padding:0 18px 18px; }
+.mp-band-ticket { border:1px solid var(--border-default); border-radius:12px; background:var(--surface-card); box-shadow:0 6px 18px rgb(23 41 35 / 7%); overflow:hidden; }
+.mp-band-ticket-top { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px 12px; background:linear-gradient(125deg,var(--violet-300),var(--surface-card) 70%); }
+.mp-band-kicker { color:var(--violet-100); font:600 11px/14px var(--font-body); letter-spacing:.08em; text-transform:uppercase; }
+.mp-band-pay { display:block; margin-top:2px; font:600 28px/34px var(--font-heading); overflow-wrap:anywhere; }
+.mp-band-pay small { margin-left:5px; color:var(--text-secondary); font:500 14px/20px var(--font-body); }
+.mp-band-perf { position:relative; height:0; margin:0 12px; border-top:1.5px dashed var(--border-strong); }
+.mp-band-perf::before,.mp-band-perf::after { position:absolute; top:-9px; width:18px; height:18px; border:1px solid var(--border-default); border-radius:50%; background:var(--surface-card); content:""; }
+.mp-band-perf::before { left:-22px; }
+.mp-band-perf::after { right:-22px; }
+.mp-band-details { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:12px 18px; margin:0; padding:12px 16px 14px; }
+.mp-band-details>div { min-width:0; }
+.mp-band-details dt { display:flex; align-items:center; gap:5px; color:var(--text-secondary); font:500 12px/16px var(--font-body); }
+.mp-band-details dd { margin:3px 0 0; font:600 14px/20px var(--font-heading); min-width:0; }
+.mp-ic-teal { color:var(--teal-100); } .mp-ic-blue { color:var(--secondary); } .mp-ic-ivory { color:var(--text-warm-neutral); }

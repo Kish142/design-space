@@ -6,4 +6,6 @@ const VariantA=()=>createElement(MyProfilePage,{variant:"a"});
 const VariantB=()=>createElement(MyProfilePage,{variant:"b"});
 const VariantC=()=>createElement(MyProfilePage,{variant:"c"});
 const VariantD=()=>createElement(MyProfilePage,{variant:"b",snapshotStyle:"pass"});
-export const myProfile:DesignModule={id:"my-profile",title:"My Profile",pages:[{id:"overview",title:"Professional Overview",variants:[{id:"a",title:"Design A · Original",component:VariantA},{id:"b",title:"Design B · Refined",component:VariantB},{id:"c",title:"Design C · Soft ivory",component:VariantC},{id:"d",title:"Design D · Job pass snapshot",component:VariantD}],defaultVariant:"b"}]};
+const VariantE=()=>createElement(MyProfilePage,{variant:"b",snapshotStyle:"band-tiles"});
+const VariantF=()=>createElement(MyProfilePage,{variant:"b",snapshotStyle:"band-ticket"});
+export const myProfile:DesignModule={id:"my-profile",title:"My Profile",pages:[{id:"overview",title:"Professional Overview",variants:[{id:"a",title:"Design A · Original",component:VariantA},{id:"b",title:"Design B · Refined",component:VariantB},{id:"c",title:"Design C · Soft ivory",component:VariantC},{id:"d",title:"Design D · Job pass snapshot",component:VariantD},{id:"e",title:"Design E · Forest band tiles",component:VariantE},{id:"f",title:"Design F · Forest band ticket",component:VariantF}],defaultVariant:"b"}]};
