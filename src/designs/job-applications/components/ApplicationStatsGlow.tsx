@@ -13,14 +13,6 @@ const tones:Record<SummaryStatus,{light:string;base:string;dark:string}>={
   rejected:{light:"#F9CDD1",base:"#D34B53",dark:"#AF303B"},
 };
 const label=(status:ApplicationFilter)=>status==="all"?"Total applications":status==="offer"?"Offers received":statusLabels[status];
-const weekAgo=()=>{const d=new Date();d.setDate(d.getDate()-7);return d.toISOString();};
-
-function recentCount(items:JobApplication[],status:SummaryStatus){
-  const since=weekAgo();
-  if(status==="all")return items.filter(a=>a.appliedDate>=since.slice(0,10)).length;
-  return items.filter(a=>a.history.some(h=>h.status===status&&h.at>=since)).length;
-}
-
 function GlowObject({status}:{status:SummaryStatus}){
   const uid=useId().replace(/:/g,"");
   const {light,base,dark}=tones[status];
@@ -55,13 +47,12 @@ export function ApplicationStatsGlow({items,selected,onSelect}:{items:JobApplica
     {summaryStatuses.map(status=>{
       const count=countApplications(items,status);
       const share=status==="all"?(total?100:0):total?Math.round(count/total*100):0;
-      const recent=recentCount(items,status);
       return <button key={status} type="button" className="ja-glow-card" data-status={status} aria-pressed={selected===status} onClick={()=>onSelect(status)} data-design-id={`job-stat-${status}`}>
         <span className="ja-glow-top">
           <span className="ja-glow-text"><span className="ja-glow-label">{label(status)}</span><strong className="ja-glow-number">{count}</strong></span>
           <GlowObject status={status}/>
         </span>
-        <span className="ja-glow-meta"><span>{recent?`+${recent} this week`:"No change this week"}</span><span>{share}%</span></span>
+        <span className="ja-glow-meta"><span>{status==="all"?"All applications":`${share}% of total`}</span></span>
         <span className="ja-glow-bar" aria-hidden="true"><i style={{width:share+"%"}}/></span>
       </button>;
     })}
