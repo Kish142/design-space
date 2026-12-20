@@ -2,6 +2,7 @@ import type { DesignModule } from "../types";
 import { ToastShowcasePage, DarkToastShowcasePage } from "./pages/ToastShowcasePage";
 import { GlowToastShowcasePage } from "./pages/GlowToastShowcasePage";
 import { AuroraToastShowcasePage } from "./pages/AuroraToastShowcasePage";
+import { TrailToastShowcasePage } from "./pages/TrailToastShowcasePage";
 
 export const notifications: DesignModule = {
   id: "notifications",
@@ -16,6 +17,7 @@ export const notifications: DesignModule = {
         { id: "b", title: "Variant B — Dark", component: DarkToastShowcasePage },
         { id: "c", title: "Variant C — Ivory glow", component: GlowToastShowcasePage },
         { id: "d", title: "Variant D — Aurora glass", component: AuroraToastShowcasePage },
+        { id: "e", title: "Variant E — Border trail", component: TrailToastShowcasePage },
       ],
     },
   ],
