@@ -1,5 +1,5 @@
 import type { DesignModule } from "../types";
-import { JobApplicationsGlowCountPage, JobApplicationsJourneyPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
+import { JobApplicationsGlowCountPage, JobApplicationsJourneyPage, JobApplicationsNextStepPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
 
 export const jobApplications: DesignModule = {
   id: "job-applications",
@@ -13,6 +13,7 @@ export const jobApplications: DesignModule = {
       { id: "b", title: "Design B · Soft glow cards", component: JobApplicationsGlowPage },
       { id: "c", title: "Design C · Soft glow with counts", component: JobApplicationsGlowCountPage },
       { id: "d", title: "Design D · Journey detail", component: JobApplicationsJourneyPage },
+      { id: "e", title: "Design E · Next step first", component: JobApplicationsNextStepPage },
     ],
   }],
 };
