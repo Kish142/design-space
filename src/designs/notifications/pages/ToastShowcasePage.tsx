@@ -4,14 +4,17 @@ import { Toast } from "../../../design-system/components/Toast";
 import type { ToastTone, ToastAppearance } from "../../../design-system/components/Toast";
 import "./toast-showcase.css";
 
-const examples: Record<ToastTone, {
-  title: string;
-  description: string;
-  label: string;
-  duration?: number;
-  progress?: number;
-  actionLabel?: string;
-}> = {
+const examples: Record<
+  ToastTone,
+  {
+    title: string;
+    description: string;
+    label: string;
+    duration?: number;
+    progress?: number;
+    actionLabel?: string;
+  }
+> = {
   success: {
     label: "Success",
     title: "Resume saved successfully",
@@ -59,11 +62,11 @@ function ToastShowcase({ appearance }: { appearance: ToastAppearance }) {
 
   function show(tone: ToastTone) {
     const id = ++sequence.current;
-    setActive(previous => [...previous.slice(-2), { id, tone }]);
+    setActive((previous) => [...previous.slice(-2), { id, tone }]);
   }
 
   function dismiss(id: number) {
-    setActive(previous => previous.filter(item => item.id !== id));
+    setActive((previous) => previous.filter((item) => item.id !== id));
   }
 
   function handleDemoAction(id: number) {
@@ -80,7 +83,7 @@ function ToastShowcase({ appearance }: { appearance: ToastAppearance }) {
         </div>
       </header>
       <div className="rk-toast-showcase-grid">
-        {tones.map(tone => {
+        {tones.map((tone) => {
           const example = examples[tone];
           return (
             <section className="rk-toast-sample" key={tone}>
@@ -91,28 +94,58 @@ function ToastShowcase({ appearance }: { appearance: ToastAppearance }) {
                 </button>
               </div>
               <div className="rk-toast-preview">
-                <Toast appearance={appearance} tone={tone} title={example.title} description={example.description}
+                <Toast
+                  appearance={appearance}
+                  tone={tone}
+                  title={example.title}
+                  description={example.description}
                   designId={"toast-" + tone}
                   previewProgress={example.progress}
-                  action={example.actionLabel ? { label: example.actionLabel, onClick: () => {} } : undefined} />
+                  action={
+                    example.actionLabel
+                      ? { label: example.actionLabel, onClick: () => {} }
+                      : undefined
+                  }
+                />
               </div>
             </section>
           );
         })}
       </div>
       <div className="rk-toast-showcase-footer">
-        <p>Timed toasts pause on hover or keyboard focus. Error notifications stay until dismissed. Preview actions are simulated.</p>
-        <button className="rk-toast-trigger" type="button" onClick={() => setActive([])} disabled={!active.length}>
+        <p>
+          Timed toasts pause on hover or keyboard focus. Error notifications stay until dismissed.
+          Preview actions are simulated.
+        </p>
+        <button
+          className="rk-toast-trigger"
+          type="button"
+          onClick={() => setActive([])}
+          disabled={!active.length}
+        >
           <X size={14} aria-hidden="true" /> Clear all
         </button>
       </div>
       <div className="rk-toast-viewport" aria-label="Live notification preview">
         {active.map(({ id, tone }) => {
           const example = examples[tone];
-          return <Toast key={id} appearance={appearance} tone={tone} title={example.title} description={example.description}
-            duration={example.duration} designId={"live-toast-" + id}
-            onDismiss={() => dismiss(id)}
-            action={example.actionLabel ? { label: example.actionLabel, onClick: () => handleDemoAction(id) } : undefined} />;
+          return (
+            <Toast
+              key={id}
+              appearance={appearance}
+              tone={tone}
+              title={example.title}
+              description={example.description}
+              duration={example.duration}
+              designId={"live-toast-" + id}
+              onDismiss={() => dismiss(id)}
+              action={
+                example.actionLabel
+                  ? { label: example.actionLabel, onClick: () => handleDemoAction(id) }
+                  : undefined
+              }
+            />
+          );
         })}
       </div>
     </section>
