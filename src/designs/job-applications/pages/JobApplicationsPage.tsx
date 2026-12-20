@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../../../design-system/components/ConfirmDialog";
 import { TextField, TextAreaField, SelectField } from "../../../design-system/forms/FormControls";
 import { readStudioProfiles, studioBuilderPath } from "../../resume-studio/resume-store";
 import { ApplicationStats } from "../components/ApplicationStats";
+import { ApplicationStatsGlow } from "../components/ApplicationStatsGlow";
 import { ApplicationStatusOptions } from "../components/ApplicationStatusOptions";
 import { ApplicationForm } from "../components/ApplicationForm";
 import { applicationPath, blankApplication, changeApplicationStatus, filterApplications, formatDate, needsFollowUp, sources, statusLabels, validContactPhone, validWebUrl } from "../application-data";
@@ -57,7 +58,7 @@ function RowActions({item,onModal,showView=true}:{item:JobApplication;onModal:(m
    <button type="button" className="ja-danger" onClick={()=>onModal({kind:"delete",id:item.id})}><Trash2 size={14}/> Delete application</button>
  </div></details>;
 }
-export function JobApplicationsPage(){
+export function JobApplicationsPage({statsVariant="classic"}:{statsVariant?:"classic"|"glow"}={}){
  const [params,setParams]=useSearchParams();
  const [items,setItems]=useState(readApplications);
  const [status,setStatus]=useState<ApplicationFilter>("all");
@@ -226,7 +227,7 @@ export function JobApplicationsPage(){
      </div>
    </div>:<>
    <header className="ja-header"><div><h1>Job Applications</h1><p>Track your applications and manage your job search progress.</p></div><button className="ja-primary" type="button" onClick={()=>openModal({kind:"edit",draft:blankApplication(),editing:false})}><Plus size={16}/> Add application</button></header>
-   <ApplicationStats items={items} selected={status} onSelect={filterStatus}/>
+   {statsVariant==="glow"?<ApplicationStatsGlow items={items} selected={status} onSelect={filterStatus}/>:<ApplicationStats items={items} selected={status} onSelect={filterStatus}/>}
    {due>0&&<div className="ja-followup" data-active={followUp}><span className="ja-followup-icon"><CalendarClock size={18}/></span><div><strong>{due} {due===1?"application needs":"applications need"} a follow-up</strong><p>Review upcoming reminders and pending responses.</p></div><button type="button" className="ja-followup-button" aria-pressed={followUp} onClick={toggleFollowUp}>{followUp?"Clear follow-up filter":"View follow-ups"} <ChevronRight size={14}/></button></div>}
    <section className="ja-list" data-design-id="job-applications-table">
      <header className="ja-list-head"><h2>{status==="all"?"All applications":statusLabels[status]}</h2><span className="ja-count">{filtered.length}</span></header>
@@ -270,3 +271,6 @@ export function JobApplicationsPage(){
    {toast&&<div className="ja-toast" role="status">{toast}</div>}
  </div></ApplicationLayout>;
 }
+
+/** Design B: same page with the soft glow status cards. */
+export function JobApplicationsGlowPage(){return <JobApplicationsPage statsVariant="glow"/>;}
