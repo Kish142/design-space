@@ -36,13 +36,19 @@
 .mp-band-details dt { display:flex; align-items:center; gap:5px; color:var(--text-secondary); font:500 12px/16px var(--font-body); }
 .mp-band-details dd { margin:3px 0 0; font:600 14px/20px var(--font-heading); min-width:0; }
 .mp-ic-teal { color:var(--teal-100); } .mp-ic-blue { color:var(--secondary); } .mp-ic-ivory { color:var(--text-warm-neutral); }
-/* H · clean ticket (no perforation) in Mineral Blue so it sits apart from the forest profile card */
-.mp-snapshot-band-clean .mp-band-head { background:linear-gradient(125deg,var(--secondary),color-mix(in srgb,var(--secondary) 78%,var(--text-inverse))); }
-.mp-snapshot-band-clean .mp-band-head h2 svg { color:var(--secondary-200); }
-.mp-snapshot-band-clean .mp-band-head p { color:var(--secondary-200); }
-.mp-snapshot-band-clean .mp-band-ticket-top { background:linear-gradient(125deg,var(--secondary-300),var(--surface-card) 72%); border-bottom:1px solid var(--divider); }
-.mp-snapshot-band-clean .mp-band-kicker { color:var(--secondary); }
-.mp-snapshot-band-clean .mp-band-pay { color:var(--text-primary); }
-.mp-snapshot-band-clean .mp-band-ticket-top .mp-band-icon { --metric-accent:var(--secondary); --metric-border:var(--secondary-400); }
-.mp-snapshot-band-clean .mp-ic-teal,.mp-snapshot-band-clean .mp-ic-blue,.mp-snapshot-band-clean .mp-ic-ivory { color:var(--secondary); }
-.mp-snapshot-band-clean .mp-band-places small { border-color:var(--secondary-400); color:var(--secondary); }
+/* H · clean ticket (no perforation), forest band with mint ticket top to match the forest profile card */
+.mp-snapshot-band-forest .mp-band-ticket-top { background:linear-gradient(125deg,var(--primary-300),var(--surface-card) 72%); border-bottom:1px solid var(--divider); }
+.mp-snapshot-band-forest .mp-band-kicker { color:var(--success); }
+.mp-snapshot-band-forest .mp-band-pay { color:var(--primary); }
+.mp-snapshot-band-forest .mp-band-ticket-top .mp-band-icon { --metric-accent:var(--primary); --metric-border:var(--primary-200); }
+.mp-snapshot-band-forest .mp-ic-teal,.mp-snapshot-band-forest .mp-ic-blue,.mp-snapshot-band-forest .mp-ic-ivory { color:var(--primary); }
+/* I · clean ticket (no perforation) in Mineral Blue so it sits apart from the forest profile card */
+.mp-snapshot-band-mineral .mp-band-head { background:linear-gradient(125deg,var(--secondary),color-mix(in srgb,var(--secondary) 78%,var(--text-inverse))); }
+.mp-snapshot-band-mineral .mp-band-head h2 svg { color:var(--secondary-200); }
+.mp-snapshot-band-mineral .mp-band-head p { color:var(--secondary-200); }
+.mp-snapshot-band-mineral .mp-band-ticket-top { background:linear-gradient(125deg,var(--secondary-300),var(--surface-card) 72%); border-bottom:1px solid var(--divider); }
+.mp-snapshot-band-mineral .mp-band-kicker { color:var(--secondary); }
+.mp-snapshot-band-mineral .mp-band-pay { color:var(--text-primary); }
+.mp-snapshot-band-mineral .mp-band-ticket-top .mp-band-icon { --metric-accent:var(--secondary); --metric-border:var(--secondary-400); }
+.mp-snapshot-band-mineral .mp-ic-teal,.mp-snapshot-band-mineral .mp-ic-blue,.mp-snapshot-band-mineral .mp-ic-ivory { color:var(--secondary); }
+.mp-snapshot-band-mineral .mp-band-places small { border-color:var(--secondary-400); color:var(--secondary); }

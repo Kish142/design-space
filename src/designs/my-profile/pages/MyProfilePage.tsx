@@ -81,7 +81,7 @@ function SnapshotPass({onEdit,preferences}:{onEdit:()=>void;preferences:ReturnTy
   </div>
  </section>;
 }
-function SnapshotBand({onEdit,preferences,layout,clean=false}:{onEdit:()=>void;layout:"tiles"|"ticket";clean?:boolean;preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
+function SnapshotBand({onEdit,preferences,layout,clean=false,tone="forest"}:{onEdit:()=>void;layout:"tiles"|"ticket";clean?:boolean;tone?:"forest"|"mineral";preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
  const locations=preferences.locations;
  const annualInr=preferences.currency==="INR"&&preferences.frequency==="Annually";
  const pay=salary(preferences);
@@ -91,7 +91,7 @@ function SnapshotBand({onEdit,preferences,layout,clean=false}:{onEdit:()=>void;l
  const availability=preferences.availability.replace("Within ","")||"Not set";
  const modes=preferences.modes.join(layout==="ticket"?" · ":" / ")||"Not set";
  const place=<span className="mp-band-places" title={locations.join(", ")}><span>{locations.slice(0,2).join(", ")||"Not set"}</span>{locations.length>2&&<small>+{locations.length-2}</small>}</span>;
- return <section className={"mp-panel mp-snapshot mp-snapshot-band mp-snapshot-band-"+layout+(clean?" mp-snapshot-band-clean":"")} data-design-id="career-snapshot" data-design-name={"Career Snapshot · Forest band "+(layout==="ticket"?"with ticket":"tiles")}>
+ return <section className={"mp-panel mp-snapshot mp-snapshot-band mp-snapshot-band-"+layout+(clean?" mp-snapshot-band-clean mp-snapshot-band-"+tone:"")} data-design-id="career-snapshot" data-design-name={"Career Snapshot · Forest band "+(layout==="ticket"?"with ticket":"tiles")}>
   <div className="mp-band-head" data-design-id="snapshot-band" data-design-tokens="--primary --primary-100 --primary-200 --text-inverse --text-inverse-secondary"><div><h2><Gauge size={20} aria-hidden="true"/>Career Snapshot</h2><p>Job preferences at a glance.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
   {layout==="tiles"?<div className="mp-band-tiles">
    <div className="mp-band-tile mp-violet" data-design-id="snapshot-compensation" data-design-tokens="--violet-100 --violet-200"><span className="mp-band-icon"><IndianRupee size={16} aria-hidden="true"/></span><div><span>{payLabel}</span><strong>{pay}</strong></div></div>
@@ -109,7 +109,7 @@ function SnapshotBand({onEdit,preferences,layout,clean=false}:{onEdit:()=>void;l
   </div></div>}
  </section>;
 }
-export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"pass"|"band-tiles"|"band-ticket"|"band-ticket-clean";profileStyle?:"default"|"forest"}={}){
+export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"pass"|"band-tiles"|"band-ticket"|"band-ticket-clean"|"band-ticket-mineral";profileStyle?:"default"|"forest"}={}){
  const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
@@ -172,7 +172,7 @@ export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle=
     <ActionGroup label="profile" onEdit={()=>{setProfileError("");setProfileDraft({...profile});}}/>
    </section>}
    <div className="mp-top-grid">
-    {snapshotStyle==="band-ticket-clean"?<SnapshotBand layout="ticket" clean preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="band-tiles"||snapshotStyle==="band-ticket"?<SnapshotBand layout={snapshotStyle==="band-tiles"?"tiles":"ticket"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="pass"?<SnapshotPass preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:<Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>}
+    {snapshotStyle==="band-ticket-clean"||snapshotStyle==="band-ticket-mineral"?<SnapshotBand layout="ticket" clean tone={snapshotStyle==="band-ticket-mineral"?"mineral":"forest"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="band-tiles"||snapshotStyle==="band-ticket"?<SnapshotBand layout={snapshotStyle==="band-tiles"?"tiles":"ticket"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="pass"?<SnapshotPass preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:<Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>}
     <section className="mp-panel mp-roles" data-design-id="role-profiles">
      <div className="mp-section-head"><div><div className="mp-count-head"><h2>{variant==="b"&&<ContactRound size={20} aria-hidden="true"/>}Role Profiles</h2><span className="mp-count">{roles.length}</span></div><p>Manage tailored profiles for different roles.</p></div><button type="button" className="mp-primary" onClick={()=>openRole()}><Plus size={16}/>Create Role Profile</button></div>
      <div className="mp-role-list">{roles.map((role,i)=><article key={role.id} className={"mp-role-row"+(defaultRole===role.id?" mp-default":"")} data-design-id={"role-"+role.id}>
