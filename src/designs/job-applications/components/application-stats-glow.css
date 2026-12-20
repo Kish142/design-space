@@ -8,6 +8,7 @@
 .ja-glow-card[data-status=interviewing] { --glow:#92B1BC; --bar-from:#C8DCE3; --bar-to:#476B77; }
 .ja-glow-card[data-status=offer] { --glow:#F7D6A1; --bar-from:#FCE3B0; --bar-to:#D9962F; }
 .ja-glow-card[data-status=rejected] { --glow:#F7BEC3; --bar-from:#F9CDD1; --bar-to:#D34B53; }
+.ja-glow-stats[data-meta=count] .ja-glow-card[data-status=interviewing] { --glow:#DDD2FA; --bar-from:#DDD2FA; --bar-to:#6D40CB; }
 .ja-glow-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .ja-glow-text { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .ja-glow-label { font-size:13px; font-weight:600; color:var(--text-secondary,#4D6056); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
