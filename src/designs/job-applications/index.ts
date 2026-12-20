@@ -1,5 +1,5 @@
 import type { DesignModule } from "../types";
-import { JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
+import { JobApplicationsGlowCountPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
 
 export const jobApplications: DesignModule = {
   id: "job-applications",
@@ -11,6 +11,7 @@ export const jobApplications: DesignModule = {
     variants: [
       { id: "a", title: "Design A · Current", component: JobApplicationsPage },
       { id: "b", title: "Design B · Soft glow cards", component: JobApplicationsGlowPage },
+      { id: "c", title: "Design C · Soft glow with counts", component: JobApplicationsGlowCountPage },
     ],
   }],
 };

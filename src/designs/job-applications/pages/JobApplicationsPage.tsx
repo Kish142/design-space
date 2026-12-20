@@ -58,7 +58,7 @@ function RowActions({item,onModal,showView=true}:{item:JobApplication;onModal:(m
    <button type="button" className="ja-danger" onClick={()=>onModal({kind:"delete",id:item.id})}><Trash2 size={14}/> Delete application</button>
  </div></details>;
 }
-export function JobApplicationsPage({statsVariant="classic"}:{statsVariant?:"classic"|"glow"}={}){
+export function JobApplicationsPage({statsVariant="classic"}:{statsVariant?:"classic"|"glow"|"glow-count"}={}){
  const [params,setParams]=useSearchParams();
  const [items,setItems]=useState(readApplications);
  const [status,setStatus]=useState<ApplicationFilter>("all");
@@ -227,7 +227,7 @@ export function JobApplicationsPage({statsVariant="classic"}:{statsVariant?:"cla
      </div>
    </div>:<>
    <header className="ja-header"><div><h1>Job Applications</h1><p>Track your applications and manage your job search progress.</p></div><button className="ja-primary" type="button" onClick={()=>openModal({kind:"edit",draft:blankApplication(),editing:false})}><Plus size={16}/> Add application</button></header>
-   {statsVariant==="glow"?<ApplicationStatsGlow items={items} selected={status} onSelect={filterStatus}/>:<ApplicationStats items={items} selected={status} onSelect={filterStatus}/>}
+   {statsVariant!=="classic"?<ApplicationStatsGlow items={items} selected={status} onSelect={filterStatus} meta={statsVariant==="glow-count"?"count":"weekly"}/>:<ApplicationStats items={items} selected={status} onSelect={filterStatus}/>}
    {due>0&&<div className="ja-followup" data-active={followUp}><span className="ja-followup-icon"><CalendarClock size={18}/></span><div><strong>{due} {due===1?"application needs":"applications need"} a follow-up</strong><p>Review upcoming reminders and pending responses.</p></div><button type="button" className="ja-followup-button" aria-pressed={followUp} onClick={toggleFollowUp}>{followUp?"Clear follow-up filter":"View follow-ups"} <ChevronRight size={14}/></button></div>}
    <section className="ja-list" data-design-id="job-applications-table">
      <header className="ja-list-head"><h2>{status==="all"?"All applications":statusLabels[status]}</h2><span className="ja-count">{filtered.length}</span></header>
@@ -274,3 +274,5 @@ export function JobApplicationsPage({statsVariant="classic"}:{statsVariant?:"cla
 
 /** Design B: same page with the soft glow status cards. */
 export function JobApplicationsGlowPage(){return <JobApplicationsPage statsVariant="glow"/>;}
+/** Design C: soft glow status cards with plain counts. */
+export function JobApplicationsGlowCountPage(){return <JobApplicationsPage statsVariant="glow-count"/>;}
