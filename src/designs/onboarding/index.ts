@@ -4,6 +4,7 @@ import { refinedOnboardingVariantId, withRefinedOnboarding } from "./OnboardingV
 import { WelcomePage } from "./pages/welcome/WelcomePage";
 import { WelcomeSpotlightPage } from "./pages/welcome/WelcomeSpotlightPage";
 import { WelcomeAllAtOncePage } from "./pages/welcome/WelcomeAllAtOncePage";
+import { WelcomeProductWallPage } from "./pages/welcome/WelcomeProductWallPage";
 import { PersonalInformationPage, PersonalInformationDesignB } from "./pages/personal-information/PersonalInformationPage";
 
 import { CareerSetupDesignA, CareerSetupDesignB } from "./pages/career-setup/CareerSetupPage";
@@ -26,7 +27,7 @@ export const onboarding: DesignModule = {
   id: "onboarding",
   title: "Onboarding",
   pages: [
-    { id: "welcome", title: "Welcome", defaultVariant: "c", variants: [{ id: "a", title: "Design A · Original", component: WelcomePage }, { id: refined, title: "Design B · Refined", component: WelcomeRefined }, { id: "c", title: "Design C · Spotlight", component: WelcomeSpotlightPage }, { id: "d", title: "Design D · All at once", component: WelcomeAllAtOncePage }] },
+    { id: "welcome", title: "Welcome", defaultVariant: "c", variants: [{ id: "a", title: "Design A · Original", component: WelcomePage }, { id: refined, title: "Design B · Refined", component: WelcomeRefined }, { id: "c", title: "Design C · Spotlight", component: WelcomeSpotlightPage }, { id: "d", title: "Design D · All at once", component: WelcomeAllAtOncePage }, { id: "e", title: "Design E · Product wall", component: WelcomeProductWallPage }] },
     { id: "personal-information", title: "Personal Information", defaultVariant: "a", variants: [{ id: "a", title: "Design A", component: PersonalInformationPage }, { id: "b", title: "Design B", component: PersonalInformationDesignB }, { id: refined, title: "Design C · Refined", component: PersonalInformationRefined }] },
     { id: "career-setup", title: "Career Setup", defaultVariant: "b", variants: [{ id: "a", title: "Design A", component: CareerSetupDesignA }, { id: "b", title: "Design B", component: CareerSetupDesignB }, { id: refined, title: "Design C · Refined", component: CareerSetupRefined }] },
     { id: "professional-background", title: "Professional Background", defaultVariant: "a", variants: [{ id: "a", title: "Design A · Original", component: ProfessionalBackgroundPage }, { id: refined, title: "Design B · Refined", component: ProfessionalBackgroundRefined }] },
