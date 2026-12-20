@@ -52,7 +52,7 @@ export function ApplicationStatsGlow({items,selected,onSelect}:{items:JobApplica
           <span className="ja-glow-text"><span className="ja-glow-label">{label(status)}</span><strong className="ja-glow-number">{count}</strong></span>
           <GlowObject status={status}/>
         </span>
-        <span className="ja-glow-meta"><span>{status==="all"?"All applications":`${share}% of total`}</span></span>
+        <span className="ja-glow-meta"><span>{status==="all"?"Across all stages":`${count} of ${total} applications`}</span></span>
         <span className="ja-glow-bar" aria-hidden="true"><i style={{width:share+"%"}}/></span>
       </button>;
     })}
