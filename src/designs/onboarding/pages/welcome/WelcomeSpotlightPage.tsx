@@ -7,20 +7,32 @@ import { spotlightFeatures, type SpotlightIcon } from "./spotlightData";
 import "./welcome.css";
 import "./welcome-spotlight.css";
 
-const AUTOPLAY_MS = 7000;
+const AUTOPLAY_MS = 4000;
+const AUTOPLAY_SLIDES = 5; // the strongest five play once, then the tour rests
+const SEEN_KEY = "reskit-welcome-seen";
+
+function hasSeenWelcome() {
+  try { return window.localStorage.getItem(SEEN_KEY) === "1"; } catch { return false; }
+}
 const icons: Record<SpotlightIcon, ComponentType<{ size?: number; strokeWidth?: number }>> = { User, FileText, Puzzle, BriefcaseBusiness, AiIcon, MessagesSquare, Mail, TrendingUp };
 
 export function WelcomeSpotlightPage() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [autoplay, setAutoplay] = useState(() => !hasSeenWelcome());
   const count = spotlightFeatures.length;
-  const go = useCallback((index: number) => setActive((index + count) % count), [count]);
+  const go = useCallback((index: number) => { setAutoplay(false); setActive((index + count) % count); }, [count]);
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setActive((current) => (current + 1) % count), AUTOPLAY_MS);
+    try { window.localStorage.setItem(SEEN_KEY, "1"); } catch { /* storage unavailable */ }
+  }, []);
+
+  useEffect(() => {
+    if (!autoplay || paused || active >= AUTOPLAY_SLIDES - 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setActive((current) => current + 1), AUTOPLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [active, paused, count]);
+  }, [active, paused, autoplay]);
+  const playing = autoplay && !paused && active < AUTOPLAY_SLIDES - 1;
 
   return (
     <OnboardingLayout>
@@ -31,6 +43,7 @@ export function WelcomeSpotlightPage() {
             <h1 data-design-tokens="--primary">Welcome to ResKit!</h1>
             <p data-design-tokens="--text-secondary">Your career. One workspace.</p>
           </div>
+          <Link className="ob-continue ws-head-cta" to="/designs/onboarding/personal-information" data-design-id="set-up-profile-top" data-design-tokens="--primary --text-inverse">Set up my profile <ArrowRight size={20} /></Link>
         </header>
 
         <nav className="tabs" aria-label="ResKit features" data-design-id="feature-tabs" data-design-tokens="--surface-muted --primary">
@@ -58,7 +71,7 @@ export function WelcomeSpotlightPage() {
               <span className="no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             </article>
           ))}
-          {!paused && <i key={active} className="tmr" style={{ animation: `ws-timer ${AUTOPLAY_MS}ms linear forwards` }} />}
+          {playing && <i key={active} className="tmr" style={{ animation: `ws-timer ${AUTOPLAY_MS}ms linear forwards` }} />}
         </section>
 
         <footer className="ws-foot" data-design-id="welcome-footer">
