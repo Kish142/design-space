@@ -60,3 +60,4 @@
 .ws-spot .ws-tag { display:inline-flex; gap:6px; align-items:center; font:700 11.5px var(--font-heading); letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border-radius:99px; }
 .ws-spot .hero .tmr { width:0; transition:none; }
 @keyframes ws-timer { to { width:100%; } }
+.ws-head-cta { margin-left:auto; align-self:center; min-height:44px; text-decoration:none; }
