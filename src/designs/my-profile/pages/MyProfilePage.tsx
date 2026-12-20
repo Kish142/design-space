@@ -19,6 +19,7 @@ import "./my-profile.css";
 import "./my-profile-variant-b.css";
 import "./my-profile-snapshot-pass.css";
 import "./my-profile-snapshot-band.css";
+import "./my-profile-identity-forest.css";
 
 const pageKey="my-profile/overview";
 const samplePreferences={availability:"Within 60 days",currency:"INR",frequency:"Annually",minimum:"2400000",maximum:"2800000",modes:["On-site","Hybrid"],locations:["Bengaluru","Chennai","Hyderabad","Pune","Mumbai"]};
@@ -108,7 +109,7 @@ function SnapshotBand({onEdit,preferences,layout}:{onEdit:()=>void;layout:"tiles
   </div></div>}
  </section>;
 }
-export function MyProfilePage({variant="a",snapshotStyle="metrics"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"pass"|"band-tiles"|"band-ticket"}={}){
+export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"pass"|"band-tiles"|"band-ticket";profileStyle?:"default"|"forest"}={}){
  const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
@@ -161,11 +162,15 @@ export function MyProfilePage({variant="a",snapshotStyle="metrics"}:{variant?:"a
  return <ApplicationLayout activeItem="my-profile" designVariant={variant}>
   <div className="mp-page-scroll" ref={scrollRef} onScroll={updatePinned} data-library-pinned={libraryPinned} data-design-id="my-profile-scroll"><div className="mp-page" data-design-id="my-profile-page" data-design-tokens="--surface-page --text-primary">
    <header className="mp-page-head"><h1>{refined&&<UserRound size={24} aria-hidden="true"/>}My Profile</h1><p>Manage your profile, role profiles and career library.</p></header>
-   <section className="mp-panel mp-identity" data-design-id="profile-information">
+   {profileStyle==="forest"?<section className="mp-panel mp-identity mp-identity-forest" data-design-id="profile-information" data-design-name="Profile card · Forest" data-design-tokens="--primary --primary-100 --primary-200 --text-inverse --text-inverse-secondary">
+    <div className="mp-forest-who"><div className="mp-photo"><div className="mp-avatar">{photo?<img src={photo} alt="Profile"/>:initials}</div><label className="mp-photo-edit" title="Change profile photo"><Camera size={14}/><input type="file" accept="image/*" aria-label="Change profile photo" onChange={e=>{const file=e.target.files?.[0];if(!file||!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==="string")setPhoto(reader.result);};reader.readAsDataURL(file);}}/></label></div><div className="mp-identity-copy"><span className="mp-forest-kicker">ResKit profile</span><h2>{profile.name}</h2><p>Frontend Developer · Northstar Labs</p></div></div>
+    <dl className="mp-forest-contact"><div><dt><MapPin size={13} aria-hidden="true"/>Location</dt><dd>{profile.location||"Location not added"}</dd></div><div><dt><Mail size={13} aria-hidden="true"/>Email</dt><dd>{profile.email||"Email not added"}</dd></div><div><dt><Phone size={13} aria-hidden="true"/>Phone</dt><dd>{profile.phone||"Phone not added"}</dd></div></dl>
+    <ActionGroup label="profile" onEdit={()=>{setProfileError("");setProfileDraft({...profile});}}/>
+   </section>:<section className="mp-panel mp-identity" data-design-id="profile-information">
     <div className="mp-photo"><div className="mp-avatar">{photo?<img src={photo} alt="Profile"/>:initials}</div><label className="mp-photo-edit" title="Change profile photo"><Camera size={14}/><input type="file" accept="image/*" aria-label="Change profile photo" onChange={e=>{const file=e.target.files?.[0];if(!file||!file.type.startsWith("image/"))return;const reader=new FileReader();reader.onload=()=>{if(typeof reader.result==="string")setPhoto(reader.result);};reader.readAsDataURL(file);}}/></label></div>
     <div className="mp-identity-copy"><h2>{profile.name}</h2><p><MapPin size={16}/>{profile.location||"Location not added"}</p><div className="mp-contact"><span><Mail size={16}/>{profile.email||"Email not added"}</span><i/><span><Phone size={16}/>{profile.phone||"Phone not added"}</span></div></div>
     <ActionGroup label="profile" onEdit={()=>{setProfileError("");setProfileDraft({...profile});}}/>
-   </section>
+   </section>}
    <div className="mp-top-grid">
     {snapshotStyle==="band-tiles"||snapshotStyle==="band-ticket"?<SnapshotBand layout={snapshotStyle==="band-tiles"?"tiles":"ticket"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="pass"?<SnapshotPass preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:<Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>}
     <section className="mp-panel mp-roles" data-design-id="role-profiles">
