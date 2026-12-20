@@ -264,6 +264,6 @@ Sixth toast variant in Notifications (`/designs/notifications/toasts`, variant F
 
 Design G keeps Design B's page and turns the profile information card into a forest ID card (primary-100 → primary, the same gradient as the Design D job pass): translucent avatar ring, primary-200 "ResKit profile" kicker, name, current role and company headline, and location, email and phone as labeled columns with primary-200 icons; translucent edit action top right. No tear line. The Career Snapshot currently uses the default metric grid; a lighter snapshot to pair with this card is under review. Tints are color-mix values of primary/inverse, not new tokens. Designs A–F unchanged. No new dependencies. Figma sync pending.
 
-## My Profile Design H — Forest profile card with mint snapshot
+## My Profile Design H — Forest profile card with band ticket snapshot
 
-Design H combines the Design G forest profile card with a lighter Career Snapshot so the profile card stays the hero: the snapshot panel itself uses a primary-300 → surface-green-soft gradient, with four white pills (Target CTC in primary at 18px, notice, work mode, locations with first two plus +N). Pill borders are color-mix tints of primary-300/primary-200, not new tokens. Designs A–G unchanged. No new dependencies. Figma sync pending.
+Design H combines the Design G forest profile card with the forest band + ticket Career Snapshot (Design F layout) without the perforation: forest band header, one white ticket with a primary-300 → white top tint, success kicker, primary pay value and primary icon tile, a divider hairline, then notice, work mode and locations with primary icons. Replaces the earlier mint-panel snapshot trial for H. Designs A–G unchanged. No new tokens or dependencies. Figma sync pending.

@@ -20,7 +20,6 @@ import "./my-profile-variant-b.css";
 import "./my-profile-snapshot-pass.css";
 import "./my-profile-snapshot-band.css";
 import "./my-profile-identity-forest.css";
-import "./my-profile-snapshot-mint.css";
 
 const pageKey="my-profile/overview";
 const samplePreferences={availability:"Within 60 days",currency:"INR",frequency:"Annually",minimum:"2400000",maximum:"2800000",modes:["On-site","Hybrid"],locations:["Bengaluru","Chennai","Hyderabad","Pune","Mumbai"]};
@@ -82,7 +81,7 @@ function SnapshotPass({onEdit,preferences}:{onEdit:()=>void;preferences:ReturnTy
   </div>
  </section>;
 }
-function SnapshotBand({onEdit,preferences,layout}:{onEdit:()=>void;layout:"tiles"|"ticket";preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
+function SnapshotBand({onEdit,preferences,layout,clean=false}:{onEdit:()=>void;layout:"tiles"|"ticket";clean?:boolean;preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
  const locations=preferences.locations;
  const annualInr=preferences.currency==="INR"&&preferences.frequency==="Annually";
  const pay=salary(preferences);
@@ -92,7 +91,7 @@ function SnapshotBand({onEdit,preferences,layout}:{onEdit:()=>void;layout:"tiles
  const availability=preferences.availability.replace("Within ","")||"Not set";
  const modes=preferences.modes.join(layout==="ticket"?" · ":" / ")||"Not set";
  const place=<span className="mp-band-places" title={locations.join(", ")}><span>{locations.slice(0,2).join(", ")||"Not set"}</span>{locations.length>2&&<small>+{locations.length-2}</small>}</span>;
- return <section className={"mp-panel mp-snapshot mp-snapshot-band mp-snapshot-band-"+layout} data-design-id="career-snapshot" data-design-name={"Career Snapshot · Forest band "+(layout==="ticket"?"with ticket":"tiles")}>
+ return <section className={"mp-panel mp-snapshot mp-snapshot-band mp-snapshot-band-"+layout+(clean?" mp-snapshot-band-clean":"")} data-design-id="career-snapshot" data-design-name={"Career Snapshot · Forest band "+(layout==="ticket"?"with ticket":"tiles")}>
   <div className="mp-band-head" data-design-id="snapshot-band" data-design-tokens="--primary --primary-100 --primary-200 --text-inverse --text-inverse-secondary"><div><h2><Gauge size={20} aria-hidden="true"/>Career Snapshot</h2><p>Job preferences at a glance.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
   {layout==="tiles"?<div className="mp-band-tiles">
    <div className="mp-band-tile mp-violet" data-design-id="snapshot-compensation" data-design-tokens="--violet-100 --violet-200"><span className="mp-band-icon"><IndianRupee size={16} aria-hidden="true"/></span><div><span>{payLabel}</span><strong>{pay}</strong></div></div>
@@ -101,7 +100,7 @@ function SnapshotBand({onEdit,preferences,layout}:{onEdit:()=>void;layout:"tiles
    <div className="mp-band-tile mp-ivory" data-design-id="snapshot-locations" data-design-tokens="--text-warm-neutral --border-warm-ivory"><span className="mp-band-icon"><MapPin size={16} aria-hidden="true"/></span><div><span>Preferred Locations</span><strong>{place}</strong></div></div>
   </div>:<div className="mp-band-ticket-wrap"><div className="mp-band-ticket">
    <div className="mp-band-ticket-top" data-design-id="snapshot-compensation" data-design-tokens="--violet-100 --violet-200 --violet-300"><div><span className="mp-band-kicker">{payLabel}</span><strong className="mp-band-pay">{unit?pay.slice(0,-4):pay}{unit&&<small>{unit}</small>}</strong></div><span className="mp-band-icon mp-violet"><IndianRupee size={16} aria-hidden="true"/></span></div>
-   <div className="mp-band-perf" aria-hidden="true"/>
+   {!clean&&<div className="mp-band-perf" aria-hidden="true"/>}
    <dl className="mp-band-details">
     <div data-design-id="snapshot-availability"><dt><Clock3 size={13} className="mp-ic-teal" aria-hidden="true"/>{availabilityLabel}</dt><dd>{availability}</dd></div>
     <div data-design-id="snapshot-work-mode"><dt><BriefcaseBusiness size={13} className="mp-ic-blue" aria-hidden="true"/>Work mode</dt><dd>{modes}</dd></div>
@@ -110,22 +109,7 @@ function SnapshotBand({onEdit,preferences,layout}:{onEdit:()=>void;layout:"tiles
   </div></div>}
  </section>;
 }
-function SnapshotMint({onEdit,preferences}:{onEdit:()=>void;preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
- const locations=preferences.locations;
- const annualInr=preferences.currency==="INR"&&preferences.frequency==="Annually";
- const pay=salary(preferences);
- const unit=annualInr&&pay.endsWith(" LPA")?"LPA":"";
- return <section className="mp-panel mp-snapshot mp-snapshot-mint" data-design-id="career-snapshot" data-design-name="Career Snapshot · Mint panel" data-design-tokens="--primary-300 --surface-green-soft --primary">
-  <div className="mp-section-head"><div><h2><Gauge size={20} aria-hidden="true"/>Career Snapshot</h2><p>Job preferences at a glance.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
-  <div className="mp-mint-grid">
-   <div className="mp-mint-pill mp-mint-pay" data-design-id="snapshot-compensation"><span>{annualInr?"Target CTC":"Expected compensation"}</span><strong>{unit?pay.slice(0,-4):pay}{unit&&<small>{unit}</small>}</strong></div>
-   <div className="mp-mint-pill" data-design-id="snapshot-availability"><span><Clock3 size={13} aria-hidden="true"/>{preferences.availability.startsWith("Within")?"Notice":"Availability"}</span><strong>{preferences.availability.replace("Within ","")||"Not set"}</strong></div>
-   <div className="mp-mint-pill" data-design-id="snapshot-work-mode"><span><BriefcaseBusiness size={13} aria-hidden="true"/>Work mode</span><strong>{preferences.modes.join(" · ")||"Not set"}</strong></div>
-   <div className="mp-mint-pill" data-design-id="snapshot-locations"><span><MapPin size={13} aria-hidden="true"/>Locations</span><strong title={locations.join(", ")}><em>{locations.slice(0,2).join(", ")||"Not set"}</em>{locations.length>2&&<small className="mp-mint-more">+{locations.length-2}</small>}</strong></div>
-  </div>
- </section>;
-}
-export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"pass"|"band-tiles"|"band-ticket"|"mint";profileStyle?:"default"|"forest"}={}){
+export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"pass"|"band-tiles"|"band-ticket"|"band-ticket-clean";profileStyle?:"default"|"forest"}={}){
  const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
@@ -188,7 +172,7 @@ export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle=
     <ActionGroup label="profile" onEdit={()=>{setProfileError("");setProfileDraft({...profile});}}/>
    </section>}
    <div className="mp-top-grid">
-    {snapshotStyle==="mint"?<SnapshotMint preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="band-tiles"||snapshotStyle==="band-ticket"?<SnapshotBand layout={snapshotStyle==="band-tiles"?"tiles":"ticket"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="pass"?<SnapshotPass preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:<Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>}
+    {snapshotStyle==="band-ticket-clean"?<SnapshotBand layout="ticket" clean preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="band-tiles"||snapshotStyle==="band-ticket"?<SnapshotBand layout={snapshotStyle==="band-tiles"?"tiles":"ticket"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:snapshotStyle==="pass"?<SnapshotPass preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:<Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>}
     <section className="mp-panel mp-roles" data-design-id="role-profiles">
      <div className="mp-section-head"><div><div className="mp-count-head"><h2>{variant==="b"&&<ContactRound size={20} aria-hidden="true"/>}Role Profiles</h2><span className="mp-count">{roles.length}</span></div><p>Manage tailored profiles for different roles.</p></div><button type="button" className="mp-primary" onClick={()=>openRole()}><Plus size={16}/>Create Role Profile</button></div>
      <div className="mp-role-list">{roles.map((role,i)=><article key={role.id} className={"mp-role-row"+(defaultRole===role.id?" mp-default":"")} data-design-id={"role-"+role.id}>
