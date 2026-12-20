@@ -239,3 +239,7 @@ Give the four Career Preference category icons distinct violet, teal, amber and 
 ### Toast Variant C — ivory glow
 
 Third toast variant in Notifications (`/designs/notifications/toasts`, variant C), built as the separate `GlowToast` (`src/design-system/components/GlowToast.tsx`, `glow-toast.css`, classes prefixed `rk-glow-toast`) so Variants A and B are unchanged. Warm ivory surface (surface-card to surface-light-ivory) with a soft tone-colored glow at the top-left, 18px radius and tone-tinted shadow; 52px glass medallion icon with a self-drawing glyph (error shakes, warning sways, halo ring); Geist title, Manrope description; quiet text actions with a sliding arrow; close control; 3px top countdown hairline that pauses on hover. Default auto-dismiss 6s (`duration`, 0 disables), errors use role alert, reduced motion disables animation. Existing tokens only; no new dependencies.
+
+## My Profile Design D — Career Snapshot job pass
+
+Design D keeps Design B's refined page and replaces the Career Snapshot metric grid with a "job pass" ticket: a brand-primary gradient card (primary-100 → primary), Target CTC as the hero value with an uppercase primary-200 kicker, a dashed perforation with card-colored notches, then notice, work mode and locations (first two plus a +N count) in a three-column row. Gradient end, ring and dividers are color-mix tints of primary and text-inverse, not new tokens. Designs A–C are unchanged. No new dependencies. Figma sync pending.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Award, BriefcaseBusiness, Camera, ChevronRight, FolderKanban, GraduationCap, History, LayoutGrid, Link2, Mail, MapPin, Phone, Plus, Target, Layers, Gauge, ContactRound, Library, FileText, UserRound } from "lucide-react";
+import { Award, BriefcaseBusiness, Camera, ChevronRight, FolderKanban, GraduationCap, History, LayoutGrid, Link2, Mail, MapPin, Phone, Plus, Target, Layers, Gauge, ContactRound, Library, FileText, UserRound, IndianRupee } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { ActionGroup } from "../../../design-system/components/ActionGroup";
 import { NumberAvatar } from "../../../design-system/components/NumberAvatar";
@@ -17,6 +17,7 @@ import { useTestData } from "../../../test-data/store";
 import { CareerPreferencesOverview } from "../components/CareerPreferencesOverview";
 import "./my-profile.css";
 import "./my-profile-variant-b.css";
+import "./my-profile-snapshot-pass.css";
 
 const pageKey="my-profile/overview";
 const samplePreferences={availability:"Within 60 days",currency:"INR",frequency:"Annually",minimum:"2400000",maximum:"2800000",modes:["On-site","Hybrid"],locations:["Bengaluru","Chennai","Hyderabad","Pune","Mumbai"]};
@@ -60,7 +61,25 @@ function Snapshot({onEdit,preferences,refined=false}:{onEdit:()=>void;refined?:b
   </div>
  </section>;
 }
-export function MyProfilePage({variant="a"}:{variant?:"a"|"b"|"c"}={}){
+function SnapshotPass({onEdit,preferences}:{onEdit:()=>void;preferences:ReturnType<typeof getCareerPreferences>|typeof samplePreferences}){
+ const locations=preferences.locations;
+ const annualInr=preferences.currency==="INR"&&preferences.frequency==="Annually";
+ const pay=salary(preferences);
+ const unit=annualInr&&pay.endsWith(" LPA")?"LPA":"";
+ return <section className="mp-panel mp-snapshot mp-snapshot-pass" data-design-id="career-snapshot" data-design-name="Career Snapshot · Job pass">
+  <div className="mp-section-head"><div><h2><Gauge size={20} aria-hidden="true"/>Career Snapshot</h2><p>Job preferences at a glance.</p></div><ActionGroup label="career preferences" onEdit={onEdit}/></div>
+  <div className="mp-pass" data-design-id="snapshot-pass" data-design-tokens="--primary --primary-100 --primary-200 --text-inverse --text-inverse-secondary">
+   <div className="mp-pass-top" data-design-id="snapshot-compensation"><span className="mp-pass-kicker"><IndianRupee size={12} aria-hidden="true"/>{annualInr?"Target CTC":"Expected compensation"}</span><strong className="mp-pass-pay">{unit?pay.slice(0,-4):pay}{unit&&<small>{unit}</small>}</strong></div>
+   <div className="mp-pass-perf" aria-hidden="true"/>
+   <dl className="mp-pass-details">
+    <div data-design-id="snapshot-availability"><dt>{preferences.availability.startsWith("Within")?"Notice":"Availability"}</dt><dd>{preferences.availability.replace("Within ","")||"Not set"}</dd></div>
+    <div data-design-id="snapshot-work-mode"><dt>Work mode</dt><dd>{preferences.modes.join(" · ")||"Not set"}</dd></div>
+    <div data-design-id="snapshot-locations"><dt>Locations</dt><dd title={locations.join(", ")}><span>{locations.slice(0,2).join(", ")||"Not set"}</span>{locations.length>2&&<small>+{locations.length-2}</small>}</dd></div>
+   </dl>
+  </div>
+ </section>;
+}
+export function MyProfilePage({variant="a",snapshotStyle="metrics"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"pass"}={}){
  const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
@@ -119,7 +138,7 @@ export function MyProfilePage({variant="a"}:{variant?:"a"|"b"|"c"}={}){
     <ActionGroup label="profile" onEdit={()=>{setProfileError("");setProfileDraft({...profile});}}/>
    </section>
    <div className="mp-top-grid">
-    <Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>
+    {snapshotStyle==="pass"?<SnapshotPass preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>:<Snapshot refined={variant==="b"} preferences={snapshot} onEdit={()=>setPreferencesDialog("snapshot")}/>}
     <section className="mp-panel mp-roles" data-design-id="role-profiles">
      <div className="mp-section-head"><div><div className="mp-count-head"><h2>{variant==="b"&&<ContactRound size={20} aria-hidden="true"/>}Role Profiles</h2><span className="mp-count">{roles.length}</span></div><p>Manage tailored profiles for different roles.</p></div><button type="button" className="mp-primary" onClick={()=>openRole()}><Plus size={16}/>Create Role Profile</button></div>
      <div className="mp-role-list">{roles.map((role,i)=><article key={role.id} className={"mp-role-row"+(defaultRole===role.id?" mp-default":"")} data-design-id={"role-"+role.id}>
