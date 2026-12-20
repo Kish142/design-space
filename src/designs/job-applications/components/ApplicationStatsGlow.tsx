@@ -23,7 +23,7 @@ function recentCount(items:JobApplication[],status:SummaryStatus){
   return items.filter(a=>a.history.some(h=>h.status===status&&h.at>=since)).length;
 }
 
-function GlowObject({status,violetInterview=false}:{status:SummaryStatus;violetInterview?:boolean}){
+export function GlowObject({status,violetInterview=false}:{status:SummaryStatus;violetInterview?:boolean}){
   const uid=useId().replace(/:/g,"");
   const {light,base,dark}=violetInterview&&status==="interviewing"?violet:tones[status];
   const fill=`url(#g${uid})`,shine=`url(#h${uid})`;
