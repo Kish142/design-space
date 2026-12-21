@@ -67,9 +67,9 @@
 .pb-techstack-chips { display:flex; flex-wrap:wrap; gap:8px; }
 .pb-suggest { position:absolute; z-index:40; left:0; right:0; top:calc(100% + 6px); padding:10px; display:flex; flex-direction:column; gap:8px; background:var(--surface-card); border:1px solid var(--border-strong,var(--border-default)); border-radius:12px; box-shadow:0 16px 40px rgba(20,40,32,.22); }
 .pb-suggest-pills { display:flex; flex-wrap:wrap; gap:6px; }
-.pb-suggest-pills button { display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:6px 16px; border:1px solid var(--border-default); border-radius:18px; background:var(--surface-card); color:var(--text-primary); font:600 14px/20px var(--font-body); cursor:pointer; }
+.pb-suggest-pills button { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:8px 13px; border:1px solid var(--border-default); border-radius:18px; background:var(--surface-card); color:var(--text-primary); font:600 13px/16px var(--font-body); cursor:pointer; }
 .pb-suggest-pills button small { padding:0 7px; border-radius:10px; background:var(--surface-muted); color:var(--text-secondary); font:600 11px/16px var(--font-body); }
-.pb-suggest-pills button:hover { background:var(--surface-muted); }
+.pb-suggest-pills button:hover { background:#E4E8ED; }
 .pb-suggest-pills button[aria-pressed="true"] { border-color:#CBD2DA; background:#E4E8ED; color:var(--text-primary); }
 .pb-suggest-pills button[aria-pressed="true"] small { background:#fff; color:var(--text-secondary); }
 .pb-suggest-selectall { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; background:var(--surface-muted); color:var(--text-primary); font:700 13px/18px var(--font-body); cursor:pointer; }
