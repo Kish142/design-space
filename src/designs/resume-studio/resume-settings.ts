@@ -18,5 +18,5 @@ export function getLayoutPreset(settings:ResumeSettings){
 
 export function resetResumeSettings(settings:ResumeSettings):ResumeSettings{
  // Template selection is managed separately in the preview toolbar.
- return {...defaultResumeSettings,...templateDefaults(settings.template),accent:defaultResumeSettings.accent} as ResumeSettings;
+ return {...defaultResumeSettings,...templateDefaults(settings.template)} as ResumeSettings;
 }

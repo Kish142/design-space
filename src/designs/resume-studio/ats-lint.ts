@@ -3,8 +3,8 @@ import type { ResumeDocument } from "./resume.types";
 
 export type AtsIssue = { id: string; level: "error"|"warning"; message: string };
 
-/** Fonts every ATS and OS can embed or substitute without changing glyphs. */
-export const atsSafeFonts = ["Arial","Calibri","Georgia","Times New Roman","Verdana","Cambria","Helvetica","Garamond"];
+/** Lato ships with the app and is embedded in the PDF, so it never falls back. Fonts every ATS and OS can embed or substitute without changing glyphs. */
+export const atsSafeFonts = ["Arial","Calibri","Georgia","Times New Roman","Verdana","Cambria","Helvetica","Garamond","Lato"];
 /** Headings parsers reliably map to a section; custom titles are allowed but flagged. */
 const standardHeading = /^(professional )?summary|^(work |professional )?experience|^education|^skills|^projects|^certifications|^languages|^awards|^volunteer|^links|^career (objective|preferences)|^objective|^profile/i;
 
