@@ -177,7 +177,7 @@
 @media print {
  body:has(.rs-page) :is(.ds-toolbar,.ds-navigation,.ds-canvas-tools,.app-shell-sidebar,.app-shell-header,.rs-header,.rs-editor,.rs-preview-toolbar,.rs-preview-footer,.rs-toast,.ds-exit) {display:none!important;}
  body:has(.rs-page) :is(.ds-workspace,.ds-workspace-body,.ds-canvas,.ds-stage,.ds-frame-slot,.ds-frame,.app-shell,.app-shell-main,.app-shell-content,.rs-page,.rs-workspace,.rs-preview,.rs-preview-stage,.rs-paper-slot) {display:block!important;position:static!important;transform:none!important;zoom:1!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:white!important;}
- body:has(.rs-page) .rs-paper {page:resume;width:210mm;min-height:297mm;box-shadow:none;border:0;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+ body:has(.rs-page) .rs-paper {page:resume;width:210mm;min-height:297mm;box-shadow:none;border:0;print-color-adjust:exact;-webkit-print-color-adjust:exact;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
 }
 
 /* Design B: the active section, nested records and form surfaces have
