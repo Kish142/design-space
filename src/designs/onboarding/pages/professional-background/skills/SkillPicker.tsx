@@ -31,6 +31,10 @@ export function SkillPicker({ existing, onAdd, onCancel, noun = "role" }: Props)
   const visible = all
     .filter(s => (category === "all" || s.categoryId === category) && normalize(s.name).includes(normalize(query)))
     .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+  const pickable = visible.filter(s => !taken.has(normalize(s.name))).map(s => s.name);
+  const allPicked = pickable.length > 0 && pickable.every(name => selected.includes(name));
+  const scope = category === "all" ? "all" : "in " + (categories.find(c => c.id === category)?.name ?? "category");
+  const toggleAll = () => setSelected(current => allPicked ? current.filter(name => !pickable.includes(name)) : [...current, ...pickable.filter(name => !current.includes(name))]);
   const toggle = (name: string) => setSelected(current => current.includes(name) ? current.filter(n => n !== name) : [...current, name]);
 
   return createPortal(<dialog ref={ref} className="rk-form-dialog pb-pick" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onCancel(); }} data-design-id="skill-picker">
@@ -48,6 +52,7 @@ export function SkillPicker({ existing, onAdd, onCancel, noun = "role" }: Props)
           </nav>
           <div className="pb-pick-main">
             <label className="pb-pick-search"><Search size={15} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search your skills" aria-label="Search your skills" autoFocus /></label>
+            {visible.length > 0 && <div className="pb-pick-bulk"><span>{visible.length} {visible.length === 1 ? "skill" : "skills"}</span><button type="button" disabled={pickable.length === 0} onClick={toggleAll}>{allPicked ? "Clear " + scope : "Select " + scope + " (" + pickable.length + ")"}</button></div>}
             <ul className="pb-pick-list">
               {visible.map(s => {
                 const on = taken.has(normalize(s.name));
