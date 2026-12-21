@@ -134,7 +134,7 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
  function remove(){if(modal?.kind!=="delete")return;commit(items.filter(a=>a.id!==modal.id),"Application removed.");setSelected(old=>old.filter(id=>id!==modal.id));if(params.get("application")===modal.id){const variant=params.get("variant");setParams(variant?{variant}:{});}closeModal();}
  function copyPreparation(item:JobApplication){const text=`Help me prepare for an interview for ${item.title} at ${item.company}.\nJob description: ${item.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`+(skillWorkflow?preparationSkillText(item.id):"");if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(text).then(()=>setToast("Preparation prompt copied.")).catch(()=>setError("Could not copy. Select the preparation text manually."));else setError("Clipboard is unavailable. Select the preparation text manually.");}
  return <ApplicationLayout activeItem="job-applications" designVariant="c"><div className="ja-page" data-design-id="job-applications" data-detail-variant={detailVariant}>
-   {detail&&detailVariant==="interview"?<InterviewDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
+   {detail&&detailVariant==="interview"?<InterviewDetail detail={detail} profile={detailProfile} onModal={openModal} skillWorkflow={skillWorkflow}/>:detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
      <Link to={listLink()} className="ja-back"><ArrowLeft size={14}/> All applications</Link>
      <header className="ja-detail-hero" data-design-id="job-detail-hero">
        <div className="ja-detail-head">
@@ -170,7 +170,6 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
              {validWebUrl(detail.jobUrl)&&<a href={validWebUrl(detail.jobUrl)} target="_blank" rel="noreferrer" className="ja-inline-link"><ExternalLink size={14}/> Open original job posting</a>}
            </div>
          </section>
-         {skillWorkflow&&<ApplicationSkillPanel key={detail.id} application={detail}/>}
          <section className="ja-detail-card" data-tone="neutral" data-design-id="job-detail-notes">
            <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="gold"><NotebookPen size={14} aria-hidden="true"/></span>Personal notes</h2><button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={13}/> {detail.notes.trim()?"Edit notes":"Add note"}</button></header>
            <div className="ja-detail-card-body">
@@ -514,7 +513,7 @@ function FocusedDetail({detail,profile,onModal}:{detail:JobApplication;profile?:
 }
 
 /** Design G: next-step layout with dedicated preparation and sage scheduling. */
-function InterviewDetail({detail,profile,onModal}:{detail:JobApplication;profile?:{id:string;name:string};onModal:(modal:Modal)=>void}){
+function InterviewDetail({detail,profile,onModal,skillWorkflow=false}:{detail:JobApplication;profile?:{id:string;name:string};onModal:(modal:Modal)=>void;skillWorkflow?:boolean}){
  const closed=closedStatuses.includes(detail.status),accepted=detail.status==="accepted";
  const stageIndex=accepted?4:journeyStages.indexOf(detail.status as typeof journeyStages[number])+1;
  const reached=closed?Math.max(1,...detail.history.map(h=>journeyStages.indexOf(h.status as typeof journeyStages[number])+1)):stageIndex;
@@ -563,7 +562,7 @@ function InterviewDetail({detail,profile,onModal}:{detail:JobApplication;profile
    </section>
   </div>
   <div className="nd-bottom">
-   <InterviewJobDescription detail={detail} jobUrl={jobUrl}/>
+   {skillWorkflow?<div className="ja-detail-main"><InterviewJobDescription detail={detail} jobUrl={jobUrl}/><ApplicationSkillPanel key={detail.id} application={detail}/></div>:<InterviewJobDescription detail={detail} jobUrl={jobUrl}/>}
    <section className="jd-card jd-section" data-design-id="job-detail-notes"><div className="jd-section-head"><div className="jf-category"><span className="jd-ib" data-tone="ivory"><NotebookPen size={17}/></span><h2>Personal notes</h2></div>{detail.notes.trim()&&<button type="button" className="ja-outline ja-compact-action" onClick={()=>onModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={13}/> Edit notes</button>}</div>
     {detail.notes.trim()?<p className="jd-text ja-prewrap jd-notes">{detail.notes}</p>:<div className="jd-empty"><div><strong>No notes yet</strong><p>Keep track of recruiter conversations and interview insights.</p></div><button type="button" className="ja-outline ja-compact-action" onClick={()=>onModal({kind:"notes",id:detail.id,notes:detail.notes})}><Plus size={13}/> Add note</button></div>}
    </section>
