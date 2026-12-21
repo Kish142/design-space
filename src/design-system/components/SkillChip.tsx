@@ -120,11 +120,11 @@ export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabled
   </span>;
 }
 
-/** Read-only split chip (name | level) for places where levels are not edited, such as Resume Studio. Optional × removes the skill from the list. */
+/** Read-only chip for places where levels are not edited, such as Resume Studio: white chip with a level-coloured border and a tinted level pill. The × (remove from this list) shows on hover. */
 export function SkillChipStatic({ name, level, onRemove }: { name: string; level: Proficiency; onRemove?: () => void }) {
-  return <span className={"rk-skill-chip-wrap rk-skill-split rk-skill-static rk-proficiency-" + level} data-design-id="skill-chip-static" title={level ? name + " · Level " + level + " (from your profile)" : name + " · no level"}>
-    <span className="rk-skill-split-name">{name}</span>
-    <span className={"rk-skill-split-level" + (level ? "" : " rk-skill-split-unset")}>{level ? "Lvl " + level : "No level"}</span>
-    {onRemove && <button type="button" className="rk-skill-static-remove" aria-label={"Remove " + name} onClick={onRemove}><X size={12} aria-hidden="true" /></button>}
+  return <span className={"rk-skill-static rk-proficiency-" + level} data-design-id="skill-chip-static" title={level ? name + " · Level " + level + " (from your profile)" : name + " · no level"}>
+    <span className="rk-skill-static-name">{name}</span>
+    <span className="rk-skill-static-level">{level ? "Lvl " + level : "No level"}</span>
+    {onRemove && <button type="button" className="rk-skill-static-remove" aria-label={"Remove " + name} onClick={onRemove}><X size={10} strokeWidth={3} aria-hidden="true" /></button>}
   </span>;
 }

@@ -154,8 +154,9 @@
 .rk-skill-menu-remove[aria-disabled="true"] { opacity:.45; cursor:default; }
 .rk-skill-menu-note { margin:0; padding:2px 8px 4px; color:var(--text-secondary); font:400 11px/16px var(--font-body); }
 
-/* Read-only split chip (Resume Studio): same look, level is a label, not a button. */
-.rk-skill-static .rk-skill-split-level { cursor:default; border-radius:0; margin-right:0; }
-.rk-skill-static .rk-skill-split-level:hover { background:var(--surface-card); }
-.rk-skill-static-remove { display:grid; place-items:center; width:24px; border:1px solid var(--chip-border,var(--border-default)); border-left:0; margin:-1px -1px -1px 0; border-radius:0 8px 8px 0; background:var(--chip-bg,var(--surface-muted)); color:var(--text-secondary); cursor:pointer; }
-.rk-skill-static-remove:hover { background:color-mix(in srgb,var(--chip-bg,var(--surface-muted)) 55%,var(--surface-card)); color:var(--text-primary); }
+/* Read-only skill chip (Resume Studio): white chip with a level-coloured border and a tinted level pill. The × shows on hover or focus. */
+.rk-skill-static { position:relative; display:inline-flex; align-items:center; gap:9px; max-width:100%; padding:5px 6px 5px 11px; border:1px solid var(--chip-border,var(--border-default)); border-radius:9px; background:var(--surface-card); color:var(--text-primary); font:500 13px/18px var(--font-body); }
+.rk-skill-static-name { min-width:0; overflow-wrap:anywhere; }
+.rk-skill-static-level { flex:none; padding:1px 8px; border:1px solid var(--chip-border,var(--border-default)); border-radius:6px; background:var(--chip-bg,var(--surface-muted)); color:var(--chip-fg,var(--text-secondary)); font:700 11px/16px var(--font-body); }
+.rk-skill-static-remove { position:absolute; top:-7px; right:-6px; display:grid; place-items:center; width:16px; height:16px; border-radius:50%; background:var(--text-primary); color:#fff; opacity:0; cursor:pointer; }
+.rk-skill-static:hover .rk-skill-static-remove,.rk-skill-static-remove:focus-visible { opacity:1; }
