@@ -1,8 +1,29 @@
 /* Scope all application assistant visuals to Design E and its dialogs. */
-[data-extension-variant="application"] .exa-footer-actions {display:grid;gap:8px}
-[data-extension-variant="application"] .exa-apply {width:100%;justify-content:center;font-size:13px;min-height:42px}
-[data-extension-variant="application"] .exa-apply svg:last-child {margin-left:3px}
-[data-extension-variant="application"] .exa-footer-actions .ex-footer-actions {grid-template-columns:1fr 1fr}
+[data-extension-variant="application"] .ex-footer {padding:12px 13px 10px;background:#fff;border-top:1px solid #d4ddd6;box-shadow:0 -4px 16px #274f3a0c}
+[data-extension-variant="application"] .exa-action-panel {display:grid;gap:9px}
+[data-extension-variant="application"] .exa-action-heading {display:flex;align-items:center;justify-content:space-between;gap:10px}
+[data-extension-variant="application"] .exa-action-heading h2 {font-size:15px;font-weight:700;letter-spacing:-.2px;color:#254639;margin:0}
+[data-extension-variant="application"] .exa-action-art {display:grid;place-items:center;width:34px;height:34px;background:#eae3f2;border:1px solid #d9cde6;border-radius:9px;color:#785d96;flex:none}
+[data-extension-variant="application"] .exa-document-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+[data-extension-variant="application"] .exa-document-card {display:flex;align-items:center;gap:8px;min-width:0;padding:9px 8px;border:1px solid #dcd8df;border-radius:8px;background:#fcfbfd;text-align:left;min-height:59px}
+[data-extension-variant="application"] .exa-document-card.cover {background:#fdfcf9;border-color:#e3dccd}
+[data-extension-variant="application"] .exa-document-card.resume:hover:not(:disabled) {background:#f1ecf6;border-color:#bca9d0}
+[data-extension-variant="application"] .exa-document-card.cover:hover:not(:disabled) {background:#f7f0e4;border-color:#cfba92}
+[data-extension-variant="application"] .exa-document-icon {width:33px;height:33px;display:grid;place-items:center;flex:none;border-radius:7px;background:#eae3f2;color:#70528d;border:1px solid #e0d5ec}
+[data-extension-variant="application"] .cover .exa-document-icon {background:#f3ebdd;color:#92703d;border-color:#e7d9bd}
+[data-extension-variant="application"] .exa-document-copy {min-width:0;display:grid;gap:3px;line-height:1.25}
+[data-extension-variant="application"] .exa-document-copy strong {font-size:12px;font-weight:700;color:#283a32}
+[data-extension-variant="application"] .exa-document-copy small {font-size:10px;line-height:1.3;color:#57645c;overflow-wrap:anywhere}
+[data-extension-variant="application"] .ex-footer .exa-action-main {display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;width:100%;font-size:13px;text-decoration:none}
+[data-extension-variant="application"] .exa-track-prompt {display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:0 0 1px;font-size:11px;color:#586b60}
+[data-extension-variant="application"] .exa-track-prompt button {display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:#376857;font-size:11px;font-weight:650;padding:3px 0}
+[data-extension-variant="application"] .exa-track-prompt button:hover {text-decoration:underline;color:#084b39}
+[data-extension-variant="application"] .exa-tracked-banner {display:flex;align-items:center;gap:10px;border-radius:9px;padding:9px 11px;border:1px solid #bfd8c5;background:#e8f2ea}
+[data-extension-variant="application"] .exa-tracked-icon {width:35px;height:35px;display:grid;place-items:center;flex:none;border-radius:50%;background:#cfe4d4;color:#34704d}
+[data-extension-variant="application"] .exa-tracked-banner>div {display:grid;gap:3px;min-width:0}
+[data-extension-variant="application"] .exa-tracked-banner strong {color:#2d6344;font-size:13px;font-weight:700}
+[data-extension-variant="application"] .exa-tracked-banner small {font-size:11px;color:#4b6955}
+@media(max-width:350px){[data-extension-variant="application"] .exa-document-card {gap:6px;padding:7px 6px}[data-extension-variant="application"] .exa-document-icon {width:28px;height:28px}[data-extension-variant="application"] .exa-document-copy strong {font-size:11px}[data-extension-variant="application"] .exa-document-copy small {font-size:10px}}
 .rk-form-dialog:has(.exa-body) {width:min(440px,calc(100vw - 24px));max-width:440px;max-height:calc(100dvh - 24px);border-radius:14px}
 .rk-form-dialog:has(.exa-body) .rk-form-dialog-header {background:linear-gradient(115deg,#eee8f4,#e4dceb);border-color:#d5c8df;color:#433050}
 .rk-form-dialog:has(.exa-body) .rk-form-dialog-header h2 {color:#443354}
