@@ -3,7 +3,6 @@ import type { DragEvent } from "react";
 import { Plus } from "lucide-react";
 import { SkillChip } from "../../../../../design-system/components/SkillChip";
 import type { Proficiency } from "../../../../../design-system/components/ProficiencyChip";
-import { levelMeanings } from "../../../../../design-system/components/proficiency-levels";
 import type { Skill } from "./fixtures";
 
 const order = [5, 4, 3, 2, 1, 0] as const;
@@ -33,11 +32,7 @@ export function SkillLanes({ skills, onLevelChange, onRemove, onAddToLevel }: Pr
       const target = dragId !== null && over === level;
       return <section key={level} className={"pb-skill-lane rk-proficiency-" + level + (target ? " pb-skill-lane-target" : "")} aria-label={level ? "Level " + level : "Not set"}
         onDragOver={event => { if (dragId) { event.preventDefault(); setOver(level); } }} onDrop={event => drop(event, level as Proficiency)}>
-        <div className="pb-skill-lane-head">
-          <span className="pb-skill-meter" aria-hidden="true">{[1, 2, 3, 4, 5].map(n => <i key={n} className={n <= level ? "on" : ""} />)}</span>
-          <b>{level ? "Level " + level : "Not set"}</b>
-          <small>{level ? levelMeanings[level as 1 | 2 | 3 | 4 | 5] : "Skills without a level"}</small>
-        </div>
+        <h4 className="pb-skill-lane-head">{level ? "Level " + level : "Not set"}</h4>
         <div className="pb-skill-lane-chips">
           {inLane.map(s => <SkillChip key={s.id} variant="lane" name={s.name} level={s.level} dragging={dragId === s.id} onLevelChange={next => onLevelChange(s.id, next)} onRemove={() => onRemove(s.id)}
             onDragStart={event => { event.dataTransfer.setData("text/plain", s.id); event.dataTransfer.effectAllowed = "move"; setDragId(s.id); }} onDragEnd={end} />)}

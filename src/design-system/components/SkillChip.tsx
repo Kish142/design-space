@@ -101,10 +101,11 @@ export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabled
     </>}
     {open && <div ref={menu} id={menuId} role="menu" aria-label={"Level for " + name} className={"rk-skill-menu" + (alignEnd ? " rk-skill-menu-end" : "") + (openUp ? " rk-skill-menu-up" : "")} onKeyDown={onMenuKey}>
       <div className="rk-skill-menu-head"><span className="rk-skill-menu-skill">{name}</span><span className="rk-skill-menu-pill">{level ? "Lvl " + level : "Not set"}</span></div>
-      <div className="rk-skill-rail">
-        {rungs.map(value => <button key={value} type="button" role="menuitemradio" aria-checked={value === level} tabIndex={-1} className={"rk-skill-rung" + (value <= level ? " rk-skill-rung-reached" : "")} onClick={() => choose(value)}>
-          <span className="rk-skill-node">{value === level ? <Check size={13} aria-hidden="true" /> : value}</span>
+      <div className="rk-skill-list">
+        {rungs.map(value => <button key={value} type="button" role="menuitemradio" aria-checked={value === level} tabIndex={-1} className={"rk-skill-rung rk-proficiency-" + value} onClick={() => choose(value)}>
+          <i className="rk-skill-dot" aria-hidden="true" />
           <span className="rk-skill-rung-text"><b>Level {value}</b><small>{levelMeanings[value]}</small></span>
+          {value === level && <Check size={14} aria-hidden="true" className="rk-skill-tick" />}
         </button>)}
       </div>
       {(level > 0 || onRemove) && <div className="rk-skill-menu-foot">
