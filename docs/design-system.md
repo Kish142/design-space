@@ -267,3 +267,9 @@ Design G keeps Design B's page and turns the profile information card into a for
 ## My Profile Designs H and I — Forest profile card with clean band ticket
 
 Both combine the Design G forest profile card with the band + ticket Career Snapshot (Design F layout) without the perforation. Design H keeps the forest band with a primary-300 ticket top tint, success kicker, primary pay and primary icons. Design I uses Mineral Blue so it does not compete with the forest card: secondary band header, secondary-300 ticket top tint, secondary kicker and icons, text-primary pay value; no green in the snapshot. Designs A–G unchanged. No new tokens or dependencies. Figma sync pending.
+
+## Skills — inline proficiency and quick add
+
+Skill chips in the Skills category cards are now `SkillChip` (`src/design-system/components/SkillChip.tsx`, styles `rk-skill-*` in components.css). Clicking a chip opens a small menu (Not specified, then Level 1–5 with the existing proficiency palettes, plus Remove skill) and applies the change immediately, so a level never needs the dialog. The menu is keyboard operable (Enter/Space/ArrowDown to open, arrows/Home/End to move, Escape to close and return focus), flips left or up when it would be clipped, and Remove is disabled with an explanation for a category's last skill. Unspecified skills show no badge, only the caret. Read-only `ProficiencyChip` is unchanged for other screens.
+
+The Add skills / Edit category dialog no longer stacks name and proficiency fields. It has one row: skill name, level and Add. Enter adds, comma or line separated text adds several at once with the chosen level, duplicates are skipped with a message, and unsent text is included on Save. Added skills appear as editable chips with a remove control, with dashed suggestion chips per category. Draft JSON may now contain an empty skills list. No new tokens or dependencies; browser verification done at 1512 × 982, keyboard and screen-reader pass pending.

@@ -38,3 +38,19 @@
 .pb-skill-metric > div { display:flex; flex-direction:column; gap:2px; }
 .pb-skill-metric strong { font:600 18px/22px var(--font-heading); color:var(--text-primary); font-variant-numeric:tabular-nums; }
 .pb-skill-metric > div > span { font:500 12px/18px var(--font-body); color:var(--text-secondary); }
+
+/* Quick add: one row (name + level + Add), chips below, suggestions underneath. */
+.pb-skill-quick { display:flex; flex-direction:column; gap:8px; }
+.pb-skill-quick-row { display:grid; grid-template-columns:minmax(0,1fr) 168px auto; gap:12px; align-items:end; }
+.pb-skill-quick-input,.pb-skill-quick-level { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.pb-skill-quick-label { font:500 13px/18px var(--font-body); color:var(--text-primary); }
+.pb-skill-quick-add { display:inline-flex; align-items:center; gap:6px; height:44px; }
+.pb-skill-quick-help { margin:0; color:var(--text-secondary); font:400 12px/18px var(--font-body); }
+.pb-skill-quick-error { color:var(--error-100); font-weight:500; }
+.pb-skill-suggest { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.pb-skill-suggest > span { color:var(--text-secondary); font:500 12px/18px var(--font-body); }
+.pb-skill-suggest-chip { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:2px 10px; border:1px dashed var(--form-border); border-radius:870px; background:transparent; color:var(--text-secondary); font:500 13px/18px var(--font-body); cursor:pointer; }
+.pb-skill-suggest-chip:hover { border-style:solid; color:var(--text-primary); background:var(--surface-input); }
+.pb-skill-added { display:flex; flex-wrap:wrap; gap:10px; min-height:52px; padding:12px; border:1px solid var(--border-default); border-radius:9px; background:var(--surface-card); }
+.pb-skill-added-empty { margin:0; align-self:center; color:var(--text-secondary); font:400 13px/20px var(--font-body); }
+@media (max-width:640px) { .pb-skill-quick-row { grid-template-columns:1fr 1fr; } .pb-skill-quick-input { grid-column:1 / -1; } }
