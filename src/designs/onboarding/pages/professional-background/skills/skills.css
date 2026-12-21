@@ -75,7 +75,7 @@
 .pb-suggest-selectall { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; background:var(--surface-muted); color:var(--text-primary); font:700 13px/18px var(--font-body); cursor:pointer; }
 .pb-suggest-selectall small { margin-left:auto; color:var(--text-secondary); font:500 12px/16px var(--font-body); }
 .pb-suggest-selectall-off { opacity:.55; cursor:default; }
-.pb-suggest-selectall input,.pb-suggest-row input { width:18px; height:18px; flex:none; accent-color:var(--info-100); cursor:pointer; }
+.pb-suggest-selectall input,.pb-suggest-row input { width:18px; height:18px; flex:none; accent-color:#27845F; cursor:pointer; }
 .pb-suggest-list { list-style:none; margin:0; padding:0; max-height:240px; overflow:auto; display:flex; flex-direction:column; gap:2px; }
 .pb-suggest-row { display:flex; align-items:center; gap:10px; min-height:40px; padding:6px 10px; border-radius:8px; color:var(--text-primary); cursor:pointer; }
 .pb-suggest-row:hover { background:var(--surface-input); }
@@ -89,7 +89,7 @@
 .pb-suggest-new { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; border-radius:8px; color:var(--info-100); font:700 13px/18px var(--font-body); text-align:left; cursor:pointer; }
 .pb-suggest-new:hover { background:var(--surface-input); }
 .pb-suggest-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:2px; padding:10px 4px 0; border-top:1px solid var(--border-default); color:var(--text-secondary); font:600 12px/16px var(--font-body); }
-.pb-suggest-foot button { padding:7px 16px; border-radius:8px; background:var(--primary-200); color:var(--primary-100); font:700 12px/16px var(--font-body); cursor:pointer; }
+.pb-suggest-foot button { padding:7px 16px; border-radius:8px; background:#27845F; color:#fff; font:700 12px/16px var(--font-body); cursor:pointer; }
 .pb-suggest-foot button:disabled { opacity:.45; cursor:default; }
 /* .rk-field label sets its own colour and weight; these win inside the suggestion menu. */
 .rk-field .pb-suggest-row,.rk-field .pb-suggest-selectall { color:var(--text-primary); font-weight:600; margin:0; }
