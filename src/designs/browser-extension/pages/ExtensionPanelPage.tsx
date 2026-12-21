@@ -13,13 +13,15 @@ import type { ExtensionJob } from "../extension.types";
 import "../extension-panel.css";
 import "../extension-intelligence.css";
 import "../extension-illustrated.css";
+import { ApplicationAssistant, TrackingForm } from "../components/ApplicationAssistant";
+import "../extension-application.css";
 
-type Modal = {kind:"review"; draft:ExtensionJob; skillsText:string} | {kind:"cover"; text:string} | {kind:"resume"} | {kind:"track";date:string};
+type Modal = {kind:"review"; draft:ExtensionJob; skillsText:string} | {kind:"cover"; text:string} | {kind:"resume"} | {kind:"track";date:string;method?:"auto"|"manual"};
 const scoreTone=(score:number|null)=>score===null?"neutral":score>=75?"strong":score>=50?"moderate":"low";
 const scoreLabel=(score:number|null)=>score===null?"Insufficient details":score>=75?"Strong match":score>=50?"Partial match":"Limited match";
 const findApplication=(job:ExtensionJob)=>readApplications().find(a=>a.id==="extension-"+job.id||(!!job.url&&a.jobUrl===job.url));
 
-export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"intelligence"|"compact"|"illustrated"}={}){
+export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"intelligence"|"compact"|"illustrated"|"application"}={}){
   const navigate=useNavigate();
   const [state,setState]=useState(readExtension);
   const [profiles,setProfiles]=useState(readStudioProfiles);
@@ -28,7 +30,9 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
   const [notice,setNotice]=useState("");
   const [expanded,setExpanded]=useState(false);
   const [tab,setTab]=useState<"insights"|"details"|"documents">("insights");
-  const illustrated=variant==="illustrated";
+  const application=variant==="application";
+  const illustrated=variant==="illustrated"||application;
+  const [assistantOpen,setAssistantOpen]=useState(false);
   const modern=variant==="intelligence"||variant==="compact";
   const [closed,setClosed]=useState(false);
   const job=state.job;
@@ -67,7 +71,7 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
     }else if(modal.kind==="track"){
       if(!modal.date||modal.date>localDate()){setError("Enter an application date that is not in the future.");return;}
       if(findApplication(job)){setNotice("This job is already tracked.");finish();return;}
-      const entry={...blankApplication(),id:"extension-"+job.id,company:job.company,title:job.title,description:job.description,location:job.location,workMode:job.workMode,employment:job.employment,source:job.source,jobUrl:job.url,appliedDate:modal.date,history:[{status:"applied" as const,at:modal.date+"T12:00:00"}]};
+      const entry={...blankApplication(),id:"extension-"+job.id,company:job.company,title:job.title,description:job.description,location:job.location,workMode:job.workMode,employment:job.employment,source:job.source,jobUrl:job.url,appliedDate:modal.date,...(application?{applicationMethod:modal.method??"manual"}:{}),history:[{status:"applied" as const,at:modal.date+"T12:00:00"}]};
       const ok=saveApplications([entry,...readApplications()]);setNotice(ok?"Application added to your tracker.":"Application added for this session.");finish();
     }
   }
@@ -131,11 +135,12 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
     </main>}
     <footer className="ex-footer">
       {notice&&<div className="ex-notice" role="status">{notice}</div>}
-      <div className="ex-footer-actions"><button className="ex-outline" disabled={!profile||!insights} onClick={()=>profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><Mail size={17}/> Cover letter</button><button className="ex-primary" disabled={!profile||!insights} onClick={()=>open({kind:"resume"})}><Sparkles size={17}/> {modern?"Tailor resume":"Generate resume"}</button></div>
+      {application?<div className="exa-footer-actions"><button type="button" className="ex-primary exa-apply" onClick={()=>setAssistantOpen(true)}><Sparkles size={17}/> Apply for this job <ArrowRight size={16}/></button><div className="ex-footer-actions"><button type="button" className="ex-outline" disabled={!profile||!insights} onClick={()=>profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><Mail size={16}/> Cover letter</button><button type="button" className="ex-outline" disabled={!profile||!insights} onClick={()=>open({kind:"resume"})}><FileText size={16}/> Tailor resume</button></div></div>:<div className="ex-footer-actions"><button className="ex-outline" disabled={!profile||!insights} onClick={()=>profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><Mail size={17}/> Cover letter</button><button className="ex-primary" disabled={!profile||!insights} onClick={()=>open({kind:"resume"})}><Sparkles size={17}/> {modern?"Tailor resume":"Generate resume"}</button></div>}
       {modern&&<button type="button" className="ex-outline ei-save-footer" aria-pressed={saved} onClick={toggleSave}><Bookmark size={16} fill={saved?"currentColor":"none"}/>{saved?"Saved job":"Save job"}</button>}
       {tracked?<Link className="ex-track" to={applicationPath+"?application="+encodeURIComponent(tracked.id)}><Check size={15}/> View application <ArrowRight size={15}/></Link>:<button className="ex-track" onClick={()=>open({kind:"track",date:localDate()})}><BriefcaseBusiness size={15}/> Track application <ArrowRight size={15}/></button>}
     </footer>
-    {modal&&<FormDialog title={modal.kind==="review"?"Review job details":modal.kind==="cover"?"Cover letter draft":modal.kind==="resume"?"Generate resume":"Track application"} description={modal.kind==="review"?"Review and correct the job information used for the match.":modal.kind==="cover"?"Review and edit this locally generated draft before sending.":modal.kind==="resume"?"Create a separate resume draft based on your selected career profile. Matching skills are prioritized; no new qualifications are added.":"Confirm that you have already applied for this job."} headerTone="neutral" submitLabel={modal.kind==="review"?"Save details":modal.kind==="cover"?"Copy draft":modal.kind==="resume"?"Create draft":"Add application"} onSubmit={submit} onCancel={finish}>
+    {assistantOpen&&<ApplicationAssistant job={job} profile={profile} onClose={()=>setAssistantOpen(false)} onReview={()=>{setAssistantOpen(false);open({kind:"review",draft:{...job},skillsText:job.requiredSkills.join(", ")});}} onResume={()=>{setAssistantOpen(false);open({kind:"resume"});}} onCover={()=>{if(profile&&insights){setAssistantOpen(false);open({kind:"cover",text:coverLetterDraft(job,profile,insights)});}}} onTrack={()=>{setAssistantOpen(false);open({kind:"track",date:localDate(),method:"manual"});}} tracked={!!tracked}/>}
+    {modal&&<FormDialog title={modal.kind==="review"?"Review job details":modal.kind==="cover"?"Cover letter draft":modal.kind==="resume"?"Generate resume":"Track application"} description={modal.kind==="review"?"Review and correct the job information used for the match.":modal.kind==="cover"?"Review and edit this locally generated draft before sending.":modal.kind==="resume"?"Create a separate resume draft based on your selected career profile. Matching skills are prioritized; no new qualifications are added.":application?"Save this job after you have submitted your application.":"Confirm that you have already applied for this job."} headerTone="neutral" titleIcon={application&&modal.kind==="track"?<CalendarClock size={21}/>:undefined} submitLabel={modal.kind==="review"?"Save details":modal.kind==="cover"?"Copy draft":modal.kind==="resume"?"Create draft":application?"Track application":"Add application"} onSubmit={submit} onCancel={finish}>
       {modal.kind==="review"&&<div className="ex-dialog-fields">
         <TextField label="Job title" required value={modal.draft.title} onChange={e=>updateReview("title",e.target.value)}/>
         <TextField label="Company" required value={modal.draft.company} onChange={e=>updateReview("company",e.target.value)}/>
@@ -146,7 +151,7 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
       </div>}
       {modal.kind==="cover"&&<TextAreaField label="Cover letter" rows={12} value={modal.text} onChange={e=>setModal({...modal,text:e.target.value})}/>}
       {modal.kind==="resume"&&<div className="ex-dialog-summary"><FileText size={21}/><div><strong>{job.title}</strong><p>{profile?.name} · {insights?.matched.length??0} matching skills</p></div></div>}
-      {modal.kind==="track"&&<><div className="ex-dialog-summary"><BriefcaseBusiness size={21}/><div><strong>{job.title}</strong><p>{job.company} · Applied</p></div></div><TextField label="Applied date" type="date" max={localDate()} required value={modal.date} onChange={e=>setModal({...modal,date:e.target.value})}/></>}
+      {modal.kind==="track"&&(application?<TrackingForm job={job} date={modal.date} method={modal.method??"manual"} onDate={date=>setModal({...modal,date})} onMethod={method=>setModal({...modal,method})}/>:<><div className="ex-dialog-summary"><BriefcaseBusiness size={21}/><div><strong>{job.title}</strong><p>{job.company} · Applied</p></div></div><TextField label="Applied date" type="date" max={localDate()} required value={modal.date} onChange={e=>setModal({...modal,date:e.target.value})}/></>)}
       {error&&<p className="ex-error" role="alert">{error}</p>}
     </FormDialog>}
   </div>;
@@ -166,3 +171,5 @@ function ExtensionIllustration({kind}:{kind:"job"|"match"|"skills"|"description"
   </span>;
 }
 export function ExtensionIllustratedPage(){return <ExtensionPanelPage variant="illustrated"/>;}
+
+export function ExtensionApplicationPage(){return <ExtensionPanelPage variant="application"/>;}

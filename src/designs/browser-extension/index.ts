@@ -1,8 +1,8 @@
 import type { DesignModule } from "../types";
-import { ExtensionPanelPage, ExtensionIntelligencePage, ExtensionCompactPage, ExtensionIllustratedPage } from "./pages/ExtensionPanelPage";
+import { ExtensionPanelPage, ExtensionIntelligencePage, ExtensionCompactPage, ExtensionIllustratedPage, ExtensionApplicationPage } from "./pages/ExtensionPanelPage";
 
 export const browserExtension: DesignModule = {
   id: "browser-extension",
   title: "Browser Extension",
-  pages: [{id:"job-insights",title:"Job Insights Panel",defaultVariant:"a",variants:[{id:"a",title:"Design A · Original",component:ExtensionPanelPage},{id:"b",title:"Design B · Job intelligence assistant",component:ExtensionIntelligencePage},{id:"c",title:"Design C · Compact opportunity brief",component:ExtensionCompactPage},{id:"d",title:"Design D · Illustrated job insights",component:ExtensionIllustratedPage}],width:440,height:940}],
+  pages: [{id:"job-insights",title:"Job Insights Panel",defaultVariant:"a",variants:[{id:"a",title:"Design A · Original",component:ExtensionPanelPage},{id:"b",title:"Design B · Job intelligence assistant",component:ExtensionIntelligencePage},{id:"c",title:"Design C · Compact opportunity brief",component:ExtensionCompactPage},{id:"d",title:"Design D · Illustrated job insights",component:ExtensionIllustratedPage},{id:"e",title:"Design E · Application assistant",component:ExtensionApplicationPage}],width:440,height:940}],
 };
