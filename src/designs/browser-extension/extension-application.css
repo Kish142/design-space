@@ -110,3 +110,18 @@
 .exa-method label[data-checked=true] {background:#edf4eb;border-color:#96b49a;color:#305b3e}
 .exa-method input {accent-color:#51765a}
 @media(max-width:350px){.exa-cal-grid{gap:1px}.exa-body{gap:10px}.exa-date-row button{padding:7px}.rk-form-dialog:has(.exa-body) .rk-form-dialog-body{padding:12px}}
+
+/* Compact Option B — only Design F opts into this action layout. */
+[data-extension-variant="application"][data-action-layout="compact"] .exa-action-panel {gap:8px}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-compact-apply {display:flex;width:100%;min-height:58px;align-items:center;justify-content:flex-start;gap:10px;padding:9px 11px;border-radius:9px;text-align:left}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-compact-apply-icon {display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:8px;background:#ffffff1f;color:#fff;border:1px solid #ffffff24}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-compact-apply-copy {flex:1;min-width:0;display:grid;gap:3px;line-height:1.2}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-compact-apply-copy strong {font-size:13px;font-weight:700;color:#fff}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-compact-apply-copy small {font-size:11px;font-weight:400;color:#d6e7de}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-document-card {min-height:40px;padding:8px 6px;justify-content:center;gap:6px;background:#f0ebf6;border-color:#d8cbe6}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-document-card.cover {background:#f7f2e8;border-color:#e2d6bc}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-document-icon {width:20px;height:20px;background:none;border:0}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-document-copy strong {font-size:12px;font-weight:650;color:#594271}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-document-card.cover .exa-document-copy strong {color:#75592e}
+[data-extension-variant="application"][data-action-layout="compact"] .exa-track-prompt button {font-size:12px;padding:5px 0 2px;gap:6px}
+@media(max-width:330px){[data-extension-variant="application"][data-action-layout="compact"] .exa-document-card {gap:4px;padding:7px 4px}[data-extension-variant="application"][data-action-layout="compact"] .exa-document-copy strong {font-size:11px}}

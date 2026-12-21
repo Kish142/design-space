@@ -21,7 +21,7 @@ const scoreTone=(score:number|null)=>score===null?"neutral":score>=75?"strong":s
 const scoreLabel=(score:number|null)=>score===null?"Insufficient details":score>=75?"Strong match":score>=50?"Partial match":"Limited match";
 const findApplication=(job:ExtensionJob)=>readApplications().find(a=>a.id==="extension-"+job.id||(!!job.url&&a.jobUrl===job.url));
 
-export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"intelligence"|"compact"|"illustrated"|"application"}={}){
+export function ExtensionPanelPage({variant="classic",compactActions=false}:{variant?:"classic"|"intelligence"|"compact"|"illustrated"|"application";compactActions?:boolean}={}){
   const navigate=useNavigate();
   const [state,setState]=useState(readExtension);
   const [profiles,setProfiles]=useState(readStudioProfiles);
@@ -83,7 +83,7 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
     {label:"Role alignment",icon:Target,value:insights?.roleResult==="strong"?"Strong title match":insights?.roleResult==="partial"?"Partial title match":insights?.roleResult==="not-found"?"No title match":"Not available",tone:insights?.roleResult==="strong"?"good":insights?.roleResult==="partial"?"partial":insights?.roleResult==="not-found"?"missing":"neutral"},
   ];
   if(closed)return <div className="ex-shell ex-closed"><button className="ex-primary" onClick={()=>setClosed(false)}>Open ResKit <ArrowRight size={16}/></button></div>;
-  return <div className="ex-shell" data-design-id="extension-panel" data-extension-variant={variant}>
+  return <div className="ex-shell" data-design-id="extension-panel" data-extension-variant={variant} data-action-layout={application&&compactActions?"compact":undefined}>
     <header className="ex-header">
       <div className="ex-brand"><span className="ex-brand-mark">R</span><div><strong>ResKit</strong><small>{modern?"Job assistant":"Job insights"}</small></div></div>
       <div className="ex-header-actions"><button title="Refresh career profile" aria-label="Refresh career profile" onClick={refresh}><RefreshCw size={17}/></button><button title="Close panel" aria-label="Close panel" onClick={()=>setClosed(true)}><X size={19}/></button></div>
@@ -136,14 +136,14 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
     <footer className="ex-footer">
       {notice&&<div className="ex-notice" role="status">{notice}</div>}
       {application?<div className="exa-action-panel" data-design-id="extension-action-panel">
-        {tracked?<div className="exa-tracked-banner"><span className="exa-tracked-icon"><Check size={20} strokeWidth={2.5}/></span><div><strong>Application tracked</strong><small>{tracked.appliedDate?"Applied on "+new Date(tracked.appliedDate+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Saved to your application tracker"}</small></div></div>:<div className="exa-action-heading"><h2>Ready to apply?</h2><span className="exa-action-art" aria-hidden="true"><ClipboardCheck size={21} strokeWidth={1.7}/></span></div>}
+        {tracked?<div className="exa-tracked-banner"><span className="exa-tracked-icon"><Check size={20} strokeWidth={2.5}/></span><div><strong>Application tracked</strong><small>{tracked.appliedDate?"Applied on "+new Date(tracked.appliedDate+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"Saved to your application tracker"}</small></div></div>:compactActions?<button type="button" className="ex-primary exa-compact-apply" onClick={()=>setAssistantOpen(true)}><span className="exa-compact-apply-icon"><ClipboardCheck size={22} strokeWidth={1.7}/></span><span className="exa-compact-apply-copy"><strong>Apply for this job</strong><small>Auto-fill or apply manually</small></span><ArrowRight size={17}/></button>:<div className="exa-action-heading"><h2>Ready to apply?</h2><span className="exa-action-art" aria-hidden="true"><ClipboardCheck size={21} strokeWidth={1.7}/></span></div>}
         {tracked&&<Link className="ex-primary exa-action-main" to={applicationPath+"?application="+encodeURIComponent(tracked.id)}>View application <ArrowRight size={16}/></Link>}
         <div className="exa-document-actions">
-          <button type="button" className="exa-document-card resume" disabled={!profile||!insights} onClick={()=>open({kind:"resume"})}><span className="exa-document-icon"><FileText size={19}/></span><span className="exa-document-copy"><strong>Tailor resume</strong><small>Match this role</small></span></button>
-          <button type="button" className="exa-document-card cover" disabled={!profile||!insights} onClick={()=>profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><span className="exa-document-icon"><Mail size={19}/></span><span className="exa-document-copy"><strong>Cover letter</strong><small>Personalize your letter</small></span></button>
+          <button type="button" className="exa-document-card resume" disabled={!profile||!insights} onClick={()=>open({kind:"resume"})}><span className="exa-document-icon"><FileText size={19}/></span><span className="exa-document-copy"><strong>Tailor resume</strong>{!compactActions&&<small>Match this role</small>}</span></button>
+          <button type="button" className="exa-document-card cover" disabled={!profile||!insights} onClick={()=>profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><span className="exa-document-icon"><Mail size={19}/></span><span className="exa-document-copy"><strong>Cover letter</strong>{!compactActions&&<small>Personalize your letter</small>}</span></button>
         </div>
-        {!tracked&&<><button type="button" className="ex-primary exa-action-main" onClick={()=>setAssistantOpen(true)}><Sparkles size={16}/> Apply for this job <ArrowRight size={16}/></button>
-        <div className="exa-track-prompt"><span>Already applied?</span><button type="button" onClick={()=>open({kind:"track",date:localDate(),method:"manual"})}>Track application <ArrowRight size={14}/></button></div></>}
+        {!tracked&&<>{!compactActions&&<button type="button" className="ex-primary exa-action-main" onClick={()=>setAssistantOpen(true)}><Sparkles size={16}/> Apply for this job <ArrowRight size={16}/></button>}
+        <div className="exa-track-prompt">{!compactActions&&<span>Already applied?</span>}<button type="button" onClick={()=>open({kind:"track",date:localDate(),method:"manual"})}>{compactActions&&<ClipboardCheck size={15}/>} Track application <ArrowRight size={14}/></button></div></>}
       </div>:<><div className="ex-footer-actions"><button className="ex-outline" disabled={!profile||!insights} onClick={()=>profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><Mail size={17}/> Cover letter</button><button className="ex-primary" disabled={!profile||!insights} onClick={()=>open({kind:"resume"})}><Sparkles size={17}/> {modern?"Tailor resume":"Generate resume"}</button></div>
       {modern&&<button type="button" className="ex-outline ei-save-footer" aria-pressed={saved} onClick={toggleSave}><Bookmark size={16} fill={saved?"currentColor":"none"}/>{saved?"Saved job":"Save job"}</button>}
       {tracked?<Link className="ex-track" to={applicationPath+"?application="+encodeURIComponent(tracked.id)}><Check size={15}/> View application <ArrowRight size={15}/></Link>:<button className="ex-track" onClick={()=>open({kind:"track",date:localDate()})}><BriefcaseBusiness size={15}/> Track application <ArrowRight size={15}/></button>}
@@ -183,3 +183,5 @@ function ExtensionIllustration({kind}:{kind:"job"|"match"|"skills"|"description"
 export function ExtensionIllustratedPage(){return <ExtensionPanelPage variant="illustrated"/>;}
 
 export function ExtensionApplicationPage(){return <ExtensionPanelPage variant="application"/>;}
+
+export function ExtensionCompactApplicationPage(){return <ExtensionPanelPage variant="application" compactActions/>;}
