@@ -12,6 +12,7 @@ import { ResumeRecordEditor } from "../components/ResumeRecordEditor";
 import { ResumeSettingsPanel } from "../components/ResumeSettingsPanel";
 import { ResumeTemplatePicker } from "../components/ResumeTemplatePicker";
 import { ResumePreview } from "../components/ResumePreview";
+import { templateDefaults } from "../templates";
 import { builderDocument, createStudioProfile, downloadResumeText, readStudioProfiles, readStudioResume, renameStudioProfile, saveStudioResume, studioOverviewPath } from "../resume-store";
 import { createId, definitions, makeSection, record, recordHasContent, sectionHasContent } from "../resume-data";
 import type { CareerProfile, FieldSpec, ResumeDocument, ResumeRecord, ResumeSection, ResumeSettings, SectionKind } from "../resume.types";
@@ -94,7 +95,7 @@ function ResumeStudioEditor({variant,profiles,profile,onSelectProfile,onCreatePr
  function redo(){setHistory(old=>old.future.length?{past:[...old.past,old.present],present:old.future[0],future:old.future.slice(1)}:old);}
  function updateSection(id:string,update:(s:ResumeSection)=>ResumeSection){change(d=>({...d,sections:d.sections.map(s=>s.id===id?update(s):s)}));}
  function fieldChange(sectionId:string,recordId:string,key:string,value:string){updateSection(sectionId,s=>({...s,...(s.kind==="skills"&&!categorized?{skillCategories:undefined}:{}),records:s.records.map(r=>r.id===recordId?{...r,values:{...r.values,[key]:value}}:r)}));}
- function settingsChange<K extends keyof ResumeSettings>(key:K,value:ResumeSettings[K]){change(d=>({...d,settings:{...d.settings,[key]:value}}));}
+ function settingsChange<K extends keyof ResumeSettings>(key:K,value:ResumeSettings[K]){change(d=>({...d,settings:{...d.settings,...(key==="template"?templateDefaults(value as ResumeSettings["template"]):{[key]:value})}}));}
  function reorder(id:string,anchor:string){if(id===anchor)return;change(d=>{const items=[...d.sections];const i=items.findIndex(s=>s.id===id),j=items.findIndex(s=>s.id===anchor);if(i<0||j<0)return d;const [item]=items.splice(i,1);items.splice(j,0,item);return {...d,sections:items};});}
  function openImport(section:ResumeSection){if(categorized&&section.kind==="skills"){setModal({type:"skills-import",sectionId:section.id});return;}const source=profile.sections.find(s=>s.kind===section.kind);setPicked(source?.records.filter(recordHasContent).map(r=>r.id)??[]);setImportMode("replace");setError("");setModal({type:"import",sectionId:section.id});}
  function openProfile(){setProfileName("");setProfileSeed(categorized?"copy":"library");setCopySourceId(profile.id);setError("");setModal({type:"profile"});}

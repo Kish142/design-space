@@ -1,4 +1,5 @@
 import type { ResumeSettings } from "./resume.types";
+import { templateDefaults } from "./templates";
 
 export const defaultResumeSettings:ResumeSettings={
  template:"modern",font:"Arial",fontSize:10.5,headingSize:12,lineHeight:1.35,
@@ -17,5 +18,5 @@ export function getLayoutPreset(settings:ResumeSettings){
 
 export function resetResumeSettings(settings:ResumeSettings):ResumeSettings{
  // Template selection is managed separately in the preview toolbar.
- return {...defaultResumeSettings,template:settings.template};
+ return {...defaultResumeSettings,...templateDefaults(settings.template),accent:defaultResumeSettings.accent} as ResumeSettings;
 }
