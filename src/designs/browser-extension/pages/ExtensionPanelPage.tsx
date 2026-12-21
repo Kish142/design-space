@@ -12,13 +12,14 @@ import { readExtension, saveExtension } from "../extension-store";
 import type { ExtensionJob } from "../extension.types";
 import "../extension-panel.css";
 import "../extension-intelligence.css";
+import "../extension-illustrated.css";
 
 type Modal = {kind:"review"; draft:ExtensionJob; skillsText:string} | {kind:"cover"; text:string} | {kind:"resume"} | {kind:"track";date:string};
 const scoreTone=(score:number|null)=>score===null?"neutral":score>=75?"strong":score>=50?"moderate":"low";
 const scoreLabel=(score:number|null)=>score===null?"Insufficient details":score>=75?"Strong match":score>=50?"Partial match":"Limited match";
 const findApplication=(job:ExtensionJob)=>readApplications().find(a=>a.id==="extension-"+job.id||(!!job.url&&a.jobUrl===job.url));
 
-export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"intelligence"|"compact"}={}){
+export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"intelligence"|"compact"|"illustrated"}={}){
   const navigate=useNavigate();
   const [state,setState]=useState(readExtension);
   const [profiles,setProfiles]=useState(readStudioProfiles);
@@ -27,7 +28,8 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
   const [notice,setNotice]=useState("");
   const [expanded,setExpanded]=useState(false);
   const [tab,setTab]=useState<"insights"|"details"|"documents">("insights");
-  const modern=variant!=="classic";
+  const illustrated=variant==="illustrated";
+  const modern=variant==="intelligence"||variant==="compact";
   const [closed,setClosed]=useState(false);
   const job=state.job;
   const profile=profiles.find(p=>p.id===state.profileId)??profiles[0];
@@ -95,12 +97,12 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
     </main>:<main className="ex-content">
       <section className="ex-job">
         <div className="ex-job-top"><div className="ex-company-avatar">{initials}</div><div className="ex-company-name">{job.company}</div><button className={"ex-save "+(saved?"ex-saved":"")} aria-pressed={saved} onClick={toggleSave}><Bookmark size={15} fill={saved?"currentColor":"none"}/>{saved?"Saved":"Save job"}</button></div>
-        <h1>{job.title}</h1>
+        {illustrated?<div className="exi-job-heading"><h1>{job.title}</h1><ExtensionIllustration kind="job"/></div>:<h1>{job.title}</h1>}
         <div className="ex-facts">{jobFacts.map(f=><div key={f.label} className="ex-fact"><span className={"ex-fact-icon "+f.tone}><f.icon size={15}/></span><div><small>{f.label}</small><strong>{f.value||"Not provided"}</strong></div></div>)}</div>
         <div className="ex-source"><span><span className="ex-source-dot"/>{job.source||"Manual entry"} · Demo data</span><button onClick={()=>open({kind:"review",draft:{...job},skillsText:job.requiredSkills.join(", ")})}><Pencil size={13}/> Review details</button></div>
       </section>
       <section className="ex-card">
-        <h2 className="ex-category"><span className="ex-category-icon sage"><Sparkles size={17}/></span>Job match insights</h2>
+        <h2 className="ex-category"><span className="ex-category-icon sage"><Sparkles size={17}/></span>Job match insights{illustrated&&<ExtensionIllustration kind="match"/>}</h2>
         <div className="ex-card-body">
           <label className="ex-profile"><span><UserRound size={14}/> Career profile</span><select aria-label="Career profile" value={profile?.id??""} onChange={e=>persist({...state,profileId:e.target.value})}>{profiles.length?profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>):<option value="">No career profile</option>}</select></label>
           <div className={"ex-score "+tone}>
@@ -113,7 +115,7 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
         </div>
       </section>
       <section className="ex-card">
-        <h2 className="ex-category"><span className="ex-category-icon blue"><Layers size={17}/></span>Skills comparison</h2>
+        <h2 className="ex-category"><span className="ex-category-icon blue"><Layers size={17}/></span>Skills comparison{illustrated&&<ExtensionIllustration kind="skills"/>}</h2>
         <div className="ex-card-body ex-skills">
           <div className="ex-skill-label"><Check size={15}/><strong>Matching skills</strong><span>{insights?.matched.length??0}</span></div>
           <div className="ex-chips">{insights?.matched.length?insights.matched.map(skill=><span className="ex-chip match" key={skill}><Check size={12}/>{skill}</span>):<small>No matching skills recorded.</small>}</div>
@@ -123,7 +125,7 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
         </div>
       </section>
       <section className="ex-card">
-        <button className="ex-category ex-expand" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="ex-category-icon slate"><FileText size={17}/></span>Job description{expanded?<ChevronUp size={17}/>:<ChevronDown size={17}/>}</button>
+        <button className="ex-category ex-expand" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="ex-category-icon slate"><FileText size={17}/></span>Job description{illustrated&&<ExtensionIllustration kind="description"/>}{expanded?<ChevronUp size={17}/>:<ChevronDown size={17}/>}</button>
         <div className="ex-card-body"><p className="ex-description">{job.description?(expanded?job.description:job.description.split(/\n\s*\n/)[0]):"No job description provided."}</p>{job.url&&<a className="ex-job-link" href={job.url} target="_blank" rel="noreferrer">Open original job <ExternalLink size={13}/></a>}</div>
       </section>
     </main>}
@@ -152,3 +154,15 @@ export function ExtensionPanelPage({variant="classic"}:{variant?:"classic"|"inte
 
 export function ExtensionIntelligencePage(){return <ExtensionPanelPage variant="intelligence"/>;}
 export function ExtensionCompactPage(){return <ExtensionPanelPage variant="compact"/>;}
+
+function ExtensionIllustration({kind}:{kind:"job"|"match"|"skills"|"description"}){
+  const Icon=kind==="job"?BriefcaseBusiness:kind==="match"?Target:kind==="skills"?Layers:FileText;
+  const Accent=kind==="job"?Bookmark:kind==="match"?Sparkles:kind==="skills"?Check:kind==="description"?Pencil:Check;
+  return <span className={"exi-art exi-art-"+kind} aria-hidden="true">
+    <span className="exi-art-orbit"/><span className="exi-art-back"/>
+    <span className="exi-art-front"><Icon size={kind==="job"?23:19} strokeWidth={1.6}/></span>
+    <span className="exi-art-accent"><Accent size={12} strokeWidth={2}/></span>
+    <span className="exi-art-dot"/>
+  </span>;
+}
+export function ExtensionIllustratedPage(){return <ExtensionPanelPage variant="illustrated"/>;}
