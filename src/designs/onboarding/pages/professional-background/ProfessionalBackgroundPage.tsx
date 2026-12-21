@@ -20,12 +20,14 @@ import { AdditionalSection } from "./additional/AdditionalSection";
 import { EducationSection } from "./education/EducationSection";
 import { SkillsSection } from "./skills/SkillsSection";
 import { LinkedSkillChips } from "./skills/LinkedSkillChips";
+import { registerSkillUsage } from "./skills/skill-store";
 import { ExperienceTimeline } from "./ExperienceTimeline";
 import "./professional-background.css";
 
 let savedEntries: Experience[] = [];
 export function getSavedExperiences() { return structuredClone(savedEntries); }
 export function getSavedExperienceCount() { return savedEntries.length; }
+registerSkillUsage(() => savedEntries.flatMap(entry => entry.skills));
 let noExperienceDraft = false;
 let unsaved: Experience | null = null;
 const tabs = [

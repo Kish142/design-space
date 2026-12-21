@@ -14,6 +14,8 @@ type SkillChipProps = {
   removeDisabledReason?: string;
   /** "split" (default): name plus a white level button. "lane": a level-tinted chip with grip and × for the add-skills lanes. */
   variant?: "split" | "lane";
+  /** The skill is not in the Skills list: shown dashed and muted until a level is chosen. */
+  unlinked?: boolean;
   dragging?: boolean;
   onDragStart?: (event: DragEvent<HTMLElement>) => void;
   onDragEnd?: () => void;
@@ -26,7 +28,7 @@ const rungs = [1, 2, 3, 4, 5] as const;
  * "Lvl n" button that opens the level menu. Lane chip: click the chip to open the same menu.
  * Changes apply immediately. In the menu, keys 1–5 set a level and 0 clears it.
  */
-export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabledReason, variant = "split", dragging, onDragStart, onDragEnd }: SkillChipProps) {
+export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabledReason, variant = "split", unlinked, dragging, onDragStart, onDragEnd }: SkillChipProps) {
   const [open, setOpen] = useState(false);
   const [alignEnd, setAlignEnd] = useState(false);
   const [openUp, setOpenUp] = useState(false);
@@ -89,7 +91,7 @@ export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabled
   };
   const caret = <ChevronDown size={13} aria-hidden="true" className={"rk-skill-caret" + (open ? " rk-chevron-open" : "")} />;
 
-  return <span className={"rk-skill-chip-wrap" + (lane ? " rk-skill-lane" : " rk-skill-split") + " rk-proficiency-" + level + (dragging ? " rk-skill-dragging" : "")} ref={root} data-design-id="skill-chip"
+  return <span className={"rk-skill-chip-wrap" + (lane ? " rk-skill-lane" : " rk-skill-split") + " rk-proficiency-" + level + (dragging ? " rk-skill-dragging" : "") + (unlinked ? " rk-skill-unlinked" : "")} ref={root} data-design-id="skill-chip" title={unlinked ? name + " is not in your Skills list. Choose a level to add it." : undefined}
     draggable={lane && !!onDragStart} onDragStart={lane ? onDragStart : undefined} onDragEnd={lane ? onDragEnd : undefined}>
     {lane ? <>
       <GripVertical size={14} aria-hidden="true" className="rk-skill-grip" />

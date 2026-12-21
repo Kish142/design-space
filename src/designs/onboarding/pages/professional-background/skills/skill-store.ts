@@ -62,3 +62,14 @@ export function setSkillLevel(name: string, level: Proficiency) {
   const existing = categories.find(c => normalize(c.name) === normalize(target));
   saveSkillCategories(existing ? categories.map(c => c.id === existing.id ? { ...c, skills: [...c.skills, skill] } : c) : [...categories, { id: crypto.randomUUID(), name: target, skills: [skill] }]);
 }
+
+/**
+ * Roles, projects and certificates list skills by name. Each registers a getter here so the Skills page
+ * can warn before a delete ("used in N places") without importing those screens.
+ */
+const usageProviders: (() => string[])[] = [];
+export function registerSkillUsage(provider: () => string[]) { usageProviders.push(provider); }
+export function countSkillUsage(names: string[]) {
+  const wanted = new Set(names.map(normalize));
+  return usageProviders.reduce((total, provider) => total + provider().filter(name => wanted.has(normalize(name))).length, 0);
+}

@@ -9,6 +9,6 @@ import { findSavedSkill, setSkillLevel, useSavedSkills } from "./skill-store";
 export function LinkedSkillChips({ names, className = "rk-tags" }: { names: string[]; className?: string }) {
   useSavedSkills();
   return <div className={className} data-skill-chip-bounds>
-    {names.map(name => <SkillChip key={name} name={name} level={findSavedSkill(name)?.skill.level ?? 0} onLevelChange={level => setSkillLevel(name, level)} />)}
+    {names.map(name => { const found = findSavedSkill(name); return <SkillChip key={name} name={found?.skill.name ?? name} unlinked={!found} level={found?.skill.level ?? 0} onLevelChange={level => setSkillLevel(name, level)} />; })}
   </div>;
 }

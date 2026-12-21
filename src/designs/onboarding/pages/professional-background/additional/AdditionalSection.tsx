@@ -1,4 +1,5 @@
 import { useEffect,useState } from "react";
+import { registerSkillUsage } from "../skills/skill-store";
 import { Award,FolderKanban,BookOpen,Trophy,HandHeart,Files,Layers,Plus,CalendarDays,ExternalLink } from "lucide-react";
 import { ExpandableSectionCard } from "../../../../../design-system/components/ExpandableSectionCard";
 import { FormDialog } from "../../../../../design-system/components/FormDialog";
@@ -22,6 +23,7 @@ const sections=[
  {id:"volunteer",title:"Volunteer Experience",description:"Community involvement and contributions",Icon:HandHeart,tone:"error"},
 ] as const;
 let saved:Entry[]=[];
+registerSkillUsage(()=>saved.flatMap(entry=>entry.skills??[]));
 export function getSavedAdditionalEntries() { return structuredClone(saved); }
 export function getSavedAdditionalCount(group?:Group) { return group?saved.filter(e=>e.group===group).length:saved.length; }
 let storedDraft:Entry|null=null;let expandedIds:Group[]=[];let activeGroup:Group="certifications";
