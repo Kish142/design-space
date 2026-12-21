@@ -38,7 +38,7 @@ function RangeSetting({label,value,min,max,step,suffix,low,high,onChange}:{label
  </label>;
 }
 
-const fonts=["Arial","Georgia","Times New Roman","Verdana","Calibri"];
+const fonts=["Arial","Georgia","Times New Roman","Verdana","Calibri","Lato"];
 const dateOptions=[{id:"short",label:"Sep 2024"},{id:"long",label:"September 2024"},{id:"numeric",label:"09/2024"}] as const;
 const bulletOptions=[{id:"disc",label:"Filled circle",mark:"•"},{id:"dash",label:"Dash",mark:"–"},{id:"square",label:"Square",mark:"▪"}] as const;
 const accents=[{color:"#044635",name:"Forest green"},{color:"#365E70",name:"Mineral blue"},{color:"#293342",name:"Graphite"},{color:"#725C43",name:"Warm brown"}];

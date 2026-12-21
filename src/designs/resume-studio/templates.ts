@@ -14,7 +14,7 @@
  */
 import type { ResumeSettings } from "./resume.types";
 
-export const templateIds = ["modern","classic","compact","creative","harvard","executive","technical","plain","banner","refined"] as const;
+export const templateIds = ["modern","classic","compact","creative","harvard","executive","technical","plain","banner","refined","engineer","engineer-blue"] as const;
 export type TemplateId = (typeof templateIds)[number];
 
 export type TemplateSpec = {
@@ -25,12 +25,14 @@ export type TemplateSpec = {
   tone: "green"|"blue"|"slate"|"gold"|"ink";
   /** ATS guarantees. `columns` is the literal 1 so a multi-column template cannot be added. */
   ats: { columns: 1; textOnly: true };
-  head: { align: "left"|"center"; nameCase: "none"|"upper"; nameSerif?: boolean; rule: "accent"|"thin"|"none"; tint?: boolean; contactSeparator: "pipe" };
-  heading: { style: "underline"|"rule"|"bar"|"leftbar"|"plain"; case: "upper"|"title"|"caps"; serif?: boolean; spacing: number };
+  /** "title-first": job title bold, then company. "org-first": company bold + dates, then italic role + location. */
+  entry?: "title-first"|"org-first";
+  head: { align: "left"|"center"; nameInk?: boolean; headlinePlain?: boolean; nameCase: "none"|"upper"; nameSerif?: boolean; rule: "accent"|"thin"|"none"; tint?: boolean; contactSeparator: "pipe" };
+  heading: { style: "underline"|"rule"|"bar"|"leftbar"|"plain"; case: "upper"|"title"|"caps"; serif?: boolean; light?: boolean; spacing: number };
   /** Whether the user's accent colour is used (false → pure black ink, the most conservative output). */
   useAccent: boolean;
   /** Applied when the template is selected or settings are reset. */
-  defaults: Pick<ResumeSettings,"font"|"fontSize"|"headingSize"|"lineHeight"|"sectionSpacing"|"margin"|"bullet">;
+  defaults: Pick<ResumeSettings,"font"|"fontSize"|"headingSize"|"lineHeight"|"sectionSpacing"|"margin"|"bullet"> & { accent?: string };
 };
 
 const base = { font:"Arial", fontSize:10.5, headingSize:12, lineHeight:1.35, sectionSpacing:14, margin:42, bullet:"disc" } as const;
@@ -57,6 +59,10 @@ export const templates: readonly TemplateSpec[] = [
     head:{align:"left",nameCase:"none",rule:"none",contactSeparator:"pipe"}, heading:{style:"bar",case:"upper",spacing:.9}, useAccent:true, defaults:{...base} },
   { id:"refined", name:"Refined", description:"Centred, elegant serif headings with a fine accent rule.", bestFor:"Writers, HR, healthcare", tone:"gold", ats,
     head:{align:"center",nameCase:"none",nameSerif:true,rule:"accent",contactSeparator:"pipe"}, heading:{style:"underline",case:"title",serif:true,spacing:1}, useAccent:true, defaults:{...base,font:"Georgia",fontSize:10.5,lineHeight:1.4,sectionSpacing:15,margin:48} },
+  { id:"engineer", name:"Engineer", description:"Centred header, company-first entries and thin rules. A format developers trust.", bestFor:"Software, product and IT roles", tone:"ink", ats, entry:"org-first",
+    head:{align:"center",nameCase:"none",nameInk:true,headlinePlain:true,rule:"none",contactSeparator:"pipe"}, heading:{style:"underline",case:"title",light:true,spacing:0}, useAccent:false, defaults:{...base,font:"Lato",fontSize:10,headingSize:11.5,lineHeight:1.25,sectionSpacing:10,margin:40} },
+  { id:"engineer-blue", name:"Engineer Blue", description:"The Engineer layout with bold blue section headings.", bestFor:"Software, product and IT roles", tone:"blue", ats, entry:"org-first",
+    head:{align:"center",nameCase:"none",nameInk:true,headlinePlain:true,rule:"none",contactSeparator:"pipe"}, heading:{style:"underline",case:"title",spacing:0}, useAccent:true, defaults:{...base,font:"Lato",fontSize:10,headingSize:11.5,lineHeight:1.25,sectionSpacing:10,margin:40,accent:"#1558d6"} },
 ];
 
 export const getTemplate = (id: string): TemplateSpec => templates.find(t=>t.id===id) ?? templates[0];
