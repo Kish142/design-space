@@ -67,8 +67,8 @@
 .pb-techstack-chips { display:flex; flex-wrap:wrap; gap:8px; }
 .pb-suggest { position:absolute; z-index:40; left:0; right:0; top:calc(100% + 6px); padding:10px; display:flex; flex-direction:column; gap:8px; background:var(--surface-card); border:1px solid var(--border-strong,var(--border-default)); border-radius:12px; box-shadow:0 16px 40px rgba(20,40,32,.22); }
 .pb-suggest-pills { display:flex; flex-wrap:wrap; gap:6px; }
-.pb-suggest-pills button { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); color:var(--text-primary); font:600 13px/18px var(--font-body); cursor:pointer; }
-.pb-suggest-pills button small { padding:0 6px; border-radius:9px; background:var(--surface-muted); color:var(--text-secondary); font:600 11px/16px var(--font-body); }
+.pb-suggest-pills button { display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:6px 16px; border:1px solid var(--border-default); border-radius:18px; background:var(--surface-card); color:var(--text-primary); font:600 14px/20px var(--font-body); cursor:pointer; }
+.pb-suggest-pills button small { padding:0 7px; border-radius:10px; background:var(--surface-muted); color:var(--text-secondary); font:600 11px/16px var(--font-body); }
 .pb-suggest-pills button:hover { background:var(--surface-muted); }
 .pb-suggest-pills button[aria-pressed="true"] { border-color:#CBD2DA; background:#E4E8ED; color:var(--text-primary); }
 .pb-suggest-pills button[aria-pressed="true"] small { background:#fff; color:var(--text-secondary); }
@@ -88,8 +88,9 @@
 .pb-suggest-empty { padding:12px 10px; color:var(--text-secondary); font:400 13px/20px var(--font-body); }
 .pb-suggest-new { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; border-radius:8px; color:var(--info-100); font:700 13px/18px var(--font-body); text-align:left; cursor:pointer; }
 .pb-suggest-new:hover { background:var(--surface-input); }
-.pb-suggest-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:2px; padding:10px 4px 0; border-top:1px solid var(--border-default); color:var(--text-secondary); font:600 12px/16px var(--font-body); }
-.pb-suggest-foot button { padding:7px 16px; border-radius:8px; background:#27845F; color:#fff; font:700 12px/16px var(--font-body); cursor:pointer; }
+.pb-suggest-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:2px; padding:12px 4px 0; border-top:1px solid var(--border-default); color:var(--text-secondary); font:600 12px/16px var(--font-body); }
+.pb-suggest-foot button { min-height:38px; padding:9px 22px; border-radius:9px; background:color-mix(in srgb,var(--primary) 82%,#fff); color:#fff; font:700 14px/20px var(--font-body); cursor:pointer; }
+.pb-suggest-foot button:hover:not(:disabled) { background:var(--primary); }
 .pb-suggest-foot button:disabled { opacity:.45; cursor:default; }
 /* .rk-field label sets its own colour and weight; these win inside the suggestion menu. */
 .rk-field .pb-suggest-row,.rk-field .pb-suggest-selectall { color:var(--text-primary); font-weight:600; margin:0; }
