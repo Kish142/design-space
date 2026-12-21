@@ -9,7 +9,7 @@ import { readStudioProfiles, studioBuilderPath } from "../../resume-studio/resum
 import { ApplicationStats } from "../components/ApplicationStats";
 import { ApplicationStatsGlow, GlowObject } from "../components/ApplicationStatsGlow";
 import "./journey-detail.css";
-import {FollowUpCalendar, FollowUpPreview, parseFollowUpDate} from "../components/FollowUpCalendar";
+import {FollowUpCalendar, FollowUpPreview, parseFollowUpDate, relativeFollowUp} from "../components/FollowUpCalendar";
 import { ApplicationStatusOptions } from "../components/ApplicationStatusOptions";
 import { ApplicationForm } from "../components/ApplicationForm";
 import { applicationPath, blankApplication, changeApplicationStatus, filterApplications, formatDate, needsFollowUp, sources, statusLabels, validContactPhone, validWebUrl } from "../application-data";
@@ -18,6 +18,7 @@ import type { ApplicationFilter, ApplicationStatus, JobApplication } from "../ap
 import { readApplications, saveApplications } from "../application-store";
 import "./job-applications.css";
 import "./focused-detail.css";
+import "./interview-detail.css";
 
 const pageSize=5;
 type RecruiterContact=Pick<JobApplication,"contact"|"contactRole"|"contactEmail"|"contactPhone">;
@@ -64,7 +65,7 @@ function RowActions({item,onModal,showView=true,showEdit=true,showPrepare=true}:
    <button type="button" className="ja-danger" onClick={()=>onModal({kind:"delete",id:item.id})}><Trash2 size={14}/> Delete application</button>
  </div></details>;
 }
-export function JobApplicationsPage({statsVariant="classic",detailVariant="classic"}:{statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"}={}){
+export function JobApplicationsPage({statsVariant="classic",detailVariant="classic"}:{statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"|"interview"}={}){
  const [params,setParams]=useSearchParams();
  const [items,setItems]=useState(readApplications);
  const [status,setStatus]=useState<ApplicationFilter>("all");
@@ -131,8 +132,8 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
  function saveNotes(){if(modal?.kind!=="notes")return;commit(items.map(item=>item.id===modal.id?{...item,notes:modal.notes.trim()}:item),"Application notes saved.");closeModal();}
  function remove(){if(modal?.kind!=="delete")return;commit(items.filter(a=>a.id!==modal.id),"Application removed.");setSelected(old=>old.filter(id=>id!==modal.id));if(params.get("application")===modal.id){const variant=params.get("variant");setParams(variant?{variant}:{});}closeModal();}
  function copyPreparation(item:JobApplication){const text=`Help me prepare for an interview for ${item.title} at ${item.company}.\nJob description: ${item.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`;if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(text).then(()=>setToast("Preparation prompt copied.")).catch(()=>setError("Could not copy. Select the preparation text manually."));else setError("Clipboard is unavailable. Select the preparation text manually.");}
- return <ApplicationLayout activeItem="job-applications" designVariant="c"><div className="ja-page" data-design-id="job-applications">
-   {detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
+ return <ApplicationLayout activeItem="job-applications" designVariant="c"><div className="ja-page" data-design-id="job-applications" data-detail-variant={detailVariant}>
+   {detail&&detailVariant==="interview"?<InterviewDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
      <Link to={listLink()} className="ja-back"><ArrowLeft size={14}/> All applications</Link>
      <header className="ja-detail-hero" data-design-id="job-detail-hero">
        <div className="ja-detail-head">
@@ -249,9 +250,9 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
      {!visible.length&&<div className="ja-empty"><FileText size={27}/><h3>{items.length?"No matching applications":"No applications yet"}</h3><p>{items.length?"Try a different search or filter.":"Add your first application to start tracking it."}</p><button className="ja-outline" type="button" onClick={items.length?resetFilters:()=>openModal({kind:"edit",draft:blankApplication(),editing:false})}>{items.length?"Clear filters":"Add application"}</button></div>}</div>
      <footer className="ja-pagination"><span>{filtered.length?`Showing ${(activePage-1)*pageSize+1}–${Math.min(activePage*pageSize,filtered.length)} of ${filtered.length} applications`:"0 applications"}</span><div><button type="button" aria-label="Previous page" disabled={activePage===1} onClick={()=>setPage(activePage-1)}><ChevronLeft size={14}/></button>{Array.from({length:pages},(_,i)=>i+1).filter(n=>n===1||n===pages||Math.abs(n-activePage)<=1).map(n=><button type="button" aria-current={activePage===n?"page":undefined} key={n} onClick={()=>setPage(n)}>{n}</button>)}<button type="button" aria-label="Next page" disabled={activePage===pages} onClick={()=>setPage(activePage+1)}><ChevronRight size={14}/></button></div></footer>
    </section></>}
-   {modal?.kind==="edit"&&<ApplicationForm draft={modal.draft} editing={modal.editing} profiles={profiles} error={error} onChange={draft=>{setModal({...modal,draft});setError("");}} onSave={saveForm} onCancel={closeModal}/>}
+   {modal?.kind==="edit"&&<ApplicationForm customDates={detailVariant==="interview"} draft={modal.draft} editing={modal.editing} profiles={profiles} error={error} onChange={draft=>{setModal({...modal,draft});setError("");}} onSave={saveForm} onCancel={closeModal}/>}
    {modal?.kind==="status"&&<FormDialog headerTone="neutral" title="Update application status" description="Record the current stage of your application. Changes are added to its status history." submitLabel="Update status" onSubmit={saveStatus} onCancel={closeModal}><ApplicationStatusOptions value={modal.status} currentStatus={modal.ids.length===1?items.find(item=>item.id===modal.ids[0])?.status:undefined} onChange={status=>setModal({...modal,status})}/></FormDialog>}
-   {modal?.kind==="followup"&&modalItem&&<FormDialog headerTone="neutral" title="Set follow-up" description={`Choose a date to follow up with ${modalItem.company}.`} submitLabel="Save follow-up" submitDisabled={detailVariant==="focused"&&!parseFollowUpDate(modal.date)} onSubmit={saveFollowUp} onCancel={closeModal}>{detailVariant==="focused"?<FollowUpCalendar value={modal.date} onChange={date=>setModal({...modal,date})} onRemove={modalItem.followUp?()=>saveFollowUp(""):undefined}/>:<TextField label="Follow-up date" type="date" value={modal.date} onChange={e=>setModal({...modal,date:e.target.value})} help="Clear the date to remove this reminder from the tracker."/>}</FormDialog>}
+   {modal?.kind==="followup"&&modalItem&&<FormDialog headerTone="neutral" title="Set follow-up" description={`Choose a date to follow up with ${modalItem.company}.`} submitLabel="Save follow-up" submitDisabled={(detailVariant==="focused"||detailVariant==="interview")&&!parseFollowUpDate(modal.date)} onSubmit={saveFollowUp} onCancel={closeModal}>{(detailVariant==="focused"||detailVariant==="interview")?<FollowUpCalendar value={modal.date} onChange={date=>setModal({...modal,date})} onRemove={modalItem.followUp?()=>saveFollowUp(""):undefined}/>:<TextField label="Follow-up date" type="date" value={modal.date} onChange={e=>setModal({...modal,date:e.target.value})} help="Clear the date to remove this reminder from the tracker."/>}</FormDialog>}
    {modal?.kind==="notes"&&modalItem&&<FormDialog headerTone="neutral" title="Personal notes" description={`Add or update notes for your application at ${modalItem.company}.`} submitLabel="Save notes" onSubmit={saveNotes} onCancel={closeModal}><TextAreaField label="Private notes" rows={6} value={modal.notes} onChange={e=>setModal({...modal,notes:e.target.value})} help="Record recruiter conversations, interview feedback or next steps."/></FormDialog>}
    {modal?.kind==="contact"&&modalItem&&<FormDialog headerTone="neutral" title={hasContact(modalItem)?"Edit recruiter contact":"Add recruiter contact"} description={`Manage the contact details for your application at ${modalItem.company}.`} submitLabel="Save contact" onSubmit={saveContact} onCancel={closeModal}>
      <div className="ja-form">
@@ -285,6 +286,7 @@ export function JobApplicationsGlowCountPage(){return <JobApplicationsPage stats
 /** Design D: soft glow counts cards with the journey detail page. */
 export function JobApplicationsJourneyPage(){return <JobApplicationsPage statsVariant="glow-count" detailVariant="journey"/>;}
 /** Design E: soft glow counts cards with the next-step-first detail page. */
+export function JobApplicationsInterviewPage(){return <JobApplicationsPage statsVariant="glow-count" detailVariant="interview"/>;}
 export function JobApplicationsFocusedPage(){return <JobApplicationsPage statsVariant="glow-count" detailVariant="focused"/>;}
 export function JobApplicationsNextStepPage(){return <JobApplicationsPage statsVariant="glow-count" detailVariant="next-step"/>;}
 
@@ -505,6 +507,64 @@ function FocusedDetail({detail,profile,onModal}:{detail:JobApplication;profile?:
     </section>
     <FollowUpPreview value={detail.followUp} onEdit={()=>onModal({kind:"followup",id:detail.id,date:detail.followUp})}/>
    </aside>
+  </div>
+ </div>;
+}
+
+/** Design G: next-step layout with dedicated preparation and sage scheduling. */
+function InterviewDetail({detail,profile,onModal}:{detail:JobApplication;profile?:{id:string;name:string};onModal:(modal:Modal)=>void}){
+ const closed=closedStatuses.includes(detail.status),accepted=detail.status==="accepted";
+ const stageIndex=accepted?4:journeyStages.indexOf(detail.status as typeof journeyStages[number])+1;
+ const reached=closed?Math.max(1,...detail.history.map(h=>journeyStages.indexOf(h.status as typeof journeyStages[number])+1)):stageIndex;
+ const date=parseFollowUpDate(detail.followUp),relative=date?relativeFollowUp(date):null;
+ const jobUrl=validWebUrl(detail.jobUrl),prepare=()=>onModal({kind:"prepare",id:detail.id});
+ const meta=[
+  {label:"Applied on",value:formatDate(detail.appliedDate),Icon:CalendarDays,tone:"blue"},
+  {label:"Employment",value:detail.employment||"Not specified",Icon:BriefcaseBusiness,tone:"green"},
+  {label:"Source",value:detail.source||"Not specified",Icon:Link2,tone:"violet"},
+  {label:"Work arrangement",value:[detail.workMode,detail.location].filter(Boolean).join(" · ")||"Not specified",Icon:MapPin,tone:"gold"}
+ ];
+ return <div className="jd jg" data-design-id="job-application-detail-interview-focused">
+  <Link to={listLink()} className="ja-back"><ArrowLeft size={14}/> All applications</Link>
+  <header className="jd-card jg-hero" data-design-id="job-detail-interview-hero">
+   <div className="jd-head"><Avatar item={detail}/><div className="jd-title"><h1>{detail.title}</h1><p><strong>{detail.company}</strong>{[detail.location,detail.workMode,detail.employment].filter(Boolean).map((v,i)=><span key={i}> · {v}</span>)}</p></div><div className="jd-actions"><StatusChip status={detail.status}/><div className="jg-action-group"><button type="button" className="jg-edit" aria-label="Edit application" title="Edit application" onClick={()=>onModal({kind:"edit",draft:{...detail},editing:true})}><Pencil size={16}/></button><RowActions item={detail} onModal={onModal} showView={false} showEdit={false} showPrepare={false}/></div></div></div>
+   <dl className="jd-meta" aria-label="Application details">{meta.map(({label,value,Icon,tone})=><div key={label}><span className="jd-ib" data-tone={tone==="blue"?"green":tone}><Icon size={16}/></span><span><dt>{label}</dt><dd>{value}</dd></span></div>)}</dl>
+  </header>
+  <section className="jg-prep" data-design-id="job-detail-preparation">
+   <FocusedPrepArtwork/>
+   <div className="jg-prep-copy"><div className="jg-ai-label"><Sparkles size={16}/> ResKit AI <span>·</span> {statusLabels[detail.status]}</div><h2>{detail.status==="interviewing"||detail.status==="shortlisted"?"Prepare for your interview":"Prepare for this job"}</h2><p>Get job-specific questions, identify skill gaps and build a focused preparation plan.</p><div className="jg-prep-tags"><span>Technical questions</span><span>Skill assessment</span><span>Preparation plan</span></div></div>
+   <button type="button" className="jg-prep-cta" onClick={prepare}><Sparkles size={16}/> Start preparation <ArrowRight size={16}/></button>
+  </section>
+  <div className="jg-tiles">
+   <section className="jg-tile" data-tone="lavender" data-design-id="job-detail-progress">
+    <div className="jg-tile-title"><span className="jg-tile-icon"><History size={17}/></span>Progress</div>
+    <strong className="jg-tile-value">{statusLabels[detail.status]}</strong>
+    <div className="jg-progress" aria-label={closed?`Reached stage ${reached} of 4`:`Stage ${stageIndex} of 4`}>{journeyStages.map((stage,i)=><span key={stage} data-state={i+1===stageIndex&&!accepted&&!closed?"current":i+1<=reached?"done":"todo"}/>)}</div>
+    <p className="jg-tile-sub">{closed?`Reached stage ${reached} of 4`:accepted?"All stages completed":`Stage ${stageIndex} of 4`}</p>
+    <button type="button" className="jg-tile-link" onClick={()=>onModal({kind:"status",ids:[detail.id],status:detail.status})}>Update status <ArrowRight size={14}/></button>
+   </section>
+   <section className="jg-tile" data-tone="sage" data-design-id="job-detail-followup">
+    <div className="jg-tile-title"><span className="jg-tile-icon"><CalendarDays size={17}/></span>Next follow-up</div>
+    <strong className="jg-tile-value">{date?formatDate(detail.followUp):"Not scheduled"}</strong>
+    {relative?<span className="jg-urgency" data-overdue={relative.diff<0} data-soon={relative.diff>=0&&relative.diff<=3}>{relative.label}</span>:<p className="jg-tile-sub">Set a reminder to check in.</p>}
+    <button type="button" className="jg-tile-link" onClick={()=>onModal({kind:"followup",id:detail.id,date:detail.followUp})}>{date?"Change date":"Set date"} <ArrowRight size={14}/></button>
+   </section>
+   <section className="jg-tile" data-tone="jade" data-design-id="job-detail-resume">
+    <div className="jg-tile-title"><span className="jg-tile-icon"><FileCheck2 size={17}/></span>Resume used</div><strong className="jg-tile-value">{profile?.name||"No resume linked"}</strong>
+    <p className="jg-tile-sub">{profile?<><Check size={13}/> Linked resume</>:"Link the resume you sent."}</p>
+    {profile?<Link className="jg-tile-link" to={studioBuilderPath(profile.id)}>Open resume <ArrowRight size={14}/></Link>:<button type="button" className="jg-tile-link" onClick={()=>onModal({kind:"resume",id:detail.id,profileId:detail.resumeProfileId})}>Link resume <ArrowRight size={14}/></button>}
+   </section>
+   <section className="jg-tile" data-tone="ivory" data-design-id="job-detail-contact">
+    <div className="jg-tile-title"><span className="jg-tile-icon"><UserRound size={17}/></span>Recruiter</div><strong className="jg-tile-value">{hasContact(detail)?detail.contact||"Recruiter":"No contact yet"}</strong>
+    {(detail.contactEmail||detail.contactPhone)?<RecruiterContactLinks item={detail}/>:<p className="jg-tile-sub">{detail.contactRole||"Add recruiter contact details."}</p>}
+    <button type="button" className="jg-tile-link" onClick={()=>onModal({kind:"contact",id:detail.id,draft:contactValues(detail)})}>{hasContact(detail)?"Edit contact":"Add contact"} <ArrowRight size={14}/></button>
+   </section>
+  </div>
+  <div className="nd-bottom">
+   <section className="jd-card jd-section" data-design-id="job-detail-description"><div className="jf-category"><span className="jd-ib" data-tone="green"><FileText size={17}/></span><h2>Job description</h2></div><p className="jd-text ja-prewrap">{detail.description||"No job description added."}</p>{jobUrl&&<a href={jobUrl} target="_blank" rel="noreferrer" className="jd-link">Open original posting <ExternalLink size={13}/></a>}</section>
+   <section className="jd-card jd-section" data-design-id="job-detail-notes"><div className="jd-section-head"><div className="jf-category"><span className="jd-ib" data-tone="ivory"><NotebookPen size={17}/></span><h2>Personal notes</h2></div>{detail.notes.trim()&&<button type="button" className="ja-outline ja-compact-action" onClick={()=>onModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={13}/> Edit notes</button>}</div>
+    {detail.notes.trim()?<p className="jd-text ja-prewrap jd-notes">{detail.notes}</p>:<div className="jd-empty"><div><strong>No notes yet</strong><p>Keep track of recruiter conversations and interview insights.</p></div><button type="button" className="ja-outline ja-compact-action" onClick={()=>onModal({kind:"notes",id:detail.id,notes:detail.notes})}><Plus size={13}/> Add note</button></div>}
+   </section>
   </div>
  </div>;
 }

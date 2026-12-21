@@ -1,5 +1,5 @@
 import type { DesignModule } from "../types";
-import { JobApplicationsFocusedPage, JobApplicationsGlowCountPage, JobApplicationsJourneyPage, JobApplicationsNextStepPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
+import { JobApplicationsInterviewPage, JobApplicationsFocusedPage, JobApplicationsGlowCountPage, JobApplicationsJourneyPage, JobApplicationsNextStepPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
 
 export const jobApplications: DesignModule = {
   id: "job-applications",
@@ -15,6 +15,7 @@ export const jobApplications: DesignModule = {
       { id: "d", title: "Design D · Journey detail", component: JobApplicationsJourneyPage },
       { id: "e", title: "Design E · Next step first", component: JobApplicationsNextStepPage },
       { id: "f", title: "Design F · Focused preparation & follow-up", component: JobApplicationsFocusedPage },
+      { id: "g", title: "Design G · Interview-focused detail", component: JobApplicationsInterviewPage },
     ],
   }],
 };
