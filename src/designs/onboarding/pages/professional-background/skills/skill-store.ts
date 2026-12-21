@@ -73,3 +73,9 @@ export function countSkillUsage(names: string[]) {
   const wanted = new Set(names.map(normalize));
   return usageProviders.reduce((total, provider) => total + provider().filter(name => wanted.has(normalize(name))).length, 0);
 }
+
+/** Orders skill names from Level 5 down to Level 1, with unset and unlisted skills last. Keeps the original order within a level. */
+export function sortNamesByLevel(names: string[]) {
+  const level = (name: string) => findSavedSkill(name)?.skill.level ?? 0;
+  return names.map((name, index) => ({ name, index, level: level(name) })).sort((a, b) => b.level - a.level || a.index - b.index).map(item => item.name);
+}

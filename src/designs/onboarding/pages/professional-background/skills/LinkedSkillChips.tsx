@@ -1,5 +1,5 @@
 import { SkillChip } from "../../../../../design-system/components/SkillChip";
-import { findSavedSkill, setSkillLevel, useSavedSkills } from "./skill-store";
+import { findSavedSkill, setSkillLevel, sortNamesByLevel, useSavedSkills } from "./skill-store";
 
 /**
  * Chips for the skills listed on a role, project or certificate. Each chip shows the level from the
@@ -9,6 +9,6 @@ import { findSavedSkill, setSkillLevel, useSavedSkills } from "./skill-store";
 export function LinkedSkillChips({ names, className = "rk-tags" }: { names: string[]; className?: string }) {
   useSavedSkills();
   return <div className={className} data-skill-chip-bounds>
-    {names.map(name => { const found = findSavedSkill(name); return <SkillChip key={name} name={found?.skill.name ?? name} unlinked={!found} level={found?.skill.level ?? 0} onLevelChange={level => setSkillLevel(name, level)} />; })}
+    {sortNamesByLevel(names).map(name => { const found = findSavedSkill(name); return <SkillChip key={name} name={found?.skill.name ?? name} unlinked={!found} level={found?.skill.level ?? 0} onLevelChange={level => setSkillLevel(name, level)} />; })}
   </div>;
 }
