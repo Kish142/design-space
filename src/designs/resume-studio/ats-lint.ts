@@ -18,6 +18,7 @@ export function lintResume(doc: ResumeDocument): AtsIssue[] {
   if (!atsSafeFonts.includes(s.font)) issues.push({id:"font",level:"warning",message:`${s.font} may be replaced by another font in some systems. Use ${atsSafeFonts.slice(0,3).join(", ")} or similar.`});
   if (s.fontSize < 9.5) issues.push({id:"font-size",level:"warning",message:"Body text under 9.5pt can be misread and is hard for people to scan."});
   if (s.margin < 28) issues.push({id:"margin",level:"warning",message:"Very narrow margins can cut off text when portals re-render the PDF."});
+  if (s.bullet==="square") issues.push({id:"bullet",level:"warning",message:"Square bullets can turn into boxes or question marks in older systems like Taleo. Use round bullets or dashes."});
   for (const sec of doc.sections) {
     if (!sec.visible || sec.kind==="personal" || sec.kind==="custom") continue;
     if (!standardHeading.test(sec.title.trim())) issues.push({id:`heading-${sec.id}`,level:"warning",message:`"${sec.title}" is a non-standard heading. Parsers may not recognise the section.`});
@@ -35,6 +36,7 @@ export function validateTemplates(): string[] {
     if (!atsSafeFonts.includes(t.defaults.font)) problems.push(`${t.id}: font ${t.defaults.font} is not ATS-safe`);
     if (t.defaults.fontSize < 10) problems.push(`${t.id}: body size ${t.defaults.fontSize}pt is below 10pt`);
     if (t.defaults.margin < 32) problems.push(`${t.id}: margin ${t.defaults.margin}px is too narrow`);
+    if (t.defaults.bullet==="square") problems.push(`${t.id}: square bullets are not ATS-safe`);
     if (getTemplate(t.id).id !== t.id) problems.push(`${t.id}: duplicate id`);
   }
   if (new Set(templates.map(t=>t.id)).size !== templates.length) problems.push("duplicate template ids");
