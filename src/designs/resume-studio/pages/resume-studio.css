@@ -319,7 +319,7 @@
 .rs-skill-add {display:inline-flex;align-items:center;gap:5.0px;padding:5.0px 9px;min-height:28px;background:#fff;border:1px dashed #B6C8BF;border-radius:870px;color:#426E57;font:600 11px/17px var(--font-body);}
 .rs-skill-add:hover {background:#EAF4EE;border-color:#8BB69C;}
 .rs-skill-add-form {display:flex;flex-wrap:wrap;align-items:center;gap:6.0px;}
-.rs-skill-add-form input {flex:1;min-width:96px;border:1px solid #BBCBC4;border-radius:6.0px;background:#fff;padding:7.0px 8px;color:var(--text-primary);font:500 12px/18px var(--font-body);}
+.rs-skill-add-form > input {flex:1;min-width:96px;border:1px solid #BBCBC4;border-radius:6.0px;background:#fff;padding:7.0px 8px;color:var(--text-primary);font:500 12px/18px var(--font-body);}
 .rs-skill-add-form .rs-error {width:100%;margin:0;}
 .rs-skill-category-form {display:grid;gap:8px;padding:10px;border:1px solid #BDCBD1;border-radius:7.0px;background:#fff;}
 .rs-skill-form-actions {display:flex;justify-content:flex-end;gap:7.0px;}
@@ -417,3 +417,5 @@
 .rs-page-break span {position:absolute;right:8px;top:-9px;padding:0 6px;background:#fff;color:#5d7a6b;font:600 10px/16px var(--font-body,Arial);}
 .rs-page-warning {color:#9a5b00;font-weight:600;}
 @media print {.rs-page-break {display:none!important;}}
+.rs-skill-add-anchor { position:relative; }
+.rs-skill-add-anchor .pb-suggest-list { max-height:150px; }

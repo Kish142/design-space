@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { normalize } from "./fixtures";
 import { useSavedSkills } from "./skill-store";
+import "./skills.css";
 
 type Props = {
   /** Skills already on the role, project or certificate: shown as "Added" and not selectable. */
@@ -10,14 +11,17 @@ type Props = {
   query: string;
   onAdd: (names: string[]) => void;
   onAddNew: (name: string) => void;
+  /** Where suggestions come from. Defaults to the Skills list; Resume Studio passes its profile reference. */
+  source?: { id: string; name: string; skills: { id: string; name: string; level: 0 | 1 | 2 | 3 | 4 | 5 }[] }[];
 };
 
 /**
  * Floating suggestion menu under the tech stack field. Filter pills with counts, one "Select all" for the
  * current filter, rows with a checkbox and level pill, and a footer that adds the selection.
  */
-export function SkillPicker({ existing, query, onAdd, onAddNew }: Props) {
-  const categories = useSavedSkills();
+export function SkillPicker({ existing, query, onAdd, onAddNew, source }: Props) {
+  const saved = useSavedSkills();
+  const categories = source ?? saved;
   const [filter, setFilter] = useState<string>("all");
   const [selected, setSelected] = useState<string[]>([]);
   const taken = useMemo(() => new Set(existing.map(normalize)), [existing]);
