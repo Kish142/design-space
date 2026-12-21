@@ -14,7 +14,7 @@
  */
 import type { ResumeSettings } from "./resume.types";
 
-export const templateIds = ["modern","classic","compact","creative","harvard","executive","technical","plain","banner","refined","engineer","engineer-blue"] as const;
+export const templateIds = ["modern","classic","compact","creative","harvard","executive","technical","plain","banner","refined","engineer","engineer-blue","academic","navy"] as const;
 export type TemplateId = (typeof templateIds)[number];
 
 export type TemplateSpec = {
@@ -63,6 +63,10 @@ export const templates: readonly TemplateSpec[] = [
     head:{align:"center",nameCase:"none",nameInk:true,headlinePlain:true,rule:"none",contactSeparator:"pipe"}, heading:{style:"underline",case:"title",light:true,spacing:0}, useAccent:false, defaults:{...base,font:"Lato",fontSize:10,headingSize:11.5,lineHeight:1.25,sectionSpacing:10,margin:40} },
   { id:"engineer-blue", name:"Engineer Blue", description:"The Engineer layout with bold blue section headings.", bestFor:"Software, product and IT roles", tone:"blue", ats, entry:"org-first",
     head:{align:"center",nameCase:"none",nameInk:true,headlinePlain:true,rule:"none",contactSeparator:"pipe"}, heading:{style:"underline",case:"title",spacing:0}, useAccent:true, defaults:{...base,font:"Lato",fontSize:10,headingSize:11.5,lineHeight:1.25,sectionSpacing:10,margin:40,accent:"#1558d6"} },
+  { id:"academic", name:"Academic", description:"Quiet serif layout with spaced headings, built for research and education.", bestFor:"Research, academia, graduate applications", tone:"ink", ats, entry:"org-first",
+    head:{align:"left",nameCase:"none",nameSerif:true,nameInk:true,headlinePlain:true,rule:"thin",contactSeparator:"pipe"}, heading:{style:"plain",case:"caps",serif:true,spacing:1.5}, useAccent:false, defaults:{...base,font:"Georgia",fontSize:10.5,headingSize:11,lineHeight:1.4,sectionSpacing:16,margin:52} },
+  { id:"navy", name:"Navy", description:"Formal centred header with navy name and rules for professional applications.", bestFor:"Professional, finance, public sector", tone:"blue", ats, entry:"org-first",
+    head:{align:"center",nameCase:"none",nameSerif:true,headlinePlain:true,rule:"accent",contactSeparator:"pipe"}, heading:{style:"underline",case:"upper",serif:true,spacing:1}, useAccent:true, defaults:{...base,font:"Georgia",fontSize:10.5,headingSize:11.5,lineHeight:1.35,sectionSpacing:14,margin:46,accent:"#1f3a5f"} },
 ];
 
 export const getTemplate = (id: string): TemplateSpec => templates.find(t=>t.id===id) ?? templates[0];
