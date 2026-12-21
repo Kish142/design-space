@@ -50,9 +50,9 @@
  outline:none;box-shadow:none;border-color:#326B52;background-color:#F4F9F6;
 }
 .ja-page[data-detail-variant=interview] :is(input,textarea,select).rk-control[aria-invalid=true]:focus { border-color:var(--error-100);background-color:#FFF7F5; }
-.ja-page[data-detail-variant=interview] .rk-field-hint { display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;padding:9px 10px;background:#F6F1E6;border:0;border-left:3px solid #B49B64;border-radius:5px;color:#6E5D38;font-size:12px;line-height:1.5; }
-.ja-page[data-detail-variant=interview] .rk-field-hint svg { color:#94783F;flex:none;margin-top:2px; }
-.ja-page[data-detail-variant=interview] .rk-field-hint span { color:#6E5D38; }
+.ja-page[data-detail-variant=interview] .rk-field-hint { display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;padding:9px 10px;background:#F4F0F7;border:1px solid #D9CFE5;border-radius:5px;color:#554467;font-size:12px;line-height:1.5; }
+.ja-page[data-detail-variant=interview] .rk-field-hint svg { color:#775A97;flex:none;margin-top:2px; }
+.ja-page[data-detail-variant=interview] .rk-field-hint span { color:#554467; }
 .ja-page[data-detail-variant=interview] .rk-form-dialog:has(.jfp-picker):not(:has(.jg-date-field)) .rk-form-dialog-header { background:linear-gradient(115deg,#F0F4F0,#E5EEE5);border-bottom-color:#C4D5C4; }
 
 /* The approved muted-sage treatment for both embedded and follow-up calendars. */
@@ -70,8 +70,34 @@
 .jg-date-trigger { display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;padding:8px 12px;background:#FFF;border:1px solid var(--form-border,#B8C7BF);border-radius:8px;color:var(--text-primary,#233A32);text-align:left; }
 .jg-date-trigger svg { color:#53765D;flex:none; }
 .ja-page[data-detail-variant=interview] .jg-date-trigger:is(:focus-visible,[aria-expanded=true]) { outline:none;box-shadow:none;border-color:#326B52;background:#F4F9F6; }
-.jg-date-popover { border:1px solid #C4D5C4;border-radius:9px;background:#FFF;box-shadow:0 5px 15px #203B3310;padding:9px;margin-top:7px; }
+.jg-date-popover { position:fixed;inset:auto;z-index:1000;box-sizing:border-box;width:305px;max-width:calc(100vw - 20px);overflow:auto;overscroll-behavior:contain;border:1px solid #B4C9B7;border-radius:10px;background:#FFF;box-shadow:0 8px 24px #233A3226;padding:0;margin:0;color:var(--text-primary,#233A32); }
 .jg-date-popover .jfp-picker { gap:9px; }.jg-date-popover .jfp-calendar { gap:2px; }.jg-date-popover .jfp-date { min-height:30px;font-size:12px; }
 .jg-date-footer { display:flex;align-items:center;gap:7px;justify-content:space-between;margin-top:9px;padding-top:9px;border-top:1px solid #D8E2D7; }
 .jg-date-text { background:none;border:0;color:#3E5F47;font-size:12px;font-weight:650;padding:4px; }.jg-date-text:hover { text-decoration:underline; }
 .jg-date-apply { background:#53765D;color:#fff;border:1px solid #53765D;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:600;margin-left:auto; }.jg-date-apply:disabled { opacity:.55;cursor:not-allowed; }
+
+/* Floating calendar: top-layer popover prevents form row expansion and dialog clipping. */
+.jg-date-popover .jfp-picker { gap:9px;padding:0; }
+.ja-page[data-detail-variant=interview] .jg-date-popover .jfp-month { border:0;border-radius:0;border-bottom:1px solid #C4D5C4;padding:11px 12px;background:#E1EBE2;color:#325740; }
+.jg-date-popover .jfp-month strong { white-space:nowrap;font-size:13px; }
+.jg-date-popover .jfp-month button { width:28px;height:28px;flex:none; }
+.jg-date-popover .jfp-calendar { padding:0 10px 5px;gap:3px; }
+.jg-date-popover .jfp-calendar .jfp-date { min-height:32px;font-size:12px; }
+.ja-page[data-detail-variant=interview] .jg-date-popover .jfp-date[aria-pressed=true] { background:#3C6849;border-color:#3C6849;color:#FFF; }
+.jg-date-popover .jfp-selected { display:none; }
+.jg-date-popover .jg-date-footer { margin:0;padding:10px;gap:6px;flex-wrap:wrap; }
+.jg-date-popover .jg-date-choice { color:#52665A;font-size:11px;white-space:nowrap;flex:1;text-align:center; }
+.jg-date-popover .jg-date-apply { background:#3C6849;border-color:#3C6849;margin-left:0;white-space:nowrap; }
+.jg-date-popover .jg-date-text { padding:4px 3px;white-space:nowrap; }
+.jg .jg-description { overflow:hidden;align-self:start; }
+.jg-description-head { display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;background:#F1F6F8;border-bottom:1px solid #D0DCE1; }
+.jg-description-head h2 { font:650 15px/20px var(--font-heading);color:var(--text-primary,#233A34); }
+.jg-description-head .jd-ib { width:33px;height:33px;background:#DCE9E3;color:#4A785E;border:1px solid #C3D6C9;border-radius:7px; }
+.jg-description-copy { display:grid;place-items:center;flex:none;width:31px;height:31px;background:#FFF;border:1px solid #BACBC3;border-radius:6px;color:#436357; }
+.jg-description-copy:hover { background:#E6F0E9;color:#325F46; }
+.jg-description-body { padding:17px 16px; }
+.jg .jg-description-body .jd-text { color:#3B5247;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere; }
+.jg-description-feedback { display:block;margin-top:8px;color:#32684A;font-size:11px; }
+.jg-description-feedback[data-error=true] { color:#914C3D; }
+.jg-description-footer { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid #E0E7E3;padding:11px 16px;font-size:12px;color:#55685E; }
+.jg-description-footer .jd-link { font-weight:650;color:#356C56; }

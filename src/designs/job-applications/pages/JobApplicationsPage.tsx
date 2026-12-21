@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, ExternalLink, FileCheck2, FileText, History, Link2, Mail, MapPin, MoreHorizontal, NotebookPen, Pencil, Phone, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, ExternalLink, FileCheck2, FileText, History, Link2, Mail, MapPin, MoreHorizontal, NotebookPen, Pencil, Phone, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../design-system/components/ConfirmDialog";
@@ -561,10 +561,23 @@ function InterviewDetail({detail,profile,onModal}:{detail:JobApplication;profile
    </section>
   </div>
   <div className="nd-bottom">
-   <section className="jd-card jd-section" data-design-id="job-detail-description"><div className="jf-category"><span className="jd-ib" data-tone="green"><FileText size={17}/></span><h2>Job description</h2></div><p className="jd-text ja-prewrap">{detail.description||"No job description added."}</p>{jobUrl&&<a href={jobUrl} target="_blank" rel="noreferrer" className="jd-link">Open original posting <ExternalLink size={13}/></a>}</section>
+   <InterviewJobDescription detail={detail} jobUrl={jobUrl}/>
    <section className="jd-card jd-section" data-design-id="job-detail-notes"><div className="jd-section-head"><div className="jf-category"><span className="jd-ib" data-tone="ivory"><NotebookPen size={17}/></span><h2>Personal notes</h2></div>{detail.notes.trim()&&<button type="button" className="ja-outline ja-compact-action" onClick={()=>onModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={13}/> Edit notes</button>}</div>
     {detail.notes.trim()?<p className="jd-text ja-prewrap jd-notes">{detail.notes}</p>:<div className="jd-empty"><div><strong>No notes yet</strong><p>Keep track of recruiter conversations and interview insights.</p></div><button type="button" className="ja-outline ja-compact-action" onClick={()=>onModal({kind:"notes",id:detail.id,notes:detail.notes})}><Plus size={13}/> Add note</button></div>}
    </section>
   </div>
  </div>;
+}
+
+function InterviewJobDescription({detail,jobUrl}:{detail:JobApplication;jobUrl:string|null|undefined}){
+ const description=detail.description.trim();
+ const [copyState,setCopyState]=useState<"idle"|"copied"|"error">("idle");
+ useEffect(()=>{setCopyState("idle");},[detail.id,description]);
+ useEffect(()=>{if(copyState==="idle")return;const timer=window.setTimeout(()=>setCopyState("idle"),3500);return()=>window.clearTimeout(timer);},[copyState]);
+ async function copyDescription(){try{if(!navigator.clipboard?.writeText)throw Error("Clipboard unavailable");await navigator.clipboard.writeText(detail.description);setCopyState("copied");}catch{setCopyState("error");}}
+ return <section className="jd-card jg-description" data-design-id="job-detail-description">
+  <header className="jg-description-head"><div className="jf-category"><span className="jd-ib" data-tone="green"><FileText size={19}/></span><h2>Job description</h2></div>{description&&<button type="button" className="jg-description-copy" aria-label={copyState==="copied"?"Description copied":"Copy job description"} title={copyState==="copied"?"Copied":"Copy job description"} onClick={copyDescription}>{copyState==="copied"?<Check size={16}/>:<Copy size={16}/>}</button>}</header>
+  <div className="jg-description-body"><p className="jd-text ja-prewrap">{description?detail.description:"No job description added."}</p>{copyState!=="idle"&&<span className="jg-description-feedback" data-error={copyState==="error"} role="status">{copyState==="copied"?"Job description copied.":"Could not copy. Select the text to copy it manually."}</span>}</div>
+  {(detail.source||jobUrl)&&<footer className="jg-description-footer">{detail.source&&<span>Source: <strong>{detail.source}</strong></span>}{jobUrl&&<a href={jobUrl} target="_blank" rel="noreferrer" className="jd-link">View original posting <ExternalLink size={13}/></a>}</footer>}
+ </section>;
 }

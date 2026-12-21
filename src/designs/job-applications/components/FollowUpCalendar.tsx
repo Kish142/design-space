@@ -1,4 +1,4 @@
-import {useId, useRef, useState} from "react";
+import {useId, useLayoutEffect, useRef, useState} from "react";
 import {CalendarDays, ChevronLeft, ChevronRight, X} from "lucide-react";
 import {FormField} from "../../../design-system/forms/FormControls";
 import {localDate, formatDate} from "../application-data";
@@ -52,17 +52,40 @@ export function FollowUpPreview({value,onEdit}:{value:string;onEdit:()=>void}){
 
 /** Calendar field for the application form. Draft selection is only committed with Apply date. */
 export function ApplicationDateField({label,value,onChange,required=false}:{label:string;value:string;onChange:(date:string)=>void;required?:boolean}){
- const id=useId(),trigger=useRef<HTMLButtonElement>(null);
+ const id=useId(),trigger=useRef<HTMLButtonElement>(null),popover=useRef<HTMLDivElement>(null);
  const [open,setOpen]=useState(false),[draft,setDraft]=useState(value),[calendarKey,setCalendarKey]=useState(0);
  const close=()=>{setOpen(false);requestAnimationFrame(()=>trigger.current?.focus());};
+ useLayoutEffect(()=>{
+  if(!open)return;
+  const panel=popover.current,anchor=trigger.current;
+  if(!panel||!anchor)return;
+  if(typeof panel.showPopover==="function")panel.showPopover();
+  const position=()=>{
+   const rect=anchor.getBoundingClientRect(),margin=10,gap=7;
+   const width=Math.min(305,window.innerWidth-margin*2);
+   panel.style.width=width+"px";
+   const below=window.innerHeight-rect.bottom-gap-margin,above=rect.top-gap-margin;
+   panel.style.maxHeight=Math.max(100,Math.max(above,below))+"px";
+   const height=panel.getBoundingClientRect().height;
+   const useAbove=below<height&&above>below;
+   panel.style.left=Math.max(margin,Math.min(rect.right-width,window.innerWidth-width-margin))+"px";
+   panel.style.top=Math.max(margin,Math.min(useAbove?rect.top-gap-height:rect.bottom+gap,window.innerHeight-height-margin))+"px";
+  };
+  position();
+  const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(position):null;observer?.observe(panel);
+  const outside=(event:PointerEvent)=>{const target=event.target as Node;if(!panel.contains(target)&&!anchor.contains(target))setOpen(false);};
+  window.addEventListener("resize",position);document.addEventListener("scroll",position,true);document.addEventListener("pointerdown",outside,true);
+  const selected=panel.querySelector<HTMLButtonElement>('.jfp-date[aria-pressed="true"]')??panel.querySelector<HTMLButtonElement>(".jfp-date[data-today=true]");selected?.focus({preventScroll:true});
+  return()=>{observer?.disconnect();window.removeEventListener("resize",position);document.removeEventListener("scroll",position,true);document.removeEventListener("pointerdown",outside,true);if(typeof panel.hidePopover==="function"&&panel.matches(":popover-open"))panel.hidePopover();};
+ },[open]);
  const toggle=()=>{if(open){close();return;}setDraft(value);setCalendarKey(k=>k+1);setOpen(true);};
  const apply=()=>{if(parseFollowUpDate(draft)){onChange(draft);close();}};
  return <FormField id={id} label={label} required={required} optional={!required}>
   <div className="jg-date-field" onKeyDown={event=>{if(open&&event.key==="Escape"){event.preventDefault();event.stopPropagation();close();}}}>
    <button ref={trigger} id={id} type="button" className="jg-date-trigger" aria-expanded={open} aria-controls={open?id+"-calendar":undefined} onClick={toggle}><span>{parseFollowUpDate(value)?formatDate(value):"Choose date"}</span><CalendarDays size={16}/></button>
-   {open&&<div className="jg-date-popover" id={id+"-calendar"}>
+   {open&&<div ref={popover} className="jg-date-popover" id={id+"-calendar"} popover="manual" role="group" aria-label={label+" calendar"}>
     <FollowUpCalendar key={calendarKey} value={draft} onChange={setDraft} quick={false} label={label}/>
-    <div className="jg-date-footer"><button type="button" className="jg-date-text" onClick={()=>{setDraft(localDate());setCalendarKey(k=>k+1);}}>Today</button>{!required&&<button type="button" className="jg-date-text" onClick={()=>{onChange("");close();}}>Clear</button>}<button type="button" className="jg-date-apply" disabled={!parseFollowUpDate(draft)} onClick={apply}>Apply date</button></div>
+    <div className="jg-date-footer"><button type="button" className="jg-date-text" onClick={()=>{setDraft(localDate());setCalendarKey(k=>k+1);}}>Today</button>{!required&&<button type="button" className="jg-date-text" onClick={()=>{onChange("");close();}}>Clear</button>}<span className="jg-date-choice" aria-live="polite">{parseFollowUpDate(draft)?formatDate(draft):"No date selected"}</span><button type="button" className="jg-date-apply" disabled={!parseFollowUpDate(draft)} onClick={apply}>Apply date</button></div>
    </div>}
   </div>
  </FormField>;
