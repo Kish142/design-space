@@ -11,7 +11,7 @@ import { EmptyState } from "../../../../design-system/components/EmptyState";
 import { InfoNote } from "../../../../design-system/components/InfoNote";
 import { Tabs } from "../../../../design-system/components/Tabs";
 import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../design-system/forms/FormControls";
-import { MonthYearField, RadioCardGroup, RepeatableFieldList, SwitchField, TagInput } from "../../../../design-system/forms/AdvancedFields";
+import { MonthYearField, RadioCardGroup, RepeatableFieldList, SwitchField } from "../../../../design-system/forms/AdvancedFields";
 import type { MonthYear } from "../../../../design-system/forms/AdvancedFields";
 import { useTestData } from "../../../../test-data/store";
 import { blankExperience as blank, sampleExperiences, sampleExperienceTimeline, experienceGroupKey, parseExperienceData } from "./fixtures";
@@ -20,6 +20,7 @@ import { AdditionalSection } from "./additional/AdditionalSection";
 import { EducationSection } from "./education/EducationSection";
 import { SkillsSection } from "./skills/SkillsSection";
 import { LinkedSkillChips } from "./skills/LinkedSkillChips";
+import { TechStackField } from "./skills/TechStackField";
 import { registerSkillUsage } from "./skills/skill-store";
 import { ExperienceTimeline } from "./ExperienceTimeline";
 import "./professional-background.css";
@@ -177,7 +178,7 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
               <div className="pb-current"><strong>Current role</strong><SwitchField label="I currently work here" checked={entry.current} onChange={v => update("current", v)} designId="experience-current" /></div>
             </div>
             <RadioCardGroup label="Work mode" options={["Remote", "Hybrid", "On-site"]} optional value={entry.mode} onChange={v => update("mode", v)} />
-            <TagInput label="Tech stack" help={refined?"Include technologies and tools you used in this role.":undefined} optional values={entry.skills} onChange={v => update("skills", v)} />
+            <TechStackField label="Tech stack" help={refined?"Include technologies and tools you used in this role.":undefined} values={entry.skills} onChange={v => update("skills", v)} />
             <hr />
             <TextAreaField label="Work summary" help={refined?"Briefly describe your role, the team and the scope of your work.":undefined} optional rows={4} value={entry.summary} onChange={e => update("summary", e.target.value)} placeholder="Provide a brief overview of your role, team and the work you performed." designId="experience-summary" />
             <RepeatableFieldList label="Responsibilities" help={refined?"Start each point with an action verb and describe your contribution.":undefined} itemLabel="responsibility" values={entry.responsibilities} onChange={v => update("responsibilities", v)} placeholder="Describe a key responsibility" />
