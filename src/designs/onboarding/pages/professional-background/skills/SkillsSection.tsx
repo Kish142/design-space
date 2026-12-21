@@ -13,6 +13,7 @@ import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDi
 import { TextField } from "../../../../../design-system/forms/FormControls";
 import { useTestData } from "../../../../../test-data/store";
 import { SkillQuickAdd } from "./SkillQuickAdd";
+import { SkillLanes } from "./SkillLanes";
 import { blankSkill, normalize, parseSkillsData, sampleCategories, skillSuggestions, splitSkillNames, suggestions } from "./fixtures";
 import type { SkillCategory, SkillDraft, Skill } from "./fixtures";
 import "./skills.css";
@@ -105,12 +106,11 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
         <SkillQuickAdd value={entry.name} level={entry.level} onValueChange={name=>{setEntry(current=>({...current,name}));setEntryMessage("");}} onLevelChange={level=>setEntry(current=>({...current,level}))} onAdd={commitEntry} message={entryMessage||undefined}
           suggestions={(skillSuggestions[normalize(draft.category)]??[]).filter(n=>!draft.skills.some(s=>normalize(s.name)===normalize(n))&&!(draft.mode==="add"?(categories.find(c=>c.id===draft.targetId)?.skills??[]):[]).some(s=>normalize(s.name)===normalize(n))).slice(0,8)}
           onSuggest={name=>addNames([name])} />
-        <div className="pb-skill-added" data-skill-chip-bounds aria-label="Skills in this category">
-          {draft.skills.length===0?<p className="pb-skill-added-empty">Skills you add appear here. Click a skill to change its level.</p>:draft.skills.map(s=><SkillChip key={s.id} name={s.name} level={s.level} showRemoveButton onRemove={()=>updateDraft({...draft,skills:draft.skills.filter(v=>v.id!==s.id)})} onLevelChange={level=>changeSkill(s.id,{level})} />)}
-        </div>
+        <SkillLanes skills={draft.skills} onLevelChange={(id,level)=>changeSkill(id,{level})} onRemove={id=>updateDraft({...draft,skills:draft.skills.filter(v=>v.id!==id)})}
+          onAddToLevel={level=>{setEntry(current=>({...current,level}));document.getElementById("pb-skill-name-input")?.focus();}} />
       </div>
       {error&&<p className="pb-skill-error" role="alert">{error}</p>}
-      {refined?<FieldHint>Pick the level when you add a skill. You can change it later by clicking the skill.</FieldHint>:<InfoNote tone="info">Pick the level when you add a skill. You can change it later by clicking the skill.</InfoNote>}
+      {refined?<FieldHint>Pick the level when you add a skill, or drag a skill to another level. In a skill’s menu, keys 1–5 set the level.</FieldHint>:<InfoNote tone="info">Pick the level when you add a skill, or drag a skill to another level. In a skill’s menu, keys 1–5 set the level.</InfoNote>}
     </>;
     if(dialogMode)formDialog=<FormDialog title={draft.mode==="edit"?"Edit category":"Add skills"} description="Organize your skills and define your proficiency." submitLabel={draft.mode==="edit"?"Save changes":"Save skills"} onSubmit={save} onCancel={()=>{if(window.confirm("Discard changes to these skills?"))updateDraft(null);}}><div className="pb-form">{fields}</div></FormDialog>;
     else return <form id="skills-form" className="pb-form" noValidate onSubmit={e=>{e.preventDefault();save();}}>

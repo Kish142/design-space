@@ -1,28 +1,32 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
-import { Check, ChevronDown, Trash2, X } from "lucide-react";
-import { proficiencyNames } from "./ProficiencyChip";
+import type { DragEvent, KeyboardEvent } from "react";
+import { Check, ChevronDown, GripVertical, X } from "lucide-react";
 import type { Proficiency } from "./ProficiencyChip";
+import { levelMeanings } from "./proficiency-levels";
 import "./components.css";
 
 type SkillChipProps = {
   name: string;
   level: Proficiency;
   onLevelChange: (level: Proficiency) => void;
-  /** Adds "Remove skill" to the menu. Omit (or set removeDisabled) when the skill must stay. */
+  /** Adds "Remove" to the level menu. */
   onRemove?: () => void;
   removeDisabledReason?: string;
-  /** Shows a small × next to the chip, for lists being built (add-skills dialog). */
-  showRemoveButton?: boolean;
+  /** "split" (default): name plus a white level button. "lane": a level-tinted chip with grip and × for the add-skills lanes. */
+  variant?: "split" | "lane";
+  dragging?: boolean;
+  onDragStart?: (event: DragEvent<HTMLElement>) => void;
+  onDragEnd?: () => void;
 };
 
-const levels = [0, 1, 2, 3, 4, 5] as const;
+const rungs = [1, 2, 3, 4, 5] as const;
 
 /**
- * A proficiency chip that edits itself: click the chip and a small menu offers the six
- * levels. The change is applied immediately, so no dialog is needed to adjust a level.
+ * A skill chip that edits its own level. Split chip: skill name on the level tint and a white
+ * "Lvl n" button that opens the level menu. Lane chip: click the chip to open the same menu.
+ * Changes apply immediately. In the menu, keys 1–5 set a level and 0 clears it.
  */
-export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabledReason, showRemoveButton }: SkillChipProps) {
+export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabledReason, variant = "split", dragging, onDragStart, onDragEnd }: SkillChipProps) {
   const [open, setOpen] = useState(false);
   const [alignEnd, setAlignEnd] = useState(false);
   const [openUp, setOpenUp] = useState(false);
@@ -30,6 +34,7 @@ export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabled
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const lane = variant === "lane";
 
   const items = () => Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"],[role="menuitem"]:not([aria-disabled="true"])') ?? []);
   const close = (restoreFocus: boolean) => { setOpen(false); if (restoreFocus) trigger.current?.focus(); };
@@ -62,6 +67,8 @@ export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabled
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
+  function choose(next: Proficiency) { if (next !== level) onLevelChange(next); close(true); }
+
   function onMenuKey(event: KeyboardEvent) {
     const list = items();
     const index = list.indexOf(document.activeElement as HTMLElement);
@@ -71,35 +78,41 @@ export function SkillChip({ name, level, onLevelChange, onRemove, removeDisabled
     else if (event.key === "ArrowUp") { event.preventDefault(); list[(index - 1 + list.length) % list.length]?.focus(); }
     else if (event.key === "Home") { event.preventDefault(); list[0]?.focus(); }
     else if (event.key === "End") { event.preventDefault(); list[list.length - 1]?.focus(); }
+    else if (/^[0-5]$/.test(event.key)) { event.preventDefault(); choose(Number(event.key) as Proficiency); }
   }
 
-  function choose(next: Proficiency) { if (next !== level) onLevelChange(next); close(true); }
+  const description = level ? "Level " + level : "No level set";
+  const triggerProps = {
+    ref: trigger, type: "button" as const, "aria-haspopup": "menu" as const, "aria-expanded": open, "aria-controls": open ? menuId : undefined,
+    "aria-label": name + ", " + description + ". Change level", onClick: () => setOpen(v => !v),
+    onKeyDown: (event: KeyboardEvent) => { if (event.key === "ArrowDown" && !open) { event.preventDefault(); setOpen(true); } },
+  };
+  const caret = <ChevronDown size={13} aria-hidden="true" className={"rk-skill-caret" + (open ? " rk-chevron-open" : "")} />;
 
-  const description = level ? "Level " + level + ", " + proficiencyNames[level] : "No level set";
-  return <span className="rk-skill-chip-wrap" ref={root} data-design-id="skill-chip">
-    <button ref={trigger} type="button" className={"rk-proficiency rk-skill-chip rk-proficiency-" + level} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
-      aria-label={name + ", " + description + ". Change proficiency"} onClick={() => setOpen(v => !v)}
-      onKeyDown={event => { if (event.key === "ArrowDown" && !open) { event.preventDefault(); setOpen(true); } }}>
-      <span className="rk-skill-chip-name">{name}</span>
-      {level > 0 && <span className="rk-proficiency-level">Lvl {level}</span>}
-      <ChevronDown size={13} aria-hidden="true" className={"rk-skill-chip-caret" + (open ? " rk-chevron-open" : "")} />
-    </button>
-    {showRemoveButton && onRemove && <button type="button" className="rk-skill-chip-remove" aria-label={"Remove " + name} onClick={onRemove}><X size={13} aria-hidden="true" /></button>}
-    {open && <div ref={menu} id={menuId} role="menu" aria-label={"Proficiency for " + name} className={"rk-skill-menu" + (alignEnd ? " rk-skill-menu-end" : "") + (openUp ? " rk-skill-menu-up" : "")} onKeyDown={onMenuKey}>
-      <p className="rk-skill-menu-title">Proficiency</p>
-      {levels.map(value => <button key={value} type="button" role="menuitemradio" aria-checked={value === level} tabIndex={-1} className="rk-skill-menu-item" onClick={() => choose(value)}>
-        <span className={"rk-skill-menu-level rk-proficiency-" + value}>{value ? value : "–"}</span>
-        <span className="rk-skill-menu-label">{proficiencyNames[value]}</span>
-        {value === level && <Check size={14} aria-hidden="true" />}
-      </button>)}
-      {onRemove && !showRemoveButton && <>
-        <div className="rk-skill-menu-divider" role="separator" />
-        <button type="button" role="menuitem" tabIndex={-1} className="rk-skill-menu-item rk-skill-menu-remove" aria-disabled={!!removeDisabledReason} title={removeDisabledReason}
-          onClick={() => { if (removeDisabledReason) return; onRemove(); setOpen(false); }}>
-          <Trash2 size={14} aria-hidden="true" /><span className="rk-skill-menu-label">Remove skill</span>
-        </button>
-        {removeDisabledReason && <p className="rk-skill-menu-note">{removeDisabledReason}</p>}
-      </>}
+  return <span className={"rk-skill-chip-wrap" + (lane ? " rk-skill-lane" : " rk-skill-split") + " rk-proficiency-" + level + (dragging ? " rk-skill-dragging" : "")} ref={root} data-design-id="skill-chip"
+    draggable={lane && !!onDragStart} onDragStart={lane ? onDragStart : undefined} onDragEnd={lane ? onDragEnd : undefined}>
+    {lane ? <>
+      <GripVertical size={14} aria-hidden="true" className="rk-skill-grip" />
+      <button {...triggerProps} className="rk-skill-lane-name"><span>{name}</span></button>
+      {onRemove && <button type="button" className="rk-skill-lane-remove" aria-label={"Remove " + name} onClick={onRemove}><X size={14} aria-hidden="true" /></button>}
+    </> : <>
+      <span className="rk-skill-split-name">{name}</span>
+      <button {...triggerProps} className={"rk-skill-split-level" + (level ? "" : " rk-skill-split-unset")}>{level ? "Lvl " + level : "Level"}{caret}</button>
+    </>}
+    {open && <div ref={menu} id={menuId} role="menu" aria-label={"Level for " + name} className={"rk-skill-menu" + (alignEnd ? " rk-skill-menu-end" : "") + (openUp ? " rk-skill-menu-up" : "")} onKeyDown={onMenuKey}>
+      <div className="rk-skill-menu-head"><span className="rk-skill-menu-skill">{name}</span><span className="rk-skill-menu-pill">{level ? "Lvl " + level : "Not set"}</span></div>
+      <div className="rk-skill-rail">
+        {rungs.map(value => <button key={value} type="button" role="menuitemradio" aria-checked={value === level} tabIndex={-1} className={"rk-skill-rung" + (value <= level ? " rk-skill-rung-reached" : "")} onClick={() => choose(value)}>
+          <span className="rk-skill-node">{value === level ? <Check size={13} aria-hidden="true" /> : value}</span>
+          <span className="rk-skill-rung-text"><b>Level {value}</b><small>{levelMeanings[value]}</small></span>
+        </button>)}
+      </div>
+      {(level > 0 || onRemove) && <div className="rk-skill-menu-foot">
+        {level > 0 && <button type="button" role="menuitem" tabIndex={-1} className="rk-skill-menu-clear" onClick={() => choose(0)}>Clear level</button>}
+        {onRemove && <button type="button" role="menuitem" tabIndex={-1} className="rk-skill-menu-remove" aria-disabled={!!removeDisabledReason} title={removeDisabledReason}
+          onClick={() => { if (removeDisabledReason) return; onRemove(); setOpen(false); }}>Remove</button>}
+      </div>}
+      {removeDisabledReason && onRemove && <p className="rk-skill-menu-note">{removeDisabledReason}</p>}
     </div>}
   </span>;
 }
