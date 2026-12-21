@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { normalize } from "./fixtures";
 import { useSavedSkills } from "./skill-store";
@@ -27,19 +27,24 @@ export function SkillPicker({ existing, query, onAdd, onAddNew }: Props) {
     .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
   const pickable = visible.filter(s => !taken.has(normalize(s.name))).map(s => s.name);
   const allPicked = pickable.length > 0 && pickable.every(name => selected.includes(name));
+  const someSelected = pickable.some(name => selected.includes(name));
+  const selectAllBox = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (selectAllBox.current) selectAllBox.current.indeterminate = someSelected && !allPicked; }, [someSelected, allPicked]);
   const toggle = (name: string) => setSelected(current => current.includes(name) ? current.filter(n => n !== name) : [...current, name]);
   const toggleAll = () => setSelected(current => allPicked ? current.filter(name => !pickable.includes(name)) : [...current, ...pickable.filter(name => !current.includes(name))]);
   const typed = query.trim();
   const canAddNew = typed.length > 0 && !all.some(s => normalize(s.name) === normalize(typed)) && !taken.has(normalize(typed));
 
   return <div className="pb-suggest" role="dialog" aria-label="Add from your skills" data-design-id="skill-suggest-menu">
-    <div className="pb-suggest-top">
-      <div className="pb-suggest-pills" role="group" aria-label="Filter by category">
-        <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All <small>{all.length}</small></button>
-        {categories.map(c => <button key={c.id} type="button" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>{c.name} <small>{c.skills.length}</small></button>)}
-      </div>
-      <button type="button" className="pb-suggest-all" disabled={pickable.length === 0} onClick={toggleAll}>{allPicked ? "Clear" : "Select all"}</button>
+    <div className="pb-suggest-pills" role="group" aria-label="Filter by category">
+      <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All <small>{all.length}</small></button>
+      {categories.map(c => <button key={c.id} type="button" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>{c.name} <small>{c.skills.length}</small></button>)}
     </div>
+    <label className={"pb-suggest-selectall" + (pickable.length === 0 ? " pb-suggest-selectall-off" : "")}>
+      <input ref={selectAllBox} type="checkbox" checked={allPicked} disabled={pickable.length === 0} onChange={toggleAll} />
+      <span>Select all{filter === "all" ? "" : " in " + (categories.find(c => c.id === filter)?.name ?? "")}</span>
+      <small>{pickable.length} available</small>
+    </label>
     <ul className="pb-suggest-list">
       {visible.map(s => {
         const on = taken.has(normalize(s.name));
