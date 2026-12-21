@@ -4,11 +4,13 @@ import { AskAIPage } from "./pages/AskAIPage";
 
 const Original=()=>createElement(AskAIPage,{variant:"a"});
 const Refined=()=>createElement(AskAIPage,{variant:"b"});
+const SkillProjects=()=>createElement(AskAIPage,{variant:"b",skillWorkflow:true});
 export const askAI: DesignModule={
   id:"ask-ai",
   title:"Ask AI",
   pages:[{id:"overview",title:"Ask AI workspace",defaultVariant:"b",variants:[
     {id:"a",title:"Design A · Celestial orbit",component:Original},
     {id:"b",title:"Design B · Refined context cards",component:Refined},
+    {id:"c",title:"Design C · Project learning skills",component:SkillProjects},
   ]}],
 };

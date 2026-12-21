@@ -15,6 +15,7 @@ import { CareerPreferencesPage, getCareerPreferences, setCareerPreviewData } fro
 import "../../onboarding/pages/personal-information/personal-information.css";
 import { useTestData } from "../../../test-data/store";
 import { CareerPreferencesOverview } from "../components/CareerPreferencesOverview";
+import { SkillHub, ProjectSkillPanel } from "../../skill-workflow/SkillWorkflow";
 import "./my-profile.css";
 import "./my-profile-variant-b.css";
 import "./my-profile-snapshot-pass.css";
@@ -135,7 +136,7 @@ function SnapshotBand({onEdit,preferences,layout,clean=false,tone="forest"}:{onE
   </div></div>}
  </section>;
 }
-export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default"}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"refined-metrics"|"pass"|"band-tiles"|"band-ticket"|"band-ticket-clean"|"band-ticket-mineral";profileStyle?:"default"|"forest"}={}){
+export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default",skillWorkflow=false}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"refined-metrics"|"pass"|"band-tiles"|"band-ticket"|"band-ticket-clean"|"band-ticket-mineral";profileStyle?:"default"|"forest";skillWorkflow?:boolean}={}){
  const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
@@ -144,7 +145,7 @@ export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle=
  const [defaultRole,setDefaultRole]=useState("frontend");
  const [roleDraft,setRoleDraft]=useState<Role|null>(null);
  const [roleDelete,setRoleDelete]=useState<Role|null>(null);
- const [section,setSection]=useState<Section>("overview");
+ const [section,setSection]=useState<Section>(skillWorkflow?"skills":"overview");
  const scrollRef=useRef<HTMLDivElement>(null);
  const detailsRef=useRef<HTMLElement>(null);
  const [libraryPinned,setLibraryPinned]=useState(false);
@@ -218,8 +219,9 @@ export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle=
        <div className="mp-summary"><div className="mp-section-head"><h3>{refined&&<FileText size={16} aria-hidden="true"/>}Professional Summary</h3><ActionGroup label="professional summary" onEdit={()=>setSummaryDraft(summary)}/></div><p className="mp-summary-value" data-design-id="professional-summary-value" data-design-tokens="--surface-input --border-default --text-primary">{summary||"No professional summary added."}</p></div></>}
       {section==="experience"&&<ProfessionalBackgroundPage refined={refined} embedded onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
       {section==="education"&&<EducationSection refined={refined} dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
-      {section==="skills"&&<SkillsSection refined={refined} dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
+      {section==="skills"&&(skillWorkflow?<SkillHub onEditingChange={setEditing} onRecordsChange={refreshCounts}><SkillsSection refined={refined} dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/></SkillHub>:<SkillsSection refined={refined} dialogMode onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>)}
       {(section==="projects"||section==="certifications")&&<AdditionalSection refined={refined} key={section} onlyGroup={section} onEditingChange={setEditing} onRecordsChange={refreshCounts} pageKey={pageKey}/>}
+      {skillWorkflow&&section==="projects"&&<ProjectSkillPanel onEditingChange={setEditing} onRecordsChange={refreshCounts}/>}
       {section==="preferences"&&<CareerPreferencesOverview refined={refined} preferences={snapshot} compensation={salary(snapshot)} onEdit={()=>setPreferencesDialog("full")}/>}
       {section==="links"&&<><div className="mp-section-head"><div><h2>{refined&&<Link2 size={20} aria-hidden="true"/>}Links &amp; Presence</h2><p>Add portfolio and professional profile links.</p></div><button type="button" className="mp-primary" onClick={()=>openLink()}><Plus size={16}/>Add Link</button></div>{links.length?<div className="mp-role-list">{links.map(link=><article className="mp-role-row" key={link.id}><NumberAvatar number={links.indexOf(link)+1}/><div className="mp-role-copy"><h3>{link.name}</h3><a href={link.url} target="_blank" rel="noreferrer">{link.url}</a></div><ActionGroup label={link.name} onEdit={()=>openLink(link)} actions={[{label:"Delete link",destructive:true,onSelect:()=>setLinkDelete(link)}]}/></article>)}</div>:<EmptyState title="No links added yet" description="Add your portfolio or professional profiles."><button type="button" className="mp-primary" onClick={()=>openLink()}>Add Link</button></EmptyState>}</>}
     </section></div>

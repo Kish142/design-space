@@ -22,6 +22,15 @@ let hasStoredCategories=false;
 try { const raw=localStorage.getItem(skillStorageKey);if(raw!==null){storedCategories=parseSkillsData({categories:JSON.parse(raw),draft:null}).categories;hasStoredCategories=true;} } catch { /* use session data */ }
 export function hasSavedSkillCategories(){return hasStoredCategories;}
 export function getSavedSkillCategories() { return structuredClone(storedCategories); }
+export function addConfirmedCareerSkill(name:string,category:string,level:Proficiency){
+ const key=normalize(name),groupName=category.trim().replace(/\s+/g," ");if(!key||!groupName)return false;
+ const next=hasStoredCategories?structuredClone(storedCategories):sampleCategories();
+ // Do not duplicate a skill across categories or silently replace its existing proficiency.
+ if(next.some(c=>c.skills.some(s=>normalize(s.name)===key))){if(!hasStoredCategories){storedCategories=next;hasStoredCategories=true;window.dispatchEvent(new Event("reskit:confirmed-career-skill"));try{localStorage.setItem(skillStorageKey,JSON.stringify(next));}catch{return false;}}return true;}
+ let group=next.find(c=>normalize(c.name)===normalize(groupName));if(!group){group={id:crypto.randomUUID(),name:groupName,skills:[]};next.push(group);}
+ group.skills.push({id:crypto.randomUUID(),name:name.trim(),level});storedCategories=next;hasStoredCategories=true;window.dispatchEvent(new Event("reskit:confirmed-career-skill"));
+ try{localStorage.setItem(skillStorageKey,JSON.stringify(next));return true;}catch{return false;}
+}
 export function getSavedSkillCount() { return storedCategories.reduce((total, category) => total + category.skills.length, 0); }
 let storedDraft: SkillDraft | null = null;
 const icons = { "technical skills": Cpu, "tools & platforms": Wrench, "soft skills": Users, languages: Languages };
@@ -48,6 +57,7 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
   const listId = useId();
   function updateDraft(next: SkillDraft | null) { storedDraft = next; setDraft(next); setError(""); }
   function updateCategories(next: SkillCategory[]) { storedCategories = next; hasStoredCategories=true;try{localStorage.setItem(skillStorageKey,JSON.stringify(next));}catch{/* use session data */}setCategories(next); }
+  useEffect(()=>{const refresh=()=>setCategories(storedCategories);window.addEventListener("reskit:confirmed-career-skill",refresh);return()=>window.removeEventListener("reskit:confirmed-career-skill",refresh);},[]);
   useEffect(() => { onEditingChange(!!draft); }, [draft, onEditingChange]);
   useEffect(()=>{onRecordsChange?.();},[categories,onRecordsChange]);
   useEffect(() => useTestData.getState().register(pageKey, {

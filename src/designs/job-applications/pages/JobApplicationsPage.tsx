@@ -1,3 +1,4 @@
+import { ApplicationSkillPanel, preparationSkillText } from "../../skill-workflow/SkillWorkflow";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, ExternalLink, FileCheck2, FileText, History, Link2, Mail, MapPin, MoreHorizontal, NotebookPen, Pencil, Phone, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
@@ -65,7 +66,7 @@ function RowActions({item,onModal,showView=true,showEdit=true,showPrepare=true}:
    <button type="button" className="ja-danger" onClick={()=>onModal({kind:"delete",id:item.id})}><Trash2 size={14}/> Delete application</button>
  </div></details>;
 }
-export function JobApplicationsPage({statsVariant="classic",detailVariant="classic"}:{statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"|"interview"}={}){
+export function JobApplicationsPage({statsVariant="classic",detailVariant="classic",skillWorkflow=false}:{statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"|"interview";skillWorkflow?:boolean}={}){
  const [params,setParams]=useSearchParams();
  const [items,setItems]=useState(readApplications);
  const [status,setStatus]=useState<ApplicationFilter>("all");
@@ -131,7 +132,7 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
  }
  function saveNotes(){if(modal?.kind!=="notes")return;commit(items.map(item=>item.id===modal.id?{...item,notes:modal.notes.trim()}:item),"Application notes saved.");closeModal();}
  function remove(){if(modal?.kind!=="delete")return;commit(items.filter(a=>a.id!==modal.id),"Application removed.");setSelected(old=>old.filter(id=>id!==modal.id));if(params.get("application")===modal.id){const variant=params.get("variant");setParams(variant?{variant}:{});}closeModal();}
- function copyPreparation(item:JobApplication){const text=`Help me prepare for an interview for ${item.title} at ${item.company}.\nJob description: ${item.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`;if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(text).then(()=>setToast("Preparation prompt copied.")).catch(()=>setError("Could not copy. Select the preparation text manually."));else setError("Clipboard is unavailable. Select the preparation text manually.");}
+ function copyPreparation(item:JobApplication){const text=`Help me prepare for an interview for ${item.title} at ${item.company}.\nJob description: ${item.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`+(skillWorkflow?preparationSkillText(item.id):"");if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(text).then(()=>setToast("Preparation prompt copied.")).catch(()=>setError("Could not copy. Select the preparation text manually."));else setError("Clipboard is unavailable. Select the preparation text manually.");}
  return <ApplicationLayout activeItem="job-applications" designVariant="c"><div className="ja-page" data-design-id="job-applications" data-detail-variant={detailVariant}>
    {detail&&detailVariant==="interview"?<InterviewDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
      <Link to={listLink()} className="ja-back"><ArrowLeft size={14}/> All applications</Link>
@@ -169,6 +170,7 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
              {validWebUrl(detail.jobUrl)&&<a href={validWebUrl(detail.jobUrl)} target="_blank" rel="noreferrer" className="ja-inline-link"><ExternalLink size={14}/> Open original job posting</a>}
            </div>
          </section>
+         {skillWorkflow&&<ApplicationSkillPanel key={detail.id} application={detail}/>}
          <section className="ja-detail-card" data-tone="neutral" data-design-id="job-detail-notes">
            <header className="ja-detail-card-head"><h2><span className="ja-category-icon" data-tone="gold"><NotebookPen size={14} aria-hidden="true"/></span>Personal notes</h2><button type="button" className="ja-outline ja-compact-action" onClick={()=>openModal({kind:"notes",id:detail.id,notes:detail.notes})}><Pencil size={13}/> {detail.notes.trim()?"Edit notes":"Add note"}</button></header>
            <div className="ja-detail-card-body">
@@ -274,7 +276,7 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
      {error&&<p className="ja-error" role="alert">{error}</p>}
    </FormDialog>}
    {modal?.kind==="delete"&&modalItem&&<ConfirmDialog title="Delete application?" confirmLabel="Delete application" onCancel={closeModal} onConfirm={remove}><p>{modalItem.title} at {modalItem.company} will be removed from your application tracker.</p></ConfirmDialog>}
-   {modal?.kind==="prepare"&&modalItem&&<FormDialog headerTone="neutral" title="Prepare for this job" description={`Plan your preparation for ${modalItem.title} at ${modalItem.company}.`} submitLabel="Copy preparation prompt" onSubmit={()=>copyPreparation(modalItem)} onCancel={closeModal}><div className="ja-prep"><a className="ja-primary" style={{display:"inline-flex",alignItems:"center",gap:7,textDecoration:"none",alignSelf:"flex-start"}} href={"/designs/ask-ai/overview?job="+encodeURIComponent(modalItem.id)+"&variant=b"}><Sparkles size={15}/> Open in Ask AI <ArrowRight size={14}/></a><h3>Preparation checklist</h3><ul><li>Review the job requirements and identify your relevant skills.</li><li>Prepare examples of your work and measurable achievements.</li><li>Practice technical and behavioral interview questions.</li></ul><textarea aria-label="Preparation prompt" className="rk-control" rows={5} readOnly value={`Help me prepare for an interview for ${modalItem.title} at ${modalItem.company}.\nJob description: ${modalItem.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`}/>{error&&<p className="ja-error" role="alert">{error}</p>}{toast==="Preparation prompt copied."&&<p role="status">{toast}</p>}</div></FormDialog>}
+   {modal?.kind==="prepare"&&modalItem&&<FormDialog headerTone="neutral" title="Prepare for this job" description={`Plan your preparation for ${modalItem.title} at ${modalItem.company}.`} submitLabel="Copy preparation prompt" onSubmit={()=>copyPreparation(modalItem)} onCancel={closeModal}><div className="ja-prep"><a className="ja-primary" style={{display:"inline-flex",alignItems:"center",gap:7,textDecoration:"none",alignSelf:"flex-start"}} href={"/designs/ask-ai/overview?job="+encodeURIComponent(modalItem.id)+"&variant=b"}><Sparkles size={15}/> Open in Ask AI <ArrowRight size={14}/></a><h3>Preparation checklist</h3><ul><li>Review the job requirements and identify your relevant skills.</li><li>Prepare examples of your work and measurable achievements.</li><li>Practice technical and behavioral interview questions.</li></ul><textarea aria-label="Preparation prompt" className="rk-control" rows={5} readOnly value={`Help me prepare for an interview for ${modalItem.title} at ${modalItem.company}.\nJob description: ${modalItem.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`+(skillWorkflow?preparationSkillText(modalItem.id):"")}/>{error&&<p className="ja-error" role="alert">{error}</p>}{toast==="Preparation prompt copied."&&<p role="status">{toast}</p>}</div></FormDialog>}
    {toast&&<div className="ja-toast" role="status">{toast}</div>}
  </div></ApplicationLayout>;
 }
@@ -581,3 +583,5 @@ function InterviewJobDescription({detail,jobUrl}:{detail:JobApplication;jobUrl:s
   {(detail.source||jobUrl)&&<footer className="jg-description-footer">{detail.source&&<span>Source: <strong>{detail.source}</strong></span>}{jobUrl&&<a href={jobUrl} target="_blank" rel="noreferrer" className="jd-link">View original posting <ExternalLink size={13}/></a>}</footer>}
  </section>;
 }
+
+export function JobApplicationsSkillPage(){return <JobApplicationsPage statsVariant="glow-count" detailVariant="interview" skillWorkflow/>;}

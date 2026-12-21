@@ -1,3 +1,4 @@
+import { WorkspaceSkillPanel } from "../../skill-workflow/SkillWorkflow";
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { PromptLibrary } from "./PromptLibrary";
@@ -10,7 +11,7 @@ import { groupHistory, historySnippet, projectHistory } from "../ask-data";
 import type { AskState, Attachment, Chat, HistoryMatch, Project } from "../ask-data";
 
 export type ProjectTab="chats"|"files"|"instructions"|"prompts";
-type Props={
+type Props={skillWorkflow?:boolean;
  state:AskState;project:Project;busy:boolean;notice:string;tab:ProjectTab;onTabChange:(tab:ProjectTab)=>void;prompt:string;onPromptChange:(prompt:string)=>void;
  onBack:()=>void;onSend:(text:string,files:Attachment[])=>void;onOpenChat:(chat:Chat,match?:HistoryMatch)=>void;
  onPin:(chat:Chat)=>void;onRename:(chat:Chat)=>void;onMove:(chat:Chat)=>void;onRemove:(chat:Chat)=>void;onArchive:(chat:Chat)=>void;onDelete:(chat:Chat)=>void;onContexts:(chat:Chat)=>void;
@@ -19,7 +20,7 @@ type Props={
 const tabs:{id:ProjectTab;label:string}[]=[{id:"chats",label:"Conversations"},{id:"files",label:"Files"},{id:"instructions",label:"Instructions"},{id:"prompts",label:"Prompts"}];
 
 
-export function ProjectWorkspace({state,project,busy,notice,onBack,onSend,onOpenChat,onPin,onRename,onMove,onRemove,onArchive,onDelete,onContexts,onCopyChat,projectActions,libraryActions,attachments,onRemoveAttachment,onSaveInstructions,promptActions,tab,onTabChange,prompt,onPromptChange}:Props){
+export function ProjectWorkspace({skillWorkflow=false,state,project,busy,notice,onBack,onSend,onOpenChat,onPin,onRename,onMove,onRemove,onArchive,onDelete,onContexts,onCopyChat,projectActions,libraryActions,attachments,onRemoveAttachment,onSaveInstructions,promptActions,tab,onTabChange,prompt,onPromptChange}:Props){
  const [query,setQuery]=useState("");
  const [archived,setArchived]=useState(false);
 
@@ -43,6 +44,7 @@ export function ProjectWorkspace({state,project,busy,notice,onBack,onSend,onOpen
   <div className="ask-project-workspace-scroll"><div className="ask-project-workspace-content">
    {notice&&<div className="ask-notice" role="status">{notice}</div>}
    {tab==="chats"&&<>
+    {skillWorkflow&&<WorkspaceSkillPanel project={project}/>}
     <div className="ask-project-new-composer"><span className="ask-project-composer-scope"><FolderOpen size={15}/>{project.name}</span>
      {picked.length>0&&<div className="ask-project-picked-files">{picked.map(f=><span key={f.id}><Paperclip size={12}/>{f.name}<button aria-label={"Remove "+f.name+" from composer"} onClick={()=>onRemoveAttachment(f.id)}><X size={13}/></button></span>)}</div>}
      <textarea aria-label="Start a project conversation" rows={2} value={prompt} placeholder="Start a conversation in this project…" onChange={e=>onPromptChange(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/>
