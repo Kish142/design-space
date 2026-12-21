@@ -19,6 +19,7 @@ import type { Experience } from "./fixtures";
 import { AdditionalSection } from "./additional/AdditionalSection";
 import { EducationSection } from "./education/EducationSection";
 import { SkillsSection } from "./skills/SkillsSection";
+import { LinkedSkillChips } from "./skills/LinkedSkillChips";
 import { ExperienceTimeline } from "./ExperienceTimeline";
 import "./professional-background.css";
 
@@ -67,7 +68,7 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
         </section>}
         {skills.length > 0 && <section className={hasRole ? "pb-tech-section pb-tech-divider" : "pb-tech-section"}>
           <div className="pb-tech-heading"><h4 className="pb-panel-label">Tech stack</h4><small>{skills.length}</small></div>
-          <div className="rk-tags">{skills.slice(0, allSkills ? skills.length : 6).map(skill => <span className="rk-tag" key={skill}>{skill}</span>)}</div>
+          <LinkedSkillChips names={skills.slice(0, allSkills ? skills.length : 6)} />
           {skills.length > 6 && <button type="button" className="pb-tech-toggle" aria-expanded={allSkills} onClick={() => setAllSkills(value => !value)}>{allSkills ? "Show fewer skills" : "+" + (skills.length - 6) + " more skills"}<ChevronDown size={13} className={allSkills ? "rk-chevron-open" : ""} /></button>}
         </section>}
       </aside>}

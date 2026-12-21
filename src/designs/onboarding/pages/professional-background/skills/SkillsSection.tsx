@@ -14,17 +14,12 @@ import { TextField } from "../../../../../design-system/forms/FormControls";
 import { useTestData } from "../../../../../test-data/store";
 import { SkillQuickAdd } from "./SkillQuickAdd";
 import { SkillLanes } from "./SkillLanes";
+import { getSavedSkillCategories, saveSkillCategories, subscribeSkills } from "./skill-store";
+export { getSavedSkillCategories, getSavedSkillCount, hasSavedSkillCategories } from "./skill-store";
 import { blankSkill, normalize, parseSkillsData, sampleCategories, skillSuggestions, splitSkillNames, suggestions } from "./fixtures";
 import type { SkillCategory, SkillDraft, Skill } from "./fixtures";
 import "./skills.css";
 
-const skillStorageKey="reskit:career-library:skill-categories-v1";
-let storedCategories: SkillCategory[] = [];
-let hasStoredCategories=false;
-try { const raw=localStorage.getItem(skillStorageKey);if(raw!==null){storedCategories=parseSkillsData({categories:JSON.parse(raw),draft:null}).categories;hasStoredCategories=true;} } catch { /* use session data */ }
-export function hasSavedSkillCategories(){return hasStoredCategories;}
-export function getSavedSkillCategories() { return structuredClone(storedCategories); }
-export function getSavedSkillCount() { return storedCategories.reduce((total, category) => total + category.skills.length, 0); }
 let storedDraft: SkillDraft | null = null;
 const icons = { "technical skills": Cpu, "tools & platforms": Wrench, "soft skills": Users, languages: Languages };
 function CategoryCard({ category, onEdit, onAdd, onDelete, onLevel, onRemoveSkill }: { category: SkillCategory; onEdit: () => void; onAdd: () => void; onDelete: () => void; onLevel: (skillId: string, level: Proficiency) => void; onRemoveSkill: (skillId: string) => void }) {
@@ -42,7 +37,7 @@ function CategoryCard({ category, onEdit, onAdd, onDelete, onLevel, onRemoveSkil
   </SurfaceCard>;
 }
 export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=false, refined=false, pageKey="onboarding/professional-background" }: { onEditingChange: (editing: boolean) => void; onRecordsChange?:()=>void; dialogMode?:boolean;refined?:boolean;pageKey?:string }) {
-  const [categories,setCategories] = useState(storedCategories);
+  const [categories,setCategories] = useState(getSavedSkillCategories);
   const [draft,setDraft] = useState(storedDraft);
   const [attempted,setAttempted] = useState(false);
   const [error,setError] = useState("");
@@ -51,7 +46,8 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
   const [entryMessage,setEntryMessage] = useState("");
   const listId = useId();
   function updateDraft(next: SkillDraft | null) { storedDraft = next; setDraft(next); setError(""); setEntryMessage(""); }
-  function updateCategories(next: SkillCategory[]) { storedCategories = next; hasStoredCategories=true;try{localStorage.setItem(skillStorageKey,JSON.stringify(next));}catch{/* use session data */}setCategories(next); }
+  function updateCategories(next: SkillCategory[]) { saveSkillCategories(next); setCategories(next); }
+  useEffect(() => subscribeSkills(() => setCategories(getSavedSkillCategories())), []);
   useEffect(() => { onEditingChange(!!draft); }, [draft, onEditingChange]);
   useEffect(()=>{onRecordsChange?.();},[categories,onRecordsChange]);
   useEffect(() => useTestData.getState().register(pageKey, {

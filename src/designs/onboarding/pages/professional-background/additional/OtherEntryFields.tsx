@@ -1,4 +1,5 @@
 import { CircleCheck, CalendarDays, ExternalLink } from "lucide-react";
+import { LinkedSkillChips } from "../skills/LinkedSkillChips";
 import { AdditionalEntryCard } from "../../../../../design-system/components/AdditionalEntryCard";
 import { Checkbox, SelectField, TextField, TextAreaField } from "../../../../../design-system/forms/FormControls";
 import { MonthYearField, TagInput, RepeatableFieldList } from "../../../../../design-system/forms/AdvancedFields";
@@ -41,7 +42,7 @@ export function OtherSavedCard({item,number,onEdit,onDelete,refined=false}:{refi
  {details?<div className={"pb-cert-details"+(project&&refined?" pb-project-details":"")}>
  {item.authors.length>0&&<section className="pb-detail-authors"><h4>Authors</h4><p>{item.authors.join(", ")}</p></section>}
  {refined&&project&&descriptionSection}
- {item.skills.length>0&&<section className="pb-detail-skills"><h4>{project?"Technologies / skills":"Related skills"}</h4><div className="rk-tags">{item.skills.map(s=><span className="rk-tag" key={s}>{s}</span>)}</div></section>}
+ {item.skills.length>0&&<section className="pb-detail-skills"><h4>{project?"Technologies / skills":"Related skills"}</h4><LinkedSkillChips names={item.skills}/></section>}
  {!(refined&&project)&&descriptionSection}
  {item.highlights.length>0&&<section className="pb-detail-impact"><h4>{project?"Key contributions / achievements":"Responsibilities / impact"}</h4><ul className="pb-additional-highlights">{item.highlights.map(h=><li key={h.id}><CircleCheck size={14} aria-hidden="true"/><span>{h.value}</span></li>)}</ul></section>}
  </div>:null}
