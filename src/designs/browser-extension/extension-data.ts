@@ -71,7 +71,7 @@ export function analyzeJob(job: ExtensionJob, profile: CareerProfile, now = new 
   })) : null;
   const metrics = [{value:requirements.length?matched.length/requirements.length:null,weight:60},{value:expScore,weight:25},{value:roleScore,weight:15}].filter((m):m is {value:number;weight:number}=>m.value!==null);
   const score = metrics.length ? Math.round(100*metrics.reduce((sum,m)=>sum+m.value*m.weight,0)/metrics.reduce((sum,m)=>sum+m.weight,0)) : null;
-  return {score,matched,missing,experienceYears:months===null?null:Math.floor(months/12*10)/10,experienceResult:expScore===null?"unknown":expScore>=1?"meets":"partial",roleResult:roleScore===null?"unknown":roleScore>=0.75?"strong":roleScore>0?"partial":"not-found",roleScore};
+  return {score,matched,missing,experienceScore:expScore,experienceYears:months===null?null:Math.floor(months/12*10)/10,experienceResult:expScore===null?"unknown":expScore>=1?"meets":"partial",roleResult:roleScore===null?"unknown":roleScore>=0.75?"strong":roleScore>0?"partial":"not-found",roleScore};
 }
 
 export function tailorSections(sections:ResumeSection[], matched:string[]):ResumeSection[]{
