@@ -1,3 +1,4 @@
+import { CompactDetail } from "./CompactDetail";
 import { ApplicationSkillPanel, preparationSkillText } from "../../skill-workflow/SkillWorkflow";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -23,7 +24,7 @@ import "./interview-detail.css";
 
 const pageSize=5;
 type RecruiterContact=Pick<JobApplication,"contact"|"contactRole"|"contactEmail"|"contactPhone">;
-type Modal={kind:"edit";draft:JobApplication;editing:boolean}|{kind:"status";ids:string[];status:ApplicationStatus}|{kind:"followup";id:string;date:string}|{kind:"delete";id:string}|{kind:"prepare";id:string}|{kind:"notes";id:string;notes:string}|{kind:"contact";id:string;draft:RecruiterContact}|{kind:"resume";id:string;profileId:string};
+export type Modal={kind:"edit";draft:JobApplication;editing:boolean}|{kind:"status";ids:string[];status:ApplicationStatus}|{kind:"followup";id:string;date:string}|{kind:"delete";id:string}|{kind:"prepare";id:string}|{kind:"notes";id:string;notes:string}|{kind:"contact";id:string;draft:RecruiterContact}|{kind:"resume";id:string;profileId:string};
 const colors=["#E7EEF6","#E4EFE7","#EEE8F5","#F4EBDD","#E9EDF0"];
 function Avatar({item,index=0}:{item:JobApplication;index?:number}){
  const url=validWebUrl(item.logoUrl);
@@ -66,7 +67,7 @@ function RowActions({item,onModal,showView=true,showEdit=true,showPrepare=true}:
    <button type="button" className="ja-danger" onClick={()=>onModal({kind:"delete",id:item.id})}><Trash2 size={14}/> Delete application</button>
  </div></details>;
 }
-export function JobApplicationsPage({statsVariant="classic",detailVariant="classic",skillWorkflow=false}:{statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"|"interview";skillWorkflow?:boolean}={}){
+export function JobApplicationsPage({statsVariant="classic",detailVariant="classic",skillWorkflow=false}:{statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"|"interview"|"compact";skillWorkflow?:boolean}={}){
  const [params,setParams]=useSearchParams();
  const [items,setItems]=useState(readApplications);
  const [status,setStatus]=useState<ApplicationFilter>("all");
@@ -134,7 +135,7 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
  function remove(){if(modal?.kind!=="delete")return;commit(items.filter(a=>a.id!==modal.id),"Application removed.");setSelected(old=>old.filter(id=>id!==modal.id));if(params.get("application")===modal.id){const variant=params.get("variant");setParams(variant?{variant}:{});}closeModal();}
  function copyPreparation(item:JobApplication){const text=`Help me prepare for an interview for ${item.title} at ${item.company}.\nJob description: ${item.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`+(skillWorkflow?preparationSkillText(item.id):"");if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(text).then(()=>setToast("Preparation prompt copied.")).catch(()=>setError("Could not copy. Select the preparation text manually."));else setError("Clipboard is unavailable. Select the preparation text manually.");}
  return <ApplicationLayout activeItem="job-applications" designVariant="c"><div className="ja-page" data-design-id="job-applications" data-detail-variant={detailVariant}>
-   {detail&&detailVariant==="interview"?<InterviewDetail detail={detail} profile={detailProfile} onModal={openModal} skillWorkflow={skillWorkflow}/>:detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
+   {detail&&detailVariant==="compact"?<CompactDetail key={detail.id} job={detail} profile={detailProfile} open={openModal} notify={setToast} update={(patch,message)=>commit(items.map(item=>item.id===detail.id?{...item,...patch}:item),message)} back={listLink()} avatar={<Avatar item={detail}/>} status={<StatusChip status={detail.status}/>} menu={<RowActions item={detail} onModal={openModal} showView={false} showEdit={false} showPrepare={false}/>}/>:detail&&detailVariant==="interview"?<InterviewDetail detail={detail} profile={detailProfile} onModal={openModal} skillWorkflow={skillWorkflow}/>:detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
      <Link to={listLink()} className="ja-back"><ArrowLeft size={14}/> All applications</Link>
      <header className="ja-detail-hero" data-design-id="job-detail-hero">
        <div className="ja-detail-head">
@@ -584,3 +585,4 @@ function InterviewJobDescription({detail,jobUrl}:{detail:JobApplication;jobUrl:s
 }
 
 export function JobApplicationsSkillPage(){return <JobApplicationsPage statsVariant="glow-count" detailVariant="interview" skillWorkflow/>;}
+export function JobApplicationsCompactPage(){return <JobApplicationsPage statsVariant="glow-count" detailVariant="compact" skillWorkflow/>;}
