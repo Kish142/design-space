@@ -2,30 +2,27 @@ import { ActionGroup } from "../../../../../design-system/components/ActionGroup
 import { SurfaceCard } from "../../../../../design-system/components/SurfaceCard";
 import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
-import { Cpu, Wrench, Users, Languages, Folder, Plus, Trash2, Layers, ChevronDown, Star } from "lucide-react";
-import { ProficiencyChip, proficiencyNames } from "../../../../../design-system/components/ProficiencyChip";
+import { Cpu, Wrench, Users, Languages, Folder, Plus, Layers, ChevronDown, Star } from "lucide-react";
+import { SkillChip } from "../../../../../design-system/components/SkillChip";
 import type { Proficiency } from "../../../../../design-system/components/ProficiencyChip";
 import { EmptyState } from "../../../../../design-system/components/EmptyState";
 import { FieldHint } from "../../../../../design-system/forms/FieldHint";
 import { InfoNote } from "../../../../../design-system/components/InfoNote";
 import { FormDialog } from "../../../../../design-system/components/FormDialog";
 import { ConfirmDialog } from "../../../../../design-system/components/ConfirmDialog";
-import { TextField, SelectField } from "../../../../../design-system/forms/FormControls";
+import { TextField } from "../../../../../design-system/forms/FormControls";
 import { useTestData } from "../../../../../test-data/store";
-import { blankSkill, normalize, parseSkillsData, sampleCategories, suggestions } from "./fixtures";
+import { SkillQuickAdd } from "./SkillQuickAdd";
+import { SkillLanes } from "./SkillLanes";
+import { countSkillUsage, getSavedSkillCategories, saveSkillCategories, subscribeSkills } from "./skill-store";
+export { getSavedSkillCategories, getSavedSkillCount, hasSavedSkillCategories } from "./skill-store";
+import { blankSkill, normalize, parseSkillsData, sampleCategories, skillSuggestions, splitSkillNames, suggestions } from "./fixtures";
 import type { SkillCategory, SkillDraft, Skill } from "./fixtures";
 import "./skills.css";
 
-const skillStorageKey="reskit:career-library:skill-categories-v1";
-let storedCategories: SkillCategory[] = [];
-let hasStoredCategories=false;
-try { const raw=localStorage.getItem(skillStorageKey);if(raw!==null){storedCategories=parseSkillsData({categories:JSON.parse(raw),draft:null}).categories;hasStoredCategories=true;} } catch { /* use session data */ }
-export function hasSavedSkillCategories(){return hasStoredCategories;}
-export function getSavedSkillCategories() { return structuredClone(storedCategories); }
-export function getSavedSkillCount() { return storedCategories.reduce((total, category) => total + category.skills.length, 0); }
 let storedDraft: SkillDraft | null = null;
 const icons = { "technical skills": Cpu, "tools & platforms": Wrench, "soft skills": Users, languages: Languages };
-function CategoryCard({ category, onEdit, onAdd, onDelete }: { category: SkillCategory; onEdit: () => void; onAdd: () => void; onDelete: () => void }) {
+function CategoryCard({ category, onEdit, onAdd, onDelete, onLevel, onRemoveSkill }: { category: SkillCategory; onEdit: () => void; onAdd: () => void; onDelete: () => void; onLevel: (skillId: string, level: Proficiency) => void; onRemoveSkill: (skillId: string) => void }) {
   const [expanded,setExpanded] = useState(false);
   const name = normalize(category.name);
   const Icon = icons[name as keyof typeof icons] ?? Folder;
@@ -34,20 +31,23 @@ function CategoryCard({ category, onEdit, onAdd, onDelete }: { category: SkillCa
     <header><span className={"pb-skill-icon pb-skill-icon-" + tone}><Icon size={20} /></span><div className="pb-skill-card-title"><h3>{category.name}</h3><small>{category.skills.length} {category.skills.length === 1 ? "skill" : "skills"}</small></div>
       <ActionGroup label={category.name} onEdit={onEdit} actions={[{label:"Add skills",onSelect:onAdd},{label:"Delete category",onSelect:onDelete,destructive:true}]} />
     </header>
-    <div className="pb-skill-content" data-design-id="skill-content-panel"><div className="pb-skill-chips">{category.skills.slice(0,expanded ? category.skills.length : 12).map(s => <ProficiencyChip key={s.id} name={s.name} level={s.level} />)}</div>
+    <div className="pb-skill-content" data-design-id="skill-content-panel"><div className="pb-skill-chips" data-skill-chip-bounds>{[...category.skills].sort((a,b)=>b.level-a.level).slice(0,expanded ? category.skills.length : 12).map(s => <SkillChip key={s.id} name={s.name} level={s.level} onLevelChange={level => onLevel(s.id, level)} onRemove={() => onRemoveSkill(s.id)} removeDisabledReason={category.skills.length === 1 ? "A category needs at least one skill. Delete the category instead." : undefined} />)}</div>
     {category.skills.length > 12 && <button type="button" className="pb-tech-toggle" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Show fewer skills" : "+" + (category.skills.length - 12) + " more skills"}<ChevronDown size={13} className={expanded ? "rk-chevron-open" : ""} /></button>}
     </div>
   </SurfaceCard>;
 }
 export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=false, refined=false, pageKey="onboarding/professional-background" }: { onEditingChange: (editing: boolean) => void; onRecordsChange?:()=>void; dialogMode?:boolean;refined?:boolean;pageKey?:string }) {
-  const [categories,setCategories] = useState(storedCategories);
+  const [categories,setCategories] = useState(getSavedSkillCategories);
   const [draft,setDraft] = useState(storedDraft);
   const [attempted,setAttempted] = useState(false);
   const [error,setError] = useState("");
   const [deleteTarget,setDeleteTarget] = useState<SkillCategory | null>(null);
+  const [entry,setEntry] = useState<{name:string;level:Proficiency}>({name:"",level:0});
+  const [entryMessage,setEntryMessage] = useState("");
   const listId = useId();
-  function updateDraft(next: SkillDraft | null) { storedDraft = next; setDraft(next); setError(""); }
-  function updateCategories(next: SkillCategory[]) { storedCategories = next; hasStoredCategories=true;try{localStorage.setItem(skillStorageKey,JSON.stringify(next));}catch{/* use session data */}setCategories(next); }
+  function updateDraft(next: SkillDraft | null) { storedDraft = next; setDraft(next); setError(""); setEntryMessage(""); }
+  function updateCategories(next: SkillCategory[]) { saveSkillCategories(next); setCategories(next); }
+  useEffect(() => subscribeSkills(() => setCategories(getSavedSkillCategories())), []);
   useEffect(() => { onEditingChange(!!draft); }, [draft, onEditingChange]);
   useEffect(()=>{onRecordsChange?.();},[categories,onRecordsChange]);
   useEffect(() => useTestData.getState().register(pageKey, {
@@ -63,23 +63,34 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
     exportData() { return { categories, draft }; },
   }), [categories,draft,pageKey]);
   function open(category?: SkillCategory, mode: "add" | "edit" = "add") {
-    setAttempted(false); updateDraft({ category:category?.name ?? "", targetId:category?.id ?? null, mode, skills: mode === "edit" && category ? category.skills.map(s=>({...s})) : [blankSkill()] });
+    setAttempted(false); updateDraft({ category:category?.name ?? "", targetId:category?.id ?? null, mode, skills: mode === "edit" && category ? category.skills.map(s=>({...s})) : [] });
+    setEntry(current=>({...current,name:""}));
   }
   function save() {
     if (!draft) return;
     setAttempted(true);
     const name = draft.category.trim().replace(/\s+/g," ");
-    const rows = draft.skills.map(s => ({...s,name:s.name.trim().replace(/\s+/g," ")}));
-    if (!name || !rows.length || rows.some(s=>!s.name)) { setError("Enter a category and a name for every skill."); return; }
+    const pending = splitSkillNames(entry.name).filter(n=>!draft.skills.some(s=>normalize(s.name)===normalize(n))).map(n=>({id:crypto.randomUUID(),name:n,level:entry.level}));
+    const rows = [...draft.skills,...pending].map(s => ({...s,name:s.name.trim().replace(/\s+/g," ")})).filter(s=>s.name);
+    if (!name || !rows.length) { setError(!name ? "Enter a category name." : "Add at least one skill."); return; }
     const existing = categories.find(c=>normalize(c.name)===normalize(name));
     const target = draft.mode === "edit" ? categories.find(c=>c.id===draft.targetId) : existing;
     if (draft.mode === "edit" && existing && existing.id !== draft.targetId) { setError("A category with this name already exists."); return; }
     const combined = draft.mode === "edit" ? rows : [...(target?.skills ?? []),...rows];
     if (new Set(combined.map(s=>normalize(s.name))).size !== combined.length) { setError("Each skill can appear only once within a category."); return; }
     const next = {id:target?.id ?? crypto.randomUUID(),name:target && draft.mode==="add" ? target.name : name,skills:combined};
-    updateCategories(target ? categories.map(c=>c.id===target.id?next:c) : [...categories,next]); updateDraft(null); setAttempted(false);
+    updateCategories(target ? categories.map(c=>c.id===target.id?next:c) : [...categories,next]); updateDraft(null); setAttempted(false); setEntry(current=>({...current,name:""}));
   }
   function changeSkill(id: string, patch: Partial<Skill>) { if(draft) updateDraft({...draft,skills:draft.skills.map(s=>s.id===id?{...s,...patch}:s)}); }
+  function addNames(names: string[]) {
+    if (!draft) return;
+    const taken = new Set([...draft.skills.map(s=>normalize(s.name)),...(draft.mode==="add"?(categories.find(c=>c.id===draft.targetId)?.skills??[]):[]).map(s=>normalize(s.name))]);
+    const fresh = names.filter(n=>!taken.has(normalize(n)));
+    const duplicates = names.filter(n=>taken.has(normalize(n)));
+    if (fresh.length) updateDraft({...draft,skills:[...draft.skills,...fresh.map(name=>({id:crypto.randomUUID(),name,level:entry.level}))]});
+    setEntryMessage(duplicates.length ? (duplicates.length===1?duplicates[0]+" is already in this category.":duplicates.length+" skills were already added and were skipped.") : "");
+  }
+  function commitEntry() { const names = splitSkillNames(entry.name); if (!names.length) { setEntryMessage("Type a skill name first."); return; } addNames(names); setEntry(current=>({...current,name:""})); }
   let formDialog: ReactNode = null;
   if (draft) {
     const choices = [...new Map([...categories.map(c=>c.name),...suggestions].map(n=>[normalize(n),n])).values()];
@@ -88,15 +99,14 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
       <TextField label="Skill category" required value={draft.category} list={listId} onChange={e=>updateDraft({...draft,category:e.target.value})} placeholder="Select or create a category" error={attempted&&!draft.category.trim()?"Enter a category name.":undefined} help="Select a suggested category or type a new one." designId="skill-category-input"/>
       <datalist id={listId}>{matches.map(n=><option key={n} value={n}/>)}</datalist>
       <div className="pb-skill-form-panel"><div className="pb-skill-form-title"><h3>{refined&&<Layers size={16} aria-hidden="true"/>}Skills</h3><small>{draft.skills.length} {draft.skills.length===1?"skill":"skills"}</small></div>
-        {draft.skills.map((s,i)=><div className="pb-skill-form-row" key={s.id}>
-          <TextField label="Skill name" required value={s.name} placeholder="e.g. React" onChange={e=>changeSkill(s.id,{name:e.target.value})} error={attempted&&!s.name.trim()?"Enter a skill name.":undefined} designId="skill-name"/>
-          <SelectField label="Proficiency" optional value={String(s.level)} onChange={e=>changeSkill(s.id,{level:Number(e.target.value) as Proficiency})} designId="skill-proficiency">{proficiencyNames.map((n,index)=><option key={index} value={index}>{index?"Level "+index+" — "+n:n}</option>)}</SelectField>
-          <button className="pb-skill-row-delete" type="button" aria-label={"Remove skill "+(i+1)} disabled={draft.skills.length===1} onClick={()=>updateDraft({...draft,skills:draft.skills.filter(v=>v.id!==s.id)})}><Trash2 size={16}/></button>
-        </div>)}
-        <button type="button" className="ob-form-back pb-skill-add-row" onClick={()=>updateDraft({...draft,skills:[...draft.skills,blankSkill()]})}><Plus size={14}/> Add another skill</button>
+        <SkillQuickAdd value={entry.name} level={entry.level} onValueChange={name=>{setEntry(current=>({...current,name}));setEntryMessage("");}} onLevelChange={level=>setEntry(current=>({...current,level}))} onAdd={commitEntry} message={entryMessage||undefined}
+          suggestions={(skillSuggestions[normalize(draft.category)]??[]).filter(n=>!draft.skills.some(s=>normalize(s.name)===normalize(n))&&!(draft.mode==="add"?(categories.find(c=>c.id===draft.targetId)?.skills??[]):[]).some(s=>normalize(s.name)===normalize(n))).slice(0,8)}
+          onSuggest={name=>addNames([name])} />
+        <SkillLanes skills={draft.skills} onLevelChange={(id,level)=>changeSkill(id,{level})} onRemove={id=>updateDraft({...draft,skills:draft.skills.filter(v=>v.id!==id)})}
+          onAddToLevel={level=>{setEntry(current=>({...current,level}));document.getElementById("pb-skill-name-input")?.focus();}} />
       </div>
       {error&&<p className="pb-skill-error" role="alert">{error}</p>}
-      {refined?<FieldHint>Choose a proficiency level that reflects your current abilities.</FieldHint>:<InfoNote tone="info">Choose a proficiency level that reflects your current abilities.</InfoNote>}
+      {refined?<FieldHint>Pick the level when you add a skill, or drag a skill to another level. In a skill’s menu, keys 1–5 set the level.</FieldHint>:<InfoNote tone="info">Pick the level when you add a skill, or drag a skill to another level. In a skill’s menu, keys 1–5 set the level.</InfoNote>}
     </>;
     if(dialogMode)formDialog=<FormDialog title={draft.mode==="edit"?"Edit category":"Add skills"} description="Organize your skills and define your proficiency." submitLabel={draft.mode==="edit"?"Save changes":"Save skills"} onSubmit={save} onCancel={()=>{if(window.confirm("Discard changes to these skills?"))updateDraft(null);}}><div className="pb-form">{fields}</div></FormDialog>;
     else return <form id="skills-form" className="pb-form" noValidate onSubmit={e=>{e.preventDefault();save();}}>
@@ -108,8 +118,8 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
   const count=categories.reduce((n,c)=>n+c.skills.length,0);
   return <>
     <div className="pb-section-heading"><div><h2>{refined&&<Layers size={20} aria-hidden="true"/>}Skills</h2><p>Showcase your key skills, tools and areas of expertise.</p></div>{categories.length>0&&<button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={16}/> Add skills</button>}</div>
-    {categories.length>0?<div className="pb-skills-list"><div className="pb-skill-summary" data-design-id="skills-summary" aria-label="Skills summary"><div className="pb-skill-metric"><span className="pb-skill-metric-icon"><Star size={16} aria-hidden="true"/></span><div><strong>{count}</strong><span>Total skills</span></div></div><div className="pb-skill-metric"><span className="pb-skill-metric-icon pb-skill-metric-category"><Layers size={16} aria-hidden="true"/></span><div><strong>{categories.length}</strong><span>{categories.length===1?"Category":"Categories"}</span></div></div></div>{categories.map(c=><CategoryCard key={c.id} category={c} onEdit={()=>open(c,"edit")} onAdd={()=>open(c)} onDelete={()=>setDeleteTarget(c)}/>)}</div>:<EmptyState title="No skills added yet" description="Add your skills and organize them into categories."><button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={16}/> Add skills</button></EmptyState>}
+    {categories.length>0?<div className="pb-skills-list"><div className="pb-skill-summary" data-design-id="skills-summary" aria-label="Skills summary"><div className="pb-skill-metric"><span className="pb-skill-metric-icon"><Star size={16} aria-hidden="true"/></span><div><strong>{count}</strong><span>Total skills</span></div></div><div className="pb-skill-metric"><span className="pb-skill-metric-icon pb-skill-metric-category"><Layers size={16} aria-hidden="true"/></span><div><strong>{categories.length}</strong><span>{categories.length===1?"Category":"Categories"}</span></div></div></div>{categories.map(c=><CategoryCard key={c.id} category={c} onEdit={()=>open(c,"edit")} onAdd={()=>open(c)} onDelete={()=>setDeleteTarget(c)} onLevel={(skillId,level)=>updateCategories(categories.map(x=>x.id===c.id?{...x,skills:x.skills.map(k=>k.id===skillId?{...k,level}:k)}:x))} onRemoveSkill={skillId=>updateCategories(categories.map(x=>x.id===c.id?{...x,skills:x.skills.filter(k=>k.id!==skillId)}:x))}/>)}</div>:<EmptyState title="No skills added yet" description="Add your skills and organize them into categories."><button type="button" className="ob-form-next pb-add" onClick={()=>open()}><Plus size={16}/> Add skills</button></EmptyState>}
     {formDialog}
-    {deleteTarget&&<ConfirmDialog title="Delete skill category?" confirmLabel="Delete category" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{updateCategories(categories.filter(c=>c.id!==deleteTarget.id));setDeleteTarget(null);}}><p><strong>{deleteTarget.name}</strong> and all {deleteTarget.skills.length} associated skills will be removed.</p></ConfirmDialog>}
+    {deleteTarget&&<ConfirmDialog title="Delete skill category?" confirmLabel="Delete category" onCancel={()=>setDeleteTarget(null)} onConfirm={()=>{updateCategories(categories.filter(c=>c.id!==deleteTarget.id));setDeleteTarget(null);}}><><p><strong>{deleteTarget.name}</strong> and all {deleteTarget.skills.length} associated skills will be removed.</p>{countSkillUsage(deleteTarget.skills.map(s=>s.name))>0&&<p>{countSkillUsage(deleteTarget.skills.map(s=>s.name))} uses of these skills in your roles, projects or certificates will stay there without a level.</p>}</></ConfirmDialog>}
   </>;
 }

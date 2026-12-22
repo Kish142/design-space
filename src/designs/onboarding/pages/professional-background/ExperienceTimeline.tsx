@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { LinkedSkillChips } from "./skills/LinkedSkillChips";
 import { BriefcaseBusiness, CalendarDays, ChevronDown, MapPin, Monitor, CircleCheck } from "lucide-react";
 import { ActionGroup } from "../../../../design-system/components/ActionGroup";
 import { InitialsAvatar } from "../../../../design-system/components/InitialsAvatar";
@@ -20,7 +21,7 @@ function Details({item}:{item:Experience}){
  return <div className="rk-entry-details pb-timeline-details">
   {item.summary&&<section><h4>Role overview</h4><p>{item.summary}</p></section>}
   {responsibilities.length>0&&<section><h4>Key responsibilities</h4><ul className="pb-timeline-bullets">{responsibilities.map(r=><li key={r.id}>{r.value}</li>)}</ul></section>}
-  {skills.length>0&&<section><h4>Technologies / skills</h4><div className="rk-tags">{skills.map(skill=><span className="rk-tag" key={skill}>{skill}</span>)}</div></section>}
+  {skills.length>0&&<section><h4>Technologies / skills</h4><LinkedSkillChips names={skills}/></section>}
   {achievements.length>0&&<section className="pb-timeline-achievements"><h4>Key achievements</h4><ul>{achievements.map(a=><li key={a.id}><CircleCheck size={14} aria-hidden="true"/>{a.value}</li>)}</ul></section>}
  </div>;
 }
