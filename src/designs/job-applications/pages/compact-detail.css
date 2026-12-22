@@ -86,7 +86,8 @@
   background: white;
   border: 1px solid var(--edge);
   border-radius: 11px;
-  padding: 14px 17px;
+  --inset: 17px;
+  padding: 0 var(--inset) 14px;
   min-width: 0;
 }
 .ji-card header,
@@ -94,13 +95,16 @@
   justify-content: space-between;
 }
 .ji-card > header {
-  border-bottom: 1px solid #ccd9d3;
-  padding-bottom: 11px;
-  margin-bottom: 13px;
+  margin: 0 calc(-1 * var(--inset)) 13px;
+  padding: 12px var(--inset);
+  border-radius: 10px 10px 0 0;
+  background: color-mix(in srgb, var(--tint) 50%, white);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, #e1e7e5);
+  color: #192e27;
 }
 .ji-card h2 {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.35px;
 }
 .ji-card h2 i {
@@ -123,9 +127,17 @@
   --line: #c4d6ed;
 }
 .ji-description {
-  --tone: #347b82;
-  --tint: #e5f2f3;
-  --line: #bcdcdf;
+  --tone: #467460;
+  --tint: #dcece5;
+  --line: #bed6ca;
+}
+.ji-description > header {
+  background: #f1f5f9;
+}
+.ji-match {
+  --tone: #237779;
+  --tint: #d9f1f1;
+  --line: #b2d9db;
 }
 .ji-notes {
   --tone: #ae7045;
@@ -191,12 +203,12 @@
 }
 .ji-match > header,
 .ji-prep > header {
-  padding-bottom: 9px;
+  padding-block: 10px;
   margin-bottom: 10px;
 }
 .ji-match,
 .ji-prep {
-  padding-block: 12px;
+  padding-bottom: 12px;
   display: flex;
   flex-direction: column;
 }
@@ -291,7 +303,7 @@
 }
 .ji-prep {
   --tone: #7756af;
-  --tint: #eee8fa;
+  --tint: #e2d9f6;
   --line: #d4c8ed;
   background: linear-gradient(115deg, #e6e1f7, #f2effb 55%, #e3efed);
   border-color: #ded9ed;
@@ -299,6 +311,7 @@
   position: relative;
 }
 .ji-prep > header {
+  background: #eeeafa;
   border-color: #d5cde7;
 }
 .ji-prep .ji-star {
@@ -460,7 +473,8 @@
     grid-template-columns: minmax(0, 1.7fr) minmax(285px, 1fr);
   }
   .ji-card {
-    padding: 12px;
+    --inset: 12px;
+    padding-bottom: 12px;
   }
   .ji-scores {
     gap: 10px;

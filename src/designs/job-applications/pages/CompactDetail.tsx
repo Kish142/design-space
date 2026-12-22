@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   Bell,
-  BriefcaseBusiness,
+  Files,
   CalendarDays,
   Check,
   Copy,
@@ -81,7 +81,7 @@ function Documents({ job, profile, open, update, notify }: Props) {
       <header>
         <h2>
           <i>
-            <FileText />
+            <Files />
           </i>
           Documents used
         </h2>
@@ -515,7 +515,7 @@ export function CompactDetail(props: Props) {
               <header>
                 <h2>
                   <i>
-                    <BriefcaseBusiness />
+                    <FileText />
                   </i>
                   Job description
                 </h2>
