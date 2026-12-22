@@ -17,7 +17,7 @@ export const definitions: Record<SectionKind, { title: string; singular: string;
   custom: {title:"Custom Section",singular:"entry",repeatable:true,fields:[{key:"title",label:"Title"},{key:"description",label:"Details",multiline:true,polish:true,help:"Include details relevant to the position you are applying for."}]},
 };
 export const createId = () => crypto.randomUUID();
-export const record = (values: Record<string,string> = {}, id = createId()): ResumeRecord => ({id,values});
+export const record = (values: Record<string,string> = {}, id: string = createId()): ResumeRecord => ({id,values});
 export const makeSection = (kind: SectionKind, records: ResumeRecord[] = [], visible = true): ResumeSection => ({id:kind === "custom" ? createId() : kind,kind,title:definitions[kind].title,visible,records:records.length ? records : [record()]});
 export const recordHasContent = (item: ResumeRecord) => Object.values(item.values).some(value => value.trim());
 export const sectionHasContent = (section: ResumeSection) => section.kind==="skills"&&section.skillCategories ? section.skillCategories.some(c=>c.skills.length>0) : section.records.some(recordHasContent);

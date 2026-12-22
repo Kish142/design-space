@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowRight, Bookmark, BriefcaseBusiness, CalendarClock, Check, ClipboardCheck, ChevronDown, ChevronUp, FileText, Layers, Mail, MapPin, RefreshCw, Sparkles, Target, UserRound, X, Monitor, CircleMinus, Pencil, Banknote, ExternalLink, Info } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkPlus, BriefcaseBusiness, CalendarClock, Check, ClipboardCheck, ChevronDown, ChevronUp, FileText, Layers, Mail, MapPin, RefreshCw, Sparkles, Target, UserRound, X, Monitor, CircleMinus, Pencil, Banknote, ExternalLink, Info } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { TextAreaField, TextField } from "../../../design-system/forms/FormControls";
@@ -15,13 +15,15 @@ import "../extension-intelligence.css";
 import "../extension-illustrated.css";
 import { ApplicationAssistant, TrackingForm } from "../components/ApplicationAssistant";
 import "../extension-application.css";
+import { SaveSkillDialog, useSkillWorkflow } from "../../skill-workflow/SkillWorkflow";
+import { observeJob, skillKey } from "../../skill-workflow/skill-store";
 
 type Modal = {kind:"review"; draft:ExtensionJob; skillsText:string} | {kind:"cover"; text:string} | {kind:"resume"} | {kind:"track";date:string;method?:"auto"|"manual"};
 const scoreTone=(score:number|null)=>score===null?"neutral":score>=75?"strong":score>=50?"moderate":"low";
 const scoreLabel=(score:number|null)=>score===null?"Insufficient details":score>=75?"Strong match":score>=50?"Partial match":"Limited match";
 const findApplication=(job:ExtensionJob)=>readApplications().find(a=>a.id==="extension-"+job.id||(!!job.url&&a.jobUrl===job.url));
 
-export function ExtensionPanelPage({variant="classic",compactActions=false}:{variant?:"classic"|"intelligence"|"compact"|"illustrated"|"application";compactActions?:boolean}={}){
+export function ExtensionPanelPage({variant="classic",compactActions=false,skillWorkflow=false}:{variant?:"classic"|"intelligence"|"compact"|"illustrated"|"application";compactActions?:boolean;skillWorkflow?:boolean}={}){
   const navigate=useNavigate();
   const [state,setState]=useState(readExtension);
   const [profiles,setProfiles]=useState(readStudioProfiles);
@@ -33,10 +35,13 @@ export function ExtensionPanelPage({variant="classic",compactActions=false}:{var
   const application=variant==="application";
   const illustrated=variant==="illustrated"||application;
   const [assistantOpen,setAssistantOpen]=useState(false);
+  const [skillDialog,setSkillDialog]=useState<string|null>(null);
+  const workflowState=useSkillWorkflow();
   const modern=variant==="intelligence"||variant==="compact";
   const [closed,setClosed]=useState(false);
   const job=state.job;
   const profile=profiles.find(p=>p.id===state.profileId)??profiles[0];
+  useEffect(()=>{if(skillWorkflow)for(const item of [job,...state.savedJobs.filter(j=>j.id!==job.id)])observeJob({id:item.id,title:item.title,company:item.company,skills:item.requiredSkills,demo:item.id==="demo-frontend-job"});},[skillWorkflow,job,state.savedJobs]);
   const insights=profile?analyzeJob(job,profile):null;
   const saved=state.savedJobs.some(j=>j.id===job.id);
   const tracked=findApplication(job);
@@ -124,7 +129,8 @@ export function ExtensionPanelPage({variant="classic",compactActions=false}:{var
           <div className="ex-skill-label"><Check size={15}/><strong>Matching skills</strong><span>{insights?.matched.length??0}</span></div>
           <div className="ex-chips">{insights?.matched.length?insights.matched.map(skill=><span className="ex-chip match" key={skill}><Check size={12}/>{skill}</span>):<small>No matching skills recorded.</small>}</div>
           <div className="ex-skill-label missing"><CircleMinus size={15}/><strong>Missing skills</strong><span>{insights?.missing.length??0}</span></div>
-          <div className="ex-chips">{insights?.missing.length?insights.missing.map(skill=><span className="ex-chip missing" key={skill}>{skill}</span>):<small>{total?"All listed skills match.":"No required skills specified."}</small>}</div>
+          <div className="ex-chips">{insights?.missing.length?insights.missing.map(skill=>skillWorkflow?<button type="button" className="ex-chip missing skw-missing-action" key={skill} onClick={()=>setSkillDialog(skill)} aria-label={"Save "+skill} title="Save skill or connect to project">{skill} {workflowState.items.some(s=>s.key===skillKey(skill)&&(s.learning||s.projects.length))?<Bookmark size={12}/>:<BookmarkPlus size={12}/>}</button>:<span className="ex-chip missing" key={skill}>{skill}</span>):<small>{total?"All listed skills match.":"No required skills specified."}</small>}</div>
+          {skillWorkflow&&!!insights?.missing.length&&<button type="button" className="skw-save-entry" onClick={()=>setSkillDialog(insights.missing[0])}><BookmarkPlus size={21}/><span><strong>Save missing skills</strong><small>Learn, confirm or link to a project.</small></span><ChevronDown size={15}/></button>}
           <small className="ex-skills-note">Missing means not listed in your selected career profile.</small>
         </div>
       </section>
@@ -149,6 +155,7 @@ export function ExtensionPanelPage({variant="classic",compactActions=false}:{var
       {tracked?<Link className="ex-track" to={applicationPath+"?application="+encodeURIComponent(tracked.id)}><Check size={15}/> View application <ArrowRight size={15}/></Link>:<button className="ex-track" onClick={()=>open({kind:"track",date:localDate()})}><BriefcaseBusiness size={15}/> Track application <ArrowRight size={15}/></button>}
       </>}
     </footer>
+    {skillDialog!==null&&<SaveSkillDialog skill={skillDialog} options={insights?.missing??[]} profileId={profile?.id} source={{id:job.id,title:job.title,company:job.company,kind:"job",demo:job.id==="demo-frontend-job"}} onClose={()=>setSkillDialog(null)} onSaved={message=>{setSkillDialog(null);setProfiles(readStudioProfiles());setNotice(message);}}/>}
     {assistantOpen&&<ApplicationAssistant job={job} profile={profile} onClose={()=>setAssistantOpen(false)} onReview={()=>{setAssistantOpen(false);open({kind:"review",draft:{...job},skillsText:job.requiredSkills.join(", ")});}} onResume={()=>{setAssistantOpen(false);open({kind:"resume"});}} onCover={()=>{if(profile&&insights){setAssistantOpen(false);open({kind:"cover",text:coverLetterDraft(job,profile,insights)});}}} onTrack={()=>{setAssistantOpen(false);open({kind:"track",date:localDate(),method:"manual"});}} tracked={!!tracked}/>}
     {modal&&<FormDialog title={modal.kind==="review"?"Review job details":modal.kind==="cover"?"Cover letter draft":modal.kind==="resume"?"Generate resume":"Track application"} description={modal.kind==="review"?"Review and correct the job information used for the match.":modal.kind==="cover"?"Review and edit this locally generated draft before sending.":modal.kind==="resume"?"Create a separate resume draft based on your selected career profile. Matching skills are prioritized; no new qualifications are added.":application?"Save this job after you have submitted your application.":"Confirm that you have already applied for this job."} headerTone="neutral" titleIcon={application&&modal.kind==="track"?<CalendarClock size={21}/>:undefined} submitLabel={modal.kind==="review"?"Save details":modal.kind==="cover"?"Copy draft":modal.kind==="resume"?"Create draft":application?"Track application":"Add application"} onSubmit={submit} onCancel={finish}>
       {modal.kind==="review"&&<div className="ex-dialog-fields">
@@ -185,3 +192,5 @@ export function ExtensionIllustratedPage(){return <ExtensionPanelPage variant="i
 export function ExtensionApplicationPage(){return <ExtensionPanelPage variant="application"/>;}
 
 export function ExtensionCompactApplicationPage(){return <ExtensionPanelPage variant="application" compactActions/>;}
+
+export function ExtensionSkillWorkflowPage(){return <ExtensionPanelPage variant="application" compactActions skillWorkflow/>;}

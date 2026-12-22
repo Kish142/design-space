@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Proficiency } from "../../../../../design-system/components/ProficiencyChip";
-import { normalize, parseSkillsData } from "./fixtures";
+import { normalize, parseSkillsData, sampleCategories } from "./fixtures";
 import type { SkillCategory } from "./fixtures";
 
 /**
@@ -18,8 +18,10 @@ export const getSavedSkillCategories = () => structuredClone(categories);
 export const getSavedSkillCount = () => categories.reduce((total, category) => total + category.skills.length, 0);
 export function saveSkillCategories(next: SkillCategory[]) {
   categories = next; hasStored = true;
-  try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* use session data */ }
+  let persisted = true;
+  try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { persisted = false; }
   listeners.forEach(listener => listener());
+  return persisted;
 }
 export function subscribeSkills(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 const snapshot = () => categories;
@@ -78,4 +80,21 @@ export function countSkillUsage(names: string[]) {
 export function sortNamesByLevel(names: string[]) {
   const level = (name: string) => findSavedSkill(name)?.skill.level ?? 0;
   return names.map((name, index) => ({ name, index, level: level(name) })).sort((a, b) => b.level - a.level || a.index - b.index).map(item => item.name);
+}
+
+// Explicit confirmation preserves the chosen category and any existing proficiency.
+export function addConfirmedCareerSkill(name: string, category: string, level: Proficiency) {
+  const clean = name.trim().replace(/\s+/g, " ");
+  const groupName = category.trim().replace(/\s+/g, " ");
+  if (!clean || !groupName) return false;
+  const next = hasStored ? getSavedSkillCategories() : sampleCategories();
+  if (!next.some(c => c.skills.some(s => normalize(s.name) === normalize(clean)))) {
+    let group = next.find(c => normalize(c.name) === normalize(groupName));
+    if (!group) {
+      group = { id: crypto.randomUUID(), name: groupName, skills: [] };
+      next.push(group);
+    }
+    group.skills.push({ id: crypto.randomUUID(), name: clean, level });
+  }
+  return saveSkillCategories(next);
 }
