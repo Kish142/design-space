@@ -15,7 +15,6 @@ export type DetailEntry = {
   title: string;
   body: string;
   at: string;
-  pinned?: boolean;
   email?: string;
   phone?: string;
   url?: string;

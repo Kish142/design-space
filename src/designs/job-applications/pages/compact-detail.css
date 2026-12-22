@@ -27,7 +27,7 @@
 .ji-card h2,
 .ji-card footer,
 .ji-card article,
-.ji-card button,
+.ji-card button:not(:where(.rk-action-root *)),
 .ji-card a,
 .ji-gaps {
   display: flex;
@@ -159,7 +159,7 @@
   --tint: #f8e9ee;
   --line: #e9c9d5;
 }
-.ji-card button,
+.ji-card button:not(:where(.rk-action-root *)),
 .ji-card a,
 .ji-upload {
   display: inline-flex;
@@ -170,12 +170,9 @@
   cursor: pointer;
   min-height: 24px;
 }
-.ji-card :is(button, a):hover,
+.ji-card :is(button, a):not(:where(.rk-action-root *)):hover,
 .ji-upload:hover {
   text-decoration: underline;
-}
-.ji-card button[aria-pressed="true"] {
-  color: #b27921;
 }
 .ji-card h3 {
   font-weight: 650;
@@ -406,8 +403,17 @@
   color: var(--ink);
 }
 .ji-contacts article > b {
+  background: #e6effb;
+  color: #365c88;
   border-radius: 50%;
   padding: 11px 4px;
+}
+.ji-contacts article:nth-of-type(even) > b {
+  background: #e1f1ea;
+  color: #286451;
+}
+.ji-notes footer {
+  justify-content: flex-end;
 }
 .ji-contacts .ji-line {
   gap: 6px;

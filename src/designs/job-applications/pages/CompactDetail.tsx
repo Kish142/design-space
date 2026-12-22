@@ -1,3 +1,4 @@
+import { ActionGroup } from "../../../design-system/components/ActionGroup";
 import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -10,12 +11,9 @@ import {
   ExternalLink,
   FileText,
   History,
-  Lock,
   Mail,
   NotebookPen,
-  Pencil,
   Phone,
-  Pin,
   Plus,
   Trash2,
   Users,
@@ -48,7 +46,6 @@ type Props = {
   back: string;
   avatar: ReactNode;
   status: ReactNode;
-  menu: ReactNode;
 };
 
 function Documents({ job, profile, open, update, notify }: Props) {
@@ -296,7 +293,6 @@ function sampleEntries(job: JobApplication): DetailEntry[] {
       title: "Technical interview preparation",
       body: "Prepare an example of improving page load time and explain the accessibility checks used for the component library.",
       at: job.appliedDate + "T14:00",
-      pinned: true,
     },
     {
       id: "demo-call",
@@ -317,7 +313,7 @@ function sampleEntries(job: JobApplication): DetailEntry[] {
 }
 
 export function CompactDetail(props: Props) {
-  const { job, avatar, status, menu, back, open, notify, update } = props;
+  const { job, avatar, status, back, open, notify, update } = props;
   const [params] = useSearchParams();
   const preparing = ["analysis", "prepare"].includes(params.get("view") ?? "");
   const [draft, setDraft] = useState<DetailEntry>();
@@ -350,41 +346,28 @@ export function CompactDetail(props: Props) {
       entry.kind === "reminder" ? "Reminder completed." : "Entry removed.",
     );
   const actions = (entry: DetailEntry) => (
-    <div className="ji-line">
-      {entry.kind === "note" && (
-        <button
-          aria-label="Pin note"
-          aria-pressed={!!entry.pinned}
-          onClick={() => save({ ...entry, pinned: !entry.pinned })}
-        >
-          <Pin />
-        </button>
-      )}
-      <button aria-label={"Edit " + entry.kind} onClick={() => setDraft(entry)}>
-        <Pencil />
-      </button>
-      {entry.kind === "reminder" ? (
-        <button aria-label="Complete reminder" onClick={() => remove(entry)}>
-          <Check />
-        </button>
-      ) : (
-        <button
-          aria-label={"Delete " + entry.kind}
-          onClick={() => {
-            if (window.confirm("Delete this " + entry.kind + "?"))
-              remove(entry);
-          }}
-        >
-          <Trash2 />
-        </button>
-      )}
-    </div>
+    <ActionGroup
+      label={entry.kind}
+      onEdit={() => setDraft(entry)}
+      actions={
+        entry.kind === "reminder"
+          ? [{ label: "Mark complete", onSelect: () => remove(entry) }]
+          : [
+              {
+                label: "Delete " + entry.kind,
+                destructive: true,
+                onSelect: () => {
+                  if (window.confirm("Delete this " + entry.kind + "?"))
+                    remove(entry);
+                },
+              },
+            ]
+      }
+    />
   );
   const byDate = (a: { at: string }, b: { at: string }) =>
     Date.parse(b.at) - Date.parse(a.at);
-  const notes = entries
-    .filter((e) => e.kind === "note")
-    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || byDate(a, b));
+  const notes = entries.filter((e) => e.kind === "note").sort(byDate);
   const reminders = entries.filter((e) => e.kind === "reminder");
   if (job.followUp)
     reminders.push({
@@ -472,14 +455,28 @@ export function CompactDetail(props: Props) {
               Job posting <ExternalLink />
             </a>
           )}
-          <button
-            className="ja-outline"
-            aria-label="Edit application"
-            onClick={edit}
-          >
-            <Pencil />
-          </button>
-          {menu}
+          <ActionGroup
+            label="application"
+            onEdit={edit}
+            actions={[
+              { label: "Update status", onSelect: change },
+              { label: "Set follow-up", onSelect: follow },
+              ...(url
+                ? [
+                    {
+                      label: "Open job posting",
+                      onSelect: () =>
+                        window.open(url, "_blank", "noopener,noreferrer"),
+                    },
+                  ]
+                : []),
+              {
+                label: "Delete application",
+                destructive: true,
+                onSelect: () => open({ kind: "delete", id }),
+              },
+            ]}
+          />
         </div>
         <div className="ji-meta">
           <CalendarDays />
@@ -519,19 +516,20 @@ export function CompactDetail(props: Props) {
                   </i>
                   Job description
                 </h2>
-                <div className="ji-line">
-                  {job.description && (
-                    <button
-                      aria-label="Copy description"
-                      onClick={() => copy(job.description)}
-                    >
-                      <Copy />
-                    </button>
-                  )}
-                  <button aria-label="Edit description" onClick={edit}>
-                    <Pencil />
-                  </button>
-                </div>
+                <ActionGroup
+                  label="description"
+                  onEdit={edit}
+                  actions={
+                    job.description
+                      ? [
+                          {
+                            label: "Copy description",
+                            onSelect: () => copy(job.description),
+                          },
+                        ]
+                      : []
+                  }
+                />
               </header>
               <p>
                 {job.description
@@ -570,40 +568,40 @@ export function CompactDetail(props: Props) {
               </header>
               {job.notes && (
                 <article>
-                  <p>{job.notes}</p>
-                  <button
-                    aria-label="Edit application note"
-                    onClick={() =>
-                      open({ kind: "notes", id, notes: job.notes })
-                    }
-                  >
-                    <Pencil />
-                  </button>
+                  <p className="ji-grow">{job.notes}</p>
+                  <ActionGroup
+                    label="application note"
+                    onEdit={() => open({ kind: "notes", id, notes: job.notes })}
+                    actions={[
+                      {
+                        label: "Delete note",
+                        destructive: true,
+                        onSelect: () => {
+                          if (window.confirm("Delete this note?"))
+                            update({ notes: "" }, "Note deleted.");
+                        },
+                      },
+                    ]}
+                  />
                 </article>
               )}
               {notes.slice(0, all ? undefined : job.notes ? 1 : 2).map((n) => (
                 <article key={n.id}>
                   <div className="ji-grow">
-                    <h3>
-                      {n.pinned && <Pin />}
-                      {n.title}
-                    </h3>
+                    {n.title && <h3>{n.title}</h3>}
                     <p>{n.body}</p>
                     <small>{stamp(n.at)}</small>
                   </div>
                   {actions(n)}
                 </article>
               ))}
-              <footer>
-                <span>
-                  <Lock /> Private to you
-                </span>
-                {notes.length + Number(!!job.notes) > 2 && (
+              {notes.length + Number(!!job.notes) > 2 && (
+                <footer>
                   <button onClick={() => setAll(!all)}>
                     {all ? "Show less" : "View all notes"}
                   </button>
-                )}
-              </footer>
+                </footer>
+              )}
             </section>
           </div>
           <div className="ji-stack">
@@ -638,19 +636,17 @@ export function CompactDetail(props: Props) {
                     <p>{r.body}</p>
                   </div>
                   {r.id === "followup" ? (
-                    <div className="ji-line">
-                      <button aria-label="Edit follow-up" onClick={follow}>
-                        <Pencil />
-                      </button>
-                      <button
-                        aria-label="Complete follow-up"
-                        onClick={() =>
-                          update({ followUp: "" }, "Follow-up completed.")
-                        }
-                      >
-                        <Check />
-                      </button>
-                    </div>
+                    <ActionGroup
+                      label="follow-up"
+                      onEdit={follow}
+                      actions={[
+                        {
+                          label: "Mark complete",
+                          onSelect: () =>
+                            update({ followUp: "" }, "Follow-up completed."),
+                        },
+                      ]}
+                    />
                   ) : (
                     actions(r)
                   )}
@@ -761,9 +757,28 @@ export function CompactDetail(props: Props) {
                     )}
                   </div>
                   {c.id === "primary" ? (
-                    <button aria-label="Edit recruiter" onClick={editPrimary}>
-                      <Pencil />
-                    </button>
+                    <ActionGroup
+                      label="recruiter"
+                      onEdit={editPrimary}
+                      actions={[
+                        {
+                          label: "Delete contact",
+                          destructive: true,
+                          onSelect: () => {
+                            if (window.confirm("Delete this contact?"))
+                              update(
+                                {
+                                  contact: "",
+                                  contactRole: "",
+                                  contactEmail: "",
+                                  contactPhone: "",
+                                },
+                                "Contact removed.",
+                              );
+                          },
+                        },
+                      ]}
+                    />
                   ) : (
                     actions(c)
                   )}
