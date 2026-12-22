@@ -6,7 +6,7 @@ import { ResourceMenu } from "./ResourceMenu";
 import { ResourceArtwork } from "./ResourceArtwork";
 import { Copy, Info } from "lucide-react";
 import { DocumentLibrary } from "./DocumentLibrary";
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Bookmark, Check, FileText, FolderOpen, History, Link2, MessageSquare, Paperclip, Pencil, Pin, PinOff, Plus, Search, Send, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Bookmark, Check, FileText, FolderOpen, History, Link2, MessageSquare, Paperclip, Pencil, Pin, PinOff, Search, Send, Trash2, X } from "lucide-react";
 import { groupHistory, historySnippet, projectHistory } from "../ask-data";
 import type { AskState, Attachment, Chat, HistoryMatch, Project } from "../ask-data";
 

@@ -56,7 +56,7 @@ export function SkillsSection({ onEditingChange, onRecordsChange, dialogMode=fal
       if (action === "populate") {
         const sample = sampleCategories()[0];
         const target = categories.find(c => normalize(c.name) === normalize(sample.name));
-        updateDraft({ category: target?.name ?? sample.name, targetId: target?.id ?? null, mode: "add", skills: sample.skills.filter(s => !target?.skills.some(t => normalize(t.name) === normalize(s.name))).map(s => ({...s,id:crypto.randomUUID()})).concat(target && sample.skills.every(s => target.skills.some(t => normalize(t.name) === normalize(s.name))) ? [{...blankSkill(),name:"Accessibility",level:3}] : []) });
+        updateDraft({ category: target?.name ?? sample.name, targetId: target?.id ?? null, mode: "add", skills: sample.skills.filter(s => !target?.skills.some(t => normalize(t.name) === normalize(s.name))).map<Skill>(s => ({...s,id:crypto.randomUUID()})).concat(target && sample.skills.every(s => target.skills.some(t => normalize(t.name) === normalize(s.name))) ? [{...blankSkill(),name:"Accessibility",level:3}] : []) });
       } else { updateCategories(action === "samples" ? sampleCategories() : []); updateDraft(null); }
     },
     importData(data) { const parsed = parseSkillsData(data); updateCategories(parsed.categories); updateDraft(parsed.draft); setAttempted(false); setDeleteTarget(null); },

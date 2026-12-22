@@ -19,7 +19,7 @@ const refined = refinedOnboardingVariantId;
 const WelcomeRefined = withRefinedOnboarding(WelcomePage);
 const PersonalInformationRefined = withRefinedOnboarding(PersonalInformationPage);
 const CareerSetupRefined = withRefinedOnboarding(CareerSetupDesignB);
-const ProfessionalBackgroundRefined = withRefinedOnboarding(() => createElement(ProfessionalBackgroundPage, { refined: true }));
+const ProfessionalBackgroundRefined = withRefinedOnboarding(() => createElement<{refined:boolean}>(ProfessionalBackgroundPage, { refined: true }));
 const CareerPreferencesRefined = withRefinedOnboarding(CareerPreferencesPage);
 const CompletionRefined = withRefinedOnboarding(CompletionDesignC);
 

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Archive, ArchiveRestore, Building2, Link2, Pin, PinOff, ArrowRight, AudioLines, Bookmark, Brain, BriefcaseBusiness, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FilePlus2, FileText, FolderKanban, FolderOpen, Globe, GraduationCap, History, Info, Layers, LayoutGrid, Lightbulb, MessageSquare, Mic, MoreHorizontal, PanelRightClose, PanelRightOpen, Paperclip, Pencil, Plus, RefreshCw, Search, Send, Square, Target, Trash2, UserRound, X } from "lucide-react";
+import { Archive, ArchiveRestore, Building2, Link2, Pin, PinOff, ArrowRight, AudioLines, Bookmark, Brain, BriefcaseBusiness, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, FilePlus2, FileText, FolderKanban, FolderOpen, Globe, GraduationCap, History, Info, Layers, LayoutGrid, Lightbulb, MessageSquare, Mic, PanelRightClose, PanelRightOpen, Paperclip, Pencil, Plus, RefreshCw, Search, Send, Square, Target, Trash2, UserRound, X } from "lucide-react";
 import { readApplications } from "../../job-applications/application-store";
 import { readStudioProfiles } from "../../resume-studio/resume-store";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
