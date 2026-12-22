@@ -1,4 +1,5 @@
 import { useEffect,useState } from "react";
+import { registerSkillUsage } from "../skills/skill-store";
 import { Award,FolderKanban,BookOpen,Trophy,HandHeart,Files,Layers,Plus,CalendarDays,ExternalLink } from "lucide-react";
 import { ExpandableSectionCard } from "../../../../../design-system/components/ExpandableSectionCard";
 import { FormDialog } from "../../../../../design-system/components/FormDialog";
@@ -24,6 +25,7 @@ const sections=[
 let saved:Entry[]=[];
 export function addConfirmedProjectTechnology(id:string,name:string){const target=saved.find(e=>e.group==="projects"&&e.id===id);if(!target)return false;const key=name.trim().toLowerCase();if(!key)return false;
  if(!target.skills.some(s=>s.trim().toLowerCase()===key)){saved=saved.map(e=>e.id===id&&e.group==="projects"?{...e,skills:[...e.skills,name.trim()]}:e);window.dispatchEvent(new Event("reskit:project-technologies"));}return true;}
+registerSkillUsage(()=>saved.flatMap(entry=>entry.skills??[]));
 export function getSavedAdditionalEntries() { return structuredClone(saved); }
 export function getSavedAdditionalCount(group?:Group) { return group?saved.filter(e=>e.group===group).length:saved.length; }
 let storedDraft:Entry|null=null;let expandedIds:Group[]=[];let activeGroup:Group="certifications";

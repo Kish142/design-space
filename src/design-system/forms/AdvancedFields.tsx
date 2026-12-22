@@ -31,7 +31,7 @@ export function RadioCardGroup({ label, options, value, onChange, optional }: { 
   </div></fieldset>;
 }
 
-export function TagInput({ label, optional, values, onChange, placeholder = "Search or add a skill", help }: { label: string; optional?: boolean; values: string[]; onChange: (values: string[]) => void; placeholder?: string; help?:string }) {
+export function TagInput({ label, optional, values, onChange, placeholder = "Search or add a skill", help, onOpenSuggestions }: { label: string; optional?: boolean; values: string[]; onChange: (values: string[]) => void; placeholder?: string; help?:string; /** Called when the input is clicked, or ArrowDown is pressed in it: opens a suggestion panel. */ onOpenSuggestions?: () => void }) {
   const id = useId();
   const [text, setText] = useState("");
   function add() {
@@ -39,7 +39,7 @@ export function TagInput({ label, optional, values, onChange, placeholder = "Sea
     if (value && !values.some(v => v.toLowerCase() === value.toLowerCase())) onChange([...values, value]);
     setText("");
   }
-  return <div className="rk-field" data-design-id="tag-input"><label htmlFor={id}>{label}{optional && <span> (Optional)</span>}</label><div className="rk-tag-input"><input className="rk-control" id={id} aria-describedby={help?id+"-help":undefined} value={text} placeholder={placeholder} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } }} /><button className="rk-inline-button" type="button" disabled={!text.trim()} onClick={add}><Plus size={14} /> Add</button></div>
+  return <div className="rk-field" data-design-id="tag-input"><label htmlFor={id}>{label}{optional && <span> (Optional)</span>}</label><div className="rk-tag-input"><input className="rk-control" id={id} aria-describedby={help?id+"-help":undefined} onClick={onOpenSuggestions} value={text} placeholder={placeholder} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } else if (e.key === "ArrowDown" && onOpenSuggestions) { e.preventDefault(); onOpenSuggestions(); } }} /><button className="rk-inline-button" type="button" disabled={!text.trim()} onClick={add}><Plus size={14} /> Add</button></div>
     {values.length > 0 && <div className="rk-tags">{values.map(value => <span key={value} className="rk-tag">{value}<button type="button" aria-label={"Remove " + value} onClick={() => onChange(values.filter(v => v !== value))}><X size={13} /></button></span>)}</div>}
     {help&&<FieldHint id={id+"-help"}>{help}</FieldHint>}
   </div>;

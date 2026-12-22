@@ -1,7 +1,9 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
 import { proficiencyNames } from "../../../design-system/components/ProficiencyChip";
 import type { Proficiency } from "../../../design-system/components/ProficiencyChip";
+import { SkillChipStatic } from "../../../design-system/components/SkillChip";
+import { SkillPicker } from "../../onboarding/pages/professional-background/skills/SkillPicker";
 import { FieldHint } from "../../../design-system/forms/FieldHint";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { normalize } from "../../onboarding/pages/professional-background/skills/fixtures";
@@ -13,8 +15,18 @@ function Level({level}:{level:Proficiency}){
  return <span className="rs-skill-level" data-level={level} title={level?`Level ${level} · ${proficiencyNames[level]}`:proficiencyNames[0]}>{level?`Lvl ${level}`:"Unrated"}</span>;
 }
 
-function SkillChip({skill,onRemove}:{skill:ResumeSkill;onRemove:()=>void}){
- return <span className="rs-skill-chip" data-level={skill.level} title={`${skill.name} · ${proficiencyNames[skill.level]}`}><span>{skill.name}</span><Level level={skill.level}/><button type="button" title={`Remove ${skill.name}`} aria-label={`Remove ${skill.name}`} onClick={onRemove}><X size={12}/></button></span>;
+function SkillAddBox({category,source,value,error,onChange,onSubmit,onPick,onPickNew,onClose}:{category:ResumeSkillCategory;source:ResumeSkillCategory[];value:string;error:string;onChange:(v:string)=>void;onSubmit:()=>void;onPick:(names:string[])=>void;onPickNew:(name:string)=>void;onClose:()=>void}){
+ const root=useRef<HTMLDivElement>(null);
+ const [open,setOpen]=useState(true);
+ useEffect(()=>{const outside=(e:PointerEvent)=>{if(!root.current?.contains(e.target as Node))setOpen(false);};document.addEventListener("pointerdown",outside);return()=>document.removeEventListener("pointerdown",outside);},[]);
+ useEffect(()=>{if(open)window.setTimeout(()=>root.current?.querySelector(".pb-suggest")?.scrollIntoView({block:"end"}),0);},[open]);
+ const hasSource=source.some(c=>c.skills.length>0);
+ return <div className="rs-skill-add-form rs-skill-add-anchor" ref={root} onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(open)setOpen(false);else onClose();}}}>
+   <input aria-label={`Skill name for ${category.name}`} autoFocus value={value} placeholder="Search or add a skill" autoComplete="off" onClick={()=>setOpen(true)} onChange={e=>{onChange(e.target.value);setOpen(true);}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();onSubmit();}if(e.key==="ArrowDown"){e.preventDefault();setOpen(true);}}}/>
+   <button type="button" className="rs-skill-submit" onClick={onSubmit}><Plus size={13}/> Add</button><button type="button" className="rs-chevron" aria-label="Cancel adding skill" onClick={onClose}><X size={14}/></button>
+   {error&&<p className="rs-error" role="alert">{error}</p>}
+   {open&&hasSource&&<SkillPicker source={source} existing={category.skills.map(s=>s.name)} query={value} onAdd={onPick} onAddNew={onPickNew}/>}
+ </div>;
 }
 
 type Props={categories:ResumeSkillCategory[];referenceCategories:ResumeSkillCategory[];onChange:(categories:ResumeSkillCategory[])=>void};
@@ -31,6 +43,15 @@ export function ResumeSkillEditor({categories,referenceCategories,onChange}:Prop
  function changeCategory(id:string,update:(category:ResumeSkillCategory)=>ResumeSkillCategory){onChange(categories.map(c=>c.id===id?update(c):c));}
  function openCategory(id:string){setEditing(id);setCategoryName(categories.find(c=>c.id===id)?.name??"");setError("");}
  function saveCategory(){const name=categoryName.trim().replace(/\s+/g," ");if(!name){setError("Enter a category name.");return;}if(categories.some(c=>c.id!==editing&&normalize(c.name)===normalize(name))){setError("A category with this name already exists.");return;}if(editing==="new")onChange([...categories,{id:createId(),name,skills:[]}]);else if(editing)changeCategory(editing,c=>({...c,name}));setEditing(null);}
+ function levelFor(category:ResumeSkillCategory,name:string){
+   const sameCategory=referenceCategories.find(c=>normalize(c.name)===normalize(category.name))?.skills.find(s=>normalize(s.name)===normalize(name));
+   const matches=referenceCategories.flatMap(c=>c.skills).filter(s=>normalize(s.name)===normalize(name));
+   return (sameCategory?.level??(matches.length===1?matches[0].level:0)) as Proficiency;
+ }
+ function addMany(category:ResumeSkillCategory,names:string[]){
+   const have=new Set(category.skills.map(s=>normalize(s.name)));const fresh=names.filter((n,i)=>!have.has(normalize(n))&&names.findIndex(m=>normalize(m)===normalize(n))===i);
+   if(fresh.length)changeCategory(category.id,c=>({...c,skills:[...c.skills,...fresh.map(name=>({id:createId(),name,level:levelFor(category,name)}))]}));
+ }
  function addSkill(category:ResumeSkillCategory){
    const name=skillName.trim().replace(/\s+/g," ");if(!name){setSkillError("Enter a skill name.");return;}
    if(category.skills.some(s=>normalize(s.name)===normalize(name))){setSkillError("This skill is already in the category.");return;}
@@ -50,8 +71,8 @@ export function ResumeSkillEditor({categories,referenceCategories,onChange}:Prop
    {categories.map((c,index)=><article key={c.id} className="rs-skill-category" data-over={drag!==c.id&&over===c.id} onDragOver={e=>{if(drag){e.preventDefault();e.stopPropagation();setOver(c.id);}}} onDrop={e=>{if(drag){e.preventDefault();e.stopPropagation();reorder(drag,index);setDrag(null);setOver(null);}}}>
      <header className="rs-skill-category-head"><button draggable type="button" className="rs-grip" title="Drag or use arrow keys to reorder categories" aria-label={`Reorder ${c.name}`} onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData("text/plain",c.id);e.dataTransfer.effectAllowed="move";setDrag(c.id);}} onDragEnd={e=>{e.stopPropagation();setDrag(null);setOver(null);}} onKeyDown={e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();reorder(c.id,index+(e.key==="ArrowUp"?-1:1));}}}><GripVertical size={14}/></button><h4>{c.name}</h4><span className="rs-section-count">{c.skills.length}</span><details className="rs-section-menu"><summary aria-label={`Actions for ${c.name}`}><MoreHorizontal size={16}/></summary><div className="rs-menu" onClick={e=>{const d=e.currentTarget.closest("details");if(d)d.open=false;}}><button type="button" onClick={()=>openCategory(c.id)}><Pencil size={13}/> Rename category</button><button type="button" disabled={index===0} onClick={()=>reorder(c.id,index-1)}><ArrowUp size={13}/> Move up</button><button type="button" disabled={index===categories.length-1} onClick={()=>reorder(c.id,index+1)}><ArrowDown size={13}/> Move down</button><button type="button" className="rs-danger" onClick={()=>{onChange(categories.filter(x=>x.id!==c.id));if(editing===c.id)setEditing(null);if(adding===c.id)setAdding(null);}}><Trash2 size={13}/> Remove category</button></div></details></header>
      {editing===c.id&&categoryForm()}
-     <div className="rs-skill-chip-list">{c.skills.map(s=><SkillChip key={s.id} skill={s} onRemove={()=>changeCategory(c.id,current=>({...current,skills:current.skills.filter(x=>x.id!==s.id)}))}/>)}{adding!==c.id&&<button type="button" className="rs-skill-add" onClick={()=>{setAdding(c.id);setSkillName("");setSkillError("");}}><Plus size={13}/> Add skill</button>}</div>
-     {adding===c.id&&<div className="rs-skill-add-form"><input aria-label={`Skill name for ${c.name}`} autoFocus value={skillName} placeholder="Enter skill name" onChange={e=>{setSkillName(e.target.value);setSkillError("");}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addSkill(c);}if(e.key==="Escape"){setAdding(null);}}}/><button type="button" className="rs-skill-submit" onClick={()=>addSkill(c)}><Plus size={13}/> Add</button><button type="button" className="rs-chevron" aria-label="Cancel adding skill" onClick={()=>setAdding(null)}><X size={14}/></button>{skillError&&<p className="rs-error" role="alert">{skillError}</p>}</div>}
+     <div className="rs-skill-chip-list">{[...c.skills].sort((a,b)=>b.level-a.level).map(s=><SkillChipStatic key={s.id} name={s.name} level={s.level} onRemove={()=>changeCategory(c.id,current=>({...current,skills:current.skills.filter(x=>x.id!==s.id)}))}/>)}{adding!==c.id&&<button type="button" className="rs-skill-add" onClick={()=>{setAdding(c.id);setSkillName("");setSkillError("");}}><Plus size={13}/> Add skill</button>}</div>
+     {adding===c.id&&<SkillAddBox category={c} source={referenceCategories} value={skillName} error={skillError} onChange={v=>{setSkillName(v);setSkillError("");}} onSubmit={()=>addSkill(c)} onPick={names=>{addMany(c,names);setSkillName("");setAdding(null);setSkillError("");}} onPickNew={name=>{addMany(c,[name]);setSkillName("");}} onClose={()=>setAdding(null)}/>}
    </article>)}
    {editing==="new"?categoryForm():<button type="button" className="rs-add-record" onClick={()=>openCategory("new")}><Plus size={14}/> Add skill category</button>}
  </div>;

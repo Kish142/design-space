@@ -11,7 +11,7 @@ import { EmptyState } from "../../../../design-system/components/EmptyState";
 import { InfoNote } from "../../../../design-system/components/InfoNote";
 import { Tabs } from "../../../../design-system/components/Tabs";
 import { Checkbox, SelectField, TextAreaField, TextField } from "../../../../design-system/forms/FormControls";
-import { MonthYearField, RadioCardGroup, RepeatableFieldList, SwitchField, TagInput } from "../../../../design-system/forms/AdvancedFields";
+import { MonthYearField, RadioCardGroup, RepeatableFieldList, SwitchField } from "../../../../design-system/forms/AdvancedFields";
 import type { MonthYear } from "../../../../design-system/forms/AdvancedFields";
 import { useTestData } from "../../../../test-data/store";
 import { blankExperience as blank, sampleExperiences, sampleExperienceTimeline, experienceGroupKey, parseExperienceData } from "./fixtures";
@@ -19,12 +19,16 @@ import type { Experience } from "./fixtures";
 import { AdditionalSection } from "./additional/AdditionalSection";
 import { EducationSection } from "./education/EducationSection";
 import { SkillsSection } from "./skills/SkillsSection";
+import { LinkedSkillChips } from "./skills/LinkedSkillChips";
+import { TechStackField } from "./skills/TechStackField";
+import { registerSkillUsage } from "./skills/skill-store";
 import { ExperienceTimeline } from "./ExperienceTimeline";
 import "./professional-background.css";
 
 let savedEntries: Experience[] = [];
 export function getSavedExperiences() { return structuredClone(savedEntries); }
 export function getSavedExperienceCount() { return savedEntries.length; }
+registerSkillUsage(() => savedEntries.flatMap(entry => entry.skills));
 let noExperienceDraft = false;
 let unsaved: Experience | null = null;
 const tabs = [
@@ -67,7 +71,7 @@ function ExperienceCard({ item, onEdit, onDelete }: { item: Experience; onEdit: 
         </section>}
         {skills.length > 0 && <section className={hasRole ? "pb-tech-section pb-tech-divider" : "pb-tech-section"}>
           <div className="pb-tech-heading"><h4 className="pb-panel-label">Tech stack</h4><small>{skills.length}</small></div>
-          <div className="rk-tags">{skills.slice(0, allSkills ? skills.length : 6).map(skill => <span className="rk-tag" key={skill}>{skill}</span>)}</div>
+          <LinkedSkillChips names={skills.slice(0, allSkills ? skills.length : 6)} />
           {skills.length > 6 && <button type="button" className="pb-tech-toggle" aria-expanded={allSkills} onClick={() => setAllSkills(value => !value)}>{allSkills ? "Show fewer skills" : "+" + (skills.length - 6) + " more skills"}<ChevronDown size={13} className={allSkills ? "rk-chevron-open" : ""} /></button>}
         </section>}
       </aside>}
@@ -174,7 +178,7 @@ export function ProfessionalBackgroundPage({embedded=false,refined=false,onEditi
               <div className="pb-current"><strong>Current role</strong><SwitchField label="I currently work here" checked={entry.current} onChange={v => update("current", v)} designId="experience-current" /></div>
             </div>
             <RadioCardGroup label="Work mode" options={["Remote", "Hybrid", "On-site"]} optional value={entry.mode} onChange={v => update("mode", v)} />
-            <TagInput label="Tech stack" help={refined?"Include technologies and tools you used in this role.":undefined} optional values={entry.skills} onChange={v => update("skills", v)} />
+            <TechStackField label="Tech stack" help={refined?"Include technologies and tools you used in this role.":undefined} values={entry.skills} onChange={v => update("skills", v)} />
             <hr />
             <TextAreaField label="Work summary" help={refined?"Briefly describe your role, the team and the scope of your work.":undefined} optional rows={4} value={entry.summary} onChange={e => update("summary", e.target.value)} placeholder="Provide a brief overview of your role, team and the work you performed." designId="experience-summary" />
             <RepeatableFieldList label="Responsibilities" help={refined?"Start each point with an action verb and describe your contribution.":undefined} itemLabel="responsibility" values={entry.responsibilities} onChange={v => update("responsibilities", v)} placeholder="Describe a key responsibility" />

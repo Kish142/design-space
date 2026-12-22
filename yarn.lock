@@ -244,6 +244,11 @@
   resolved "https://registry.yarnpkg.com/@fontsource-variable/manrope/-/manrope-5.3.2.tgz#26257f0cc09a30e79213727af915c14711774614"
   integrity sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==
 
+"@fontsource/lato@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/lato/-/lato-5.3.1.tgz#20a0980360d3712b839e9c5d39fd398d9baabf8c"
+  integrity sha512-3fCexcl0jgsXaKforqhq4OW8R+Fumi0hJMwQGFfbr6yOBWpKhv8HF5DeLnNMB2LKGbTnh8Mv2jvXIXSsEeZHGg==
+
 "@humanfs/core@^0.19.2":
   version "0.19.2"
   resolved "https://registry.yarnpkg.com/@humanfs/core/-/core-0.19.2.tgz#a8272ca03b2acf492670222b2320b6c421bfde60"

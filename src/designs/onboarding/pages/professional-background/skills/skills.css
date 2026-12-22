@@ -38,3 +38,62 @@
 .pb-skill-metric > div { display:flex; flex-direction:column; gap:2px; }
 .pb-skill-metric strong { font:600 18px/22px var(--font-heading); color:var(--text-primary); font-variant-numeric:tabular-nums; }
 .pb-skill-metric > div > span { font:500 12px/18px var(--font-body); color:var(--text-secondary); }
+
+/* Quick add: one row (name + level + Add), chips below, suggestions underneath. */
+.pb-skill-quick { display:flex; flex-direction:column; gap:8px; }
+.pb-skill-quick-row { display:grid; grid-template-columns:minmax(0,1fr) 168px auto; gap:12px; align-items:end; }
+.pb-skill-quick-input,.pb-skill-quick-level { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.pb-skill-quick-label { font:500 13px/18px var(--font-body); color:var(--text-primary); }
+.pb-skill-quick-add { display:inline-flex; align-items:center; gap:6px; height:44px; }
+.pb-skill-quick-help { margin:0; color:var(--text-secondary); font:400 12px/18px var(--font-body); }
+.pb-skill-quick-error { color:var(--error-100); font-weight:500; }
+.pb-skill-suggest { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.pb-skill-suggest > span { color:var(--text-secondary); font:500 12px/18px var(--font-body); }
+.pb-skill-suggest-chip { display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:2px 10px; border:1px dashed var(--form-border); border-radius:870px; background:transparent; color:var(--text-secondary); font:500 13px/18px var(--font-body); cursor:pointer; }
+.pb-skill-suggest-chip:hover { border-style:solid; color:var(--text-primary); background:var(--surface-input); }
+/* Add-skills lanes: one lane per level, level-tinted chips on white lanes. */
+.pb-skill-lanes { display:flex; flex-direction:column; gap:6px; }
+.pb-skill-lane { display:flex; flex-direction:column; gap:8px; padding:10px 12px 12px; border:1px solid var(--border-default); border-radius:10px; background:var(--surface-card); transition:background .12s ease,border-color .12s ease; }
+.pb-skill-lane-head { margin:0; color:var(--text-secondary); font:700 12px/16px var(--font-body); }
+.pb-skill-lane-chips { flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-height:32px; }
+.pb-skill-lane-add { display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 10px; border:1px dashed var(--form-border); border-radius:8px; background:var(--surface-card); color:var(--text-secondary); font:600 12px/16px var(--font-body); cursor:pointer; }
+.pb-skill-lane-add:hover { border-style:solid; color:var(--text-primary); background:var(--surface-input); }
+.pb-skill-lane-target { border:1.5px dashed var(--chip-fg,var(--text-secondary)); background:var(--chip-bg); }
+.pb-skill-drop { display:inline-flex; align-items:center; height:30px; padding:0 12px; border:1.5px dashed var(--chip-fg,var(--text-secondary)); border-radius:8px; background:var(--surface-card); color:var(--chip-fg,var(--text-primary)); font:700 12px/16px var(--font-body); }
+@media (max-width:640px) { .pb-skill-quick-row { grid-template-columns:1fr 1fr; } .pb-skill-quick-input { grid-column:1 / -1; } }
+
+/* Tech stack field: floating suggestion menu (F1) and split chips. */
+.pb-techstack-anchor { position:relative; }
+.pb-techstack-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.pb-suggest { position:absolute; z-index:40; left:0; right:0; top:calc(100% + 6px); padding:10px; display:flex; flex-direction:column; gap:8px; background:var(--surface-card); border:1px solid var(--border-strong,var(--border-default)); border-radius:12px; box-shadow:0 16px 40px rgba(20,40,32,.22); }
+.pb-suggest-pills { display:flex; flex-wrap:wrap; gap:6px; }
+.pb-suggest-pills button { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:8px 13px; border:1px solid var(--border-default); border-radius:18px; background:var(--surface-card); color:var(--text-primary); font:600 13px/16px var(--font-body); cursor:pointer; }
+.pb-suggest-pills button small { padding:0 7px; border-radius:10px; background:var(--surface-muted); color:var(--text-secondary); font:600 11px/16px var(--font-body); }
+.pb-suggest-pills button:hover { background:#E4E8ED; }
+.pb-suggest-pills button[aria-pressed="true"] { border-color:#CBD2DA; background:#E4E8ED; color:var(--text-primary); }
+.pb-suggest-pills button[aria-pressed="true"] small { background:#fff; color:var(--text-secondary); }
+.pb-suggest-selectall { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; background:var(--surface-muted); color:var(--text-primary); font:700 13px/18px var(--font-body); cursor:pointer; }
+.pb-suggest-selectall small { margin-left:auto; color:var(--text-secondary); font:500 12px/16px var(--font-body); }
+.pb-suggest-selectall-off { opacity:.55; cursor:default; }
+.pb-suggest-selectall input,.pb-suggest-row input { width:18px; height:18px; flex:none; accent-color:#27845F; cursor:pointer; }
+.pb-suggest-list { list-style:none; margin:0; padding:0; max-height:240px; overflow:auto; display:flex; flex-direction:column; gap:2px; }
+.pb-suggest-row { display:flex; align-items:center; gap:10px; min-height:40px; padding:6px 10px; border-radius:8px; color:var(--text-primary); cursor:pointer; }
+.pb-suggest-row:hover { background:var(--surface-input); }
+.pb-suggest-row-on,.pb-suggest-row-on:hover { background:#EEF0F3; }
+.pb-suggest-row-on:hover { background:#E3E7EC; }
+.pb-suggest-row-taken { opacity:.55; cursor:default; }
+.pb-suggest-name { color:var(--text-primary); font:600 14px/20px var(--font-body); }
+.pb-suggest-pill { margin-left:auto; padding:1px 8px; border-radius:6px; border:1px solid var(--chip-border,var(--border-default)); background:var(--chip-bg,var(--surface-muted)); color:var(--text-primary); font:600 11px/16px var(--font-body); white-space:nowrap; }
+.pb-suggest-added { margin-left:auto; color:var(--text-secondary); font:500 12px/16px var(--font-body); }
+.pb-suggest-empty { padding:12px 10px; color:var(--text-secondary); font:400 13px/20px var(--font-body); }
+.pb-suggest-new { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; border-radius:8px; color:var(--info-100); font:700 13px/18px var(--font-body); text-align:left; cursor:pointer; }
+.pb-suggest-new:hover { background:var(--surface-input); }
+.pb-suggest-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:2px; padding:12px 4px 0; border-top:1px solid var(--border-default); color:var(--text-secondary); font:600 12px/16px var(--font-body); }
+.pb-suggest-foot button { min-height:38px; padding:9px 22px; border-radius:9px; background:color-mix(in srgb,var(--primary) 82%,#fff); color:#fff; font:700 14px/20px var(--font-body); cursor:pointer; }
+.pb-suggest-foot button:hover:not(:disabled) { background:var(--primary); }
+.pb-suggest-foot button:disabled { opacity:.45; cursor:default; }
+/* .rk-field label sets its own colour and weight; these win inside the suggestion menu. */
+.rk-field .pb-suggest-row,.rk-field .pb-suggest-selectall { color:var(--text-primary); font-weight:600; margin:0; }
+.rk-field .pb-suggest-row .pb-suggest-name { color:var(--text-primary); font:600 14px/20px var(--font-body); }
+.rk-field .pb-suggest-selectall span { color:var(--text-primary); font:700 13px/18px var(--font-body); }
+.rk-field .pb-suggest-row-taken .pb-suggest-name { color:var(--text-secondary); }
