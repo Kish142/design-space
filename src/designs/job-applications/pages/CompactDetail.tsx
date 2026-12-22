@@ -284,7 +284,7 @@ function stamp(at: string) {
   );
 }
 
-function sampleEntries(job: JobApplication): DetailEntry[] {
+export function sampleEntries(job: JobApplication): DetailEntry[] {
   if (job.id !== "sample-1") return [];
   return [
     {
