@@ -281,3 +281,7 @@ Finalized with KISH after several design rounds (mockups in the project files, `
 - The Resume Studio keeps its own separate skills editor.
 
 - **Resume Studio skills** (`ResumeSkillEditor`): chips are a read-only white chip with a level-coloured border and a tinted level pill (`SkillChipStatic`); a × to remove the skill from the resume appears on hover, ordered Level 5 to 1. Levels come from the career profile and are edited only there. "Add skill" opens the same floating suggestion menu (`SkillPicker`, `source` = the profile's categories); picked skills are added with their profile level, and a typed name not in the profile is added with no level.
+
+### Interview Hub — home
+
+Registered at `/designs/interview-hub/overview` inside the shared ApplicationLayout, with a populated state and a new-user state as variants. Order: continue card and overall performance, four practice types (multiple choice, written, interview, coding), practise for a job, skill analysis, and assessments filtered by ongoing, pending or completed. All totals, averages and skill levels are calculated from the records in `hub-data.ts`, so numbers agree across sections. A skill with fewer than 8 answered questions shows "Not enough data" instead of a level. Practice types use the violet, info, teal and warning tint families. No new tokens. Practice setup, session and results screens are separate steps; until then their actions show a preview toast.
