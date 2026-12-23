@@ -289,3 +289,7 @@ Registered at `/designs/interview-hub/overview` inside the shared ApplicationLay
 ### Interview Hub — next interview banner options
 
 The hub is being redesigned one section at a time, led by the user's next interview. Designs B (isometric skill skyline, tower height is the score), C (half-circle gauge with one segment per required skill) and D (interview pass with a skill route) show section 1 only and share the same job, plan and skill data. Each handles a job with no interview date. A skill that has not been tested is always outlined or dotted, so color is never the only cue.
+
+### Interview Hub — light, illustrated directions
+
+Designs E and F replace the dark banner direction with the light Ask ResKit Aurora style: soft mint, lavender, sky and peach washes, 18–24px corners, outlined cards and custom illustrations per practice type (`HubArt`). E is a practice studio led by one readable sentence (skill, practice type, job) that stays in sync with the illustrated type cards. F is an illustrated road through the skills a job needs, ending at the interview flag. Skill pins show the score as a ring and as text. Illustration-only colors are kept inside the scene components. No new product tokens.
