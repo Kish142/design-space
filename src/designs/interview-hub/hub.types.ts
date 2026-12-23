@@ -19,12 +19,25 @@ export type Assessment = {
   when: string;
 };
 
+export type PlanStep = {
+  id: string;
+  title: string;
+  type: PracticeType;
+  state: "done" | "current" | "todo";
+  detail: string;
+  minutes: number;
+};
+
 export type HubJob = {
   id: string;
   company: string;
   title: string;
   status: "interviewing" | "shortlisted";
   stage: string;
+  round?: string;
+  /** Missing until the interview is scheduled. */
+  interview?: { daysLeft: number; date: string; time: string; format: string };
+  plan: PlanStep[];
   skills: string[];
 };
 

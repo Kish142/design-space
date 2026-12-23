@@ -1,6 +1,6 @@
 .ih-page { container-type:inline-size; display:flex; flex-direction:column; gap:20px; min-height:100%; padding:20px; font-size:13px; line-height:20px; color:var(--text-primary); background:var(--surface-page); }
-.ih-page :is(h1,h2,p,ul) { margin:0; }
-.ih-page ul { padding:0; list-style:none; }
+:where(.ih-page) :where(h1,h2,h3,p,ul,ol,dl,dd) { margin:0; }
+:where(.ih-page) :where(ul,ol) { padding:0; list-style:none; }
 .ih-page button { font:inherit; color:inherit; cursor:pointer; }
 .ih-page button:disabled { cursor:default; }
 .ih-page :is(button,a):focus-visible { outline:2px solid var(--success); outline-offset:2px; }
@@ -143,6 +143,7 @@
   .ih-jobs-body { grid-template-columns:minmax(0,1fr); }
 }
 @container (max-width:680px) {
+  .ih-header { flex-wrap:wrap; }
   .ih-top { grid-template-columns:minmax(0,1fr); }
   .ih-card-head { flex-wrap:wrap; }
   .ih-filters { flex-wrap:wrap; }
@@ -152,7 +153,6 @@
   .ih-assessments .ih-outline { grid-column:3; grid-row:1; }
 }
 @container (max-width:440px) {
-  .ih-header { flex-wrap:wrap; }
   .ih-types { grid-template-columns:minmax(0,1fr); }
 }
 @media (prefers-reduced-motion:reduce) { .ih-page * { transition:none !important; } }

@@ -17,9 +17,26 @@ export const levelLabels: Record<SkillLevel, string> = { strong: "Strong", devel
 export const minimumQuestions = 8;
 
 export const hubJobs: HubJob[] = [
-  { id: "northstar", company: "Northstar Labs", title: "Senior Frontend Developer", status: "interviewing", stage: "Technical round in 4 days", skills: ["System design", "TypeScript", "React", "JavaScript", "Accessibility"] },
-  { id: "vertex", company: "Vertex Labs", title: "Software Engineer", status: "shortlisted", stage: "Interview not scheduled", skills: ["Next.js", "JavaScript", "REST APIs", "Testing"] },
-  { id: "riverstone", company: "Riverstone Labs", title: "Web Developer", status: "interviewing", stage: "HR round in 6 days", skills: ["Communication", "HTML & CSS", "Web performance"] },
+  { id: "northstar", company: "Northstar Labs", title: "Senior Frontend Developer", status: "interviewing", stage: "Technical round in 4 days", skills: ["System design", "TypeScript", "React", "JavaScript", "Accessibility"],
+    round: "Technical round", interview: { daysLeft: 4, date: "Mon, 2 November", time: "11:00 AM", format: "Video call" },
+    plan: [
+      { id: "n1", title: "React hooks in depth", type: "mcq", state: "done", detail: "Scored 90%", minutes: 12 },
+      { id: "n2", title: "TypeScript utility types", type: "mcq", state: "current", detail: "4 questions left", minutes: 5 },
+      { id: "n3", title: "Accessibility basics", type: "mcq", state: "todo", detail: "Not tested yet", minutes: 12 },
+    ] },
+  { id: "vertex", company: "Vertex Labs", title: "Software Engineer", status: "shortlisted", stage: "Interview not scheduled", skills: ["Next.js", "JavaScript", "REST APIs", "Testing"],
+    plan: [
+      { id: "v1", title: "Next.js data fetching", type: "mcq", state: "current", detail: "Not tested yet", minutes: 12 },
+      { id: "v2", title: "Testing basics", type: "mcq", state: "todo", detail: "Not tested yet", minutes: 12 },
+      { id: "v3", title: "Designing REST endpoints", type: "written", state: "todo", detail: "Last score 60%", minutes: 25 },
+    ] },
+  { id: "riverstone", company: "Riverstone Labs", title: "Web Developer", status: "interviewing", stage: "HR round in 6 days", skills: ["Communication", "HTML & CSS", "Web performance"],
+    round: "HR round", interview: { daysLeft: 6, date: "Wed, 4 November", time: "3:30 PM", format: "Phone call" },
+    plan: [
+      { id: "r1", title: "Tell me about a conflict", type: "interview", state: "done", detail: "Scored 72%", minutes: 30 },
+      { id: "r2", title: "Introduce yourself", type: "interview", state: "current", detail: "HR round question", minutes: 10 },
+      { id: "r3", title: "Web performance basics", type: "mcq", state: "todo", detail: "Not tested yet", minutes: 12 },
+    ] },
 ];
 
 export const hubAssessments: Assessment[] = [
@@ -28,7 +45,7 @@ export const hubAssessments: Assessment[] = [
   { id: "p1", title: "Technical round mock interview", type: "interview", skill: "System design", status: "pending", jobId: "northstar", questions: 5, answered: 0, maxMarks: 50, minutes: 30, when: "Today" },
   { id: "p2", title: "Next.js data fetching", type: "mcq", skill: "Next.js", status: "pending", jobId: "vertex", questions: 10, answered: 0, maxMarks: 20, minutes: 12, when: "Yesterday" },
   { id: "p3", title: "Debounce and throttle", type: "coding", skill: "JavaScript", status: "pending", questions: 3, answered: 0, maxMarks: 60, minutes: 45, when: "3 days ago" },
-  { id: "c1", title: "React hooks in depth", type: "mcq", skill: "React", status: "completed", jobId: "northstar", questions: 10, answered: 10, marks: 18, maxMarks: 20, minutes: 12, when: "Yesterday" },
+  { id: "c1", title: "React hooks in depth", type: "mcq", skill: "React", status: "completed", jobId: "northstar", questions: 10, answered: 10, marks: 18, maxMarks: 20, minutes: 12, when: "Today" },
   { id: "c2", title: "Tell me about a conflict", type: "interview", skill: "Communication", status: "completed", jobId: "riverstone", questions: 5, answered: 5, marks: 36, maxMarks: 50, minutes: 30, when: "2 days ago" },
   { id: "c3", title: "Designing a live dashboard", type: "written", skill: "System design", status: "completed", jobId: "northstar", questions: 5, answered: 5, marks: 26, maxMarks: 50, minutes: 25, when: "3 days ago" },
   { id: "c4", title: "Array and string problems", type: "coding", skill: "JavaScript", status: "completed", questions: 3, answered: 3, marks: 52, maxMarks: 60, minutes: 45, when: "4 days ago" },
@@ -73,8 +90,14 @@ export function summariseSkills(items: Assessment[]): SkillSummary[] {
   }).sort((a, b) => Number(a.level === "not-enough-data") - Number(b.level === "not-enough-data") || a.percent - b.percent);
 }
 
+/** A job's required skills with results, untested first and then lowest score first. */
+export function jobSkills(job: HubJob, skills: SkillSummary[]) {
+  return job.skills
+    .map(name => ({ name, result: skills.find(skill => skill.name === name) }))
+    .sort((a, b) => (a.result?.percent ?? -1) - (b.result?.percent ?? -1));
+}
+
 /** The skill that most needs practice for a job: untested first, then the lowest score. */
 export function nextSkillFor(job: HubJob, skills: SkillSummary[]) {
-  const score = (name: string) => skills.find(skill => skill.name === name)?.percent ?? -1;
-  return [...job.skills].sort((a, b) => score(a) - score(b))[0];
+  return jobSkills(job, skills)[0].name;
 }

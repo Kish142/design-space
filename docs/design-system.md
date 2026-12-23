@@ -285,3 +285,7 @@ Finalized with KISH after several design rounds (mockups in the project files, `
 ### Interview Hub — home
 
 Registered at `/designs/interview-hub/overview` inside the shared ApplicationLayout, with a populated state and a new-user state as variants. Order: continue card and overall performance, four practice types (multiple choice, written, interview, coding), practise for a job, skill analysis, and assessments filtered by ongoing, pending or completed. All totals, averages and skill levels are calculated from the records in `hub-data.ts`, so numbers agree across sections. A skill with fewer than 8 answered questions shows "Not enough data" instead of a level. Practice types use the violet, info, teal and warning tint families. No new tokens. Practice setup, session and results screens are separate steps; until then their actions show a preview toast.
+
+### Interview Hub — next interview banner options
+
+The hub is being redesigned one section at a time, led by the user's next interview. Designs B (isometric skill skyline, tower height is the score), C (half-circle gauge with one segment per required skill) and D (interview pass with a skill route) show section 1 only and share the same job, plan and skill data. Each handles a job with no interview date. A skill that has not been tested is always outlined or dotted, so color is never the only cue.
