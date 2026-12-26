@@ -1,0 +1,118 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router";
+
+import { TEST_CASES } from "../hub/cases";
+import { useTestSite, type TestSettings } from "./store";
+import css from "./test-bar.css?inline";
+import { useShadowMount } from "./useShadowMount";
+
+type Options = { [Key in keyof TestSettings]: [TestSettings[Key], string][] };
+
+const LABELS: Record<keyof TestSettings, string> = {
+  outcome: "After Submit",
+  upload: "File upload",
+  savedResumes: "Saved resumes",
+  structure: "Form is inside",
+  markup: "Class names",
+  steps: "Form steps",
+};
+
+const OPTIONS: Options = {
+  outcome: [
+    ["success", "Confirmation shown"],
+    ["toast", "Short pop-up only"],
+    ["no-message", "No message"],
+    ["error", "Error, not sent"],
+    ["slow", "Confirmation after 6 seconds"],
+    ["hang", "Never answers"],
+  ],
+  upload: [
+    ["normal", "Works"],
+    ["slow", "Takes 6 seconds"],
+    ["fails", "Fails with an error"],
+    ["ignored", "Ignored, nothing shown"],
+  ],
+  savedResumes: [
+    ["several", "Four, newest selected"],
+    ["one", "One, selected"],
+    ["none", "None"],
+  ],
+  structure: [
+    ["page", "The page"],
+    ["shadow", "Shadow DOM"],
+    ["iframe", "Iframe with shadow DOM"],
+  ],
+  markup: [
+    ["classic", "Readable"],
+    ["hashed", "Removed"],
+  ],
+  steps: [
+    ["instant", "Appear at once"],
+    ["late", "Appear after 2 seconds"],
+  ],
+};
+
+/**
+ * Lives in a closed shadow root, so an extension reading the page never picks up
+ * its text (for example "Confirmation shown") as part of the job site.
+ */
+export function TestBar() {
+  const { mount, hostRef } = useShadowMount("closed", css);
+  return <div ref={hostRef}>{mount && createPortal(<TestBarPanel />, mount)}</div>;
+}
+
+function TestBarPanel() {
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const { settings, activeCaseId, submissions, changeSettings, resetAll } = useTestSite();
+  const activeCase = TEST_CASES.find((testCase) => testCase.id === activeCaseId);
+
+  return (
+    <aside className="bar" aria-label="Test controls">
+      {open && (
+        <div className="panel">
+          {activeCase && (
+            <section className="case">
+              <strong>{activeCase.title}</strong>
+              <p>{activeCase.steps}</p>
+              <p>
+                Expected in ResKit: <b>{activeCase.expected}</b>
+              </p>
+            </section>
+          )}
+          {(Object.keys(LABELS) as (keyof TestSettings)[]).map((key) => (
+            <label key={key}>
+              <span>{LABELS[key]}</span>
+              <select
+                value={settings[key]}
+                onChange={(event) => changeSettings({ [key]: event.target.value })}
+              >
+                {OPTIONS[key].map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <button type="button" className="reset" onClick={resetAll}>
+            Reset everything
+          </button>
+        </div>
+      )}
+      <div className="strip">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? "Hide controls" : "Test controls"}
+        </button>
+        <button type="button" onClick={() => navigate("/")}>
+          Cases
+        </button>
+        <button type="button" onClick={() => navigate("/received")}>
+          Received ({submissions.length})
+        </button>
+        <span>Test site. Nothing leaves this browser.</span>
+      </div>
+    </aside>
+  );
+}

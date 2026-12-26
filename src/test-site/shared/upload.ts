@@ -1,0 +1,39 @@
+import { saveFile } from "./files";
+import { useTestSite } from "./store";
+
+const MAX_BYTES = 2 * 1024 * 1024;
+
+export const RESUME_TYPES = [".pdf", ".doc", ".docx"];
+
+export type UploadResult =
+  | { status: "done"; id: string; name: string; size: number }
+  | { status: "failed"; message: string }
+  /** The site gives no sign that it received the file. */
+  | { status: "ignored" };
+
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+/** Checks and stores a file the way the current upload setting says the site should. */
+export async function receiveFile(file: File): Promise<UploadResult> {
+  const { upload } = useTestSite.getState().settings;
+  if (upload === "ignored") return { status: "ignored" };
+
+  if (!RESUME_TYPES.some((type) => file.name.toLowerCase().endsWith(type))) {
+    return { status: "failed", message: "Please upload a DOC, DOCX or PDF file." };
+  }
+  if (file.size > MAX_BYTES) {
+    return {
+      status: "failed",
+      message: "The file is larger than 2 MB. Please choose a smaller one.",
+    };
+  }
+
+  await wait(upload === "slow" ? 6000 : 500);
+  if (upload === "fails") {
+    return { status: "failed", message: "Your file couldn’t be uploaded. Please try again." };
+  }
+
+  const id = crypto.randomUUID();
+  await saveFile(id, file);
+  return { status: "done", id, name: file.name, size: file.size };
+}
