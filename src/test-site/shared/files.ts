@@ -31,7 +31,7 @@ export const saveFile = (id: string, file: Blob) =>
   run("readwrite", (store) => store.put(file, id));
 export const clearFiles = () => run("readwrite", (store) => store.clear());
 
-const loadFile = (id: string) =>
+export const loadFile = (id: string) =>
   run<Blob | undefined>("readonly", (store) => store.get(id) as IDBRequest<Blob | undefined>);
 
 /** Builds a one-page PDF, used for the sample resume and the resumes the site starts with. */

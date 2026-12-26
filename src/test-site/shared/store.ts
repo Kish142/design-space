@@ -20,6 +20,8 @@ export interface TestSettings {
   account: "normal" | "limit" | "limit-silent" | "signed-out";
   /** The Naukri-style profiles, each of which holds one resume. */
   profiles: "one" | "several" | "no-resume";
+  /** Whether the Greenhouse-style form asks for an emailed code after Submit. */
+  securityCode: "off" | "on";
 }
 
 export interface SiteProfile {
@@ -56,7 +58,7 @@ export interface Submission {
   jobId: string;
   title: string;
   company: string;
-  site: "LinkedIn-style" | "Naukri-style" | "Company site";
+  site: "LinkedIn-style" | "Naukri-style" | "Greenhouse-style" | "Company site";
   resumeId: string | null;
   resumeName: string | null;
   coverLetterId: string | null;
@@ -73,6 +75,7 @@ export const DEFAULT_SETTINGS: TestSettings = {
   steps: "instant",
   account: "normal",
   profiles: "one",
+  securityCode: "off",
 };
 
 const DAY = 86_400_000;

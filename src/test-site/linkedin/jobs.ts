@@ -10,6 +10,8 @@ export interface TestJob extends SiteJob {
   /** "easy" opens the form here, "external" opens the company site in a new tab. */
   apply: "easy" | "external";
   state?: "applied" | "draft" | "closed" | "limit";
+  /** Where Apply leads for an external job. Without it, a plain careers page opens. */
+  applyPath?: string;
   /** The form's screens, each holding one or more sections. */
   screens: FormSection[][];
   /** Leaves required contact details empty, so Next shows errors. */
@@ -244,6 +246,23 @@ export const JOBS: TestJob[] = [
     about: "Saltmarsh Travel plans weekend trips. This description takes five seconds to load.",
     responsibilities: ["Build booking screens in React Native"],
     requirements: ["3+ years with React Native", "Published apps on both stores"],
+  },
+  {
+    id: "4100000113",
+    title: "Platform Engineer",
+    company: "Harborline Systems",
+    color: "#1d4ed8",
+    location: "Chennai, Tamil Nadu, India",
+    workplace: "Hybrid",
+    posted: "2 days ago",
+    applicants: "35 applicants",
+    apply: "external",
+    applyPath: "/greenhouse/harborlinesystems/jobs/5200000201",
+    screens: [],
+    about:
+      "Harborline Systems tracks containers across twelve ports. The platform team keeps those services running.",
+    responsibilities: ["Run Kubernetes clusters in three regions", "Build tools for product teams"],
+    requirements: ["4+ years in platform or DevOps work", "Experience with AWS and Terraform"],
   },
 ];
 

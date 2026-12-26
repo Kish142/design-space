@@ -4,23 +4,27 @@ A practice job site for testing the ResKit browser extension. It has its own HTM
 
 Run `yarn dev` and open http://localhost:5180/test-site. To let the extension run here, add `http://localhost:5180/test-site/*` to its **development** build only.
 
-| Path                                             | Page                                                   |
-| ------------------------------------------------ | ------------------------------------------------------ |
-| `/test-site`                                     | Every test case, with the expected result in ResKit    |
-| `/test-site/linkedin/jobs/search?currentJobId=…` | Job list with details, switching jobs without a reload |
-| `/test-site/linkedin/jobs/view/{jobId}/`         | A single job                                           |
-| `/test-site/naukri/jobs`                         | Naukri-style job list. Each job opens in a new tab     |
-| `/test-site/naukri/job-listings-…-{jobId}`       | A single Naukri-style job                              |
-| `/test-site/naukri/mnjuser/profile`              | Profile with its resume upload                         |
-| `/test-site/naukri/mnjuser/recommendedjobs`      | Apply to up to five jobs together                      |
-| `/test-site/naukri/myapply/saveApply`            | Result page after applying                             |
-| `/test-site/naukri/myapply/showAcp`              | Result page that only leads to a company site          |
-| `/test-site/careers/jobs/{jobId}`                | Company site for jobs applied to elsewhere             |
-| `/test-site/received`                            | Applications and files the test employers received     |
+| Path                                                 | Page                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `/test-site`                                         | Every test case, with the expected result in ResKit    |
+| `/test-site/linkedin/jobs/search?currentJobId=…`     | Job list with details, switching jobs without a reload |
+| `/test-site/linkedin/jobs/view/{jobId}/`             | A single job                                           |
+| `/test-site/naukri/jobs`                             | Naukri-style job list. Each job opens in a new tab     |
+| `/test-site/naukri/job-listings-…-{jobId}`           | A single Naukri-style job                              |
+| `/test-site/naukri/mnjuser/profile`                  | Profile with its resume upload                         |
+| `/test-site/naukri/mnjuser/recommendedjobs`          | Apply to up to five jobs together                      |
+| `/test-site/naukri/myapply/saveApply`                | Result page after applying                             |
+| `/test-site/naukri/myapply/showAcp`                  | Result page that only leads to a company site          |
+| `/test-site/greenhouse/{board}`                      | Greenhouse-style job board of one company              |
+| `/test-site/greenhouse/{board}/jobs/{jobId}`         | A single Greenhouse-style job with its form            |
+| `/test-site/company/{board}/openings?gh_jid={jobId}` | A company site with the form in an iframe              |
+| `/test-site/careers/jobs/{jobId}`                    | Company site for jobs applied to elsewhere             |
+| `/test-site/received`                                | Applications and files the test employers received     |
 
-- `linkedin/` and `naukri/` hold one job site each, and `shared/` holds the test controls. Add another job site as a folder beside them.
-- `hub/linkedin-cases.ts` and `hub/naukri-cases.ts` list the cases. A case is a job plus the settings it needs. Opening one clears earlier applications.
+- `linkedin/`, `naukri/` and `greenhouse/` hold one job site each, and `shared/` holds the test controls. Add another job site as a folder beside them.
+- `hub/*-cases.ts` list the cases of each site. A case is a job plus the settings it needs. Opening one clears earlier applications.
+- The embedded Greenhouse-style form is served from `http://embed.localhost:5180`, so it is on another origin, as on real company sites. Give the development build access to that address too.
 - The test controls sit in a closed shadow root, so the extension never reads their text as part of the page.
-- Class names, IDs and addresses follow what is publicly known about LinkedIn and Naukri. Check the real sites before relying on them.
+- Class names, IDs and addresses follow what is publicly known about LinkedIn, Naukri and Greenhouse. Check the real sites before relying on them.
 - Choosing a profile while applying and the walk-in result are our best guess at how Naukri behaves.
 - A static host must send `/test-site/*` to `/test-site/index.html`, as the plugin in `vite.config.ts` does locally.

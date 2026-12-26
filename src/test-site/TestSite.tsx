@@ -6,6 +6,11 @@ import { HubPage } from "./hub/HubPage";
 import { ReceivedPage } from "./hub/ReceivedPage";
 import { JobSearchPage } from "./linkedin/JobSearchPage";
 import { JobViewPage } from "./linkedin/JobViewPage";
+import { BoardPage } from "./greenhouse/BoardPage";
+import { CompanyPage } from "./greenhouse/CompanyPage";
+import { ConfirmationPage } from "./greenhouse/ConfirmationPage";
+import { EmbeddedFormPage } from "./greenhouse/EmbeddedFormPage";
+import { GreenhouseJobPage } from "./greenhouse/GreenhouseJobPage";
 import { AppliedPage } from "./naukri/AppliedPage";
 import { ApplyResultPage } from "./naukri/ApplyResultPage";
 import { JobListPage } from "./naukri/JobListPage";
@@ -36,10 +41,16 @@ export function TestSite() {
         <Route path="naukri/myapply/saveApply" element={<ApplyResultPage />} />
         <Route path="naukri/myapply/showAcp" element={<ApplyResultPage redirected />} />
         <Route path="naukri/:listing" element={<JobPage />} />
+        <Route path="greenhouse/embed/job_app" element={<EmbeddedFormPage />} />
+        <Route path="greenhouse/embed/job_app/confirmation" element={<ConfirmationPage />} />
+        <Route path="greenhouse/:board" element={<BoardPage />} />
+        <Route path="greenhouse/:board/jobs/:jobId" element={<GreenhouseJobPage />} />
+        <Route path="greenhouse/:board/jobs/:jobId/confirmation" element={<ConfirmationPage />} />
+        <Route path="company/:board/openings" element={<CompanyPage />} />
         <Route path="careers/jobs/:jobId" element={<CareersPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <TestBar />
+      {window.parent === window && <TestBar />}
     </>
   );
 }

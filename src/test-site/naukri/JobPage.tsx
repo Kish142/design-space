@@ -2,6 +2,7 @@ import { BriefcaseBusiness, CircleCheck, IndianRupee, MapPin } from "lucide-reac
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
+import { JobData } from "../shared/JobData";
 import { useTestSite, type SiteProfile } from "../shared/store";
 import { useApplication } from "../shared/useApplication";
 import { useMarkup } from "../shared/useMarkup";
@@ -127,7 +128,7 @@ function JobDetails({ job }: { job: NaukriJob }) {
 
   return (
     <>
-      {settings.markup === "classic" && <JobData job={job} />}
+      {settings.markup === "classic" && <JobData job={job} skills={job.skills} />}
       {/* Always in the page, so the apply button and its ID exist twice, as on the real site. */}
       <div className={`nk-sticky ${scrolled ? "is-visible" : ""}`}>
         <div>
@@ -352,23 +353,4 @@ function JobDescription({ job }: { job: NaukriJob }) {
       )}
     </section>
   );
-}
-
-/** The job data many listings embed for search engines. */
-function JobData({ job }: { job: NaukriJob }) {
-  const content = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "JobPosting",
-    title: job.title,
-    description: [job.about, ...job.responsibilities, ...job.requirements].join("\n"),
-    identifier: { "@type": "PropertyValue", name: job.company, value: job.id },
-    hiringOrganization: { "@type": "Organization", name: job.company },
-    jobLocation: {
-      "@type": "Place",
-      address: { "@type": "PostalAddress", addressLocality: job.location, addressCountry: "IN" },
-    },
-    skills: job.skills,
-    employmentType: "FULL_TIME",
-  }).replaceAll("<", "\\u003c");
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: content }} />;
 }

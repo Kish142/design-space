@@ -6,7 +6,8 @@ import { useTestSite } from "../shared/store";
 import "./hub.css";
 
 function FileButton({ id, name }: { id: string | null; name: string | null }) {
-  if (!id || !name) return "None";
+  if (!name) return "None";
+  if (!id) return name;
   return (
     <button type="button" className="hub-file" onClick={() => void openFile(id, name)}>
       {name}

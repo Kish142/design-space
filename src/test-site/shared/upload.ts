@@ -1,7 +1,7 @@
 import { saveFile } from "./files";
 import { useTestSite } from "./store";
 
-const MAX_BYTES = 2 * 1024 * 1024;
+const MB = 1024 * 1024;
 
 export const RESUME_TYPES = [".pdf", ".doc", ".docx"];
 
@@ -14,7 +14,11 @@ export type UploadResult =
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 /** Checks and stores a file the way the current upload setting says the site should. */
-export async function receiveFile(file: File, types = RESUME_TYPES): Promise<UploadResult> {
+export async function receiveFile(
+  file: File,
+  types = RESUME_TYPES,
+  maxMegabytes = 2,
+): Promise<UploadResult> {
   const { upload } = useTestSite.getState().settings;
   if (upload === "ignored") return { status: "ignored" };
 
@@ -24,10 +28,10 @@ export async function receiveFile(file: File, types = RESUME_TYPES): Promise<Upl
       message: `Please upload one of these file types: ${types.join(", ")}`,
     };
   }
-  if (file.size > MAX_BYTES) {
+  if (file.size > maxMegabytes * MB) {
     return {
       status: "failed",
-      message: "The file is larger than 2 MB. Please choose a smaller one.",
+      message: `The file is larger than ${maxMegabytes} MB. Please choose a smaller one.`,
     };
   }
 

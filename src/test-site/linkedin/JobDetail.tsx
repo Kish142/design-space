@@ -94,7 +94,7 @@ export function JobDetail({ job }: { job: TestJob }) {
             <a
               className={cx("ln-button is-primary", "jobs-apply-button artdeco-button--primary")}
               aria-label={`Apply to ${job.title} on company website`}
-              href={`/test-site/careers/jobs/${job.id}?source=test-jobs`}
+              href={`/test-site${job.applyPath ?? `/careers/jobs/${job.id}`}?source=test-jobs`}
               target="_blank"
               rel="noreferrer"
               onClick={() => setAskIfApplied(true)}

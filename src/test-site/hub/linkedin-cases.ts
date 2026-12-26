@@ -255,6 +255,14 @@ const CASES: LinkedInCase[] = [
     jobId: "4100000104",
   },
   {
+    id: "status-external-greenhouse",
+    group: "Application status",
+    title: "Apply on a Greenhouse-style form",
+    steps: "Tailor a resume here, click Apply, then attach it and submit in the new tab.",
+    expected: "The new tab keeps this job and its resume, then changes to Applied",
+    jobId: "4100000113",
+  },
+  {
     id: "status-job-closed",
     group: "Application status",
     title: "Job closed",

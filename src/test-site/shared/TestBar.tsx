@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 
-import { TEST_CASES } from "../hub/cases";
+import { CASE_SITES, TEST_CASES } from "../hub/cases";
 import { useTestSite, type TestSettings } from "./store";
 import css from "./test-bar.css?inline";
 import { useShadowMount } from "./useShadowMount";
@@ -18,6 +18,7 @@ const LABELS: Record<keyof TestSettings, string> = {
   steps: "Form steps",
   account: "Account",
   profiles: "Profiles",
+  securityCode: "Security code",
 };
 
 const OPTIONS: Options = {
@@ -64,6 +65,10 @@ const OPTIONS: Options = {
     ["several", "Two, choose when applying"],
     ["no-resume", "One, without a resume"],
   ],
+  securityCode: [
+    ["off", "Not asked"],
+    ["on", "Asked after Submit"],
+  ],
 };
 
 const ALL_SETTINGS = Object.keys(LABELS) as (keyof TestSettings)[];
@@ -72,6 +77,7 @@ const ALL_SETTINGS = Object.keys(LABELS) as (keyof TestSettings)[];
 const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   linkedin: ["outcome", "upload", "savedResumes", "structure", "markup", "steps"],
   naukri: ["outcome", "upload", "account", "profiles", "markup"],
+  greenhouse: ["outcome", "upload", "steps", "securityCode", "markup"],
   careers: ["outcome", "upload"],
 };
 
@@ -128,7 +134,12 @@ function TestBarPanel() {
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Hide controls" : "Test controls"}
         </button>
-        <button type="button" onClick={() => navigate(site === "naukri" ? "/?site=naukri" : "/")}>
+        <button
+          type="button"
+          onClick={() =>
+            navigate(CASE_SITES.some(({ id }) => id === site) ? `/?site=${site}` : "/")
+          }
+        >
           Cases
         </button>
         <button type="button" onClick={() => navigate("/received")}>
