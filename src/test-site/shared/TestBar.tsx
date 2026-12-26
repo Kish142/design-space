@@ -20,6 +20,7 @@ const LABELS: Record<keyof TestSettings, string> = {
   profiles: "Profiles",
   securityCode: "Security code",
   parsing: "Resume reading",
+  session: "Sign-in",
 };
 
 const OPTIONS: Options = {
@@ -75,6 +76,11 @@ const OPTIONS: Options = {
     ["wrong", "Fills in wrong details"],
     ["unreadable", "Can’t read the file"],
   ],
+  session: [
+    ["signed-in", "Signed in"],
+    ["signed-out", "Signed out"],
+    ["expires", "Ends when submitting"],
+  ],
 };
 
 const ALL_SETTINGS = Object.keys(LABELS) as (keyof TestSettings)[];
@@ -85,6 +91,7 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   naukri: ["outcome", "upload", "account", "profiles", "markup"],
   greenhouse: ["outcome", "upload", "steps", "securityCode", "markup"],
   lever: ["outcome", "upload", "parsing", "markup"],
+  workday: ["outcome", "upload", "steps", "session", "parsing", "markup"],
   careers: ["outcome", "upload"],
 };
 

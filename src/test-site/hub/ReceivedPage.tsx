@@ -54,6 +54,11 @@ export function ReceivedPage() {
                 </th>
                 <td>
                   <FileButton id={submission.resumeId} name={submission.resumeName} />
+                  {submission.otherFiles?.map((file) => (
+                    <div key={file.id}>
+                      <FileButton id={file.id} name={file.name} />
+                    </div>
+                  ))}
                 </td>
                 <td>
                   <FileButton id={submission.coverLetterId} name={submission.coverLetterName} />

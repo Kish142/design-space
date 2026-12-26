@@ -23,6 +23,10 @@ import { JobPage } from "./naukri/JobPage";
 import { ProfilePage } from "./naukri/ProfilePage";
 import { RecommendedPage } from "./naukri/RecommendedPage";
 import { TestBar } from "./shared/TestBar";
+import { ApplyPage as WorkdayApplyPage } from "./workday/ApplyPage";
+import { CandidateHomePage } from "./workday/CandidateHomePage";
+import { SearchPage } from "./workday/SearchPage";
+import { WorkdayJobPage } from "./workday/WorkdayJobPage";
 
 export function TestSite() {
   const { pathname } = useLocation();
@@ -55,6 +59,12 @@ export function TestSite() {
         <Route path="lever/:company/:postingId" element={<PostingPage />} />
         <Route path="lever/:company/:postingId/apply" element={<ApplyPage />} />
         <Route path="lever/:company/:postingId/thanks" element={<ThanksPage />} />
+        <Route path="workday/:tenant/en-US/careers">
+          <Route index element={<SearchPage />} />
+          <Route path="userHome" element={<CandidateHomePage />} />
+          <Route path="job/:place/:jobName" element={<WorkdayJobPage />} />
+          <Route path="job/:place/:jobName/apply/:method?" element={<WorkdayApplyPage />} />
+        </Route>
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />
         <Route path="careers/jobs/:jobId" element={<CareersPage />} />

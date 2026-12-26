@@ -22,8 +22,10 @@ export interface TestSettings {
   profiles: "one" | "several" | "no-resume";
   /** Whether the Greenhouse-style form asks for an emailed code after Submit. */
   securityCode: "off" | "on";
-  /** What the Lever-style form does with the text of an attached resume. */
+  /** What the Lever-style and Workday-style forms do with the text of an attached resume. */
   parsing: "correct" | "wrong" | "unreadable";
+  /** Whether the person is signed in to the Workday-style site. */
+  session: "signed-in" | "signed-out" | "expires";
 }
 
 export interface SiteProfile {
@@ -60,11 +62,19 @@ export interface Submission {
   jobId: string;
   title: string;
   company: string;
-  site: "LinkedIn-style" | "Naukri-style" | "Greenhouse-style" | "Lever-style" | "Company site";
+  site:
+    | "LinkedIn-style"
+    | "Naukri-style"
+    | "Greenhouse-style"
+    | "Lever-style"
+    | "Workday-style"
+    | "Company site";
   resumeId: string | null;
   resumeName: string | null;
   coverLetterId: string | null;
   coverLetterName: string | null;
+  /** More files sent through the same field as the resume. */
+  otherFiles?: { id: string; name: string }[];
   outcome: TestSettings["outcome"];
 }
 
@@ -79,6 +89,7 @@ export const DEFAULT_SETTINGS: TestSettings = {
   profiles: "one",
   securityCode: "off",
   parsing: "correct",
+  session: "signed-in",
 };
 
 const DAY = 86_400_000;

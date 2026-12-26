@@ -3,6 +3,7 @@ import { GREENHOUSE_CASES } from "./greenhouse-cases";
 import { LEVER_CASES } from "./lever-cases";
 import { LINKEDIN_CASES } from "./linkedin-cases";
 import { NAUKRI_CASES } from "./naukri-cases";
+import { WORKDAY_CASES } from "./workday-cases";
 
 export interface CaseDetails {
   id: string;
@@ -30,6 +31,12 @@ export const CASE_SITES = [
     cases: GREENHOUSE_CASES,
   },
   { id: "lever", name: "Lever-style", jobsPath: "/lever/brightpathlabs", cases: LEVER_CASES },
+  {
+    id: "workday",
+    name: "Workday-style",
+    jobsPath: "/workday/brightpathlabs/en-US/careers",
+    cases: WORKDAY_CASES,
+  },
 ];
 
 export const TEST_CASES = CASE_SITES.flatMap((site) => site.cases);
