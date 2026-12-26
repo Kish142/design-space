@@ -22,6 +22,8 @@ export interface TestSettings {
   profiles: "one" | "several" | "no-resume";
   /** Whether the Greenhouse-style form asks for an emailed code after Submit. */
   securityCode: "off" | "on";
+  /** What the Lever-style form does with the text of an attached resume. */
+  parsing: "correct" | "wrong" | "unreadable";
 }
 
 export interface SiteProfile {
@@ -58,7 +60,7 @@ export interface Submission {
   jobId: string;
   title: string;
   company: string;
-  site: "LinkedIn-style" | "Naukri-style" | "Greenhouse-style" | "Company site";
+  site: "LinkedIn-style" | "Naukri-style" | "Greenhouse-style" | "Lever-style" | "Company site";
   resumeId: string | null;
   resumeName: string | null;
   coverLetterId: string | null;
@@ -76,6 +78,7 @@ export const DEFAULT_SETTINGS: TestSettings = {
   account: "normal",
   profiles: "one",
   securityCode: "off",
+  parsing: "correct",
 };
 
 const DAY = 86_400_000;

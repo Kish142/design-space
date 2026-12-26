@@ -4,6 +4,11 @@ import { Navigate, Route, Routes, useLocation } from "react-router";
 import { CareersPage } from "./careers/CareersPage";
 import { HubPage } from "./hub/HubPage";
 import { ReceivedPage } from "./hub/ReceivedPage";
+import { ApplyPage } from "./lever/ApplyPage";
+import { CompanyHomePage } from "./lever/CompanyHomePage";
+import { PostingPage } from "./lever/PostingPage";
+import { PostingsPage } from "./lever/PostingsPage";
+import { ThanksPage } from "./lever/ThanksPage";
 import { JobSearchPage } from "./linkedin/JobSearchPage";
 import { JobViewPage } from "./linkedin/JobViewPage";
 import { BoardPage } from "./greenhouse/BoardPage";
@@ -46,6 +51,11 @@ export function TestSite() {
         <Route path="greenhouse/:board" element={<BoardPage />} />
         <Route path="greenhouse/:board/jobs/:jobId" element={<GreenhouseJobPage />} />
         <Route path="greenhouse/:board/jobs/:jobId/confirmation" element={<ConfirmationPage />} />
+        <Route path="lever/:company" element={<PostingsPage />} />
+        <Route path="lever/:company/:postingId" element={<PostingPage />} />
+        <Route path="lever/:company/:postingId/apply" element={<ApplyPage />} />
+        <Route path="lever/:company/:postingId/thanks" element={<ThanksPage />} />
+        <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />
         <Route path="careers/jobs/:jobId" element={<CareersPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

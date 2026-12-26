@@ -2,12 +2,13 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useNavigate } from "react-router";
 
 import { recordSubmission } from "../shared/embed-bridge";
+import { LOCATIONS } from "../shared/locations";
 import { answerDelay, wasReceived } from "../shared/outcomes";
 import { useTestSite } from "../shared/store";
 import { useMarkup } from "../shared/useMarkup";
 import { Combobox } from "./Combobox";
 import { FileField, type Attachment } from "./FileField";
-import { LOCATIONS, SELF_IDENTIFICATION, type FormQuestion, type GreenhouseJob } from "./jobs";
+import { SELF_IDENTIFICATION, type FormQuestion, type GreenhouseJob } from "./jobs";
 import { SecurityCode, TEST_CODE } from "./SecurityCode";
 
 const REQUIRED = "This field is required.";

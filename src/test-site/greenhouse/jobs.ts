@@ -162,14 +162,6 @@ export const jobPath = (job: GreenhouseJob) =>
     ? `/company/${job.board}/openings?gh_jid=${job.id}`
     : `/greenhouse/${job.board}/jobs/${job.id}`;
 
-export const LOCATIONS = [
-  "Bengaluru, Karnataka, India",
-  "Chennai, Tamil Nadu, India",
-  "Hyderabad, Telangana, India",
-  "Mumbai, Maharashtra, India",
-  "Pune, Maharashtra, India",
-];
-
 const DECLINE = "I don't wish to answer";
 
 export const SELF_IDENTIFICATION: FormQuestion[] = [
