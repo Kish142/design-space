@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import { ArrowRight, History, MessagesSquare, Play } from "lucide-react";
-import { AuroraToast } from "../../../design-system/components/AuroraToast";
-import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
+import { HubShell } from "../components/HubShell";
+import type { Preview } from "../components/HubShell";
 import { HubArt } from "../components/fresh/HubArt";
 import type { HubArtKind } from "../components/fresh/HubArt";
 import { JourneyScene } from "../components/fresh/JourneyScene";
@@ -11,23 +10,9 @@ import { PracticeSentence, TypeCards } from "../components/fresh/StudioBuilder";
 import type { PracticeChoice } from "../components/fresh/StudioBuilder";
 import { StudioScene } from "../components/fresh/StudioScene";
 import { hubAssessments, hubJobs, jobSkills, nextSkillFor, practiceTypes, summariseSkills, typeLabels } from "../hub-data";
-import "./interview-hub.css";
-import "../components/fresh/fresh.css";
 
-type Preview = (title: string) => void;
 const skills = summariseSkills(hubAssessments);
 const allSkills = [...new Set([...skills.map(skill => skill.name), ...hubJobs.flatMap(job => job.skills)])];
-
-function HubShell({ children }: { children: (preview: Preview) => ReactNode }) {
-  const [notice, setNotice] = useState<{ id: number; title: string }>();
-  const preview: Preview = title => setNotice(current => ({ id: (current?.id ?? 0) + 1, title }));
-  return (
-    <ApplicationLayout activeItem="interview-hub">
-      <div className="ih-page ihf-page" data-design-id="ih-page" data-design-name="Interview Hub" data-design-tokens="--surface-page">{children(preview)}</div>
-      {notice && <div className="ih-toast"><AuroraToast key={notice.id} tone="info" label="Preview" title={notice.title} description="This screen is not designed yet." duration={4000} onClose={() => setNotice(undefined)} /></div>}
-    </ApplicationLayout>
-  );
-}
 
 function ForYouCard({ art, label, title, action, onOpen }: { art: HubArtKind; label: string; title: string; action: string; onOpen: () => void }) {
   return (

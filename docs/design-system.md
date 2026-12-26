@@ -293,3 +293,7 @@ The hub is being redesigned one section at a time, led by the user's next interv
 ### Interview Hub — light, illustrated directions
 
 Designs E and F replace the dark banner direction with the light Ask ResKit Aurora style: soft mint, lavender, sky and peach washes, 18–24px corners, outlined cards and custom illustrations per practice type (`HubArt`). E is a practice studio led by one readable sentence (skill, practice type, job) that stays in sync with the illustrated type cards. F is an illustrated road through the skills a job needs, ending at the interview flag. Skill pins show the score as a ring and as text. Illustration-only colors are kept inside the scene components. No new product tokens.
+
+### Interview Hub — Be the boss of AI and Proof Resume
+
+The user leads an AI helper: check its work against trusted facts, explain the changes by video, voice or text, then see each mistake with its reason. Lines are full-width buttons that open an inline editor. Flagged, caught, missed and wrongly flagged states always use a label and an icon as well as color. Never tell the user how many mistakes exist before the result. A score of 60% earns a Proof Resume line. New proof starts private, unproven lines say so, and the proof card shows that identity is not checked. The same flow works for tech and non-tech roles through `boss-data.ts`. No new product tokens.
