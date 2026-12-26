@@ -92,6 +92,7 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   greenhouse: ["outcome", "upload", "steps", "securityCode", "markup"],
   lever: ["outcome", "upload", "parsing", "markup"],
   workday: ["outcome", "upload", "steps", "session", "parsing", "markup"],
+  ashby: ["outcome", "upload", "steps", "parsing", "markup"],
   careers: ["outcome", "upload"],
 };
 

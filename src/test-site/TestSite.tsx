@@ -1,6 +1,9 @@
 import { useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 
+import { AshbyBoardPage } from "./ashby/BoardPage";
+import { AshbyCareersPage } from "./ashby/CareersPage";
+import { AshbyJobPage } from "./ashby/JobPage";
 import { CareersPage } from "./careers/CareersPage";
 import { HubPage } from "./hub/HubPage";
 import { ReceivedPage } from "./hub/ReceivedPage";
@@ -65,6 +68,10 @@ export function TestSite() {
           <Route path="job/:place/:jobName" element={<WorkdayJobPage />} />
           <Route path="job/:place/:jobName/apply/:method?" element={<WorkdayApplyPage />} />
         </Route>
+        <Route path="ashby/:org" element={<AshbyBoardPage />} />
+        <Route path="ashby/:org/:jobId" element={<AshbyJobPage tab="overview" />} />
+        <Route path="ashby/:org/:jobId/application" element={<AshbyJobPage tab="application" />} />
+        <Route path="company/:org/careers" element={<AshbyCareersPage />} />
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />
         <Route path="careers/jobs/:jobId" element={<CareersPage />} />

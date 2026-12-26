@@ -22,7 +22,7 @@ export interface TestSettings {
   profiles: "one" | "several" | "no-resume";
   /** Whether the Greenhouse-style form asks for an emailed code after Submit. */
   securityCode: "off" | "on";
-  /** What the Lever-style and Workday-style forms do with the text of an attached resume. */
+  /** What the forms that read resumes do with the text of an attached resume. */
   parsing: "correct" | "wrong" | "unreadable";
   /** Whether the person is signed in to the Workday-style site. */
   session: "signed-in" | "signed-out" | "expires";
@@ -68,6 +68,7 @@ export interface Submission {
     | "Greenhouse-style"
     | "Lever-style"
     | "Workday-style"
+    | "Ashby-style"
     | "Company site";
   resumeId: string | null;
   resumeName: string | null;
