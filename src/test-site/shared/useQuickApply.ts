@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
-import { answerDelay, wasReceived } from "../shared/outcomes";
-import { useTestSite } from "../shared/store";
-import type { FounditJob } from "./jobs";
+import { answerDelay, wasReceived } from "./outcomes";
+import type { SiteJob } from "./site-job";
+import { useTestSite, type Submission } from "./store";
 
 export type ApplyStatus = "idle" | "applying" | "sent" | "error";
 
 /** Sends the profile and its resume, and answers the way the settings say the site should. */
-export function useQuickApply(job: FounditJob) {
+export function useQuickApply(
+  job: SiteJob,
+  site: Submission["site"],
+  /** Called when the site has nothing to show, or nothing more. */
+  onQuiet?: () => void,
+) {
   const { settings, profiles, addSubmission, setApplication } = useTestSite();
   const [status, setStatus] = useState<ApplyStatus>("idle");
   const timer = useRef<number | undefined>(undefined);
@@ -25,7 +30,7 @@ export function useQuickApply(job: FounditJob) {
         jobId: job.id,
         title: job.title,
         company: job.company,
-        site: "Foundit-style",
+        site,
         resumeId: resume?.id ?? null,
         resumeName: resume?.name ?? null,
         coverLetterId: null,
@@ -38,10 +43,17 @@ export function useQuickApply(job: FounditJob) {
 
     timer.current = window.setTimeout(() => {
       if (outcome === "error") return setStatus("error");
-      if (outcome === "no-message") return setStatus("idle");
+      if (outcome === "no-message") {
+        setStatus("idle");
+        onQuiet?.();
+        return;
+      }
       setStatus("sent");
       if (outcome === "toast") {
-        timer.current = window.setTimeout(() => setStatus("idle"), 4000);
+        timer.current = window.setTimeout(() => {
+          setStatus("idle");
+          onQuiet?.();
+        }, 4000);
       }
     }, answerDelay(outcome));
   };

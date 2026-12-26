@@ -3,6 +3,7 @@ import { ASHBY_CASES } from "./ashby-cases";
 import { FOUNDIT_CASES } from "./foundit-cases";
 import { GREENHOUSE_CASES } from "./greenhouse-cases";
 import { INDEED_CASES } from "./indeed-cases";
+import { INSTAHYRE_CASES } from "./instahyre-cases";
 import { LEVER_CASES } from "./lever-cases";
 import { LINKEDIN_CASES } from "./linkedin-cases";
 import { NAUKRI_CASES } from "./naukri-cases";
@@ -47,6 +48,12 @@ export const CASE_SITES = [
     name: "Foundit-style",
     jobsPath: "/foundit/srp/results",
     cases: FOUNDIT_CASES,
+  },
+  {
+    id: "instahyre",
+    name: "Instahyre-style",
+    jobsPath: "/instahyre/candidate/opportunities?matching=true",
+    cases: INSTAHYRE_CASES,
   },
 ];
 

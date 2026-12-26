@@ -18,7 +18,7 @@ export interface TestSettings {
   steps: "instant" | "late";
   /** The Naukri-style account that is applying. */
   account: "normal" | "limit" | "limit-silent" | "signed-out";
-  /** The profiles of the Naukri-style and Foundit-style accounts. Each holds one resume. */
+  /** The account's profiles, on sites that apply with one. Each holds one resume. */
   profiles: "one" | "several" | "no-resume";
   /** Whether the Greenhouse-style form asks for an emailed code after Submit. */
   securityCode: "off" | "on";
@@ -52,6 +52,8 @@ export interface Application {
   /** Set when the site shows the job as applied. A future time means it is still being processed. */
   appliedAt?: number;
   draft?: Draft;
+  /** Set when the tester pressed "Not interested", which takes the job off the list. */
+  dismissed?: boolean;
   /** Set when the tester pressed "I am interested" on a walk-in job. */
   interested?: boolean;
 }
@@ -71,6 +73,7 @@ export interface Submission {
     | "Ashby-style"
     | "Indeed-style"
     | "Foundit-style"
+    | "Instahyre-style"
     | "Company site";
   resumeId: string | null;
   resumeName: string | null;

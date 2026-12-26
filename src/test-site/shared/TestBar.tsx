@@ -95,11 +95,15 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   ashby: ["outcome", "upload", "steps", "parsing", "markup"],
   indeed: ["outcome", "upload", "savedResumes", "session", "markup"],
   foundit: ["outcome", "upload", "profiles", "session", "markup"],
+  instahyre: ["outcome", "upload", "profiles", "session", "markup"],
   careers: ["outcome", "upload"],
 };
 
 /** Choices that a site has no use for. */
-const UNUSED_CHOICES: Record<string, string[]> = { foundit: ["several"] };
+const UNUSED_CHOICES: Record<string, string[]> = {
+  foundit: ["several"],
+  instahyre: ["several"],
+};
 
 /**
  * Lives in a closed shadow root, so an extension reading the page never picks up

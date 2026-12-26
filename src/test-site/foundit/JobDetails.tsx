@@ -5,9 +5,9 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useTestSite } from "../shared/store";
 import { useApplication } from "../shared/useApplication";
 import { useMarkup } from "../shared/useMarkup";
+import { useQuickApply } from "../shared/useQuickApply";
 import { ApplyDialog } from "./ApplyDialog";
 import { FOUNDIT_JOBS, jobPath, type FounditJob } from "./jobs";
-import { useQuickApply } from "./useQuickApply";
 
 /** One job, shown beside the search results and on its own page. */
 export function JobDetails({ job }: { job: FounditJob }) {
@@ -16,7 +16,7 @@ export function JobDetails({ job }: { job: FounditJob }) {
   const { pathname, search } = useLocation();
   const { settings, profiles, changeSettings } = useTestSite();
   const { appliedAt } = useApplication(job);
-  const { status, apply } = useQuickApply(job);
+  const { status, apply } = useQuickApply(job, "Foundit-style");
   const [asking, setAsking] = useState(false);
   const [needsResume, setNeedsResume] = useState(false);
   const [scrolled, setScrolled] = useState(false);

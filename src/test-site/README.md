@@ -33,13 +33,17 @@ Run `yarn dev` and open http://localhost:5180/test-site. To let the extension ru
 | `/test-site/foundit/job/{title}-{jobId}`                 | A single Foundit-style job                                                     |
 | `/test-site/foundit/seeker/profile`                      | Profile with the one resume that every application sends                       |
 | `/test-site/foundit/seeker/applied-jobs`                 | Jobs the Foundit-style account applied to                                      |
+| `/test-site/instahyre/candidate/opportunities`           | Instahyre-style list. Jobs open in a pop-up and the address stays the same     |
+| `/test-site/instahyre/job-{jobId}-{slug}`                | A single Instahyre-style job                                                   |
+| `/test-site/instahyre/candidate/profile`                 | Profile with the one resume that every application sends                       |
+| `/test-site/instahyre/candidate/activity`                | What recruiters did with each application                                      |
 | `/test-site/careers/jobs/{jobId}`                        | Company site for jobs applied to elsewhere                                     |
 | `/test-site/received`                                    | Applications and files the test employers received                             |
 
-- `linkedin/`, `naukri/`, `greenhouse/`, `lever/`, `workday/`, `ashby/`, `indeed/` and `foundit/` hold one job site each, and `shared/` holds the test controls. Add another job site as a folder beside them.
+- `linkedin/`, `naukri/`, `greenhouse/`, `lever/`, `workday/`, `ashby/`, `indeed/`, `foundit/` and `instahyre/` hold one job site each, and `shared/` holds the test controls. Add another job site as a folder beside them.
 - `hub/*-cases.ts` list the cases of each site. A case is a job plus the settings it needs. Opening one clears earlier applications.
 - The embedded Greenhouse-style form is served from `http://embed.localhost:5180`, so it is on another origin, as on real company sites. Give the development build access to that address too.
 - The test controls sit in a closed shadow root, so the extension never reads their text as part of the page.
-- Class names, IDs and addresses follow what is publicly known about LinkedIn, Naukri, Greenhouse, Lever, Workday, Ashby, Indeed and Foundit. Check the real sites before relying on them.
+- Class names, IDs and addresses follow what is publicly known about LinkedIn, Naukri, Greenhouse, Lever, Workday, Ashby, Indeed, Foundit and Instahyre. Check the real sites before relying on them.
 - Choosing a profile while applying and the walk-in result are our best guess at how Naukri behaves.
 - A static host must send `/test-site/*` to `/test-site/index.html`, as the plugin in `vite.config.ts` does locally.

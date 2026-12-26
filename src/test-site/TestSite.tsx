@@ -15,6 +15,10 @@ import { IndeedApplyPage } from "./indeed/ApplyPage";
 import { IndeedSearchPage } from "./indeed/JobSearchPage";
 import { StartPage } from "./indeed/StartPage";
 import { ViewJobPage } from "./indeed/ViewJobPage";
+import { InstahyreJobPage } from "./instahyre/JobPage";
+import { InstahyreLoginPage } from "./instahyre/LoginPage";
+import { OpportunitiesPage } from "./instahyre/OpportunitiesPage";
+import { ActivityPage, InstahyreProfilePage } from "./instahyre/ProfilePages";
 import { ApplyPage } from "./lever/ApplyPage";
 import { CompanyHomePage } from "./lever/CompanyHomePage";
 import { PostingPage } from "./lever/PostingPage";
@@ -88,6 +92,11 @@ export function TestSite() {
         <Route path="foundit/rio/login" element={<LoginPage />} />
         <Route path="foundit/seeker/profile" element={<FounditProfilePage />} />
         <Route path="foundit/seeker/applied-jobs" element={<FounditAppliedPage />} />
+        <Route path="instahyre/login" element={<InstahyreLoginPage />} />
+        <Route path="instahyre/candidate/opportunities" element={<OpportunitiesPage />} />
+        <Route path="instahyre/candidate/activity" element={<ActivityPage />} />
+        <Route path="instahyre/candidate/profile" element={<InstahyreProfilePage />} />
+        <Route path="instahyre/:name" element={<InstahyreJobPage />} />
         <Route path="company/:org/careers" element={<AshbyCareersPage />} />
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />
