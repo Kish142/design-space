@@ -21,7 +21,7 @@ export function ApplySection({ job, label, onQuiet, onNotInterested }: ApplySect
   const { pathname, search } = useLocation();
   const { settings, profiles, changeSettings } = useTestSite();
   const { appliedAt } = useApplication(job);
-  const { status, apply } = useQuickApply(job, "Instahyre-style", onQuiet);
+  const { status, apply } = useQuickApply(job, "Instahyre-style", { onQuiet });
   const [asking, setAsking] = useState(false);
   const [needsResume, setNeedsResume] = useState(false);
 

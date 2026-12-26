@@ -58,8 +58,8 @@ const OPTIONS: Options = {
   ],
   account: [
     ["normal", "Signed in"],
-    ["limit", "Daily limit reached"],
-    ["limit-silent", "Daily limit, no message"],
+    ["limit", "Limit reached"],
+    ["limit-silent", "Limit reached, no message"],
     ["signed-out", "Signed out"],
   ],
   profiles: [
@@ -96,13 +96,15 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   indeed: ["outcome", "upload", "savedResumes", "session", "markup"],
   foundit: ["outcome", "upload", "profiles", "session", "markup"],
   instahyre: ["outcome", "upload", "profiles", "session", "markup"],
+  wellfound: ["outcome", "upload", "steps", "account", "profiles", "session", "markup"],
   careers: ["outcome", "upload"],
 };
 
-/** Choices that a site has no use for. */
+/** Choices that a site has no use for, as "setting:choice". */
 const UNUSED_CHOICES: Record<string, string[]> = {
-  foundit: ["several"],
-  instahyre: ["several"],
+  foundit: ["profiles:several"],
+  instahyre: ["profiles:several"],
+  wellfound: ["profiles:several", "account:limit-silent", "account:signed-out"],
 };
 
 /**
@@ -142,7 +144,7 @@ function TestBarPanel() {
                 onChange={(event) => changeSettings({ [key]: event.target.value })}
               >
                 {OPTIONS[key]
-                  .filter(([value]) => !UNUSED_CHOICES[site]?.includes(value))
+                  .filter(([value]) => !UNUSED_CHOICES[site]?.includes(`${key}:${value}`))
                   .map(([value, label]) => (
                     <option key={value} value={value}>
                       {label}

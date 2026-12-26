@@ -4,14 +4,20 @@ import { answerDelay, wasReceived } from "./outcomes";
 import type { SiteJob } from "./site-job";
 import { useTestSite, type Submission } from "./store";
 
+interface QuickApplyOptions {
+  /** Called when the site has nothing to show, or nothing more. */
+  onQuiet?: () => void;
+  /** For how long the person can still undo the application, in milliseconds. */
+  undoFor?: number;
+}
+
 export type ApplyStatus = "idle" | "applying" | "sent" | "error";
 
 /** Sends the profile and its resume, and answers the way the settings say the site should. */
 export function useQuickApply(
   job: SiteJob,
   site: Submission["site"],
-  /** Called when the site has nothing to show, or nothing more. */
-  onQuiet?: () => void,
+  { onQuiet, undoFor }: QuickApplyOptions = {},
 ) {
   const { settings, profiles, addSubmission, setApplication } = useTestSite();
   const [status, setStatus] = useState<ApplyStatus>("idle");
@@ -22,6 +28,7 @@ export function useQuickApply(
   const apply = () => {
     const { outcome } = settings;
     const { resume } = profiles[0];
+    const appliedAt = Date.now() + answerDelay(outcome);
     setStatus("applying");
     if (wasReceived(outcome)) {
       addSubmission({
@@ -36,8 +43,9 @@ export function useQuickApply(
         coverLetterId: null,
         coverLetterName: null,
         outcome,
+        undoUntil: undoFor && appliedAt + undoFor,
       });
-      setApplication(job.id, { appliedAt: Date.now() + answerDelay(outcome) });
+      setApplication(job.id, { appliedAt });
     }
     if (outcome === "hang") return;
 

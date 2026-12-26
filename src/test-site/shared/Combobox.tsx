@@ -1,7 +1,8 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
-import { useMarkup } from "../shared/useMarkup";
+import "./combobox.css";
+import { useMarkup } from "./useMarkup";
 
 export const SEPARATOR = "; ";
 
@@ -44,11 +45,11 @@ export function Combobox(props: ComboboxProps) {
   };
 
   return (
-    <div className={cx("gh-select", "select__container")}>
-      <div className={cx("gh-select__control", "select__control")}>
+    <div className={cx("select-box", "select__container")}>
+      <div className={cx("select-box__control", "select__control")}>
         {multiple
           ? chosen.map((option) => (
-              <span key={option} className={cx("gh-select__tag", "select__multi-value")}>
+              <span key={option} className={cx("select-box__tag", "select__multi-value")}>
                 {option}
                 <button
                   type="button"
@@ -61,10 +62,10 @@ export function Combobox(props: ComboboxProps) {
             ))
           : value &&
             !text && (
-              <span className={cx("gh-select__value", "select__single-value")}>{value}</span>
+              <span className={cx("select-box__value", "select__single-value")}>{value}</span>
             )}
         {chosen.length === 0 && !text && (
-          <span className={cx("gh-select__value gh-muted", "select__placeholder")}>
+          <span className={cx("select-box__value select-box__hint", "select__placeholder")}>
             {searchOnly ? "Start typing..." : "Select..."}
           </span>
         )}
@@ -104,7 +105,9 @@ export function Combobox(props: ComboboxProps) {
             } else if (event.key === "Enter" && open) {
               event.preventDefault();
               if (visible[active]) choose(visible[active]);
-            } else if (event.key === "Escape") {
+            } else if (event.key === "Escape" && open) {
+              // Closes the options only, not a dialog around them.
+              event.preventDefault();
               setOpen(false);
             }
           }}
@@ -112,7 +115,7 @@ export function Combobox(props: ComboboxProps) {
         <ChevronDown size={18} aria-hidden />
       </div>
       {open && (
-        <div className={cx("gh-select__menu", "select__menu")} id={`${id}-listbox`} role="listbox">
+        <div className={cx("select-box__menu", "select__menu")} id={`${id}-listbox`} role="listbox">
           {visible.map((option, index) => (
             <div
               key={option}
@@ -128,7 +131,7 @@ export function Combobox(props: ComboboxProps) {
             </div>
           ))}
           {visible.length === 0 && (
-            <p className="gh-muted">{searchOnly && !text ? "Type a city" : "No options"}</p>
+            <p className="select-box__hint">{searchOnly && !text ? "Type a city" : "No options"}</p>
           )}
         </div>
       )}

@@ -6,7 +6,7 @@ import { LOCATIONS } from "../shared/locations";
 import { answerDelay, wasReceived } from "../shared/outcomes";
 import { useTestSite } from "../shared/store";
 import { useMarkup } from "../shared/useMarkup";
-import { Combobox } from "./Combobox";
+import { Combobox } from "../shared/Combobox";
 import { FileField, type Attachment } from "./FileField";
 import { SELF_IDENTIFICATION, type FormQuestion, type GreenhouseJob } from "./jobs";
 import { SecurityCode, TEST_CODE } from "./SecurityCode";

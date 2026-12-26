@@ -38,6 +38,11 @@ import { JobPage } from "./naukri/JobPage";
 import { ProfilePage } from "./naukri/ProfilePage";
 import { RecommendedPage } from "./naukri/RecommendedPage";
 import { TestBar } from "./shared/TestBar";
+import { ApplicationsPage } from "./wellfound/ApplicationsPage";
+import { WellfoundJobPage } from "./wellfound/JobPage";
+import { JobsPage as WellfoundJobsPage } from "./wellfound/JobsPage";
+import { WellfoundLoginPage } from "./wellfound/LoginPage";
+import { ProfileEditPage, ResumePage } from "./wellfound/ProfilePages";
 import { ApplyPage as WorkdayApplyPage } from "./workday/ApplyPage";
 import { CandidateHomePage } from "./workday/CandidateHomePage";
 import { SearchPage } from "./workday/SearchPage";
@@ -97,6 +102,13 @@ export function TestSite() {
         <Route path="instahyre/candidate/activity" element={<ActivityPage />} />
         <Route path="instahyre/candidate/profile" element={<InstahyreProfilePage />} />
         <Route path="instahyre/:name" element={<InstahyreJobPage />} />
+        <Route path="wellfound/login" element={<WellfoundLoginPage />} />
+        <Route path="wellfound/jobs" element={<WellfoundJobsPage />} />
+        <Route path="wellfound/jobs/applications" element={<ApplicationsPage />} />
+        <Route path="wellfound/jobs/:name" element={<WellfoundJobPage />} />
+        <Route path="wellfound/company/:company/jobs/:name" element={<WellfoundJobPage />} />
+        <Route path="wellfound/profile/edit" element={<ProfileEditPage />} />
+        <Route path="wellfound/profile/edit/resume" element={<ResumePage />} />
         <Route path="company/:org/careers" element={<AshbyCareersPage />} />
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />

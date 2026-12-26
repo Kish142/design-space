@@ -74,6 +74,7 @@ export interface Submission {
     | "Indeed-style"
     | "Foundit-style"
     | "Instahyre-style"
+    | "Wellfound-style"
     | "Company site";
   resumeId: string | null;
   resumeName: string | null;
@@ -82,6 +83,8 @@ export interface Submission {
   /** More files sent through the same field as the resume. */
   otherFiles?: { id: string; name: string }[];
   outcome: TestSettings["outcome"];
+  /** Until then the application can be undone, and a new profile resume takes the place of its own. */
+  undoUntil?: number;
 }
 
 export const DEFAULT_SETTINGS: TestSettings = {
@@ -159,6 +162,9 @@ interface TestSiteState {
   addResume: (resume: StoredResume) => void;
   changeProfile: (id: string, change: Partial<SiteProfile>) => void;
   addSubmission: (submission: Submission) => void;
+  undoSubmission: (submission: Submission) => void;
+  /** Puts a new profile resume on every application that can still be undone. */
+  replaceUnsentResume: (resume: { id: string; name: string }) => void;
   resetAll: () => void;
 }
 
@@ -206,6 +212,19 @@ export const useTestSite = create<TestSiteState>()(
         })),
       addSubmission: (submission) =>
         set((state) => ({ submissions: [submission, ...state.submissions] })),
+      undoSubmission: ({ id, jobId }) =>
+        set((state) => ({
+          submissions: state.submissions.filter((submission) => submission.id !== id),
+          applications: { ...state.applications, [jobId]: {} },
+        })),
+      replaceUnsentResume: ({ id, name }) =>
+        set((state) => ({
+          submissions: state.submissions.map((submission) =>
+            (submission.undoUntil ?? 0) > Date.now()
+              ? { ...submission, resumeId: id, resumeName: name }
+              : submission,
+          ),
+        })),
       resetAll: () => {
         void clearFiles();
         set({
