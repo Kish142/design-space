@@ -7,7 +7,7 @@ import { RESUME_TYPES } from "../shared/upload";
 import type { UploadField, UploadState } from "./EasyApplyDialog";
 import { FIELDS, type FormField } from "./form-fields";
 import type { FormSection, TestJob } from "./jobs";
-import { useMarkup } from "./useMarkup";
+import { useMarkup } from "../shared/useMarkup";
 
 interface FormSectionsProps {
   job: TestJob;

@@ -28,7 +28,6 @@ export function ReceivedPage() {
         <p>What the test employers received. Open a file to check that it is the right resume.</p>
         <nav>
           <Link to="/">All cases</Link>
-          <Link to="/linkedin/jobs/search">Browse all jobs</Link>
         </nav>
       </header>
       {submissions.length === 0 ? (

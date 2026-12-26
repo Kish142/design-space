@@ -1,28 +1,25 @@
 import { useEffect } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { download, makeSamplePdf } from "../shared/files";
 import { useTestSite } from "../shared/store";
-import { TEST_CASES, type TestCase } from "./cases";
+import { CASE_SITES, type CaseDetails } from "./cases";
 import "./hub.css";
-
-const GROUPS = [...new Set(TEST_CASES.map((testCase) => testCase.group))];
 
 export function HubPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const site = CASE_SITES.find(({ id }) => id === params.get("site")) ?? CASE_SITES[0];
+  const groups = [...new Set(site.cases.map((testCase) => testCase.group))];
   const startCase = useTestSite((state) => state.startCase);
 
   useEffect(() => {
     document.title = "ResKit test site";
   }, []);
 
-  const open = (testCase: TestCase) => {
-    startCase(testCase.id, testCase.jobId, testCase.settings ?? {});
-    navigate(
-      testCase.inSearch
-        ? `/linkedin/jobs/search?currentJobId=${testCase.jobId}`
-        : `/linkedin/jobs/view/${testCase.jobId}/`,
-    );
+  const open = (testCase: CaseDetails) => {
+    startCase(testCase.id, testCase.settings ?? {});
+    navigate(testCase.path);
   };
 
   return (
@@ -30,11 +27,11 @@ export function HubPage() {
       <header>
         <h1>ResKit test site</h1>
         <p>
-          A practice job site for the browser extension. Every company is made up, and nothing
-          leaves this browser. Opening a case sets the site up for it.
+          Practice job sites for the browser extension. Every company is made up, and nothing leaves
+          this browser. Opening a case sets the site up for it.
         </p>
         <nav>
-          <Link to="/linkedin/jobs/search">Browse all jobs</Link>
+          <Link to={site.jobsPath}>Browse {site.name} jobs</Link>
           <Link to="/received">Received applications</Link>
           <button
             type="button"
@@ -49,7 +46,14 @@ export function HubPage() {
           </button>
         </nav>
       </header>
-      {GROUPS.map((group) => (
+      <nav className="hub-sites" aria-label="Job site">
+        {CASE_SITES.map(({ id, name, cases }) => (
+          <Link key={id} to={`/?site=${id}`} aria-current={id === site.id ? "page" : undefined}>
+            {name} ({cases.length})
+          </Link>
+        ))}
+      </nav>
+      {groups.map((group) => (
         <section key={group}>
           <h2>{group}</h2>
           <table>
@@ -64,22 +68,24 @@ export function HubPage() {
               </tr>
             </thead>
             <tbody>
-              {TEST_CASES.filter((testCase) => testCase.group === group).map((testCase) => (
-                <tr key={testCase.id}>
-                  <th scope="row">{testCase.title}</th>
-                  <td>{testCase.steps}</td>
-                  <td>{testCase.expected}</td>
-                  <td>
-                    <button
-                      type="button"
-                      aria-label={`Open case: ${testCase.title}`}
-                      onClick={() => open(testCase)}
-                    >
-                      Open
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {site.cases
+                .filter((testCase) => testCase.group === group)
+                .map((testCase) => (
+                  <tr key={testCase.id}>
+                    <th scope="row">{testCase.title}</th>
+                    <td>{testCase.steps}</td>
+                    <td>{testCase.expected}</td>
+                    <td>
+                      <button
+                        type="button"
+                        aria-label={`Open case: ${testCase.title}`}
+                        onClick={() => open(testCase)}
+                      >
+                        Open
+                      </button>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </section>

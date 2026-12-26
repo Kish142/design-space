@@ -46,6 +46,11 @@ body {
 .hub button:hover {
   background: #f4f4f5;
 }
+.hub .hub-sites a[aria-current] {
+  color: #fff;
+  background: #18181b;
+  border-color: #18181b;
+}
 .hub table {
   width: 100%;
   border-collapse: collapse;

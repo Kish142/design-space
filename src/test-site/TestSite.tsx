@@ -1,13 +1,27 @@
-import { Navigate, Route, Routes } from "react-router";
+import { useLayoutEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 
 import { CareersPage } from "./careers/CareersPage";
 import { HubPage } from "./hub/HubPage";
 import { ReceivedPage } from "./hub/ReceivedPage";
 import { JobSearchPage } from "./linkedin/JobSearchPage";
 import { JobViewPage } from "./linkedin/JobViewPage";
+import { AppliedPage } from "./naukri/AppliedPage";
+import { ApplyResultPage } from "./naukri/ApplyResultPage";
+import { JobListPage } from "./naukri/JobListPage";
+import { JobPage } from "./naukri/JobPage";
+import { ProfilePage } from "./naukri/ProfilePage";
+import { RecommendedPage } from "./naukri/RecommendedPage";
 import { TestBar } from "./shared/TestBar";
 
 export function TestSite() {
+  const { pathname } = useLocation();
+
+  // A new page starts at the top. Changing only the query, such as the selected job, keeps the place.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <>
       <Routes>
@@ -15,6 +29,13 @@ export function TestSite() {
         <Route path="received" element={<ReceivedPage />} />
         <Route path="linkedin/jobs/search" element={<JobSearchPage />} />
         <Route path="linkedin/jobs/view/:jobId" element={<JobViewPage />} />
+        <Route path="naukri/jobs" element={<JobListPage />} />
+        <Route path="naukri/mnjuser/recommendedjobs" element={<RecommendedPage />} />
+        <Route path="naukri/mnjuser/profile" element={<ProfilePage />} />
+        <Route path="naukri/myapply/historypage" element={<AppliedPage />} />
+        <Route path="naukri/myapply/saveApply" element={<ApplyResultPage />} />
+        <Route path="naukri/myapply/showAcp" element={<ApplyResultPage redirected />} />
+        <Route path="naukri/:listing" element={<JobPage />} />
         <Route path="careers/jobs/:jobId" element={<CareersPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

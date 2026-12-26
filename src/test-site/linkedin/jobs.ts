@@ -1,29 +1,19 @@
+import type { SiteJob } from "../shared/site-job";
+
 export type FormSection = "contact" | "photo" | "resume" | "cover-letter" | "questions" | "review";
 
-export interface TestJob {
-  id: string;
-  title: string;
-  company: string;
-  color: string;
-  location: string;
-  workplace: "On-site" | "Hybrid" | "Remote";
+export interface TestJob extends SiteJob {
   salary?: string;
   posted: string;
   applicants: string;
   promoted?: boolean;
   /** "easy" opens the form here, "external" opens the company site in a new tab. */
   apply: "easy" | "external";
-  /** The state the job is in before the tester does anything. */
   state?: "applied" | "draft" | "closed" | "limit";
   /** The form's screens, each holding one or more sections. */
   screens: FormSection[][];
   /** Leaves required contact details empty, so Next shows errors. */
   emptyContact?: boolean;
-  /** How long the description takes to load. */
-  descriptionDelay?: number;
-  about: string;
-  responsibilities: string[];
-  requirements: string[];
 }
 
 const FULL_FORM: FormSection[][] = [["contact"], ["resume"], ["questions"], ["review"]];

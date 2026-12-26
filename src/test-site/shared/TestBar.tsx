@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { TEST_CASES } from "../hub/cases";
 import { useTestSite, type TestSettings } from "./store";
@@ -16,6 +16,8 @@ const LABELS: Record<keyof TestSettings, string> = {
   structure: "Form is inside",
   markup: "Class names",
   steps: "Form steps",
+  account: "Account",
+  profiles: "Profiles",
 };
 
 const OPTIONS: Options = {
@@ -51,6 +53,26 @@ const OPTIONS: Options = {
     ["instant", "Appear at once"],
     ["late", "Appear after 2 seconds"],
   ],
+  account: [
+    ["normal", "Signed in"],
+    ["limit", "Daily limit reached"],
+    ["limit-silent", "Daily limit, no message"],
+    ["signed-out", "Signed out"],
+  ],
+  profiles: [
+    ["one", "One"],
+    ["several", "Two, choose when applying"],
+    ["no-resume", "One, without a resume"],
+  ],
+};
+
+const ALL_SETTINGS = Object.keys(LABELS) as (keyof TestSettings)[];
+
+/** The settings that change something on each site. Other pages show all of them. */
+const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
+  linkedin: ["outcome", "upload", "savedResumes", "structure", "markup", "steps"],
+  naukri: ["outcome", "upload", "account", "profiles", "markup"],
+  careers: ["outcome", "upload"],
 };
 
 /**
@@ -65,6 +87,7 @@ export function TestBar() {
 function TestBarPanel() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const site = useLocation().pathname.split("/")[1];
   const { settings, activeCaseId, submissions, changeSettings, resetAll } = useTestSite();
   const activeCase = TEST_CASES.find((testCase) => testCase.id === activeCaseId);
 
@@ -81,7 +104,7 @@ function TestBarPanel() {
               </p>
             </section>
           )}
-          {(Object.keys(LABELS) as (keyof TestSettings)[]).map((key) => (
+          {(SITE_SETTINGS[site] ?? ALL_SETTINGS).map((key) => (
             <label key={key}>
               <span>{LABELS[key]}</span>
               <select
@@ -105,7 +128,7 @@ function TestBarPanel() {
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Hide controls" : "Test controls"}
         </button>
-        <button type="button" onClick={() => navigate("/")}>
+        <button type="button" onClick={() => navigate(site === "naukri" ? "/?site=naukri" : "/")}>
           Cases
         </button>
         <button type="button" onClick={() => navigate("/received")}>

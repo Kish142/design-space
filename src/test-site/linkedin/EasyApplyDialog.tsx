@@ -1,13 +1,14 @@
 import { CircleCheck, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { answerDelay, wasReceived } from "../shared/outcomes";
 import { useTestSite, type Draft, type StoredResume } from "../shared/store";
 import { receiveFile, type UploadResult } from "../shared/upload";
 import { FormSurface } from "./FormSurface";
 import { FormSections } from "./FormSections";
 import { findErrors, startingValues } from "./form-fields";
 import type { TestJob } from "./jobs";
-import { useMarkup } from "./useMarkup";
+import { useMarkup } from "../shared/useMarkup";
 
 export type UploadField = "resume" | "cover-letter";
 export type UploadState = "idle" | "uploading" | { error: string };
@@ -103,15 +104,14 @@ export function EasyApplyDialog({ job, draft, onClose, onToast }: EasyApplyDialo
     setSubmitError(false);
     setPhase("submitting");
 
-    const received = outcome !== "error" && outcome !== "hang";
-    if (received) {
+    if (wasReceived(outcome)) {
       addSubmission({
         id: crypto.randomUUID(),
         at: Date.now(),
         jobId: job.id,
         title: job.title,
         company: job.company,
-        site: "Job page",
+        site: "LinkedIn-style",
         resumeId: usesResume ? (resume?.id ?? null) : null,
         resumeName: usesResume ? (resume?.name ?? null) : null,
         coverLetterId: coverLetter?.id ?? null,
@@ -123,28 +123,25 @@ export function EasyApplyDialog({ job, draft, onClose, onToast }: EasyApplyDialo
     if (outcome === "slow") setApplication(job.id, { appliedAt: Date.now() + 6000 });
     if (outcome === "hang") return;
 
-    submitTimer.current = window.setTimeout(
-      () => {
-        if (outcome === "error") {
-          setSubmitError(true);
-          setPhase("form");
-          return;
-        }
-        if (outcome === "no-message") {
-          setApplication(job.id, {});
-          onClose();
-          return;
-        }
-        setApplication(job.id, { appliedAt: Date.now() });
-        if (outcome === "toast") {
-          onToast();
-          onClose();
-        } else {
-          setPhase("sent");
-        }
-      },
-      outcome === "slow" ? 6000 : 900,
-    );
+    submitTimer.current = window.setTimeout(() => {
+      if (outcome === "error") {
+        setSubmitError(true);
+        setPhase("form");
+        return;
+      }
+      if (outcome === "no-message") {
+        setApplication(job.id, {});
+        onClose();
+        return;
+      }
+      setApplication(job.id, { appliedAt: Date.now() });
+      if (outcome === "toast") {
+        onToast();
+        onClose();
+      } else {
+        setPhase("sent");
+      }
+    }, answerDelay(outcome));
   };
 
   const next = () => {

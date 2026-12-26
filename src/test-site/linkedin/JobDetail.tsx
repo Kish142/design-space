@@ -8,8 +8,8 @@ import { useTestSite } from "../shared/store";
 import { EasyApplyDialog } from "./EasyApplyDialog";
 import type { TestJob } from "./jobs";
 import { Logo } from "./Logo";
-import { useApplication } from "./useApplication";
-import { useMarkup } from "./useMarkup";
+import { useApplication } from "../shared/useApplication";
+import { useMarkup } from "../shared/useMarkup";
 
 type Overlay = "form" | "limit" | null;
 

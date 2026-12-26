@@ -14,12 +14,15 @@ export type UploadResult =
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 /** Checks and stores a file the way the current upload setting says the site should. */
-export async function receiveFile(file: File): Promise<UploadResult> {
+export async function receiveFile(file: File, types = RESUME_TYPES): Promise<UploadResult> {
   const { upload } = useTestSite.getState().settings;
   if (upload === "ignored") return { status: "ignored" };
 
-  if (!RESUME_TYPES.some((type) => file.name.toLowerCase().endsWith(type))) {
-    return { status: "failed", message: "Please upload a DOC, DOCX or PDF file." };
+  if (!types.some((type) => file.name.toLowerCase().endsWith(type))) {
+    return {
+      status: "failed",
+      message: `Please upload one of these file types: ${types.join(", ")}`,
+    };
   }
   if (file.size > MAX_BYTES) {
     return {

@@ -1,4 +1,4 @@
-import { useTestSite } from "../shared/store";
+import { useTestSite } from "./store";
 
 /**
  * Adds the class names and data attributes a reader may rely on.

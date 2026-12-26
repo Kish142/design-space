@@ -16,6 +16,17 @@ export interface TestSettings {
   markup: "classic" | "hashed";
   /** Whether each form step appears at once or after a delay. */
   steps: "instant" | "late";
+  /** The Naukri-style account that is applying. */
+  account: "normal" | "limit" | "limit-silent" | "signed-out";
+  /** The Naukri-style profiles, each of which holds one resume. */
+  profiles: "one" | "several" | "no-resume";
+}
+
+export interface SiteProfile {
+  id: string;
+  name: string;
+  headline: string;
+  resume: StoredResume | null;
 }
 
 export interface StoredResume {
@@ -35,6 +46,8 @@ export interface Application {
   /** Set when the site shows the job as applied. A future time means it is still being processed. */
   appliedAt?: number;
   draft?: Draft;
+  /** Set when the tester pressed "I am interested" on a walk-in job. */
+  interested?: boolean;
 }
 
 export interface Submission {
@@ -43,7 +56,7 @@ export interface Submission {
   jobId: string;
   title: string;
   company: string;
-  site: "Job page" | "Company site";
+  site: "LinkedIn-style" | "Naukri-style" | "Company site";
   resumeId: string | null;
   resumeName: string | null;
   coverLetterId: string | null;
@@ -58,6 +71,8 @@ export const DEFAULT_SETTINGS: TestSettings = {
   structure: "page",
   markup: "classic",
   steps: "instant",
+  account: "normal",
+  profiles: "one",
 };
 
 const DAY = 86_400_000;
@@ -81,18 +96,45 @@ function seedResumes(kind: TestSettings["savedResumes"]): StoredResume[] {
   }));
 }
 
+function seedProfiles(kind: TestSettings["profiles"]): SiteProfile[] {
+  const resume = (name: string, days: number): StoredResume => ({
+    id: `seed-${name}`,
+    name,
+    size: 96_000,
+    usedAt: Date.now() - days * DAY,
+  });
+  const main: SiteProfile = {
+    id: "profile-1",
+    name: "Frontend Developer",
+    headline: "Frontend developer with 4 years of experience in React and TypeScript",
+    resume: kind === "no-resume" ? null : resume("Test_Candidate_Profile_Resume.pdf", 40),
+  };
+  if (kind !== "several") return [main];
+  return [
+    main,
+    {
+      id: "profile-2",
+      name: "Full Stack Developer",
+      headline: "Full stack developer working with Node.js, React and PostgreSQL",
+      resume: resume("Test_Candidate_Full_Stack.pdf", 12),
+    },
+  ];
+}
+
 interface TestSiteState {
   settings: TestSettings;
   activeCaseId: string | null;
   applications: Record<string, Application>;
   savedJobs: string[];
   resumes: StoredResume[];
+  profiles: SiteProfile[];
   submissions: Submission[];
   changeSettings: (change: Partial<TestSettings>) => void;
-  startCase: (caseId: string, jobId: string, change: Partial<TestSettings>) => void;
+  startCase: (caseId: string, change: Partial<TestSettings>) => void;
   setApplication: (jobId: string, application: Application) => void;
   toggleSaved: (jobId: string) => void;
   addResume: (resume: StoredResume) => void;
+  changeProfile: (id: string, change: Partial<SiteProfile>) => void;
   addSubmission: (submission: Submission) => void;
   resetAll: () => void;
 }
@@ -105,22 +147,23 @@ export const useTestSite = create<TestSiteState>()(
       applications: {},
       savedJobs: [],
       resumes: seedResumes(DEFAULT_SETTINGS.savedResumes),
+      profiles: seedProfiles(DEFAULT_SETTINGS.profiles),
       submissions: [],
       changeSettings: (change) =>
         set((state) => ({
           settings: { ...state.settings, ...change },
           resumes: change.savedResumes ? seedResumes(change.savedResumes) : state.resumes,
+          profiles: change.profiles ? seedProfiles(change.profiles) : state.profiles,
         })),
-      startCase: (caseId, jobId, change) =>
-        set((state) => {
+      startCase: (caseId, change) =>
+        set(() => {
           const settings = { ...DEFAULT_SETTINGS, ...change };
-          const applications = { ...state.applications };
-          delete applications[jobId];
           return {
             settings,
-            applications,
+            applications: {},
             activeCaseId: caseId,
             resumes: seedResumes(settings.savedResumes),
+            profiles: seedProfiles(settings.profiles),
           };
         }),
       setApplication: (jobId, application) =>
@@ -132,6 +175,12 @@ export const useTestSite = create<TestSiteState>()(
             : [...state.savedJobs, jobId],
         })),
       addResume: (resume) => set((state) => ({ resumes: [resume, ...state.resumes] })),
+      changeProfile: (id, change) =>
+        set((state) => ({
+          profiles: state.profiles.map((profile) =>
+            profile.id === id ? { ...profile, ...change } : profile,
+          ),
+        })),
       addSubmission: (submission) =>
         set((state) => ({ submissions: [submission, ...state.submissions] })),
       resetAll: () => {
@@ -142,11 +191,19 @@ export const useTestSite = create<TestSiteState>()(
           applications: {},
           savedJobs: [],
           resumes: seedResumes(DEFAULT_SETTINGS.savedResumes),
+          profiles: seedProfiles(DEFAULT_SETTINGS.profiles),
           submissions: [],
         });
       },
     }),
-    { name: "reskit-test-site" },
+    {
+      name: "reskit-test-site",
+      // Settings added later fall back to their default instead of being missing.
+      merge: (saved, current) => {
+        const stored = (saved ?? {}) as Partial<TestSiteState>;
+        return { ...current, ...stored, settings: { ...current.settings, ...stored.settings } };
+      },
+    },
   ),
 );
 

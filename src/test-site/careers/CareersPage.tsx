@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router";
 
+import { answerDelay, wasReceived } from "../shared/outcomes";
 import { useTestSite } from "../shared/store";
 import { receiveFile, RESUME_TYPES } from "../shared/upload";
-import { findJob } from "../linkedin/jobs";
+import { findJob } from "./find-job";
 import "./careers.css";
 
 type StoredFile = { id: string; name: string };
@@ -50,7 +51,7 @@ export function CareersPage() {
     setError(null);
     setPhase("submitting");
     if (outcome === "hang") return;
-    if (outcome !== "error") {
+    if (wasReceived(outcome)) {
       addSubmission({
         id: crypto.randomUUID(),
         at: Date.now(),
@@ -65,15 +66,12 @@ export function CareersPage() {
         outcome,
       });
     }
-    window.setTimeout(
-      () => {
-        if (outcome === "error") {
-          setError("Something went wrong and your application wasn’t sent. Please try again.");
-          setPhase("form");
-        } else setPhase(outcome === "no-message" ? "blank" : "sent");
-      },
-      outcome === "slow" ? 6000 : 900,
-    );
+    window.setTimeout(() => {
+      if (outcome === "error") {
+        setError("Something went wrong and your application wasn’t sent. Please try again.");
+        setPhase("form");
+      } else setPhase(outcome === "no-message" ? "blank" : "sent");
+    }, answerDelay(outcome));
   };
 
   return (

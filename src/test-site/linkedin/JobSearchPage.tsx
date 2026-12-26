@@ -7,8 +7,8 @@ import { findJob, JOBS } from "./jobs";
 import "./linkedin.css";
 import { Logo } from "./Logo";
 import { SiteHeader } from "./SiteHeader";
-import { readApplication } from "./useApplication";
-import { useMarkup } from "./useMarkup";
+import { readApplication } from "../shared/useApplication";
+import { useMarkup } from "../shared/useMarkup";
 
 export function JobSearchPage() {
   const [params, setParams] = useSearchParams();
