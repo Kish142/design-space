@@ -37,6 +37,19 @@ import { JobListPage } from "./naukri/JobListPage";
 import { JobPage } from "./naukri/JobPage";
 import { ProfilePage } from "./naukri/ProfilePage";
 import { RecommendedPage } from "./naukri/RecommendedPage";
+import { IcimsDashboardPage, IcimsJobPage, IcimsSearchPage } from "./icims/Pages";
+import { SmartRecruitersApplyPage } from "./smartrecruiters/ApplyPage";
+import { SmartRecruitersJobPage, SmartRecruitersListPage } from "./smartrecruiters/JobPages";
+import {
+  SuccessFactorsAppliedPage,
+  SuccessFactorsApplyPage,
+} from "./successfactors/ApplicationPages";
+import {
+  ApplyRedirectPage,
+  SuccessFactorsJobPage,
+  SuccessFactorsSearchPage,
+} from "./successfactors/JobPages";
+import { TaleoApplyPage, TaleoJobPage, TaleoSearchPage, TaleoSubmissionsPage } from "./taleo/Pages";
 import { TestBar } from "./shared/TestBar";
 import { ApplicationsPage } from "./wellfound/ApplicationsPage";
 import { WellfoundJobPage } from "./wellfound/JobPage";
@@ -109,6 +122,24 @@ export function TestSite() {
         <Route path="wellfound/company/:company/jobs/:name" element={<WellfoundJobPage />} />
         <Route path="wellfound/profile/edit" element={<ProfileEditPage />} />
         <Route path="wellfound/profile/edit/resume" element={<ResumePage />} />
+        <Route path="smartrecruiters/BrightpathLabs" element={<SmartRecruitersListPage />} />
+        <Route path="smartrecruiters/BrightpathLabs/:name" element={<SmartRecruitersJobPage />} />
+        <Route
+          path="smartrecruiters/oneclick-ui/company/:company/publication/:publicationId/*"
+          element={<SmartRecruitersApplyPage />}
+        />
+        <Route path="successfactors/search" element={<SuccessFactorsSearchPage />} />
+        <Route path="successfactors/job/:name/:jobId" element={<SuccessFactorsJobPage />} />
+        <Route path="successfactors/talentcommunity/apply/:jobId" element={<ApplyRedirectPage />} />
+        <Route path="successfactors/career" element={<SuccessFactorsApplyPage />} />
+        <Route path="successfactors/portalcareer" element={<SuccessFactorsAppliedPage />} />
+        <Route path="icims/jobs/search" element={<IcimsSearchPage />} />
+        <Route path="icims/jobs/dashboard" element={<IcimsDashboardPage />} />
+        <Route path="icims/jobs/:id/:slug/:view" element={<IcimsJobPage />} />
+        <Route path="taleo/careersection/2/jobsearch.ftl" element={<TaleoSearchPage />} />
+        <Route path="taleo/careersection/2/jobdetail.ftl" element={<TaleoJobPage />} />
+        <Route path="taleo/careersection/2/jobapply.ftl" element={<TaleoApplyPage />} />
+        <Route path="taleo/careersection/2/mysubmissions.ftl" element={<TaleoSubmissionsPage />} />
         <Route path="company/:org/careers" element={<AshbyCareersPage />} />
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />

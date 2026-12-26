@@ -3,12 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import { answerDelay, wasReceived } from "./outcomes";
 import type { SiteJob } from "./site-job";
 import { useTestSite, type Submission } from "./store";
+import type { StoredFile } from "./useUpload";
 
 interface QuickApplyOptions {
   /** Called when the site has nothing to show, or nothing more. */
   onQuiet?: () => void;
   /** For how long the person can still undo the application, in milliseconds. */
   undoFor?: number;
+}
+
+export interface ApplyFiles {
+  resume?: StoredFile | null;
+  coverLetter?: StoredFile;
+  otherFiles?: StoredFile[];
 }
 
 export type ApplyStatus = "idle" | "applying" | "sent" | "error";
@@ -19,15 +26,16 @@ export function useQuickApply(
   site: Submission["site"],
   { onQuiet, undoFor }: QuickApplyOptions = {},
 ) {
-  const { settings, profiles, addSubmission, setApplication } = useTestSite();
+  const { settings, profiles, applications, addSubmission, setApplication } = useTestSite();
   const [status, setStatus] = useState<ApplyStatus>("idle");
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const apply = () => {
+  /** Without files it sends the profile's resume. */
+  const apply = (files: ApplyFiles = { resume: profiles[0].resume }) => {
     const { outcome } = settings;
-    const { resume } = profiles[0];
+    const { resume, coverLetter, otherFiles } = files;
     const appliedAt = Date.now() + answerDelay(outcome);
     setStatus("applying");
     if (wasReceived(outcome)) {
@@ -40,12 +48,13 @@ export function useQuickApply(
         site,
         resumeId: resume?.id ?? null,
         resumeName: resume?.name ?? null,
-        coverLetterId: null,
-        coverLetterName: null,
+        coverLetterId: coverLetter?.id ?? null,
+        coverLetterName: coverLetter?.name ?? null,
+        otherFiles,
         outcome,
         undoUntil: undoFor && appliedAt + undoFor,
       });
-      setApplication(job.id, { appliedAt });
+      setApplication(job.id, { ...applications[job.id], appliedAt });
     }
     if (outcome === "hang") return;
 

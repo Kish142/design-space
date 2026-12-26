@@ -7,6 +7,10 @@ import { INSTAHYRE_CASES } from "./instahyre-cases";
 import { LEVER_CASES } from "./lever-cases";
 import { LINKEDIN_CASES } from "./linkedin-cases";
 import { NAUKRI_CASES } from "./naukri-cases";
+import { SMARTRECRUITERS_CASES } from "./smartrecruiters-cases";
+import { SUCCESSFACTORS_CASES } from "./successfactors-cases";
+import { ICIMS_CASES } from "./icims-cases";
+import { TALEO_CASES } from "./taleo-cases";
 import { WELLFOUND_CASES } from "./wellfound-cases";
 import { WORKDAY_CASES } from "./workday-cases";
 
@@ -57,6 +61,25 @@ export const CASE_SITES = [
     cases: INSTAHYRE_CASES,
   },
   { id: "wellfound", name: "Wellfound-style", jobsPath: "/wellfound/jobs", cases: WELLFOUND_CASES },
+  {
+    id: "smartrecruiters",
+    name: "SmartRecruiters-style",
+    jobsPath: "/smartrecruiters/BrightpathLabs",
+    cases: SMARTRECRUITERS_CASES,
+  },
+  {
+    id: "successfactors",
+    name: "SuccessFactors-style",
+    jobsPath: "/successfactors/search",
+    cases: SUCCESSFACTORS_CASES,
+  },
+  { id: "icims", name: "iCIMS-style", jobsPath: "/icims/jobs/search", cases: ICIMS_CASES },
+  {
+    id: "taleo",
+    name: "Taleo-style",
+    jobsPath: "/taleo/careersection/2/jobsearch.ftl",
+    cases: TALEO_CASES,
+  },
 ];
 
 export const TEST_CASES = CASE_SITES.flatMap((site) => site.cases);

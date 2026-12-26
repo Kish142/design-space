@@ -46,6 +46,8 @@ export interface Draft {
   screen: number;
   values: Record<string, string>;
   resumeId: string | null;
+  /** The files uploaded so far, by the field they belong to. */
+  files?: Record<string, { id: string; name: string }>;
 }
 
 export interface Application {
@@ -54,6 +56,8 @@ export interface Application {
   draft?: Draft;
   /** Set when the tester pressed "Not interested", which takes the job off the list. */
   dismissed?: boolean;
+  /** Set when the tester withdrew an application they had sent. */
+  withdrawn?: boolean;
   /** Set when the tester pressed "I am interested" on a walk-in job. */
   interested?: boolean;
 }
@@ -75,6 +79,10 @@ export interface Submission {
     | "Foundit-style"
     | "Instahyre-style"
     | "Wellfound-style"
+    | "SmartRecruiters-style"
+    | "SuccessFactors-style"
+    | "iCIMS-style"
+    | "Taleo-style"
     | "Company site";
   resumeId: string | null;
   resumeName: string | null;

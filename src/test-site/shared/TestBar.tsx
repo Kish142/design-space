@@ -97,6 +97,10 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   foundit: ["outcome", "upload", "profiles", "session", "markup"],
   instahyre: ["outcome", "upload", "profiles", "session", "markup"],
   wellfound: ["outcome", "upload", "steps", "account", "profiles", "session", "markup"],
+  smartrecruiters: ["outcome", "upload", "steps", "parsing", "markup"],
+  successfactors: ["outcome", "upload", "profiles", "session", "markup"],
+  icims: ["outcome", "upload", "profiles", "session", "parsing", "markup"],
+  taleo: ["outcome", "upload", "steps", "profiles", "session", "parsing", "markup"],
   careers: ["outcome", "upload"],
 };
 
@@ -104,6 +108,9 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
 const UNUSED_CHOICES: Record<string, string[]> = {
   foundit: ["profiles:several"],
   instahyre: ["profiles:several"],
+  successfactors: ["profiles:several"],
+  icims: ["profiles:several"],
+  taleo: ["profiles:several"],
   wellfound: ["profiles:several", "account:limit-silent", "account:signed-out"],
 };
 

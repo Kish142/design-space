@@ -10,7 +10,8 @@ function testSiteRoutes(): Plugin {
   const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
     const [path, query] = (req.url ?? "").split("?");
     const isRoute = path === "/test-site" || path.startsWith("/test-site/");
-    if (isRoute && !path.includes(".")) {
+    // The Taleo-style pages have addresses that end in .ftl, as the real ones do.
+    if (isRoute && (!path.includes(".") || path.endsWith(".ftl"))) {
       req.url = `/test-site/index.html${query ? `?${query}` : ""}`;
     }
     next();
