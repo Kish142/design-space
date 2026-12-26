@@ -23,9 +23,21 @@
   width: fit-content;
   padding: 6px;
 }
-.strip span {
+.note {
   padding: 0 8px;
   color: #a1a1aa;
+}
+.home {
+  padding: 6px 12px;
+  font-weight: 600;
+  color: #044635;
+  text-decoration: none;
+  white-space: nowrap;
+  background: #fff;
+  border-radius: 6px;
+}
+.home:hover {
+  background: #e0f0e8;
 }
 .panel {
   display: grid;
@@ -75,7 +87,7 @@ button:hover {
   outline-offset: 1px;
 }
 @media (max-width: 520px) {
-  .strip span {
+  .note {
     display: none;
   }
 }

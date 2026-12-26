@@ -1,7 +1,8 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 import { clearFiles } from "./files";
+import { siteStorage } from "./site-storage";
 
 export interface TestSettings {
   /** What the site does after Submit. */
@@ -248,6 +249,7 @@ export const useTestSite = create<TestSiteState>()(
     }),
     {
       name: "reskit-test-site",
+      storage: createJSONStorage(() => siteStorage),
       // Settings added later fall back to their default instead of being missing.
       merge: (saved, current) => {
         const stored = (saved ?? {}) as Partial<TestSiteState>;

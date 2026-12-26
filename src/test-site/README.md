@@ -52,7 +52,10 @@ Run `yarn dev` and open http://localhost:5180/test-site. To let the extension ru
 | `/test-site/received`                                    | Applications and files the test employers received                                                 |
 
 - `linkedin/`, `naukri/`, `greenhouse/`, `lever/`, `workday/`, `ashby/`, `indeed/`, `foundit/`, `instahyre/`, `wellfound/`, `smartrecruiters/`, `successfactors/`, `icims/` and `taleo/` hold one job site each. `ats/` holds the form parts that the last four share, and `shared/` holds the test controls. Add another job site as a folder beside them.
-- `hub/*-cases.ts` list the cases of each site. A case is a job plus the settings it needs. Opening one clears earlier applications.
+- `hub/*-cases.ts` list the cases of each site. A case is a job plus the settings it needs. Opening one clears earlier applications. "Open" is a normal link, so it loads the page from the start.
+- `hub/UnknownPage.tsx` shows for an address that is not part of the test site. Restart `yarn dev` after pulling if you see it for a site that should exist.
+- `shared/site-storage.ts` keeps the settings in localStorage, or in the tab's sessionStorage when localStorage is full.
+- "Test site home" in the bottom bar returns to the case list of the current site.
 - The embedded Greenhouse-style form is served from `http://embed.localhost:5180`, so it is on another origin, as on real company sites. Give the development build access to that address too.
 - The test controls sit in a closed shadow root, so the extension never reads their text as part of the page.
 - Class names, IDs and addresses follow what is publicly known about LinkedIn, Naukri, Greenhouse, Lever, Workday, Ashby, Indeed, Foundit, Instahyre, Wellfound, SmartRecruiters, SuccessFactors, iCIMS and Taleo. Check the real sites before relying on them.

@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router";
+import { Route, Routes, useLocation } from "react-router";
 
 import { AshbyBoardPage } from "./ashby/BoardPage";
 import { AshbyCareersPage } from "./ashby/CareersPage";
@@ -11,6 +11,7 @@ import { FounditSearchPage } from "./foundit/SearchPage";
 import { FounditAppliedPage, FounditProfilePage } from "./foundit/SeekerPages";
 import { HubPage } from "./hub/HubPage";
 import { ReceivedPage } from "./hub/ReceivedPage";
+import { UnknownPage } from "./hub/UnknownPage";
 import { IndeedApplyPage } from "./indeed/ApplyPage";
 import { IndeedSearchPage } from "./indeed/JobSearchPage";
 import { StartPage } from "./indeed/StartPage";
@@ -144,9 +145,9 @@ export function TestSite() {
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />
         <Route path="careers/jobs/:jobId" element={<CareersPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<UnknownPage />} />
       </Routes>
-      {window.parent === window && <TestBar />}
+      {window.parent === window && pathname !== "/" && <TestBar />}
     </>
   );
 }

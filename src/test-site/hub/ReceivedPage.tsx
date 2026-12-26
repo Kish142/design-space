@@ -23,12 +23,14 @@ export function ReceivedPage() {
   }, []);
 
   return (
-    <main className="hub">
+    <main className="hub hub-narrow">
       <header>
         <h1>Received applications</h1>
         <p>What the test employers received. Open a file to check that it is the right resume.</p>
         <nav>
-          <Link to="/">All cases</Link>
+          <Link to="/" className="hub-button">
+            Back to all cases
+          </Link>
         </nav>
       </header>
       {submissions.length === 0 ? (

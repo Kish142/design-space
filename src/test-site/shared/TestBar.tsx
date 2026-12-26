@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useLocation, useNavigate } from "react-router";
+import { useHref, useLocation, useNavigate } from "react-router";
 
-import { CASE_SITES, TEST_CASES } from "../hub/cases";
+import { findCaseSite, TEST_CASES } from "../hub/cases";
 import { useTestSite, type TestSettings } from "./store";
 import css from "./test-bar.css?inline";
 import { useShadowMount } from "./useShadowMount";
@@ -128,6 +128,9 @@ function TestBarPanel() {
   const navigate = useNavigate();
   const site = useLocation().pathname.split("/")[1];
   const { settings, activeCaseId, submissions, changeSettings, resetAll } = useTestSite();
+  // A company's own page belongs to the site whose case led there.
+  const homeSite = findCaseSite(site) ?? findCaseSite(activeCaseId);
+  const homeHref = useHref(homeSite ? `/?site=${homeSite.id}` : "/");
   const activeCase = TEST_CASES.find((testCase) => testCase.id === activeCaseId);
 
   return (
@@ -166,21 +169,16 @@ function TestBarPanel() {
         </div>
       )}
       <div className="strip">
+        <a className="home" href={homeHref}>
+          <span aria-hidden>←</span> Test site home
+        </a>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Hide controls" : "Test controls"}
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            navigate(CASE_SITES.some(({ id }) => id === site) ? `/?site=${site}` : "/")
-          }
-        >
-          Cases
         </button>
         <button type="button" onClick={() => navigate("/received")}>
           Received ({submissions.length})
         </button>
-        <span>Test site. Nothing leaves this browser.</span>
+        <span className="note">Nothing leaves this browser.</span>
       </div>
     </aside>
   );
