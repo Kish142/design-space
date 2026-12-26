@@ -7,6 +7,10 @@ import { AshbyJobPage } from "./ashby/JobPage";
 import { CareersPage } from "./careers/CareersPage";
 import { HubPage } from "./hub/HubPage";
 import { ReceivedPage } from "./hub/ReceivedPage";
+import { IndeedApplyPage } from "./indeed/ApplyPage";
+import { IndeedSearchPage } from "./indeed/JobSearchPage";
+import { StartPage } from "./indeed/StartPage";
+import { ViewJobPage } from "./indeed/ViewJobPage";
 import { ApplyPage } from "./lever/ApplyPage";
 import { CompanyHomePage } from "./lever/CompanyHomePage";
 import { PostingPage } from "./lever/PostingPage";
@@ -71,6 +75,10 @@ export function TestSite() {
         <Route path="ashby/:org" element={<AshbyBoardPage />} />
         <Route path="ashby/:org/:jobId" element={<AshbyJobPage tab="overview" />} />
         <Route path="ashby/:org/:jobId/application" element={<AshbyJobPage tab="application" />} />
+        <Route path="indeed/jobs" element={<IndeedSearchPage />} />
+        <Route path="indeed/viewjob" element={<ViewJobPage />} />
+        <Route path="indeed/smartapply/start" element={<StartPage />} />
+        <Route path="indeed/smartapply/form/*" element={<IndeedApplyPage />} />
         <Route path="company/:org/careers" element={<AshbyCareersPage />} />
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />

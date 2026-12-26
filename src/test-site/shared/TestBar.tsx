@@ -93,6 +93,7 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   lever: ["outcome", "upload", "parsing", "markup"],
   workday: ["outcome", "upload", "steps", "session", "parsing", "markup"],
   ashby: ["outcome", "upload", "steps", "parsing", "markup"],
+  indeed: ["outcome", "upload", "savedResumes", "session", "markup"],
   careers: ["outcome", "upload"],
 };
 

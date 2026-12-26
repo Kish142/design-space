@@ -1,3 +1,5 @@
+import { useEffect, useReducer } from "react";
+
 import { useTestSite, type Application } from "./store";
 import type { SiteJob } from "./site-job";
 
@@ -18,8 +20,17 @@ export function readApplication(job: SiteJob, stored: Application | undefined): 
 }
 
 export function useApplication(job: SiteJob): Application {
-  return readApplication(
-    job,
-    useTestSite((state) => state.applications[job.id]),
-  );
+  const stored = useTestSite((state) => state.applications[job.id]);
+  const [, redraw] = useReducer((count: number) => count + 1, 0);
+  const appliedAt = stored?.appliedAt;
+
+  // Shows the job as applied once it is processed, also in tabs other than the form's.
+  useEffect(() => {
+    const wait = (appliedAt ?? 0) - Date.now();
+    if (wait <= 0) return;
+    const timer = window.setTimeout(redraw, wait + 1);
+    return () => window.clearTimeout(timer);
+  }, [appliedAt]);
+
+  return readApplication(job, stored);
 }

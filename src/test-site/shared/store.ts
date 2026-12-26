@@ -24,7 +24,7 @@ export interface TestSettings {
   securityCode: "off" | "on";
   /** What the forms that read resumes do with the text of an attached resume. */
   parsing: "correct" | "wrong" | "unreadable";
-  /** Whether the person is signed in to the Workday-style site. */
+  /** Whether the person is signed in to the Workday-style and Indeed-style sites. */
   session: "signed-in" | "signed-out" | "expires";
 }
 
@@ -69,6 +69,7 @@ export interface Submission {
     | "Lever-style"
     | "Workday-style"
     | "Ashby-style"
+    | "Indeed-style"
     | "Company site";
   resumeId: string | null;
   resumeName: string | null;
