@@ -18,13 +18,13 @@ export interface TestSettings {
   steps: "instant" | "late";
   /** The Naukri-style account that is applying. */
   account: "normal" | "limit" | "limit-silent" | "signed-out";
-  /** The Naukri-style profiles, each of which holds one resume. */
+  /** The profiles of the Naukri-style and Foundit-style accounts. Each holds one resume. */
   profiles: "one" | "several" | "no-resume";
   /** Whether the Greenhouse-style form asks for an emailed code after Submit. */
   securityCode: "off" | "on";
   /** What the forms that read resumes do with the text of an attached resume. */
   parsing: "correct" | "wrong" | "unreadable";
-  /** Whether the person is signed in to the Workday-style and Indeed-style sites. */
+  /** Whether the person is signed in, on sites that ask for it when applying. */
   session: "signed-in" | "signed-out" | "expires";
 }
 
@@ -70,6 +70,7 @@ export interface Submission {
     | "Workday-style"
     | "Ashby-style"
     | "Indeed-style"
+    | "Foundit-style"
     | "Company site";
   resumeId: string | null;
   resumeName: string | null;

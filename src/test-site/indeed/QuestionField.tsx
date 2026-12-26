@@ -1,7 +1,7 @@
-import { RESUME_TYPES } from "../shared/upload";
 import { useMarkup } from "../shared/useMarkup";
+import { useUpload, type StoredFile } from "../shared/useUpload";
 import type { Question } from "./jobs";
-import { useUpload, type StoredFile } from "./useUpload";
+import { FILE_TYPES } from "./steps";
 
 interface QuestionFieldProps {
   question: Question;
@@ -113,13 +113,18 @@ interface FileAnswerProps {
 }
 
 function FileAnswer({ attributes, file, onFile, onBusy }: FileAnswerProps) {
-  const { message, upload } = useUpload(onFile, onBusy);
+  const { message, upload } = useUpload({
+    types: FILE_TYPES,
+    maxMegabytes: 5,
+    onDone: onFile,
+    onBusy,
+  });
   return (
     <>
       <input
         {...attributes}
         type="file"
-        accept={RESUME_TYPES.join(",")}
+        accept={FILE_TYPES.join(",")}
         onChange={(event) => {
           const chosen = event.target.files?.[0];
           if (chosen) void upload(chosen);

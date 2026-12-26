@@ -5,6 +5,10 @@ import { AshbyBoardPage } from "./ashby/BoardPage";
 import { AshbyCareersPage } from "./ashby/CareersPage";
 import { AshbyJobPage } from "./ashby/JobPage";
 import { CareersPage } from "./careers/CareersPage";
+import { FounditJobPage } from "./foundit/JobPage";
+import { LoginPage } from "./foundit/LoginPage";
+import { FounditSearchPage } from "./foundit/SearchPage";
+import { FounditAppliedPage, FounditProfilePage } from "./foundit/SeekerPages";
 import { HubPage } from "./hub/HubPage";
 import { ReceivedPage } from "./hub/ReceivedPage";
 import { IndeedApplyPage } from "./indeed/ApplyPage";
@@ -79,6 +83,11 @@ export function TestSite() {
         <Route path="indeed/viewjob" element={<ViewJobPage />} />
         <Route path="indeed/smartapply/start" element={<StartPage />} />
         <Route path="indeed/smartapply/form/*" element={<IndeedApplyPage />} />
+        <Route path="foundit/srp/results" element={<FounditSearchPage />} />
+        <Route path="foundit/job/:name" element={<FounditJobPage />} />
+        <Route path="foundit/rio/login" element={<LoginPage />} />
+        <Route path="foundit/seeker/profile" element={<FounditProfilePage />} />
+        <Route path="foundit/seeker/applied-jobs" element={<FounditAppliedPage />} />
         <Route path="company/:org/careers" element={<AshbyCareersPage />} />
         <Route path="company/:company/home" element={<CompanyHomePage />} />
         <Route path="company/:board/openings" element={<CompanyPage />} />

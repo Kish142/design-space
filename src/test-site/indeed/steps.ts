@@ -1,4 +1,7 @@
+import { RESUME_TYPES } from "../shared/upload";
 import type { IndeedJob, Question } from "./jobs";
+
+export const FILE_TYPES = [...RESUME_TYPES, ".rtf", ".txt"];
 
 export interface Step {
   kind: "contact" | "resume" | "questions" | "experience" | "review";

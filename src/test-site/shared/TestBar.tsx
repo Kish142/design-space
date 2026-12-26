@@ -94,8 +94,12 @@ const SITE_SETTINGS: Record<string, (keyof TestSettings)[]> = {
   workday: ["outcome", "upload", "steps", "session", "parsing", "markup"],
   ashby: ["outcome", "upload", "steps", "parsing", "markup"],
   indeed: ["outcome", "upload", "savedResumes", "session", "markup"],
+  foundit: ["outcome", "upload", "profiles", "session", "markup"],
   careers: ["outcome", "upload"],
 };
+
+/** Choices that a site has no use for. */
+const UNUSED_CHOICES: Record<string, string[]> = { foundit: ["several"] };
 
 /**
  * Lives in a closed shadow root, so an extension reading the page never picks up
@@ -133,11 +137,13 @@ function TestBarPanel() {
                 value={settings[key]}
                 onChange={(event) => changeSettings({ [key]: event.target.value })}
               >
-                {OPTIONS[key].map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
+                {OPTIONS[key]
+                  .filter(([value]) => !UNUSED_CHOICES[site]?.includes(value))
+                  .map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
               </select>
             </label>
           ))}

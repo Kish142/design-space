@@ -3,10 +3,9 @@ import { useRef } from "react";
 
 import { timeAgo } from "../shared/format";
 import { useTestSite } from "../shared/store";
-import { RESUME_TYPES } from "../shared/upload";
 import { useMarkup } from "../shared/useMarkup";
-import { PROFILE_RESUME } from "./steps";
-import { useUpload } from "./useUpload";
+import { useUpload } from "../shared/useUpload";
+import { FILE_TYPES, PROFILE_RESUME } from "./steps";
 
 const UPLOAD_CARD = "resume-selection-file-resume-upload-radio-card";
 
@@ -25,10 +24,15 @@ export function ResumeStep({ selected, onSelect, onBusy }: ResumeStepProps) {
   const saved = useTestSite((state) => state.resumes[0]);
   const addResume = useTestSite((state) => state.addResume);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { message, upload } = useUpload((file) => {
-    addResume({ ...file, usedAt: Date.now() });
-    onSelect(file.id);
-  }, onBusy);
+  const { message, upload } = useUpload({
+    types: FILE_TYPES,
+    maxMegabytes: 5,
+    onDone: (file) => {
+      addResume({ ...file, usedAt: Date.now() });
+      onSelect(file.id);
+    },
+    onBusy,
+  });
 
   const card = saved ? "resume-selection-file-resume-radio-card" : UPLOAD_CARD;
   return (
@@ -74,7 +78,7 @@ export function ResumeStep({ selected, onSelect, onBusy }: ResumeStepProps) {
           type="file"
           hidden
           aria-label="Resume file"
-          accept={[...RESUME_TYPES, ".rtf", ".txt"].join(",")}
+          accept={FILE_TYPES.join(",")}
           {...data({ "data-testid": `${card}-file-input` })}
           onChange={(event) => {
             const chosen = event.target.files?.[0];

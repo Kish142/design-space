@@ -1,5 +1,6 @@
 import type { TestSettings } from "../shared/store";
 import { ASHBY_CASES } from "./ashby-cases";
+import { FOUNDIT_CASES } from "./foundit-cases";
 import { GREENHOUSE_CASES } from "./greenhouse-cases";
 import { INDEED_CASES } from "./indeed-cases";
 import { LEVER_CASES } from "./lever-cases";
@@ -41,6 +42,12 @@ export const CASE_SITES = [
   },
   { id: "ashby", name: "Ashby-style", jobsPath: "/ashby/brightpathlabs", cases: ASHBY_CASES },
   { id: "indeed", name: "Indeed-style", jobsPath: "/indeed/jobs", cases: INDEED_CASES },
+  {
+    id: "foundit",
+    name: "Foundit-style",
+    jobsPath: "/foundit/srp/results",
+    cases: FOUNDIT_CASES,
+  },
 ];
 
 export const TEST_CASES = CASE_SITES.flatMap((site) => site.cases);
