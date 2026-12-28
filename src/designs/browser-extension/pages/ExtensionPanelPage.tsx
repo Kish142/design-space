@@ -17,7 +17,7 @@ const scoreTone=(score:number|null)=>score===null?"neutral":score>=75?"strong":s
 const scoreLabel=(score:number|null)=>score===null?"Insufficient details":score>=75?"Strong match":score>=50?"Partial match":"Limited match";
 const findApplication=(job:ExtensionJob)=>readApplications().find(a=>a.id==="extension-"+job.id||(!!job.url&&a.jobUrl===job.url));
 
-export function ExtensionPanelPage({embedded=false}:{embedded?:boolean}={}){
+export function ExtensionPanelPage({embedded=false,onOpenResume}:{embedded?:boolean;onOpenResume?:(intent:"resume"|"cover")=>void}={}){
   const navigate=useNavigate();
   const [state,setState]=useState(readExtension);
   const [profiles,setProfiles]=useState(readStudioProfiles);
@@ -114,11 +114,11 @@ export function ExtensionPanelPage({embedded=false}:{embedded?:boolean}={}){
         <div className="ex-card-body"><p className="ex-description">{job.description?(expanded?job.description:job.description.split(/\n\s*\n/)[0]):"No job description provided."}</p>{job.url&&<a className="ex-job-link" href={job.url} target="_blank" rel="noreferrer">Open original job <ExternalLink size={13}/></a>}</div>
       </section>
     </main>
-    {!embedded&&<footer className="ex-footer">
-      {notice&&<div className="ex-notice" role="status">{notice}</div>}
-      <div className="ex-footer-actions"><button className="ex-outline" disabled={!profile||!insights} onClick={()=>profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><Mail size={17}/> Cover letter</button><button className="ex-primary" disabled={!profile||!insights} onClick={()=>open({kind:"resume"})}><Sparkles size={17}/> Generate resume</button></div>
+    <footer className="ex-footer">
+      {!embedded&&notice&&<div className="ex-notice" role="status">{notice}</div>}
+      <div className="ex-footer-actions"><button className="ex-outline" disabled={!profile||!insights} onClick={()=>embedded?onOpenResume?.("cover"):profile&&insights&&open({kind:"cover",text:coverLetterDraft(job,profile,insights)})}><Mail size={17}/> Cover letter</button><button className="ex-primary" disabled={!profile||!insights} onClick={()=>embedded?onOpenResume?.("resume"):open({kind:"resume"})}><Sparkles size={17}/> Generate resume</button></div>
       {tracked?<Link className="ex-track" to={applicationPath+"?application="+encodeURIComponent(tracked.id)}><Check size={15}/> View application <ArrowRight size={15}/></Link>:<button className="ex-track" onClick={()=>open({kind:"track",date:localDate()})}><BriefcaseBusiness size={15}/> Track application <ArrowRight size={15}/></button>}
-    </footer>}
+    </footer>
     {modal&&<FormDialog title={modal.kind==="review"?"Review job details":modal.kind==="cover"?"Cover letter draft":modal.kind==="resume"?"Generate resume":"Track application"} description={modal.kind==="review"?"Review and correct the job information used for the match.":modal.kind==="cover"?"Review and edit this locally generated draft before sending.":modal.kind==="resume"?"Create a separate resume draft based on your selected career profile. Matching skills are prioritized; no new qualifications are added.":"Confirm that you have already applied for this job."} headerTone="neutral" submitLabel={modal.kind==="review"?"Save details":modal.kind==="cover"?"Copy draft":modal.kind==="resume"?"Create draft":"Add application"} onSubmit={submit} onCancel={finish}>
       {modal.kind==="review"&&<div className="ex-dialog-fields">
         <TextField label="Job title" required value={modal.draft.title} onChange={e=>updateReview("title",e.target.value)}/>

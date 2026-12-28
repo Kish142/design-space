@@ -7,17 +7,17 @@ import { readExtension } from "../extension-store";
 type Rev = { id: number; label: string; time: string; note: string };
 const slug = (v: string) => v.trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
-export function ResumeTab() {
+export function ResumeTab({ intent }: { intent?: "resume" | "cover" | null }) {
   const { job, profileId } = readExtension();
   const profile = readStudioProfiles().find(p => p.id === profileId) ?? readStudioProfiles()[0];
   const insights = profile ? analyzeJob(job, profile) : null;
   const matched = insights?.matched ?? [];
-  const [resume, setResume] = useState(false);
-  const [cover, setCover] = useState(false);
+  const [resume, setResume] = useState(intent === "resume");
+  const [cover, setCover] = useState(intent === "cover");
   const [attached, setAttached] = useState(false);
   const [diff, setDiff] = useState(true);
-  const [revs, setRevs] = useState<Rev[]>([]);
-  const [viewing, setViewing] = useState(0);
+  const [revs, setRevs] = useState<Rev[]>(intent === "resume" ? [{ id: 1, label: "Version 1", time: "Just now", note: "Generated from profile" }] : []);
+  const [viewing, setViewing] = useState(intent === "resume" ? 1 : 0);
   const [notice, setNotice] = useState("");
   const filename = "Resume_" + slug(profile?.name.split(" ")[0] || "Candidate") + "_" + slug(job.title) + "_" + slug(job.company) + ".pdf";
   const changes = [
