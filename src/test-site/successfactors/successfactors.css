@@ -1,0 +1,82 @@
+.sf-theme {
+  --accent: #0a5fa8;
+}
+.sf-theme .at-header {
+  background: #eaf1f8;
+}
+.sf-results {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sf-results :is(th, td) {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.sf-results th {
+  background: #eaf1f8;
+}
+.sf-job {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.sf-theme .sf-expand {
+  justify-self: start;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.sf-section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.sf-section h2 button {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: #eaf1f8;
+  border: 0;
+}
+.sf-section h2 button::before {
+  display: inline-block;
+  width: 24px;
+  content: "+" / "";
+}
+.sf-section h2 button[aria-expanded="true"]::before {
+  content: "−" / "";
+}
+.sf-section-content {
+  display: grid;
+  gap: 20px;
+  padding: 20px 16px;
+}
+.sf-document {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}
+.sf-document > b {
+  flex: 0 0 110px;
+}
+.sf-document > p,
+.sf-popup {
+  flex: 1 0 100%;
+}
+.sf-popup {
+  min-width: 0;
+  padding: 16px;
+  background: #f5f8fb;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
