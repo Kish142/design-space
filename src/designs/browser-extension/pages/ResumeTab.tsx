@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, ChevronUp, Copy, FileText, History, Mail, Paperclip, Plus, RotateCcw, Sparkles, Minus, ShieldCheck, Download } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronUp, Copy, FileText, History, Mail, Paperclip, Plus, Sparkles, Minus, ShieldCheck, Download, ExternalLink } from "lucide-react";
 import { readStudioProfiles } from "../../resume-studio/resume-store";
 import { analyzeJob } from "../extension-data";
 import { readExtension } from "../extension-store";
@@ -71,13 +71,7 @@ export function ResumeTab({ intent }: { intent?: "resume" | "cover" | null }) {
         </div>}
       </section>
 
-      <section className="ex-card">
-        <h2 className="ex-category"><span className="ex-category-icon slate"><History size={17} /></span>Revisions<span className="ex-pill">{revs.length}</span></h2>
-        <div className="ex-card-body">
-          {revs.map((r, i) => <div key={r.id} className={"ex-rev" + (r.id === viewing ? " on" : "")}><div><strong>{r.label}{i === 0 && <em>Latest</em>}</strong><small>{r.time} · {r.note}</small></div>{r.id !== viewing ? <button onClick={() => { setViewing(r.id); flash("Viewing " + r.label + "."); }}><RotateCcw size={13} /> Use this</button> : <span className="ex-rev-on"><Check size={13} /> In use</span>}</div>)}
-          <small className="ex-rt-hint">Every regeneration keeps the previous version. Nothing is overwritten.</small>
-        </div>
-      </section>
+      <a className="ex-rev-link" href="#versions" onClick={e => e.preventDefault()}><History size={15} /><span><strong>{revs.find(r => r.id === viewing)?.label} · latest</strong><small>All versions are kept in ResKit</small></span><ExternalLink size={13} /></a>
     </>}
 
     {cover && <section className="ex-card">

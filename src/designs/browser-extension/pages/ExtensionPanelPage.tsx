@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowRight, Bookmark, BriefcaseBusiness, CalendarClock, Check, ChevronDown, ChevronUp, FileText, Layers, Mail, MapPin, RefreshCw, Sparkles, Target, UserRound, X, Monitor, CircleMinus, Pencil, Banknote, ExternalLink } from "lucide-react";
+import { ArrowRight, Bookmark, BriefcaseBusiness, CalendarClock, Check, ChevronDown, ChevronUp, FileText, Layers, Mail, MapPin, RefreshCw, Sparkles, Target, UserRound, X, Monitor, CircleMinus, Pencil, Banknote, ExternalLink, GraduationCap, BellRing, TextSelect } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { TextAreaField, TextField } from "../../../design-system/forms/FormControls";
@@ -26,6 +26,7 @@ export function ExtensionPanelPage({embedded=false,onOpenResume}:{embedded?:bool
   const [notice,setNotice]=useState("");
   const [expanded,setExpanded]=useState(false);
   const [closed,setClosed]=useState(false);
+  const [remind,setRemind]=useState(false);
   const job=state.job;
   const profile=profiles.find(p=>p.id===state.profileId)??profiles[0];
   const insights=profile?analyzeJob(job,profile):null;
@@ -85,6 +86,7 @@ export function ExtensionPanelPage({embedded=false,onOpenResume}:{embedded?:bool
         <h1>{job.title}</h1>
         <div className="ex-facts">{jobFacts.map(f=><div key={f.label} className="ex-fact"><span className={"ex-fact-icon "+f.tone}><f.icon size={15}/></span><div><small>{f.label}</small><strong>{f.value||"Not provided"}</strong></div></div>)}</div>
         <div className="ex-source"><span><span className="ex-source-dot"/>{job.source||"Manual entry"} · Demo data</span><button onClick={()=>open({kind:"review",draft:{...job},skillsText:job.requiredSkills.join(", ")})}><Pencil size={13}/> Review details</button></div>
+        {embedded&&<div className="ex-source ex-source-alt"><span>Details look wrong?</span><button onClick={()=>setNotice("Select the job text on the page, then press Use selection.")}><TextSelect size={13}/> Select job text</button></div>}
       </section>
       <section className="ex-card">
         <h2 className="ex-category"><span className="ex-category-icon sage"><Sparkles size={17}/></span>Job match insights</h2>
@@ -113,6 +115,14 @@ export function ExtensionPanelPage({embedded=false,onOpenResume}:{embedded?:bool
         <button className="ex-category ex-expand" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="ex-category-icon slate"><FileText size={17}/></span>Job description{expanded?<ChevronUp size={17}/>:<ChevronDown size={17}/>}</button>
         <div className="ex-card-body"><p className="ex-description">{job.description?(expanded?job.description:job.description.split(/\n\s*\n/)[0]):"No job description provided."}</p>{job.url&&<a className="ex-job-link" href={job.url} target="_blank" rel="noreferrer">Open original job <ExternalLink size={13}/></a>}</div>
       </section>
+      {embedded&&<section className="ex-card">
+        <h2 className="ex-category"><span className="ex-category-icon sage"><ArrowRight size={17}/></span>Continue in ResKit</h2>
+        <div className="ex-card-body ex-links">
+          <button className={"ex-remind"+(remind?" on":"")} aria-pressed={remind} onClick={()=>{setRemind(v=>!v);setNotice(remind?"Reminder removed.":"We will remind you in 1 week.");}}><BellRing size={15}/>{remind?"Reminder set for 1 week":"Remind me in 1 week"}{remind&&<Check size={14}/>}</button>
+          <a href="#prep" onClick={e=>e.preventDefault()}><GraduationCap size={15}/>Prepare for this job<ExternalLink size={13}/></a>
+          <a href="#timeline" onClick={e=>e.preventDefault()}><BriefcaseBusiness size={15}/>Timeline, follow-ups and messages<ExternalLink size={13}/></a>
+        </div>
+      </section>}
     </main>
     <footer className="ex-footer">
       {!embedded&&notice&&<div className="ex-notice" role="status">{notice}</div>}

@@ -73,3 +73,33 @@
 .ex-subject strong{font-size:11px}
 .ex-msg textarea{width:100%;resize:vertical;font-size:11px;line-height:1.5}
 .ex-msg .ex-rt-actions{margin-top:0}
+.ex-tabbar{grid-template-columns:repeat(3,1fr)}
+.ex-wide{width:100%}
+.ex-rt-intro .ex-wide{margin-top:2px}
+.ex-source-alt{border-top:1px dashed #b7cdc5}
+.ex-links{display:grid;gap:0}
+.ex-links>*{display:flex;align-items:center;gap:8px;padding:10px 0;border:0;border-bottom:1px solid #e4ebe8;background:none;color:#254b42;font-size:12px;font-weight:650;text-decoration:none;text-align:left}
+.ex-links>*:last-child{border-bottom:0}
+.ex-links>*>svg:last-child:not(:first-child){margin-left:auto;color:#667a74}
+.ex-remind.on{color:#32694a}
+.ex-remind.on>svg:last-child{color:#32694a}
+.ex-rev-link{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cbd8d5;border-radius:9px;padding:10px 12px;color:#254b42;text-decoration:none}
+.ex-rev-link span{flex:1;display:grid}
+.ex-rev-link strong{font-size:11px}
+.ex-rev-link small{font-size:10px;color:#667a74}
+.ex-active{border-color:#89b39e;background:#f2f8f3}
+.ex-active-head{display:flex;align-items:center;gap:6px;color:#32694a;font-size:10px;font-weight:650;margin-bottom:8px}
+.ex-active-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ex-active-row strong{display:block;font-size:12px}
+.ex-active-row span{font-size:11px;color:#4d665e;overflow-wrap:anywhere}
+.ex-active-row .ex-primary{min-height:34px;flex:none}
+.ex-af-list{padding:4px 12px}
+.ex-af-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e4ebe8}
+.ex-af-row:last-child{border-bottom:0}
+.ex-af-row.on{background:#f6fafb;margin:0 -12px;padding:0 12px}
+.ex-af-main{flex:1;min-width:0;text-align:left;border:0;background:none;padding:8px 0;display:grid}
+.ex-af-main small{font-size:10px;color:#667a74}
+.ex-af-main strong{font-size:11px;overflow-wrap:anywhere}
+.ex-af-icon{border:1px solid #aabcb9;background:#fff;border-radius:6px;width:28px;height:28px;display:grid;place-items:center;color:#405f5b;flex:none}
+.ex-af-done{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:650;color:#32694a;background:#e7f2ea;border:1px solid #bcd8c5;border-radius:5px;padding:1px 6px}
+.ex-need{font-size:11px;padding:7px 9px;background:#f4eddf;border:1px solid #deceb0;color:#6b5a30;border-radius:6px;margin-bottom:6px}
