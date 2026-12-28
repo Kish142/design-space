@@ -1,0 +1,32 @@
+/* Designs J and K: the compact metric cards with a neutral white header. */
+.mp-snapshot-metric-cards { container-type:inline-size; background:var(--surface-card,#fff); color:var(--text-primary,#172923); }
+.mp-snapshot-metric-cards .mp-section-head h2 { color:#233A34; font-weight:650; }
+.mp-snapshot-metric-cards .mp-section-head h2>svg { color:#436857; }
+.mp-snapshot-metric-cards .mp-section-head { align-items:center; }
+.mp-snapshot-metric-cards .mp-section-head p { color:#52655B; }
+.mp-refined-metric-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px; }
+.mp-refined-metric {
+ display:flex;align-items:center;gap:11px;min-width:0;min-height:84px;padding:13px;
+ border:1px solid var(--snapshot-metric-line);border-radius:9px;
+ background:linear-gradient(125deg,var(--snapshot-metric-fill),var(--surface-card));
+}
+.mp-refined-metric[data-tone="lavender"] { --snapshot-metric-fill:#F2EEF9;--snapshot-metric-line:#D2C5E3;--snapshot-metric-icon:#E6DDF2;--snapshot-metric-ink:#7755A2; }
+.mp-refined-metric[data-tone="jade"] { --snapshot-metric-fill:#EDF6F3;--snapshot-metric-line:#BFD6CC;--snapshot-metric-icon:#D8EBE2;--snapshot-metric-ink:#38745D; }
+.mp-refined-metric[data-tone="mineral"] { --snapshot-metric-fill:#EDF3F8;--snapshot-metric-line:#C7D5E2;--snapshot-metric-icon:#DDE8F3;--snapshot-metric-ink:#507697; }
+.mp-refined-metric[data-tone="sand"] { --snapshot-metric-fill:#F8F5ED;--snapshot-metric-line:#DCD1B8;--snapshot-metric-icon:#EEE5D1;--snapshot-metric-ink:#856C36; }
+.mp-refined-metric-icon { display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:9px;background:var(--snapshot-metric-icon);color:var(--snapshot-metric-ink); }
+.mp-refined-metric-copy { display:flex;flex-direction:column;gap:5px;min-width:0;flex:1; }
+.mp-refined-metric-copy>span { color:var(--text-secondary);font:500 12px/16px var(--font-body); }
+.mp-refined-metric-copy strong { color:var(--text-primary);font:650 16px/21px var(--font-heading);overflow-wrap:anywhere; }
+.mp-refined-location-value { display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap; }
+.mp-refined-location-value small { flex:none;border-radius:4px;background:#EBE7DC;color:#6C5C34;font:600 11px/16px var(--font-body);padding:1px 5px; }
+@container(max-width:490px) {
+ .mp-refined-metric { padding:10px;gap:8px; }
+ .mp-refined-metric-icon { flex-basis:32px;width:32px;height:32px; }
+ .mp-refined-metric-icon svg { width:18px;height:18px; }
+ .mp-refined-metric-copy strong { font-size:15px;line-height:20px; }
+}
+@container(max-width:350px) {
+ .mp-refined-metric-grid { grid-template-columns:1fr; }
+ .mp-refined-metric { min-height:67px; }
+}

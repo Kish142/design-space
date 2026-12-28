@@ -1,16 +1,19 @@
 import { onboarding } from "./onboarding";
 import { applicationLayout } from "./application-layout";
 import { myProfile } from "./my-profile";
+import { askAI } from "./ask-ai";
 import { resumeStudio } from "./resume-studio";
 import { jobApplications } from "./job-applications";
 import { browserExtension } from "./browser-extension";
+import { notifications } from "./notifications";
 import type { DesignModule } from "./types";
 
 export const modules: DesignModule[] = [
   onboarding,
   applicationLayout,
+  notifications,
   myProfile,
-  { id: "ask-ai", title: "Ask AI", pages: [] },
+  askAI,
   resumeStudio,
   jobApplications,
   browserExtension,

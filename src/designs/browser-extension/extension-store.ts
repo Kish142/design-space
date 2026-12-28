@@ -1,7 +1,7 @@
 import { sampleJob } from "./extension-data";
 import type { ExtensionJob } from "./extension.types";
 
-type ExtensionState={job:ExtensionJob;savedJobs:ExtensionJob[];profileId:string};
+type ExtensionState={job:ExtensionJob;savedJobs:ExtensionJob[];profileId:string;generatedResumes?:Record<string,string[]>};
 const key="reskit:extension-design:v1";
 let memory:ExtensionState|undefined;
 const initial=():ExtensionState=>({job:structuredClone(sampleJob),savedJobs:[],profileId:"frontend"});

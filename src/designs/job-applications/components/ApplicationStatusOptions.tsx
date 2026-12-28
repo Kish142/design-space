@@ -26,7 +26,7 @@ export function ApplicationStatusOptions({ value, currentStatus, onChange }: {
       <div className="ja-status-option-grid">
         {options.map(({ status, Icon, description }) => (
           <label key={status} className="ja-status-option" data-status={status} data-selected={value === status} data-design-id={`job-status-radio-${status}`}>
-            <span className="ja-status-option-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true"/></span>
+            <span className="ja-status-option-icon"><Icon size={17} strokeWidth={1.8} aria-hidden="true"/></span>
             <span className="ja-status-option-copy">
               <span className="ja-status-option-title">{statusLabels[status]}{currentStatus === status && <span className="ja-status-current">Current</span>}</span>
               <span className="ja-status-option-description">{description}</span>

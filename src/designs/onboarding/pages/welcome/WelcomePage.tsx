@@ -26,13 +26,13 @@ export function WelcomePage() {
           {features.map(({ id, title, description, Icon, tint, accent, soft }) => (
             <article key={id} className="ob-feature" data-design-id={`feature-card-${id}`} data-design-name={title + " card"} data-design-tokens={refined ? "--ob-refined-card --border-default --mp-b-sage-accent" : `${tint} ${accent} ${soft} --surface-card`} style={refined ? undefined : { borderColor: `color-mix(in srgb, var(${soft}) 65%, var(--surface-card))`, background: `linear-gradient(115deg, color-mix(in srgb, var(${tint}) 45%, var(--surface-card)), var(${tint}))` }}>
               <span className="ob-feature-glow" aria-hidden="true" data-design-id={`${id}-glow`} data-design-name={title + " corner glow"} data-design-tokens={accent} style={{ color: `var(${accent})` }} />
-              <div className="ob-feature-icon" data-design-id={`${id}-icon`} data-design-name={title + " icon"} data-design-tokens={`${soft} ${accent}`} style={{ background: `var(${soft})`, color: `var(${accent})` }}><Icon size={38} strokeWidth={id === "ai" ? 1 : 1.7} /></div>
+              <div className="ob-feature-icon" data-design-id={`${id}-icon`} data-design-name={title + " icon"} data-design-tokens={`${soft} ${accent}`} style={{ background: `var(${soft})`, color: `var(${accent})` }}><Icon size={34} strokeWidth={id === "ai" ? 1 : 1.7} /></div>
               <div className="ob-feature-copy"><h3 data-design-id={`${id}-title`} data-design-tokens="--text-primary">{title}</h3><p data-design-id={`${id}-description`} data-design-tokens="--text-secondary">{description}</p></div>
             </article>
           ))}
         </section>
         <footer className="ob-welcome-footer" data-design-id="welcome-footer">
-          <Link className="ob-continue" to={pagePath("/designs/onboarding/personal-information")} data-design-id="set-up-profile" data-design-tokens="--primary --text-inverse">Set up my profile <ArrowRight size={20} /></Link>
+          <Link className="ob-continue" to={pagePath("/designs/onboarding/personal-information")} data-design-id="set-up-profile" data-design-tokens="--primary --text-inverse">Set up my profile <ArrowRight size={18} /></Link>
         </footer>
       </div>
     </OnboardingLayout>

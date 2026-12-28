@@ -54,14 +54,14 @@ function PersonalInformation({ variant }: { variant: "a" | "b" }) {
               {cards && <div className="ob-live-preview" data-design-id="live-profile-preview" data-design-tokens="--surface-green-soft --border-default --primary-300">
                 <h3>PROFILE PREVIEW</h3>
                 <div className="ob-preview-tile">
-                  <div className="ob-preview-avatar">{photo ? <img src={photo} alt="" /> : values.name.trim() ? values.name.trim().split(/\s+/).filter((_, i, a) => i === 0 || i === a.length - 1).map(v => v[0]).join("").toUpperCase() : <UserRound size={24} />}</div>
+                  <div className="ob-preview-avatar">{photo ? <img src={photo} alt="" /> : values.name.trim() ? values.name.trim().split(/\s+/).filter((_, i, a) => i === 0 || i === a.length - 1).map(v => v[0]).join("").toUpperCase() : <UserRound size={22} />}</div>
                   <div className="ob-preview-copy"><strong>{values.name.trim() || "Your name"}</strong><span>{accountEmail}</span></div>
                 </div>
                 <small>A preview of your ResKit profile.</small>
               </div>}
             </div>
           <div className="ob-personal-fields" data-design-id="personal-information-fields">
-            {cards && <h2 className="ob-details-heading"><span><UserRound size={20} /></span>Your Details</h2>}
+            {cards && <h2 className="ob-details-heading"><span><UserRound size={18} /></span>Your Details</h2>}
             <TextField id="ob-name" label="Full name" required autoComplete="name" value={values.name} onChange={e => update("name", e.target.value)} placeholder="Enter full name" designId="full-name-input" />
             <TextField id="ob-email" label="Email address" type="email" locked value={accountEmail} help="This email is linked to your ResKit account." designId="email-input" />
             <PhoneField id="ob-phone" optional code={values.code} value={values.phone} codes={["+91", "+1", "+44", "+61", "+65", "+971", "+49", "+33", "+81", "+86", "+27", "+64", "+353", "+966"]} onCodeChange={value => update("code", value)} onChange={value => update("phone", value)} />

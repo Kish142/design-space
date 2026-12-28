@@ -1,0 +1,19 @@
+/* Career Snapshot · Job pass (My Profile Design D). Existing tokens only; the gradient end and ring are translucent tints of primary/inverse. */
+.mp-snapshot-pass .mp-section-head h2 { display:flex; align-items:center; gap:8px; }
+.mp-snapshot-pass .mp-section-head h2 svg { color:var(--primary); flex:none; }
+.mp-pass { position:relative; margin-top:14px; border-radius:12px; overflow:hidden; color:var(--text-inverse); background:linear-gradient(135deg,var(--primary-100),var(--primary) 60%,color-mix(in srgb,var(--primary) 82%,var(--text-inverse))); }
+.mp-pass::after { position:absolute; right:-60px; top:-60px; width:200px; height:200px; border-radius:50%; border:28px solid color-mix(in srgb,var(--text-inverse) 5%,transparent); content:""; pointer-events:none; }
+.mp-pass-top { display:flex; flex-direction:column; gap:4px; padding:16px 18px 14px; }
+.mp-pass-kicker { display:inline-flex; align-items:center; gap:5px; color:var(--primary-200); font:600 11px/14px var(--font-body); letter-spacing:.08em; text-transform:uppercase; }
+.mp-pass-pay { font:600 32px/38px var(--font-heading); letter-spacing:-.01em; overflow-wrap:anywhere; }
+.mp-pass-pay small { margin-left:6px; color:var(--text-inverse-secondary); font:500 15px/20px var(--font-body); letter-spacing:0; }
+.mp-pass-perf { position:relative; height:0; margin:0 14px; border-top:1.5px dashed color-mix(in srgb,var(--text-inverse) 28%,transparent); }
+.mp-pass-perf::before,.mp-pass-perf::after { position:absolute; top:-10px; width:20px; height:20px; border-radius:50%; background:var(--surface-card); content:""; }
+.mp-pass-perf::before { left:-24px; }
+.mp-pass-perf::after { right:-24px; }
+.mp-pass-details { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:12px 18px; margin:0; padding:14px 18px 16px; }
+.mp-pass-details>div { min-width:0; }
+.mp-pass-details dt { color:var(--text-inverse-secondary); font:500 12px/16px var(--font-body); }
+.mp-pass-details dd { display:flex; align-items:center; gap:6px; margin:3px 0 0; font:600 14px/20px var(--font-heading); min-width:0; }
+.mp-pass-details dd>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.mp-pass-details dd small { flex:none; padding:0 7px; border:1px solid color-mix(in srgb,var(--text-inverse) 28%,transparent); border-radius:999px; background:color-mix(in srgb,var(--text-inverse) 12%,transparent); font:600 12px/16px var(--font-body); }

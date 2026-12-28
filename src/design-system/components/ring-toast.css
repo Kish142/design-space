@@ -1,0 +1,193 @@
+.rk-ring-toast {
+  --toast-tone: var(--success);
+  --toast-soft: var(--success-300);
+  --toast-line: var(--success-200);
+  --toast-ink: var(--success-100);
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: start;
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 10px 12px 12px;
+  background: linear-gradient(
+    180deg,
+    var(--surface-card),
+    color-mix(in srgb, var(--toast-soft) 55%, var(--surface-card))
+  );
+  border: 1px solid var(--toast-line);
+  border-radius: 20px;
+  box-shadow:
+    0 14px 30px -14px color-mix(in srgb, var(--toast-tone) 60%, transparent),
+    0 2px 6px #1729230d;
+  animation: rk-ring-toast-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.rk-ring-toast[data-tone="error"] {
+  --toast-tone: var(--error);
+  --toast-soft: var(--error-300);
+  --toast-line: var(--error-200);
+  --toast-ink: var(--error-100);
+}
+.rk-ring-toast[data-tone="info"] {
+  --toast-tone: var(--info);
+  --toast-soft: var(--info-300);
+  --toast-line: var(--info-200);
+  --toast-ink: var(--info-100);
+}
+.rk-ring-toast[data-tone="warning"] {
+  --toast-tone: var(--warning);
+  --toast-soft: var(--warning-300);
+  --toast-line: var(--warning-200);
+  --toast-ink: var(--warning-100);
+}
+.rk-ring-toast-out {
+  animation: rk-ring-toast-out 0.22s ease-in both;
+}
+.rk-ring-toast-icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.rk-ring-toast-ring {
+  position: absolute;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+}
+.rk-ring-toast-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+.rk-ring-toast-ring-track {
+  stroke: color-mix(in srgb, var(--toast-tone) 16%, transparent);
+}
+.rk-ring-toast-ring-fill {
+  stroke: var(--toast-tone);
+  stroke-linecap: round;
+  stroke-dasharray: 132;
+  animation: rk-ring-toast-countdown var(--toast-duration, 6s) linear forwards;
+}
+.rk-ring-toast:hover .rk-ring-toast-ring-fill {
+  animation-play-state: paused;
+}
+.rk-ring-toast-badge {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--toast-tone);
+  color: var(--text-inverse);
+  box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--toast-tone) 70%, transparent);
+}
+.rk-ring-toast-badge svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rk-ring-toast-body {
+  min-width: 0;
+  padding-top: 12px;
+}
+.rk-ring-toast-title {
+  margin: 0;
+  font: 600 15px/20px var(--font-heading);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.rk-ring-toast-desc {
+  margin: 6px 0 0;
+  font: 500 13px/19px var(--font-body);
+  color: var(--text-secondary);
+}
+.rk-ring-toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.rk-ring-toast-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--toast-tone);
+  color: var(--text-inverse);
+  font: 700 12px/16px var(--font-body);
+  cursor: pointer;
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--toast-tone) 80%, transparent);
+  transition:
+    background-color 0.15s,
+    transform 0.15s;
+}
+.rk-ring-toast-action:hover {
+  background: var(--toast-ink);
+  transform: translateY(-1px);
+}
+.rk-ring-toast-action-quiet {
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px var(--toast-line);
+  font-weight: 600;
+}
+.rk-ring-toast-action-quiet:hover {
+  background: var(--surface-card);
+  color: var(--toast-ink);
+}
+.rk-ring-toast-close {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  margin-top: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.rk-ring-toast-close:hover {
+  background: var(--surface-card);
+  color: var(--toast-ink);
+  box-shadow: inset 0 0 0 1px var(--toast-line);
+}
+.rk-ring-toast-action:focus-visible,
+.rk-ring-toast-close:focus-visible {
+  outline: 2px solid var(--toast-tone);
+  outline-offset: 2px;
+}
+@keyframes rk-ring-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.8);
+  }
+}
+@keyframes rk-ring-toast-out {
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes rk-ring-toast-countdown {
+  to {
+    stroke-dashoffset: 132;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-ring-toast,
+  .rk-ring-toast-out,
+  .rk-ring-toast-ring-fill {
+    animation: none;
+  }
+}

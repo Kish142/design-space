@@ -18,14 +18,14 @@ export function ProfilePhoto({ photo, onPhotoChange, card = false }: { photo: st
   return (
     <section className="ob-photo" data-design-id="profile-photo-section">
       <div className="ob-avatar" data-design-id="profile-photo-preview" data-design-tokens="--primary-300 --primary-200">
-        {photo ? <img src={photo} alt="Selected profile photo" /> : <UserRound size={42} strokeWidth={1.5} aria-hidden="true" />}
+        {photo ? <img src={photo} alt="Selected profile photo" /> : <UserRound size={38} strokeWidth={1.5} aria-hidden="true" />}
       </div>
       <div>
         <h2>Profile photo <span>(Optional)</span></h2>
         <p>Personalize your profile with a photo.</p>
         <div className="ob-photo-actions">
           <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => { upload(event.target.files?.[0]); event.target.value = ""; }} />
-          <button type="button" onClick={() => input.current?.click()} data-design-id="upload-photo-button" data-design-tokens="--primary --border-strong --surface-card">{card ? <Upload size={16} /> : <Camera size={16} />}{photo ? "Change photo" : "Upload photo"}</button>
+          <button type="button" onClick={() => input.current?.click()} data-design-id="upload-photo-button" data-design-tokens="--primary --border-strong --surface-card">{card ? <Upload size={14} /> : <Camera size={14} />}{photo ? "Change photo" : "Upload photo"}</button>
           {photo && <button type="button" onClick={() => { onPhotoChange(""); setError(""); }} data-design-id="remove-photo-button">Remove</button>}
         </div>
         <small>JPG, PNG or WebP. Max 5 MB.</small>

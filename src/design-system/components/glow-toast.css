@@ -1,0 +1,266 @@
+.rk-glow-toast {
+  --toast-tone: var(--success);
+  --toast-line: var(--success-200);
+  --toast-ink: var(--success-100);
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  width: 100%;
+  max-width: 400px;
+  padding: 17px 12px 16px 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      color-mix(in srgb, var(--toast-tone) 17%, transparent) 0%,
+      transparent 55%
+    ),
+    linear-gradient(180deg, var(--surface-card), var(--surface-light-ivory));
+  border: 1px solid color-mix(in srgb, var(--toast-tone) 22%, var(--border-warm-ivory));
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 var(--surface-card),
+    0 18px 38px -10px color-mix(in srgb, var(--toast-tone) 38%, transparent),
+    0 3px 8px #1729230f;
+  animation: rk-glow-toast-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+}
+.rk-glow-toast[data-tone="error"] {
+  --toast-tone: var(--error);
+  --toast-line: var(--error-200);
+  --toast-ink: var(--error-100);
+}
+.rk-glow-toast[data-tone="info"] {
+  --toast-tone: var(--info);
+  --toast-line: var(--info-200);
+  --toast-ink: var(--info-100);
+}
+.rk-glow-toast[data-tone="warning"] {
+  --toast-tone: var(--warning);
+  --toast-line: var(--warning-200);
+  --toast-ink: var(--warning-100);
+}
+.rk-glow-toast-out {
+  animation: rk-glow-toast-out 0.2s ease-in both;
+}
+.rk-glow-toast-timer {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: color-mix(in srgb, var(--toast-tone) 14%, transparent);
+}
+.rk-glow-toast-timer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--toast-tone);
+  transform-origin: left;
+  animation: rk-glow-toast-timer var(--toast-duration, 6s) linear forwards;
+}
+.rk-glow-toast:hover .rk-glow-toast-timer::after {
+  animation-play-state: paused;
+}
+.rk-glow-toast-medallion {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+}
+.rk-glow-toast-medallion::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--surface-card),
+    color-mix(in srgb, var(--toast-tone) 14%, var(--surface-card)) 70%
+  );
+  border: 1px solid var(--toast-line);
+  box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--toast-tone) 45%, transparent);
+}
+.rk-glow-toast-medallion::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--toast-tone) 28%, transparent);
+  animation: rk-glow-toast-halo 2.4s ease-out 0.3s 2;
+}
+.rk-glow-toast-medallion svg {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--toast-tone);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rk-glow-toast-draw {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: rk-glow-toast-draw 0.5s 0.25s ease-out forwards;
+}
+.rk-glow-toast-draw-2 {
+  animation-duration: 0.35s;
+  animation-delay: 0.55s;
+}
+.rk-glow-toast[data-tone="error"] .rk-glow-toast-medallion svg {
+  animation: rk-glow-toast-shake 0.5s 0.3s;
+}
+.rk-glow-toast[data-tone="warning"] .rk-glow-toast-medallion svg {
+  transform-origin: 50% 90%;
+  animation: rk-glow-toast-sway 0.8s 0.3s;
+}
+.rk-glow-toast-body {
+  min-width: 0;
+  padding-top: 1px;
+}
+.rk-glow-toast-title {
+  margin: 0;
+  font: 600 15.5px/22px var(--font-heading);
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.rk-glow-toast-desc {
+  margin: 2px 0 0;
+  font: 500 13px/19px var(--font-body);
+  color: var(--text-secondary);
+}
+.rk-glow-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0 -8px;
+}
+.rk-glow-toast-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--toast-ink);
+  font: 700 12.5px/16px var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.rk-glow-toast-action:hover {
+  background: color-mix(in srgb, var(--toast-tone) 12%, transparent);
+}
+.rk-glow-toast-action svg {
+  transition: transform 0.18s;
+}
+.rk-glow-toast-action:hover svg {
+  transform: translateX(3px);
+}
+.rk-glow-toast-action-quiet {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.rk-glow-toast-close {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  margin-top: -2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.rk-glow-toast-close:hover {
+  background: color-mix(in srgb, var(--toast-tone) 12%, transparent);
+  color: var(--toast-ink);
+}
+.rk-glow-toast-action:focus-visible,
+.rk-glow-toast-close:focus-visible {
+  outline: 2px solid var(--toast-tone);
+  outline-offset: 2px;
+}
+.rk-glow-toast-region {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(400px, calc(100% - 32px));
+}
+@keyframes rk-glow-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+}
+@keyframes rk-glow-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes rk-glow-toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes rk-glow-toast-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rk-glow-toast-halo {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+@keyframes rk-glow-toast-shake {
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+@keyframes rk-glow-toast-sway {
+  25% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-glow-toast,
+  .rk-glow-toast-out,
+  .rk-glow-toast-medallion::after,
+  .rk-glow-toast-medallion svg,
+  .rk-glow-toast-timer::after {
+    animation: none;
+  }
+  .rk-glow-toast-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}

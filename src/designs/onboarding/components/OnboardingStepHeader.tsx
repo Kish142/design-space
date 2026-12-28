@@ -22,7 +22,7 @@ export function OnboardingStepHeader({ step, total = 4, title, description, fina
         </p>
         <h1 data-design-id="header-title" data-design-tokens="--primary">{title}</h1>
         <p className="ob-step-header-description" data-design-id="header-description" data-design-tokens="--text-secondary">{description}</p>
-        {infoMessage && <p className="ob-step-profile-note" data-design-id="profile-edit-note" data-design-tokens="--surface-warm-ivory --border-warm-ivory --text-warm-neutral"><Info size={16} aria-hidden="true" /><span>{infoMessage}</span></p>}
+        {infoMessage && <p className="ob-step-profile-note" data-design-id="profile-edit-note" data-design-tokens="--surface-warm-ivory --border-warm-ivory --text-warm-neutral"><Info size={14} aria-hidden="true" /><span>{infoMessage}</span></p>}
       </div>
       {illustration ?? <AiConstellation className="ob-step-header-pattern" data-design-id="header-constellation" data-design-name="AI constellation" data-design-tokens="--success-200 --primary-200 --primary-300" />}
     </header>

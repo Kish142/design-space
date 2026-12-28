@@ -2,11 +2,11 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 180px;
-  width: calc(100% - 64px);
-  margin: 32px 32px 0;
-  padding: 28px 32px;
-  border-radius: 16px;
+  min-height: 156px;
+  width: calc(100% - 56px);
+  margin: 28px 28px 0;
+  padding: 24px 28px;
+  border-radius: 14px;
   background: linear-gradient(115deg, var(--surface-green-soft), var(--primary-300));
   display: flex;
   align-items: center;
@@ -16,7 +16,7 @@
 .ob-step-header-copy {
   position: relative;
   z-index: 1;
-  max-width: calc(100% - 220px);
+  max-width: calc(100% - 192px);
   transform: translateY(-2px);
 }
 
@@ -24,24 +24,24 @@
   font: 600 12px/16px var(--font-body);
   letter-spacing: 1.5px;
   color: var(--success-100);
-  margin-bottom: 6px;
+  margin-bottom: 6.0px;
 }
 
 .ob-step-header h1 {
-  font: 600 32px/40px var(--font-heading);
+  font: 600 28px/36px var(--font-heading);
   color: var(--primary);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .ob-step-header-description {
-  font: 400 16px/24px var(--font-body);
+  font: 400 15px/22px var(--font-body);
   color: var(--text-secondary);
 }
 
 .ob-step-header-pattern {
   position: absolute;
-  width: 220px;
-  height: 180px;
+  width: 192px;
+  height: 156px;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
@@ -50,13 +50,13 @@
 .ob-step-profile-note {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 8.0px;
   width: fit-content;
   max-width: 100%;
-  margin-top: 16px;
-  padding: 8px 12px;
+  margin-top: 14px;
+  padding: 8.0px 10px;
   border: 1px solid var(--border-warm-ivory);
-  border-radius: 999px;
+  border-radius: 870px;
   background: var(--surface-warm-ivory);
   color: var(--text-warm-neutral);
   font: 500 12px/20px var(--font-body);

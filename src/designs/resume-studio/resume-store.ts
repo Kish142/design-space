@@ -1,5 +1,6 @@
 import { getCareerProfiles } from "./career-library";
 import { cloneSections, createId, initialDocument, makeSection, record } from "./resume-data";
+import { readSkillState, skillKey } from "../skill-workflow/skill-store";
 import { skillCategoriesFor, updateSkillSection } from "./skill-editor-data";
 import type { CareerProfile, ResumeDocument } from "./resume.types";
 
@@ -25,7 +26,21 @@ export function readStudioProfiles():CareerProfile[]{
   const reference=base[0].sections.find(s=>s.kind==="skills");
   const migrated=(Array.isArray(saved)?saved:[]).map(profile=>({...profile,sections:profile.sections.map(section=>section.kind==="skills"&&!section.skillCategories?{...section,skillCategories:skillCategoriesFor(section,reference)}:section)}));
   const m=meta();
-  return [base[0],software,base[1],...migrated].filter((p,i,all)=>all.findIndex(x=>x.id===p.id)===i&&!m.hidden.includes(p.id)).map(p=>({...p,name:m.names[p.id]??p.name}));
+  const librarySkills=base[0].sections.find(s=>s.kind==="skills")?.skillCategories??[];
+  const linked=readSkillState().items.filter(s=>s.confirmedProfiles.length);
+  return [base[0],software,base[1],...migrated].filter((p,i,all)=>all.findIndex(x=>x.id===p.id)===i&&!m.hidden.includes(p.id)).map(p=>{
+    const additions=linked.filter(s=>s.confirmedProfiles.includes(p.id)&&librarySkills.some(c=>c.skills.some(v=>skillKey(v.name)===s.key)));
+    if(!additions.length)return {...p,name:m.names[p.id]??p.name};
+    const sections=cloneSections(p.sections);let section=sections.find(s=>s.kind==="skills");
+    if(!section){section=makeSection("skills",[record({description:""})]);sections.push(section);}
+    const categories=structuredClone(skillCategoriesFor(section,reference));
+    for(const item of additions){if(categories.some(c=>c.skills.some(v=>skillKey(v.name)===item.key)))continue;
+      const source=librarySkills.find(c=>c.skills.some(v=>skillKey(v.name)===item.key))!;
+      let group=categories.find(c=>skillKey(c.name)===skillKey(source.name));if(!group){group={id:"workflow-"+source.id,name:source.name,skills:[]};categories.push(group);}
+      const skill=source.skills.find(v=>skillKey(v.name)===item.key)!;group.skills.push({...skill});
+    }
+    return {...p,name:m.names[p.id]??p.name,sections:sections.map(s=>s.id===section!.id?updateSkillSection(s,categories):s)};
+  });
 }
 function blankDocument(profile:CareerProfile):ResumeDocument {
   const doc=initialDocument();

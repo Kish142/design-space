@@ -1,0 +1,13 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { MoreHorizontal } from "lucide-react";
+
+export function ResourceMenu({label,children}:{label:string;children:ReactNode}){
+ const [open,setOpen]=useState(false),[position,setPosition]=useState({top:0,left:0,maxHeight:300});
+ const trigger=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);
+ const close=()=>{setOpen(false);trigger.current?.focus({preventScroll:true});};
+ useLayoutEffect(()=>{if(!open)return;const place=()=>{const a=trigger.current?.getBoundingClientRect(),m=menu.current;if(!a||!m)return;const width=m.offsetWidth,height=Math.min(m.scrollHeight,window.innerHeight-16);const below=window.innerHeight-a.bottom-8,above=a.top-8;const up=below<height&&above>below;setPosition({top:up?Math.max(8,a.top-height-5):a.bottom+5,left:Math.max(8,Math.min(a.right-width,window.innerWidth-width-8)),maxHeight:Math.max(72,up?above:below)})};place();window.addEventListener("resize",place);window.addEventListener("scroll",place,true);return()=>{window.removeEventListener("resize",place);window.removeEventListener("scroll",place,true)}},[open]);
+ useEffect(()=>{if(!open)return;const outside=(event:PointerEvent)=>{const target=event.target as Node;if(!trigger.current?.contains(target)&&!menu.current?.contains(target))setOpen(false)};const escape=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();close()}};document.addEventListener("pointerdown",outside);document.addEventListener("keydown",escape);menu.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({preventScroll:true});return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape)}},[open]);
+ return <><button ref={trigger} type="button" className="ask-resource-more" aria-label={label} title={label} aria-haspopup="true" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><MoreHorizontal size={17}/></button>{open&&createPortal(<div ref={menu} className="ask-resource-menu" style={{top:position.top,left:position.left,maxHeight:position.maxHeight}} onClick={e=>{e.stopPropagation();if((e.target as HTMLElement).closest("button:not(:disabled)"))setOpen(false)}} onKeyDown={e=>{if(!["ArrowDown","ArrowUp","Home","End"].includes(e.key))return;e.preventDefault();const buttons=Array.from(menu.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")??[]);if(!buttons.length)return;const i=buttons.indexOf(document.activeElement as HTMLButtonElement);buttons[e.key==="Home"?0:e.key==="End"?buttons.length-1:(i+(e.key==="ArrowDown"?1:-1)+buttons.length)%buttons.length]?.focus()}}>{children}</div>,document.body)}</>
+}

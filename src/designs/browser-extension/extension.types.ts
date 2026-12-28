@@ -18,6 +18,7 @@ export type MatchInsights = {
   matched: string[];
   missing: string[];
   experienceYears: number | null;
+  experienceScore: number | null;
   experienceResult: "meets" | "partial" | "unknown";
   roleResult: "strong" | "partial" | "not-found" | "unknown";
   roleScore: number | null;

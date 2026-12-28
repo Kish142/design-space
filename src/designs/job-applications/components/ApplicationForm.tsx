@@ -1,3 +1,4 @@
+import { ApplicationDateField } from "./FollowUpCalendar";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { TextAreaField, TextField, SelectField } from "../../../design-system/forms/FormControls";
 import { statusLabels, sources } from "../application-data";
@@ -5,7 +6,7 @@ import { applicationStatuses } from "../application.types";
 import type { JobApplication } from "../application.types";
 import type { CareerProfile } from "../../resume-studio/resume.types";
 
-export function ApplicationForm({draft,onChange,onSave,onCancel,editing,error,profiles}:{draft:JobApplication;onChange:(draft:JobApplication)=>void;onSave:()=>void;onCancel:()=>void;editing:boolean;error:string;profiles:CareerProfile[]}){
+export function ApplicationForm({draft,onChange,onSave,onCancel,editing,error,profiles,customDates=false}:{draft:JobApplication;onChange:(draft:JobApplication)=>void;onSave:()=>void;onCancel:()=>void;editing:boolean;error:string;profiles:CareerProfile[];customDates?:boolean}){
  const change=<K extends keyof JobApplication>(key:K,value:JobApplication[K])=>onChange({...draft,[key]:value});
  return <FormDialog headerTone="neutral" title={editing?"Edit application":"Add application"} description={editing?"Update job information, contacts and application tracking details.":"Save a job opportunity and track its progress in your workspace."} submitLabel={editing?"Save changes":"Add application"} onSubmit={onSave} onCancel={onCancel}>
    <div className="ja-form">
@@ -24,9 +25,9 @@ export function ApplicationForm({draft,onChange,onSave,onCancel,editing,error,pr
      <hr/><h3>Application tracking</h3>
      <div className="ja-form-pair">
        <SelectField label="Status" value={draft.status} onChange={e=>change("status",e.target.value as JobApplication["status"])}>{applicationStatuses.map(status=><option value={status} key={status}>{statusLabels[status]}</option>)}</SelectField>
-       <TextField label="Applied date" required type="date" value={draft.appliedDate} onChange={e=>change("appliedDate",e.target.value)}/>
+       {customDates?<ApplicationDateField label="Applied date" required value={draft.appliedDate} onChange={date=>change("appliedDate",date)}/>:<TextField label="Applied date" required type="date" value={draft.appliedDate} onChange={e=>change("appliedDate",e.target.value)}/>}
        <SelectField label="Resume profile" optional value={draft.resumeProfileId} onChange={e=>change("resumeProfileId",e.target.value)}><option value="">Not linked</option>{profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}{draft.resumeProfileId&&!profiles.some(p=>p.id===draft.resumeProfileId)&&<option value={draft.resumeProfileId}>Unavailable profile</option>}</SelectField>
-       <TextField label="Follow-up date" optional type="date" value={draft.followUp} onChange={e=>change("followUp",e.target.value)}/>
+       {customDates?<ApplicationDateField label="Follow-up date" value={draft.followUp} onChange={date=>change("followUp",date)}/>:<TextField label="Follow-up date" optional type="date" value={draft.followUp} onChange={e=>change("followUp",e.target.value)}/>}
      </div>
      <hr/><h3>Recruiter contact</h3>
      <div className="ja-form-pair">
