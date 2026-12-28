@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, FileText, ShieldCheck, UserRound, BriefcaseBusiness, X, Unplug, Puzzle, Wifi, RefreshCw } from "lucide-react";
+import { ArrowRight, Check, FileText, ShieldCheck, UserRound, BriefcaseBusiness, TriangleAlert, RefreshCw } from "lucide-react";
 import logo from "../../../assets/logos/reskit.svg";
 import "../extension-authorize.css";
 
@@ -39,16 +39,22 @@ export function ExtensionAuthorizePage({ header = "light" }: { header?: "light" 
           <button className="xa-btn ghost">Continue with Google</button>
           <p className="xa-fine">New to ResKit? <a href="#signup" onClick={e => e.preventDefault()}>Create a free account</a></p>
         </div>}
-        {isResult && <div className={"xa-result " + scene}>
-          <div className="xa-emblem" aria-hidden="true">{scene === "connected" ? <Check size={34} strokeWidth={3} /> : scene === "failed" ? <Unplug size={32} /> : <X size={32} strokeWidth={2.5} />}</div>
-          <h1>{scene === "connected" ? "Extension connected" : scene === "failed" ? "Connection failed" : "Connection cancelled"}</h1>
-          <p>{scene === "connected" ? "Signed in as anita.raman@example.com" : scene === "failed" ? "We couldn't reach the extension. Your account is unchanged." : "Nothing was shared with the extension."}</p>
-          {scene === "connected" && <ol className="xa-steps">{["Go to a job page", "Open ResKit from your toolbar", "See how well you match"].map((t, n) => <li key={t}><span>{n + 1}</span>{t}</li>)}</ol>}
-          {scene === "failed" && <ul className="xa-checks"><li><Puzzle size={16} />Check that the ResKit extension is turned on</li><li><Wifi size={16} />Check your internet connection</li><li><RefreshCw size={16} />Reload this tab, then try again</li></ul>}
-          {scene === "connected"
-            ? <button className="xa-btn primary" onClick={() => setScene("signedin")}>Back to my job tab <ArrowRight size={16} /></button>
-            : <button className="xa-btn primary" onClick={() => setScene("signedin")}><RefreshCw size={16} /> Try again</button>}
-          {scene === "connected" ? <small className="xa-fine">Disconnect any time in Settings.</small> : <button className="xa-text xa-cancel-link">{scene === "failed" ? "Get help" : "Close this tab"}</button>}
+        {scene === "connected" && <div className="xa-r-ok">
+          <h1>You're connected</h1>
+          <p>The ResKit extension is ready to use.</p>
+          <dl><div><dt>Account</dt><dd>anita.raman@example.com</dd></div><div><dt>Browser</dt><dd>This browser</dd></div><div><dt>Status</dt><dd className="ok"><Check size={14} strokeWidth={3} /> Active</dd></div></dl>
+          <button className="xa-btn primary" onClick={() => setScene("signedin")}>Back to my job tab <ArrowRight size={16} /></button>
+          <button className="xa-text xa-cancel-link">Disconnect</button>
+        </div>}
+        {scene === "failed" && <div className="xa-r-fail">
+          <div className="xa-alert" role="alert"><TriangleAlert size={18} /><div><h1>Couldn't connect</h1><p>The extension didn't respond.</p></div></div>
+          <p className="xa-fix">Make sure the ResKit extension is turned on in your browser, then reload this tab.</p>
+          <div className="xa-pair"><button className="xa-btn ghost">Get help</button><button className="xa-btn primary" onClick={() => setScene("signedin")}><RefreshCw size={16} /> Try again</button></div>
+        </div>}
+        {scene === "cancelled" && <div className="xa-r-stop">
+          <h1>Not connected</h1>
+          <p>You cancelled the request, so nothing was shared. You can connect later from the extension.</p>
+          <div className="xa-inline"><button className="xa-text" onClick={() => setScene("signedin")}>Connect anyway</button><span aria-hidden="true">·</span><button className="xa-text">Close this tab</button></div>
         </div>}
       </div>
     </main>
