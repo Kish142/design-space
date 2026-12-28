@@ -120,3 +120,7 @@
 .ex-spin{animation:exspin 1s linear infinite}
 @keyframes exspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ex-spin{animation:none}}
+.ex-af-fill{background:#084b39;border-color:#084b39;color:#fff}
+.ex-af-fill:hover{background:#12654c}
+.ex-af-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;font-size:10px;color:#58736a}
+.ex-af-row .ex-af-main{padding:8px 0}

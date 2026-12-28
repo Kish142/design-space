@@ -22,7 +22,6 @@ const needsInput = ["Expected salary", "Notice period", "Why do you want to join
 
 export function AutofillTab() {
   const [filled, setFilled] = useState<string[]>([]);
-  const [focus, setFocus] = useState("phone");
   const [notice, setNotice] = useState("");
   const [scene, setScene] = useState<Scene>("ready");
   const [pick, setPick] = useState("");
@@ -30,7 +29,6 @@ export function AutofillTab() {
   const total = groups.reduce((n, g) => n + g.fields.length, 0);
   const flash = (m: string) => { setNotice(m); setTimeout(() => setNotice(""), 3000); };
   const all = groups.flatMap(g => g.fields);
-  const active = all.find(f => f.key === focus)!;
   const rescan = () => { setScanning(true); setTimeout(() => { setScanning(false); flash("Still no form found. Try the options below."); }, 900); };
   const fill = (k: string) => setFilled(f => f.includes(k) ? f : [...f, k]);
   return <div className="ex-content ex-rt">
@@ -74,20 +72,16 @@ export function AutofillTab() {
       </div>
     </section>}
 
-    {scene === "ready" && <section className="ex-card ex-active">
-      <div className="ex-card-body">
-        <div className="ex-active-head"><TextCursorInput size={15} /><small>Field you clicked on the page</small></div>
-        <div className="ex-active-row"><div><strong>{active.label}</strong><span>{active.value}</span></div><button className="ex-primary" onClick={() => { fill(active.key); flash(active.label + " filled."); }}><CornerDownRight size={15} /> Fill field</button></div>
-      </div>
-    </section>}
+    {scene === "ready" && <p className="ex-af-hint"><TextCursorInput size={14} /> Click a field on the page, then press <CornerDownRight size={13} /> beside a detail to fill it.</p>}
 
     {groups.map(g => <section className="ex-card" key={g.title}>
       <h2 className="ex-category">{g.title}</h2>
       <div className="ex-card-body ex-af-list">
-        {g.fields.map(f => <div key={f.key} className={"ex-af-row" + (focus === f.key ? " on" : "")}>
-          <button className="ex-af-main" onClick={() => setFocus(f.key)} aria-label={"Select " + f.label}><small>{f.label}</small><strong>{f.value}</strong></button>
+        {g.fields.map(f => <div key={f.key} className="ex-af-row">
+          <div className="ex-af-main"><small>{f.label}</small><strong>{f.value}</strong></div>
           {filled.includes(f.key) && <span className="ex-af-done"><Check size={12} /> Filled</span>}
           <button className="ex-af-icon" aria-label={"Copy " + f.label} title="Copy" onClick={() => flash(f.label + " copied.")}><Copy size={14} /></button>
+          <button className="ex-af-icon ex-af-fill" aria-label={"Fill " + f.label + " into the active field"} title="Fill active field" onClick={() => { fill(f.key); flash(f.label + " filled into the active field."); }}><CornerDownRight size={14} /></button>
         </div>)}
       </div>
     </section>)}
