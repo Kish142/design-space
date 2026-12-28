@@ -11,13 +11,13 @@ const access = [
   { icon: BriefcaseBusiness, title: "Your applications", text: "To save jobs and track the ones you apply to." },
 ];
 
-export function ExtensionAuthorizePage() {
+export function ExtensionAuthorizePage({ header = "light" }: { header?: "light" | "green" } = {}) {
   const [scene, setScene] = useState<Scene>("signedin");
-  return <div className="xa-page" data-design-id="extension-authorize">
+  return <div className={"xa-page xa-" + header} data-design-id="extension-authorize">
     <div className="xa-preview" role="group" aria-label="Design preview state"><small>Preview state</small>{scenes.map(c => <button key={c.id} aria-pressed={scene === c.id} onClick={() => setScene(c.id)}>{c.label}</button>)}</div>
     <main className="xa-card">
       <header className={"xa-hero" + (scene === "connected" ? " done" : scene === "cancelled" ? " off" : "")}>
-        <div className="xa-brandline"><i role="img" aria-label="ResKit" style={{ maskImage: `url("${logo}")`, WebkitMaskImage: `url("${logo}")` }} /><span>Browser extension</span></div>
+        <div className="xa-brandline"><i role="img" aria-label="ResKit" style={{ maskImage: `url("${logo}")`, WebkitMaskImage: `url("${logo}")` }} /></div>
         {(scene === "connected" || scene === "cancelled") && <span className="xa-status">{scene === "connected" ? <Check size={24} strokeWidth={3} /> : <X size={24} strokeWidth={3} />}</span>}
         <h1>{scene === "signedin" ? "Connect your account" : scene === "signedout" ? "Sign in to connect" : scene === "connected" ? "You're all set" : "Connection cancelled"}</h1>
         <p>{scene === "signedin" ? "Use ResKit on any job page you visit." : scene === "signedout" ? "Sign in to ResKit, then approve the extension." : scene === "connected" ? "Go back to your job tab. The panel is ready." : "Nothing was shared with the extension."}</p>
@@ -51,4 +51,8 @@ export function ExtensionAuthorizePage() {
       </div>
     </main>
   </div>;
+}
+
+export function ExtensionAuthorizeGreenPage() {
+  return <ExtensionAuthorizePage header="green" />;
 }

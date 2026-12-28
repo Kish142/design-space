@@ -45,3 +45,8 @@
 .xa-form .xa-fine{margin:0}
 .xa-or{display:flex;align-items:center;gap:10px;color:#667a74;font-size:12px}
 .xa-or::before,.xa-or::after{content:"";flex:1;height:1px;background:#e1e7e3}
+.xa-green .xa-hero{background:#044635;border-bottom:0;color:#fff}
+.xa-green .xa-brandline i{background:#fff}
+.xa-green .xa-hero p{color:#c8e3d7}
+.xa-green .xa-status{background:#e0f0e8;color:#044635}
+.xa-green .xa-hero.off .xa-status{background:#f4eddf;color:#8b7443}
