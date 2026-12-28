@@ -156,3 +156,4 @@
 .ex-track-banner.ok .ex-tb-actions a{border:0;background:none;padding:5px 0;color:#084b39}
 .ex-track-banner.ok .ex-tb-actions button{border:0;background:none;color:#667a74}
 .ex-tb-actions .ex-tb-yes{background:#084b39;border-color:#084b39;color:#fff}
+.ex-footer-one{grid-template-columns:1fr}
