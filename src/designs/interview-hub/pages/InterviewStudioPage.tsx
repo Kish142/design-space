@@ -41,7 +41,7 @@ function Studio({ startJob, startView, preview }: { startJob: StudioJob["id"]; s
 }
 
 /** Design J: the complete Interview Hub. One flow from choosing interviewers to the rated report. */
-export function InterviewStudioPage({ job = "developer", view = "home" }: { job?: StudioJob["id"]; view?: StudioView }) {
-  const [style, setStyle] = useState<InterviewerStyle>("professional");
-  return <InterviewerStyleContext.Provider value={{ style, setStyle }}><HubShell>{preview => <Studio startJob={job} startView={view} preview={preview} />}</HubShell></InterviewerStyleContext.Provider>;
+export function InterviewStudioPage({ job = "developer", view = "home", choosable = false }: { job?: StudioJob["id"]; view?: StudioView; choosable?: boolean }) {
+  const [style, setStyle] = useState<InterviewerStyle>(choosable ? "cartoon" : "professional");
+  return <InterviewerStyleContext.Provider value={{ style, choosable, setStyle }}><HubShell>{preview => <Studio startJob={job} startView={view} preview={preview} />}</HubShell></InterviewerStyleContext.Provider>;
 }

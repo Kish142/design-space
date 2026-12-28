@@ -17,6 +17,7 @@ export function Interviewer({ look }: { look: PortraitLook }) {
 }
 
 export function StyleChoice() {
-  const { style, setStyle } = useContext(InterviewerStyleContext);
+  const { style, choosable, setStyle } = useContext(InterviewerStyleContext);
+  if (!choosable) return null;
   return <Choice<InterviewerStyle> label="Interviewer style" value={style} onChange={setStyle} options={[{ id: "professional", label: "Professional" }, { id: "cartoon", label: "Cartoon" }]} />;
 }

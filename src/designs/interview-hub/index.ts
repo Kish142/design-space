@@ -28,6 +28,8 @@ const DefenceNurse = () => createElement(JobPrepPage, { job: "nurse", claim: "ha
 const DefenceDeveloper = () => createElement(JobPrepPage, { job: "developer", claim: "performance" });
 const StudioDeveloper = () => createElement(InterviewStudioPage, { job: "developer" });
 const StudioNurse = () => createElement(InterviewStudioPage, { job: "nurse" });
+const StudioStyles = () => createElement(InterviewStudioPage, { job: "developer", choosable: true });
+const StudioStylesNurse = () => createElement(InterviewStudioPage, { job: "nurse", choosable: true });
 const StudioCustom = () => createElement(InterviewStudioPage, { view: "custom" });
 const StudioLive = () => createElement(InterviewStudioPage, { view: "live" });
 const StudioReport = () => createElement(InterviewStudioPage, { view: "report" });
@@ -56,6 +58,8 @@ export const interviewHub: DesignModule = {
       { id: "i", title: "Design I · Interview room", component: InterviewRoomPage },
       { id: "j", title: "Design J · Complete hub, developer", component: StudioDeveloper },
       { id: "j-nurse", title: "Design J · Complete hub, nurse", component: StudioNurse },
+      { id: "k", title: "Design K · Cartoon or professional, developer", component: StudioStyles },
+      { id: "k-nurse", title: "Design K · Cartoon or professional, nurse", component: StudioStylesNurse },
     ],
   },
   { id: "create-interview", title: "Create Interview", component: StudioCustom },

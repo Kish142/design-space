@@ -310,7 +310,7 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 
 - **One flow:** choose interviewers, answer live, get a rated report, practise the weakest part. Create Interview, Live Interview, Interview Report, Multiple Choice and Coding are also separate pages in the review workspace.
 - **People:** `Portrait` draws fictional interviewers in soft office light. Never use a real person's photo or likeness. Never place text over a face.
-- **Interviewer style:** professional portraits by default. Users can switch to cartoon characters on the home and Create Interview screens.
+- **Designs J and K:** J uses professional portraits only. K is J with a choice of cartoon characters or professional portraits, and starts on cartoon.
 - **Key moments ribbon:** the interview as one line of time. Each part is as wide as it is long. The same ribbon appears in the plan, the live interview and the report.
 - **Colour:** light surfaces and deep green ink. Dark surfaces are only for the video stage and code. Green, amber and red mean a rating, and always come with its number.
 - **Behaviour metrics:** show only what can be measured: speaking pace, looking at the camera, filler words and unsure phrases. Tone means the tone of the words. Never infer emotion, personality or ability from a face, voice or accent. Hide camera and pace results when the user did not use them.
