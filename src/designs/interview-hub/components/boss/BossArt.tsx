@@ -28,7 +28,13 @@ export function HelperBot({ mood = "ready", className }: { mood?: HelperMood; cl
   );
 }
 
-export function PersonArt({ tone }: { tone: "rose" | "teal" }) {
+const wave = [18, 34, 52, 30, 64, 82, 46, 70, 96, 58, 38, 76, 100, 66, 42, 84, 54, 90, 62, 36, 72, 48, 80, 56, 30, 60, 40, 22];
+
+export function VoiceWave() {
+  return <div className="boss-wave" aria-hidden="true">{wave.map((height, index) => <i key={index} style={{ height: `${height}%`, animationDelay: `${index * -90}ms` }} />)}</div>;
+}
+
+export function PersonArt({ tone, upset = false }: { tone: "rose" | "teal"; upset?: boolean }) {
   const [shirt, back] = tone === "rose" ? ["#D9697F", "#FDE6E3"] : ["#087A70", "#DDF4EF"];
   return (
     <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -37,7 +43,7 @@ export function PersonArt({ tone }: { tone: "rose" | "teal" }) {
       <path d="M12 64c1-13 9-19 20-19s19 6 20 19z" fill={shirt} /><path d="M27 39h10v8a5 5 0 01-10 0z" fill="#D9A07A" />
       <circle cx="32" cy="30" r="11.5" fill="#EDBB94" />
       {tone === "rose"
-        ? <><path d="M20 29c1-10 8-13 12-13s11 3 12 13c-6-1-10-4-12-8-2 4-6 7-12 8z" fill="#3B2A24" /><path d="M28 36.5c2-2 6-2 8 0" stroke="#8A4B35" strokeWidth="1.7" strokeLinecap="round" /></>
+        ? <><path d="M20 29c1-10 8-13 12-13s11 3 12 13c-6-1-10-4-12-8-2 4-6 7-12 8z" fill="#3B2A24" /><path d={upset ? "M28 36.5c2-2 6-2 8 0" : "M28 35c2 2 6 2 8 0"} stroke="#8A4B35" strokeWidth="1.7" strokeLinecap="round" /></>
         : <><path d="M20 28c-1-10 6-14 12-14s13 4 12 14c-2-4-4-6-6-7-5 2-10 2-13 1-3 1-4 3-5 6z" fill="#2C211D" /><path d="M28 35c2 2 6 2 8 0" stroke="#8A4B35" strokeWidth="1.7" strokeLinecap="round" /></>}
       <circle cx="28" cy="30" r="1.4" fill="#2C211D" /><circle cx="36" cy="30" r="1.4" fill="#2C211D" />
     </svg>

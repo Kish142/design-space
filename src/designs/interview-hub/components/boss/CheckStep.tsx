@@ -6,7 +6,7 @@ import { HelperBot, PersonArt } from "./BossArt";
 export function SituationCard({ scenario }: { scenario: BossScenario }) {
   return (
     <aside className="boss-case" data-design-id="boss-case" data-design-name="Situation and facts">
-      <div className="boss-person"><PersonArt tone={scenario.code ? "teal" : "rose"} /><p><strong>{scenario.person.name}</strong><span>{scenario.person.detail}</span></p></div>
+      <div className="boss-person"><PersonArt tone={scenario.code ? "teal" : "rose"} upset={!scenario.code} /><p><strong>{scenario.person.name}</strong><span>{scenario.person.detail}</span></p></div>
       <blockquote>{scenario.person.message}</blockquote>
       <h2>{scenario.factsTitle}</h2>
       <dl>{scenario.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>

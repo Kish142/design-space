@@ -4,6 +4,7 @@ import { InterviewHubPage } from "./pages/InterviewHubPage";
 import { HubBannerPage } from "./pages/HubBannerPage";
 import { InterviewJourneyPage, PracticeStudioPage } from "./pages/FreshHubPages";
 import { BossOfAIPage } from "./pages/BossOfAIPage";
+import { JobPrepPage } from "./pages/JobPrepPage";
 import { GaugeBanner } from "./components/banner/GaugeBanner";
 import { PassBanner } from "./components/banner/PassBanner";
 import { SkylineBanner } from "./components/banner/SkylineBanner";
@@ -18,6 +19,10 @@ const BossSupport = () => createElement(BossOfAIPage, { scenario: "support" });
 const BossDeveloper = () => createElement(BossOfAIPage, { scenario: "developer" });
 const ProofSupport = () => createElement(BossOfAIPage, { scenario: "support", step: "proof" });
 const ProofDeveloper = () => createElement(BossOfAIPage, { scenario: "developer", step: "proof" });
+const PrepNurse = () => createElement(JobPrepPage, { job: "nurse" });
+const PrepDeveloper = () => createElement(JobPrepPage, { job: "developer" });
+const DefenceNurse = () => createElement(JobPrepPage, { job: "nurse", claim: "handover" });
+const DefenceDeveloper = () => createElement(JobPrepPage, { job: "developer", claim: "performance" });
 
 export const interviewHub: DesignModule = {
   id: "interview-hub",
@@ -25,7 +30,7 @@ export const interviewHub: DesignModule = {
   pages: [{
     id: "overview",
     title: "Hub Home",
-    defaultVariant: "e",
+    defaultVariant: "g",
     variants: [
       { id: "a", title: "Design A · Practice in progress", component: ActiveUser },
       { id: "new", title: "Design A · New user", component: NewUser },
@@ -34,6 +39,16 @@ export const interviewHub: DesignModule = {
       { id: "d", title: "Design D · Interview pass", component: Pass },
       { id: "e", title: "Design E · Practice studio", component: PracticeStudioPage },
       { id: "f", title: "Design F · Interview journey", component: InterviewJourneyPage },
+      { id: "g", title: "Design G · Job preparation, nurse", component: PrepNurse },
+      { id: "g-developer", title: "Design G · Job preparation, developer", component: PrepDeveloper },
+    ],
+  }, {
+    id: "resume-defence",
+    title: "Resume Defence",
+    defaultVariant: "nurse",
+    variants: [
+      { id: "nurse", title: "Nurse", component: DefenceNurse },
+      { id: "developer", title: "Frontend developer", component: DefenceDeveloper },
     ],
   }, {
     id: "boss-of-ai",

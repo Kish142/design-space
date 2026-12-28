@@ -3,11 +3,10 @@ import { ArrowRight, Flag as FlagIcon, Mic, PenLine, RotateCcw, Square, Video } 
 import type { AnswerMode, BossScenario, Explanation, Flags } from "../../boss.types";
 import { clock, modeLabels } from "../../boss-data";
 import { StudioScene } from "../fresh/StudioScene";
-import { PersonArt } from "./BossArt";
+import { PersonArt, VoiceWave } from "./BossArt";
 
 const modes = [["video", Video], ["voice", Mic], ["written", PenLine]] as const;
 const limit = 60;
-const wave = [18, 34, 52, 30, 64, 82, 46, 70, 96, 58, 38, 76, 100, 66, 42, 84, 54, 90, 62, 36, 72, 48, 80, 56, 30, 60, 40, 22];
 
 export function ExplainStep({ scenario, flags, onBack, onDone }: { scenario: BossScenario; flags: Flags; onBack: () => void; onDone: (explanation: Explanation) => void }) {
   const [mode, setMode] = useState<AnswerMode>("video");
@@ -48,7 +47,7 @@ export function ExplainStep({ scenario, flags, onBack, onDone }: { scenario: Bos
           <textarea className="boss-written" aria-label="Your explanation" placeholder="I changed the line about…" value={text} onChange={event => setText(event.target.value)} />
         ) : (
           <div className="boss-screen" data-mode={mode} data-recording={recording}>
-            {mode === "video" ? <StudioScene /> : <div className="boss-wave" aria-hidden="true">{wave.map((height, index) => <i key={index} style={{ height: `${height}%`, animationDelay: `${index * -90}ms` }} />)}</div>}
+            {mode === "video" ? <StudioScene /> : <VoiceWave />}
             <strong role="timer">{clock(seconds)}<span> of {clock(limit)}</span></strong>
           </div>
         )}

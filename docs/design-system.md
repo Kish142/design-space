@@ -297,3 +297,7 @@ Designs E and F replace the dark banner direction with the light Ask ResKit Auro
 ### Interview Hub — Be the boss of AI and Proof Resume
 
 The user leads an AI helper: check its work against trusted facts, explain the changes by video, voice or text, then see each mistake with its reason. Lines are full-width buttons that open an inline editor. Flagged, caught, missed and wrongly flagged states always use a label and an icon as well as color. Never tell the user how many mistakes exist before the result. A score of 60% earns a Proof Resume line. New proof starts private, unproven lines say so, and the proof card shows that identity is not checked. The same flow works for tech and non-tech roles through `boss-data.ts`. No new product tokens.
+
+### Interview Hub — job preparation and Resume Defence
+
+Design G is organised around one job. Rounds sit at the top and can differ for every employer. The resume is shown as a page, and each claim is marked like a highlighter: green when the user can defend it, amber when it needs evidence, a violet underline when it is not practised. Status always has a text label too. The readiness map uses four named levels per area instead of one percentage, highlights what the selected round tests, and never predicts hiring. Resume Defence asks one question at a time, asks one follow-up when an answer lacks detail, and offers safer resume wording instead of inventing evidence. Interviewers are always labelled as fictional. No new product tokens.
