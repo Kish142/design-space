@@ -7,6 +7,7 @@ import { BossOfAIPage } from "./pages/BossOfAIPage";
 import { JobPrepPage } from "./pages/JobPrepPage";
 import { InterviewRoomPage } from "./pages/InterviewRoomPage";
 import { LaunchpadPage } from "./pages/LaunchpadPage";
+import { InterviewStudioPage } from "./pages/InterviewStudioPage";
 import { GaugeBanner } from "./components/banner/GaugeBanner";
 import { PassBanner } from "./components/banner/PassBanner";
 import { SkylineBanner } from "./components/banner/SkylineBanner";
@@ -25,6 +26,14 @@ const PrepNurse = () => createElement(JobPrepPage, { job: "nurse" });
 const PrepDeveloper = () => createElement(JobPrepPage, { job: "developer" });
 const DefenceNurse = () => createElement(JobPrepPage, { job: "nurse", claim: "handover" });
 const DefenceDeveloper = () => createElement(JobPrepPage, { job: "developer", claim: "performance" });
+const StudioDeveloper = () => createElement(InterviewStudioPage, { job: "developer" });
+const StudioNurse = () => createElement(InterviewStudioPage, { job: "nurse" });
+const StudioCustom = () => createElement(InterviewStudioPage, { view: "custom" });
+const StudioLive = () => createElement(InterviewStudioPage, { view: "live" });
+const StudioReport = () => createElement(InterviewStudioPage, { view: "report" });
+const StudioMcq = () => createElement(InterviewStudioPage, { view: "mcq" });
+const StudioMcqNurse = () => createElement(InterviewStudioPage, { job: "nurse", view: "mcq" });
+const StudioCoding = () => createElement(InterviewStudioPage, { view: "coding" });
 
 export const interviewHub: DesignModule = {
   id: "interview-hub",
@@ -32,7 +41,7 @@ export const interviewHub: DesignModule = {
   pages: [{
     id: "overview",
     title: "Hub Home",
-    defaultVariant: "h",
+    defaultVariant: "j",
     variants: [
       { id: "a", title: "Design A · Practice in progress", component: ActiveUser },
       { id: "new", title: "Design A · New user", component: NewUser },
@@ -45,8 +54,19 @@ export const interviewHub: DesignModule = {
       { id: "g-developer", title: "Design G · Job preparation, developer", component: PrepDeveloper },
       { id: "h", title: "Design H · Start screen", component: LaunchpadPage },
       { id: "i", title: "Design I · Interview room", component: InterviewRoomPage },
+      { id: "j", title: "Design J · Complete hub, developer", component: StudioDeveloper },
+      { id: "j-nurse", title: "Design J · Complete hub, nurse", component: StudioNurse },
     ],
-  }, {
+  },
+  { id: "create-interview", title: "Create Interview", component: StudioCustom },
+  { id: "live-interview", title: "Live Interview", component: StudioLive },
+  { id: "interview-report", title: "Interview Report", component: StudioReport },
+  { id: "multiple-choice", title: "Multiple Choice", defaultVariant: "developer", variants: [
+    { id: "developer", title: "Frontend developer", component: StudioMcq },
+    { id: "nurse", title: "Nurse", component: StudioMcqNurse },
+  ] },
+  { id: "coding", title: "Coding", component: StudioCoding },
+  {
     id: "resume-defence",
     title: "Resume Defence",
     defaultVariant: "nurse",

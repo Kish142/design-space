@@ -305,3 +305,13 @@ Design G is organised around one job. Rounds sit at the top and can differ for e
 ### Interview Hub — Design H (start screen) and Design I (interview room)
 
 Both keep text short and lead with pictures. H follows the Ask ResKit Aurora layout: orb greeting, one start card (job, video, voice or written), six illustrated practice cards, a For you column and an icon rail. I lets the user pick one of three labelled fictional interviewers, each showing a sample question, then start by video, voice or written. No new product tokens.
+
+### Interview Hub — Design J (complete hub)
+
+- **One flow:** choose interviewers, answer live, get a rated report, practise the weakest part. Create Interview, Live Interview, Interview Report, Multiple Choice and Coding are also separate pages in the review workspace.
+- **People:** `Portrait` draws fictional interviewers in soft office light. Never use a real person's photo or likeness. Never place text over a face.
+- **Key moments ribbon:** the interview as one line of time. Each part is as wide as it is long. The same ribbon appears in the plan, the live interview and the report.
+- **Colour:** light surfaces and deep green ink. Dark surfaces are only for the video stage and code. Green, amber and red mean a rating, and always come with its number.
+- **Behaviour metrics:** show only what can be measured: speaking pace, looking at the camera, filler words and unsure phrases. Tone means the tone of the words. Never infer emotion, personality or ability from a face, voice or accent. Hide camera and pace results when the user did not use them.
+- **Ratings:** out of 5, for this practice only. Never present them as a chance of being hired.
+- **Fresh questions:** never show an answered question again. When a level runs out, say so.
