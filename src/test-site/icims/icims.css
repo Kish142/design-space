@@ -1,0 +1,24 @@
+.ic-theme {
+  --accent: #7a2e6d;
+  --radius: 2px;
+}
+.ic-theme > .at-header {
+  background: #f6eff4;
+}
+.ic-theme > .at-content:has(.ic-frame) {
+  max-width: 940px;
+  padding: 24px 0;
+}
+.ic-frame {
+  display: block;
+  width: 100%;
+  min-height: 400px;
+  border: 0;
+}
+.at-page.ic-portal {
+  min-height: 0;
+  padding-bottom: 0;
+}
+.ic-file {
+  font-weight: 600;
+}

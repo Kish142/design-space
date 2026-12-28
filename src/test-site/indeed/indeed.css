@@ -1,0 +1,348 @@
+body {
+  margin: 0;
+}
+.in-page {
+  --accent: #1f55b5;
+  --muted: #5a5f69;
+  --line: #d6d9df;
+  min-height: 100vh;
+  padding-bottom: 96px;
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: #26292f;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+.in-page * {
+  box-sizing: border-box;
+}
+.in-page :is(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+}
+.in-page [hidden] {
+  display: none;
+}
+.in-page a {
+  color: var(--accent);
+}
+.in-page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.in-page .in-muted {
+  color: var(--muted);
+}
+.in-page .in-error {
+  color: #b3261e;
+}
+.in-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.in-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.in-page .in-brand {
+  font-size: 22px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.in-page .in-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+.in-page .in-button:hover {
+  background: #17428f;
+}
+.in-page .in-button.is-outline {
+  color: var(--accent);
+  background: #fff;
+}
+.in-page .in-button.is-outline:hover {
+  background: #eef3fc;
+}
+.in-page .in-button:disabled {
+  color: var(--muted);
+  cursor: default;
+  background: #e7e9ed;
+  border-color: #e7e9ed;
+}
+.in-button.is-wide {
+  width: 100%;
+}
+.in-link {
+  justify-self: start;
+  padding: 4px 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.in-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding: 24px 20px 8px;
+}
+.in-search input {
+  flex: 1 1 220px;
+  max-width: 480px;
+}
+.in-page :is(input:not([type="radio"], [type="file"]), select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #7b818c;
+  border-radius: 8px;
+}
+.in-page .in-search input {
+  width: auto;
+}
+.in-page [aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.in-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  max-width: 1160px;
+  padding: 20px;
+  margin: 0 auto;
+}
+.in-results h1 {
+  margin-bottom: 14px;
+  font-size: 20px;
+}
+.in-results ul {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.in-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.in-card.is-active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.in-card h2 {
+  font-size: 18px;
+}
+.in-pane {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  max-height: calc(100vh - 32px);
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.in-content {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 800px;
+  padding: 32px 20px;
+  margin: 0 auto;
+}
+.in-job > :is(h1, h2),
+.in-content > h1 {
+  font-size: 26px;
+  line-height: 1.25;
+}
+.in-job > .in-button {
+  margin-top: 16px;
+}
+.in-job > section {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.in-job h3 {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+.in-text {
+  display: grid;
+  gap: 10px;
+}
+.in-text ul {
+  padding-left: 22px;
+}
+.in-notice {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  background: #fdf0ed;
+  border-radius: 8px;
+}
+
+/* Application */
+.in-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  background: #e7e9ed;
+  border: 0;
+}
+.in-progress::-webkit-progress-bar {
+  background: #e7e9ed;
+}
+.in-progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.in-progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.in-apply {
+  display: grid;
+  gap: 22px;
+  max-width: 600px;
+  padding: 28px 20px;
+  margin: 0 auto;
+}
+.in-apply > * {
+  min-width: 0;
+}
+.in-apply h1 {
+  font-size: 26px;
+  line-height: 1.25;
+}
+.in-apply h2 {
+  font-size: 20px;
+}
+.in-job-header {
+  display: grid;
+  padding: 14px 16px;
+  background: #f4f5f7;
+  border-radius: 8px;
+}
+.in-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.in-field > :is(label:first-child, legend) {
+  padding: 0;
+  font-weight: 700;
+}
+.in-choice {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+}
+.in-cards {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.in-resume {
+  padding: 16px;
+  border: 1px solid #7b818c;
+  border-radius: 10px;
+}
+.in-resume.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.in-resume label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.in-resume label svg {
+  flex: none;
+}
+.in-resume small {
+  display: block;
+  font-size: 14px;
+}
+.in-resume .in-button {
+  margin-top: 14px;
+}
+.in-page .in-upload-message {
+  margin-top: 10px;
+}
+.in-upload-message[role="alert"] {
+  color: #b3261e;
+}
+.in-review {
+  display: grid;
+  gap: 12px;
+}
+.in-review > div {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.in-review dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.in-others {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.in-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 14px 22px;
+  color: #fff;
+  background: #26292f;
+  border-radius: 8px;
+  transform: translateX(-50%);
+}
+@media (max-width: 800px) {
+  .in-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .in-pane {
+    position: static;
+    grid-row: 1;
+    max-height: none;
+  }
+}

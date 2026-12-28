@@ -1,0 +1,283 @@
+body {
+  margin: 0;
+}
+.ih-page {
+  --accent: #0a6c74;
+  --muted: #57616a;
+  --line: #d8dee2;
+  min-height: 100vh;
+  padding-bottom: 96px;
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: #222b31;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+.ih-page * {
+  box-sizing: border-box;
+}
+.ih-page [hidden] {
+  display: none;
+}
+.ih-page :is(h1, h2, h3, p, ul) {
+  margin: 0;
+}
+.ih-page a[href] {
+  color: var(--accent);
+}
+.ih-page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ih-page .ih-muted {
+  color: var(--muted);
+}
+.ih-page .ih-error {
+  color: #b3261e;
+}
+.ih-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.ih-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.ih-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.ih-page .ih-brand {
+  font-size: 22px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.ih-content {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  max-width: 900px;
+  padding: 32px 20px;
+  margin: 0 auto;
+}
+.ih-content > * {
+  max-width: 100%;
+}
+.ih-page h1 {
+  font-size: 28px;
+  line-height: 1.25;
+}
+.ih-page h2 {
+  font-size: 19px;
+}
+.ih-page h3 {
+  font-size: 17px;
+}
+.ih-page .ih-button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 24px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+.ih-page .ih-button:hover {
+  background: #07525a;
+}
+.ih-page .ih-button.is-outline {
+  color: var(--accent);
+  background: #fff;
+}
+.ih-page .ih-button.is-outline:hover {
+  background: #eaf4f5;
+}
+.ih-page .ih-button:disabled {
+  color: var(--muted);
+  cursor: default;
+  background: #e8ecee;
+  border-color: #e8ecee;
+}
+.ih-page .ih-button.is-sent:disabled {
+  color: #17472a;
+  background: #e3f4e9;
+  border-color: #e3f4e9;
+}
+.ih-tabs {
+  display: flex;
+  gap: 8px;
+}
+.ih-tabs button {
+  min-height: 40px;
+  padding: 0 18px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #77838c;
+  border-radius: 20px;
+}
+.ih-tabs button[aria-pressed="true"] {
+  font-weight: 700;
+  color: #fff;
+  background: #222b31;
+  border-color: #222b31;
+}
+.ih-list {
+  width: 100%;
+}
+.ih-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.ih-row > a {
+  flex: 1 1 260px;
+}
+.ih-job {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+}
+.ih-text {
+  display: grid;
+  gap: 10px;
+  max-width: 70ch;
+}
+.ih-text ul {
+  padding-left: 22px;
+}
+.ih-page .ih-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.ih-skills li {
+  padding: 4px 12px;
+  background: #eaf4f5;
+  border-radius: 4px;
+}
+.ih-apply {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.ih-notice {
+  width: 100%;
+  padding: 12px 16px;
+  color: #17472a;
+  background: #e3f4e9;
+  border-radius: 6px;
+}
+.ih-notice.is-error {
+  color: #8f1d13;
+  background: #fdeeec;
+}
+.ih-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 28px;
+  color: inherit;
+  border: 0;
+  border-radius: 10px;
+}
+.ih-dialog::backdrop {
+  background: rgb(15 28 33 / 0.55);
+}
+.ih-dialog header {
+  padding-right: 48px;
+}
+.ih-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.ih-close:hover {
+  background: #eaf4f5;
+}
+.ih-questions {
+  display: grid;
+  gap: 18px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.ih-questions fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.ih-questions :is(legend, div > label) {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.ih-questions fieldset label {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+}
+.ih-questions textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #77838c;
+  border-radius: 6px;
+}
+.ih-resume {
+  display: grid;
+  gap: 14px;
+}
+.ih-resume > p:first-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ih-resume label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.ih-resume input {
+  max-width: 100%;
+  font: inherit;
+  font-weight: 400;
+}

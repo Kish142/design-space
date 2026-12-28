@@ -1,0 +1,36 @@
+.sr-theme {
+  --accent: #06695b;
+  --radius: 8px;
+}
+.sr-theme .at-header {
+  color: #fff;
+  background: #123b36;
+}
+.sr-theme .at-header a {
+  color: #fff;
+}
+.sr-theme .at-button {
+  border-radius: 22px;
+}
+.sr-theme.sr-form {
+  background: #f3f5f4;
+}
+.sr-form .at-form {
+  padding: 28px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 12px;
+}
+.sr-box {
+  display: block;
+  min-width: 0;
+}
+.sr-file {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+@media (max-width: 520px) {
+  .sr-form .at-form {
+    padding: 20px 16px;
+  }
+}

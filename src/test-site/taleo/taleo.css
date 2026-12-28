@@ -1,0 +1,49 @@
+.ta-theme {
+  --accent: #a33b12;
+  --radius: 0;
+}
+.ta-theme .at-header {
+  border-top: 6px solid var(--accent);
+}
+.ta-job {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.ta-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+.ta-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  list-style: none;
+}
+.ta-steps li:not(:last-child)::after {
+  margin: 0 8px;
+  content: "›";
+}
+.ta-steps [aria-current] {
+  font-weight: 700;
+  color: var(--accent);
+}
+.ta-theme .ta-files {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.ta-files li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: baseline;
+}
+.ta-files b {
+  flex: 1 1 200px;
+}
