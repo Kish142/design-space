@@ -1,5 +1,7 @@
 # ResKit design system
 
+Before designing any screen, read design-rules.md (anti-AI-slop rules and review checklist).
+
 Existing color values are mirrored in src/design-system/tokens.css from previously discussed ResKit variables. CSS names are normalized to lowercase; this does not rename Figma variables. Verify against the latest Figma token export before treating this as a canonical synchronized copy.
 
 Typography uses the existing Geist and Manrope style sizes. Line heights are implementation defaults (not verified Figma style metadata).
