@@ -4,7 +4,7 @@ import type { Setup, StudioJob, StudioView } from "../../studio.types";
 import { lengths, levelLabels, levelNotes, paceRange, questionsAsked, sessionRating } from "../../studio-data";
 import { prepJobs } from "../../prep-data";
 import type { Preview } from "../HubShell";
-import { Portrait } from "./Portrait";
+import { Interviewer, StyleChoice } from "./Interviewer";
 import { PracticeThumb } from "./PracticeThumb";
 import type { ThumbKind } from "./PracticeThumb";
 import { ProgressChart } from "./ProgressChart";
@@ -18,11 +18,11 @@ function Room({ job, setup, onSetup, onStart }: { job: StudioJob; setup: Setup; 
   const chosen = job.seats.filter(seat => setup.seatIds.includes(seat.id));
   return (
     <section className="st-room" aria-labelledby="st-room-title" data-design-id="st-room" data-design-name="Interview room">
-      <header><h2 id="st-room-title">Choose who interviews you</h2><p>{levelLabels[setup.level]}: {levelNotes[setup.level].toLowerCase()}. All interviewers are fictional.</p></header>
+      <header><h2 id="st-room-title">Choose who interviews you</h2><p>{levelLabels[setup.level]}: {levelNotes[setup.level].toLowerCase()}. All interviewers are fictional.</p><StyleChoice /></header>
       <ul className="st-seats">
         {job.seats.map(seat => {
           const question = job.moments.find(moment => moment.seatId === seat.id)?.question;
-          return <li key={seat.id}><button type="button" aria-pressed={setup.seatIds.includes(seat.id)} onClick={() => toggle(seat.id)} data-design-id={`st-seat-${seat.id}`}><Portrait look={seat.look} /><span><strong>{seat.name}</strong>{seat.job}</span><q>{question}</q></button></li>;
+          return <li key={seat.id}><button type="button" aria-pressed={setup.seatIds.includes(seat.id)} onClick={() => toggle(seat.id)} data-design-id={`st-seat-${seat.id}`}><Interviewer look={seat.look} /><span><strong>{seat.name}</strong>{seat.job}</span><q>{question}</q></button></li>;
         })}
       </ul>
       <div className="st-controls">

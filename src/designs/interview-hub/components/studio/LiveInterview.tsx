@@ -4,7 +4,7 @@ import { clock } from "../../boss-data";
 import type { Setup, StudioJob } from "../../studio.types";
 import { levelLabels, quickFeedback, schedule, seatFor } from "../../studio-data";
 import { VoiceWave } from "../boss/BossArt";
-import { Portrait } from "./Portrait";
+import { Interviewer } from "./Interviewer";
 import { MomentRibbon } from "./StudioParts";
 
 type Phase = "asked" | "speaking" | "answered";
@@ -50,9 +50,9 @@ export function LiveInterview({ job, setup, onLeave, onFinish }: { job: StudioJo
       <MomentRibbon moments={moments} minutes={setup.minutes} current={moment.id} />
       <div className="st-live-grid">
         <section className="st-stage" aria-label="Interview" data-design-id="st-stage" data-design-name="Interview stage">
-          <div className="st-main-tile" data-talking={phase === "asked"}><Portrait look={seat.look} /><span>{seat.name}, {seat.job}</span></div>
+          <div className="st-main-tile" data-talking={phase === "asked"}><Interviewer look={seat.look} /><span>{seat.name}, {seat.job}</span></div>
           <div className="st-side-tiles">
-            {others.map(item => <div key={item.id}><Portrait look={item.look} /><span>{item.name}</span></div>)}
+            {others.map(item => <div key={item.id}><Interviewer look={item.look} /><span>{item.name}</span></div>)}
             <div className="st-you" data-talking={phase === "speaking"}><b aria-hidden="true">AM</b><span>You</span></div>
           </div>
           <div className="st-caption"><h2 aria-live="polite">{moment.question}</h2></div>

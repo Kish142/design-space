@@ -7,6 +7,8 @@ import { InterviewReport } from "../components/studio/InterviewReport";
 import { LiveInterview } from "../components/studio/LiveInterview";
 import { McqPractice } from "../components/studio/McqPractice";
 import { StudioHome } from "../components/studio/StudioHome";
+import { InterviewerStyleContext } from "../interviewer-style";
+import type { InterviewerStyle } from "../interviewer-style";
 import { defaultSetup, studioJobs } from "../studio-data";
 import type { Setup, StudioJob, StudioView } from "../studio.types";
 import "../components/boss/boss.css";
@@ -40,5 +42,6 @@ function Studio({ startJob, startView, preview }: { startJob: StudioJob["id"]; s
 
 /** Design J: the complete Interview Hub. One flow from choosing interviewers to the rated report. */
 export function InterviewStudioPage({ job = "developer", view = "home" }: { job?: StudioJob["id"]; view?: StudioView }) {
-  return <HubShell>{preview => <Studio startJob={job} startView={view} preview={preview} />}</HubShell>;
+  const [style, setStyle] = useState<InterviewerStyle>("professional");
+  return <InterviewerStyleContext.Provider value={{ style, setStyle }}><HubShell>{preview => <Studio startJob={job} startView={view} preview={preview} />}</HubShell></InterviewerStyleContext.Provider>;
 }
