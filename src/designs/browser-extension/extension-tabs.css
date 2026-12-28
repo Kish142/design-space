@@ -1,0 +1,11 @@
+.ex-tabs-shell{background:#f4f7f6}
+.ex-tab-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.ex-tab-body>.ex-shell{border:0;max-width:none;margin:0;flex:1}
+.ex-embedded{background:transparent}
+.ex-tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #c7d5cf;box-shadow:0 -4px 12px #274f3a08}
+.ex-tabbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;border:0;background:none;color:#667a74;font-size:10px;font-weight:650;box-shadow:inset 0 3px 0 transparent;font:inherit;font-size:10px;font-weight:650;cursor:pointer}
+.ex-tabbtn:hover{background:#f1f6f8;color:#254b42}
+.ex-tabbtn.on{color:#084b39;box-shadow:inset 0 3px 0 #084b39;background:#f6fafb}
+.ex-tabbtn:focus-visible{outline:2px solid #539b7f;outline-offset:-2px}
+.ex-soon{flex:1;display:grid;place-content:center;justify-items:center;gap:6px;color:#536570;text-align:center;font-size:12px}
+.ex-soon p{margin:0;color:#667a74}
