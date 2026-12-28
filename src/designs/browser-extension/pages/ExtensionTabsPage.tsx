@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FileText, Bell, PenLine, GraduationCap, RefreshCw, X, LayoutGrid } from "lucide-react";
+import { FollowUpTab } from "./FollowUpTab";
 import { ResumeTab } from "./ResumeTab";
 import { ExtensionPanelPage } from "./ExtensionPanelPage";
 import "../extension-panel.css";
@@ -24,7 +25,7 @@ export function ExtensionTabsPage() {
       <div className="ex-header-actions"><button title="Refresh career profile" aria-label="Refresh career profile"><RefreshCw size={17} /></button><button title="Close panel" aria-label="Close panel"><X size={19} /></button></div>
     </header>
     <div className="ex-tab-body" role="tabpanel" id="ex-tabpanel" aria-labelledby={"ex-tab-" + tab}>
-      {tab === "overview" ? <ExtensionPanelPage embedded onOpenResume={i => { setIntent(i); setTab("resume"); }} /> : tab === "resume" ? <ResumeTab key={intent ?? "none"} intent={intent} /> : <div className="ex-soon"><active.icon size={26} /><strong>{active.label}</strong><p>Design in progress. Pending review.</p></div>}
+      {tab === "overview" ? <ExtensionPanelPage embedded onOpenResume={i => { setIntent(i); setTab("resume"); }} /> : tab === "resume" ? <ResumeTab key={intent ?? "none"} intent={intent} /> : tab === "followup" ? <FollowUpTab /> : <div className="ex-soon"><active.icon size={26} /><strong>{active.label}</strong><p>Design in progress. Pending review.</p></div>}
     </div>
     <nav className="ex-tabbar" role="tablist" aria-label="ResKit sections">
       {tabs.map(t => <button key={t.id} id={"ex-tab-" + t.id} role="tab" aria-selected={tab === t.id} aria-controls="ex-tabpanel" className={"ex-tabbtn" + (tab === t.id ? " on" : "")} onClick={() => { setIntent(null); setTab(t.id); }}><t.icon size={18} /><span>{t.label}</span></button>)}
