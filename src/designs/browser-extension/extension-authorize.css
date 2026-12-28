@@ -6,18 +6,14 @@
 .xa-preview button{border:1px solid #bdcbc7;background:#fff;border-radius:5px;padding:3px 8px;font-size:11px;font-weight:650;color:#405f5b;cursor:pointer}
 .xa-preview button[aria-pressed=true]{background:#044635;border-color:#044635;color:#fff}
 .xa-card{width:100%;max-width:440px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px #113a2814,0 24px 60px #113a2826}
-.xa-hero{background:linear-gradient(145deg,#06553f 0%,#044635 45%,#022e23 100%);color:#fff;text-align:center;padding:30px 32px 24px}
-.xa-hero.off{background:linear-gradient(145deg,#51655e,#33453f)}
-.xa-hero{position:relative;overflow:hidden;isolation:isolate}
-.xa-hero::before,.xa-hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;border:1px solid #ffffff14}
-.xa-hero::before{width:300px;height:300px;right:-120px;top:-170px;box-shadow:0 0 0 36px #ffffff08,0 0 0 72px #ffffff05}
-.xa-hero::after{width:200px;height:200px;left:-110px;bottom:-130px;box-shadow:0 0 0 30px #ffffff08}
+.xa-hero{background:#f6fafb;border-bottom:1px solid #e1e7e3;color:#172923;text-align:center;padding:30px 32px 24px}
 .xa-brandline{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px}
-.xa-brandline img{height:36px;width:auto}
-.xa-brandline span{font-size:10px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase;color:#bfe5cf;border:1px solid #ffffff30;background:#ffffff12;border-radius:20px;padding:3px 12px}
-.xa-status{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;margin:0 auto 14px;background:#e0f0e8;color:#044635}
+.xa-brandline i{display:block;width:140px;height:38px;background:#044635;mask-size:contain;mask-repeat:no-repeat;mask-position:center;-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center}
+.xa-brandline span{font-size:10px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase;color:#044635;border:1px solid #bfe5cf;background:#e8f5ed;border-radius:20px;padding:3px 12px}
+.xa-status{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;margin:0 auto 14px;background:#044635;color:#fff}
+.xa-hero.off .xa-status{background:#f4eddf;color:#8b7443;border:1px solid #deceb0}
 .xa-hero h1{margin:0;font-size:22px;letter-spacing:-.5px}
-.xa-hero p{margin:6px 0 0;font-size:13px;color:#c8e3d7}
+.xa-hero p{margin:6px 0 0;font-size:13px;color:#4d6056}
 .xa-body{padding:22px 28px 24px;display:grid}
 .xa-account{display:flex;align-items:center;gap:12px;border:1px solid #e1e7e3;border-radius:12px;padding:10px 12px}
 .xa-account>div{flex:1;min-width:0}

@@ -17,7 +17,7 @@ export function ExtensionAuthorizePage() {
     <div className="xa-preview" role="group" aria-label="Design preview state"><small>Preview state</small>{scenes.map(c => <button key={c.id} aria-pressed={scene === c.id} onClick={() => setScene(c.id)}>{c.label}</button>)}</div>
     <main className="xa-card">
       <header className={"xa-hero" + (scene === "connected" ? " done" : scene === "cancelled" ? " off" : "")}>
-        <div className="xa-brandline"><img src={logo} alt="ResKit" /><span>Browser extension</span></div>
+        <div className="xa-brandline"><i role="img" aria-label="ResKit" style={{ maskImage: `url("${logo}")`, WebkitMaskImage: `url("${logo}")` }} /><span>Browser extension</span></div>
         {(scene === "connected" || scene === "cancelled") && <span className="xa-status">{scene === "connected" ? <Check size={24} strokeWidth={3} /> : <X size={24} strokeWidth={3} />}</span>}
         <h1>{scene === "signedin" ? "Connect your account" : scene === "signedout" ? "Sign in to connect" : scene === "connected" ? "You're all set" : "Connection cancelled"}</h1>
         <p>{scene === "signedin" ? "Use ResKit on any job page you visit." : scene === "signedout" ? "Sign in to ResKit, then approve the extension." : scene === "connected" ? "Go back to your job tab. The panel is ready." : "Nothing was shared with the extension."}</p>
