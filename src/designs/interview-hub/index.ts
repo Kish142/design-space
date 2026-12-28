@@ -5,6 +5,8 @@ import { HubBannerPage } from "./pages/HubBannerPage";
 import { InterviewJourneyPage, PracticeStudioPage } from "./pages/FreshHubPages";
 import { BossOfAIPage } from "./pages/BossOfAIPage";
 import { JobPrepPage } from "./pages/JobPrepPage";
+import { InterviewRoomPage } from "./pages/InterviewRoomPage";
+import { LaunchpadPage } from "./pages/LaunchpadPage";
 import { GaugeBanner } from "./components/banner/GaugeBanner";
 import { PassBanner } from "./components/banner/PassBanner";
 import { SkylineBanner } from "./components/banner/SkylineBanner";
@@ -30,7 +32,7 @@ export const interviewHub: DesignModule = {
   pages: [{
     id: "overview",
     title: "Hub Home",
-    defaultVariant: "g",
+    defaultVariant: "h",
     variants: [
       { id: "a", title: "Design A · Practice in progress", component: ActiveUser },
       { id: "new", title: "Design A · New user", component: NewUser },
@@ -41,6 +43,8 @@ export const interviewHub: DesignModule = {
       { id: "f", title: "Design F · Interview journey", component: InterviewJourneyPage },
       { id: "g", title: "Design G · Job preparation, nurse", component: PrepNurse },
       { id: "g-developer", title: "Design G · Job preparation, developer", component: PrepDeveloper },
+      { id: "h", title: "Design H · Start screen", component: LaunchpadPage },
+      { id: "i", title: "Design I · Interview room", component: InterviewRoomPage },
     ],
   }, {
     id: "resume-defence",

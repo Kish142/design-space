@@ -301,3 +301,7 @@ The user leads an AI helper: check its work against trusted facts, explain the c
 ### Interview Hub — job preparation and Resume Defence
 
 Design G is organised around one job. Rounds sit at the top and can differ for every employer. The resume is shown as a page, and each claim is marked like a highlighter: green when the user can defend it, amber when it needs evidence, a violet underline when it is not practised. Status always has a text label too. The readiness map uses four named levels per area instead of one percentage, highlights what the selected round tests, and never predicts hiring. Resume Defence asks one question at a time, asks one follow-up when an answer lacks detail, and offers safer resume wording instead of inventing evidence. Interviewers are always labelled as fictional. No new product tokens.
+
+### Interview Hub — Design H (start screen) and Design I (interview room)
+
+Both keep text short and lead with pictures. H follows the Ask ResKit Aurora layout: orb greeting, one start card (job, video, voice or written), six illustrated practice cards, a For you column and an icon rail. I lets the user pick one of three labelled fictional interviewers, each showing a sample question, then start by video, voice or written. No new product tokens.

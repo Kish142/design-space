@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { PracticeType } from "../../hub.types";
 
-export type HubArtKind = PracticeType | "calendar" | "resume" | "target";
+export type HubArtKind = PracticeType | "calendar" | "resume" | "target" | "defence" | "scenario";
 
 const tones: Record<HubArtKind, [strong: string, mid: string, soft: string]> = {
   mcq: ["var(--violet-100)", "var(--violet-200)", "var(--violet-300)"],
@@ -11,6 +11,8 @@ const tones: Record<HubArtKind, [strong: string, mid: string, soft: string]> = {
   calendar: ["var(--warning)", "var(--warning-200)", "var(--warning-300)"],
   resume: ["var(--primary)", "var(--primary-200)", "var(--primary-300)"],
   target: ["var(--error)", "var(--error-200)", "var(--error-300)"],
+  defence: ["var(--primary)", "var(--primary-200)", "var(--primary-300)"],
+  scenario: ["var(--error)", "var(--error-200)", "var(--error-300)"],
 };
 
 /** Decorative illustrations in the same style as the Ask ResKit topic art. */
@@ -51,6 +53,19 @@ export function HubArt({ kind, className }: { kind: HubArtKind; className?: stri
         <circle cx="33" cy="20.5" r="2.3" fill="var(--error)" /><circle cx="41" cy="20.5" r="2.3" fill="var(--warning)" /><circle cx="49" cy="20.5" r="2.3" fill="var(--success)" />
         <path d="M56 40L44 51l12 11M80 40l12 11-12 11" stroke={fill} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M72 36l-8 30" stroke={strong} strokeWidth="3.6" strokeLinecap="round" />
         <circle cx="112" cy="72" r="12" fill="var(--success)" stroke="#fff" strokeWidth="3" /><path d="M107 72l3.5 4 6.5-7.5" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </>}
+      {kind === "defence" && <>
+        <rect x="34" y="12" width="60" height="72" rx="9" fill="#fff" stroke={mid} strokeWidth="1.6" />
+        <circle cx="47" cy="27" r="6" fill={soft} stroke={mid} strokeWidth="1.4" /><path d="M59 24h24M59 31h16" stroke={mid} strokeWidth="2.8" strokeLinecap="round" />
+        <rect x="42" y="42" width="44" height="9" rx="4.5" fill="#FFE3A6" /><path d="M43 61h42M43 71h28" stroke={mid} strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M101 40l19 7v13c0 12-8 20-19 24-11-4-19-12-19-24V47z" fill={fill} stroke="#fff" strokeWidth="3" /><path d="M93 62l6 6 11-12" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+      </>}
+      {kind === "scenario" && <>
+        <path d="M22 18h52a9 9 0 019 9v20a9 9 0 01-9 9H42l-13 11V56h-7a9 9 0 01-9-9V27a9 9 0 019-9z" fill="#fff" stroke={mid} strokeWidth="1.6" />
+        <path d="M27 31h40M27 42h26" stroke={mid} strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M70 40h46a9 9 0 019 9v18a9 9 0 01-9 9h-6v11L97 76H70a9 9 0 01-9-9V49a9 9 0 019-9z" fill={fill} stroke="#fff" strokeWidth="3" />
+        <g fill="#fff"><circle cx="79" cy="58" r="3" /><circle cx="93" cy="58" r="3" /><circle cx="107" cy="58" r="3" /></g>
+        <path d="M112 12l2.5 5.5 5.5 2.5-5.5 2.5L112 28l-2.5-5.5L104 20l5.5-2.5z" fill={strong} />
       </>}
       {kind === "calendar" && <>
         <rect x="36" y="18" width="68" height="62" rx="11" fill="#fff" stroke={mid} strokeWidth="1.6" /><path d="M36 38V29a11 11 0 0111-11h46a11 11 0 0111 11v9z" fill={fill} />
