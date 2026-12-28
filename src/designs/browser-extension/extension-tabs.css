@@ -103,3 +103,20 @@
 .ex-af-icon{border:1px solid #aabcb9;background:#fff;border-radius:6px;width:28px;height:28px;display:grid;place-items:center;color:#405f5b;flex:none}
 .ex-af-done{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:650;color:#32694a;background:#e7f2ea;border:1px solid #bcd8c5;border-radius:5px;padding:1px 6px}
 .ex-need{font-size:11px;padding:7px 9px;background:#f4eddf;border:1px solid #deceb0;color:#6b5a30;border-radius:6px;margin-bottom:6px}
+.ex-scenes{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border:1px dashed #9fb6ad;border-radius:8px;padding:6px 8px;background:#fff8}
+.ex-scenes small{font-size:9px;font-weight:700;color:#667a74;text-transform:uppercase;letter-spacing:.4px;margin-right:2px}
+.ex-scenes button{border:1px solid #bdcbc7;background:#fff;border-radius:5px;padding:3px 8px;font-size:10px;font-weight:650;color:#405f5b}
+.ex-scenes button[aria-pressed=true]{background:#084b39;border-color:#084b39;color:#fff}
+.ex-state .ex-card-body{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 14px}
+.ex-state-icon{width:44px;height:44px;border-radius:10px;background:#f4eddf;border:1px solid #deceb0;color:#8b7443;display:grid;place-items:center}
+.ex-state p,.ex-state-copy{margin:0;font-size:11px;color:#58736a}
+.ex-tips{list-style:none;margin:4px 0 0;padding:10px 0 0;border-top:1px solid #e3eae6;display:grid;gap:8px;text-align:left;width:100%;font-size:11px;color:#365a50}
+.ex-tips li{display:flex;gap:8px;align-items:flex-start}
+.ex-tips svg{flex:none;margin-top:1px;color:#63847a}
+.ex-warnbox{background:#fbf8f0;border-color:#e2d8c2}
+.ex-warnbox .ex-active-head{color:#876d36}
+.ex-field-name{display:block;font-size:12px;margin-bottom:3px}
+.ex-warnbox .ex-field{margin:9px 0 2px}
+.ex-spin{animation:exspin 1s linear infinite}
+@keyframes exspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ex-spin{animation:none}}
