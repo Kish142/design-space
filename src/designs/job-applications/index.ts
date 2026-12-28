@@ -1,5 +1,5 @@
 import type { DesignModule } from "../types";
-import { JobApplicationsCompactPage, JobApplicationsSkillPage, JobApplicationsInterviewPage, JobApplicationsFocusedPage, JobApplicationsGlowCountPage, JobApplicationsJourneyPage, JobApplicationsNextStepPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
+import { JobApplicationsAgendaPage, JobApplicationsCompactPage, JobApplicationsSkillPage, JobApplicationsInterviewPage, JobApplicationsFocusedPage, JobApplicationsGlowCountPage, JobApplicationsJourneyPage, JobApplicationsNextStepPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
 
 export const jobApplications: DesignModule = {
   id: "job-applications",
@@ -18,6 +18,7 @@ export const jobApplications: DesignModule = {
       { id: "g", title: "Design G · Interview-focused detail", component: JobApplicationsInterviewPage },
       { id: "h", title: "Design H · Skill-aware preparation", component: JobApplicationsSkillPage },
       { id: "i", title: "Design I · Compact insights & preparation", component: JobApplicationsCompactPage },
+      { id: "j", title: "Design J · Expandable reminders & next action", component: JobApplicationsAgendaPage },
     ],
   }],
 };

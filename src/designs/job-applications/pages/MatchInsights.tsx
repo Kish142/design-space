@@ -175,7 +175,7 @@ export function MatchInsights({
   ];
   const url = (view: string) => {
     const next = new URLSearchParams(params);
-    next.set("variant", "i");
+    next.set("variant", params.get("variant")==="j"?"j":"i");
     next.set("view", view);
     return "?" + next;
   };
