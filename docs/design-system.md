@@ -281,3 +281,38 @@ Finalized with KISH after several design rounds (mockups in the project files, `
 - The Resume Studio keeps its own separate skills editor.
 
 - **Resume Studio skills** (`ResumeSkillEditor`): chips are a read-only white chip with a level-coloured border and a tinted level pill (`SkillChipStatic`); a × to remove the skill from the resume appears on hover, ordered Level 5 to 1. Levels come from the career profile and are edited only there. "Add skill" opens the same floating suggestion menu (`SkillPicker`, `source` = the profile's categories); picked skills are added with their profile level, and a typed name not in the profile is added with no level.
+
+### Interview Hub — home
+
+Registered at `/designs/interview-hub/overview` inside the shared ApplicationLayout, with a populated state and a new-user state as variants. Order: continue card and overall performance, four practice types (multiple choice, written, interview, coding), practise for a job, skill analysis, and assessments filtered by ongoing, pending or completed. All totals, averages and skill levels are calculated from the records in `hub-data.ts`, so numbers agree across sections. A skill with fewer than 8 answered questions shows "Not enough data" instead of a level. Practice types use the violet, info, teal and warning tint families. No new tokens. Practice setup, session and results screens are separate steps; until then their actions show a preview toast.
+
+### Interview Hub — next interview banner options
+
+The hub is being redesigned one section at a time, led by the user's next interview. Designs B (isometric skill skyline, tower height is the score), C (half-circle gauge with one segment per required skill) and D (interview pass with a skill route) show section 1 only and share the same job, plan and skill data. Each handles a job with no interview date. A skill that has not been tested is always outlined or dotted, so color is never the only cue.
+
+### Interview Hub — light, illustrated directions
+
+Designs E and F replace the dark banner direction with the light Ask ResKit Aurora style: soft mint, lavender, sky and peach washes, 18–24px corners, outlined cards and custom illustrations per practice type (`HubArt`). E is a practice studio led by one readable sentence (skill, practice type, job) that stays in sync with the illustrated type cards. F is an illustrated road through the skills a job needs, ending at the interview flag. Skill pins show the score as a ring and as text. Illustration-only colors are kept inside the scene components. No new product tokens.
+
+### Interview Hub — Be the boss of AI and Proof Resume
+
+The user leads an AI helper: check its work against trusted facts, explain the changes by video, voice or text, then see each mistake with its reason. Lines are full-width buttons that open an inline editor. Flagged, caught, missed and wrongly flagged states always use a label and an icon as well as color. Never tell the user how many mistakes exist before the result. A score of 60% earns a Proof Resume line. New proof starts private, unproven lines say so, and the proof card shows that identity is not checked. The same flow works for tech and non-tech roles through `boss-data.ts`. No new product tokens.
+
+### Interview Hub — job preparation and Resume Defence
+
+Design G is organised around one job. Rounds sit at the top and can differ for every employer. The resume is shown as a page, and each claim is marked like a highlighter: green when the user can defend it, amber when it needs evidence, a violet underline when it is not practised. Status always has a text label too. The readiness map uses four named levels per area instead of one percentage, highlights what the selected round tests, and never predicts hiring. Resume Defence asks one question at a time, asks one follow-up when an answer lacks detail, and offers safer resume wording instead of inventing evidence. Interviewers are always labelled as fictional. No new product tokens.
+
+### Interview Hub — Design H (start screen) and Design I (interview room)
+
+Both keep text short and lead with pictures. H follows the Ask ResKit Aurora layout: orb greeting, one start card (job, video, voice or written), six illustrated practice cards, a For you column and an icon rail. I lets the user pick one of three labelled fictional interviewers, each showing a sample question, then start by video, voice or written. No new product tokens.
+
+### Interview Hub — Design J (complete hub)
+
+- **One flow:** choose interviewers, answer live, get a rated report, practise the weakest part. Create Interview, Live Interview, Interview Report, Multiple Choice and Coding are also separate pages in the review workspace.
+- **People:** `Portrait` draws fictional interviewers in soft office light. Never use a real person's photo or likeness. Never place text over a face.
+- **Designs J and K:** J uses professional portraits only. K is J with a choice of cartoon characters or professional portraits, and starts on cartoon.
+- **Key moments ribbon:** the interview as one line of time. Each part is as wide as it is long. The same ribbon appears in the plan, the live interview and the report.
+- **Colour:** light surfaces and deep green ink. Dark surfaces are only for the video stage and code. Green, amber and red mean a rating, and always come with its number.
+- **Behaviour metrics:** show only what can be measured: speaking pace, looking at the camera, filler words and unsure phrases. Tone means the tone of the words. Never infer emotion, personality or ability from a face, voice or accent. Hide camera and pace results when the user did not use them.
+- **Ratings:** out of 5, for this practice only. Never present them as a chance of being hired.
+- **Fresh questions:** never show an answered question again. When a level runs out, say so.

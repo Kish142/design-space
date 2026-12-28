@@ -5,6 +5,7 @@ import { askAI } from "./ask-ai";
 import { resumeStudio } from "./resume-studio";
 import { jobApplications } from "./job-applications";
 import { browserExtension } from "./browser-extension";
+import { interviewHub } from "./interview-hub";
 import { notifications } from "./notifications";
 import type { DesignModule } from "./types";
 
@@ -16,6 +17,7 @@ export const modules: DesignModule[] = [
   askAI,
   resumeStudio,
   jobApplications,
+  interviewHub,
   browserExtension,
 ];
 
