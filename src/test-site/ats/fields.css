@@ -1,0 +1,50 @@
+.at-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.at-field > :is(label, legend):not(.at-choice) {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+.at-field > :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #7a838c;
+  border-radius: var(--radius, 4px);
+}
+.at-field :is(input, select, textarea)[aria-invalid="true"],
+.select-box__control:has([aria-invalid="true"]) {
+  border-color: #b3261e;
+}
+.at-field input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+  font-weight: 400;
+}
+.at-choice {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+.at-field p {
+  margin: 0;
+}
+.at-error {
+  color: #b3261e;
+}
+.at-field :focus-visible {
+  outline: 2px solid var(--accent, #222);
+  outline-offset: 2px;
+}
