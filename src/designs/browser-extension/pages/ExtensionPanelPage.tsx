@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowRight, Bookmark, BookmarkPlus, BriefcaseBusiness, CalendarClock, Check, ClipboardCheck, ChevronDown, ChevronUp, FileText, Layers, Mail, MapPin, RefreshCw, Sparkles, Target, UserRound, X, Monitor, CircleMinus, Pencil, Banknote, ExternalLink, GraduationCap, BellRing, TextSelect, Info } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkPlus, BriefcaseBusiness, CalendarClock, Check, ClipboardCheck, ChevronDown, ChevronUp, FileText, Layers, Mail, MapPin, RefreshCw, Sparkles, Target, UserRound, X, Monitor, CircleMinus, Pencil, Banknote, ExternalLink, GraduationCap, TextSelect, Info } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { FormDialog } from "../../../design-system/components/FormDialog";
 import { TextAreaField, TextField } from "../../../design-system/forms/FormControls";
@@ -39,7 +39,6 @@ export function ExtensionPanelPage({variant="classic",compactActions=false,skill
   const workflowState=useSkillWorkflow();
   const modern=variant==="intelligence"||variant==="compact";
   const [closed,setClosed]=useState(false);
-  const [remind,setRemind]=useState(false);
   const job=state.job;
   const profile=profiles.find(p=>p.id===state.profileId)??profiles[0];
   useEffect(()=>{if(skillWorkflow)for(const item of [job,...state.savedJobs.filter(j=>j.id!==job.id)])observeJob({id:item.id,title:item.title,company:item.company,skills:item.requiredSkills,demo:item.id==="demo-frontend-job"});},[skillWorkflow,job,state.savedJobs]);
@@ -140,14 +139,7 @@ export function ExtensionPanelPage({variant="classic",compactActions=false,skill
         <button className="ex-category ex-expand" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="ex-category-icon slate"><FileText size={17}/></span>Job description{illustrated&&<ExtensionIllustration kind="description"/>}{expanded?<ChevronUp size={17}/>:<ChevronDown size={17}/>}</button>
         <div className="ex-card-body"><p className="ex-description">{job.description?(expanded?job.description:job.description.split(/\n\s*\n/)[0]):"No job description provided."}</p>{job.url&&<a className="ex-job-link" href={job.url} target="_blank" rel="noreferrer">Open original job <ExternalLink size={13}/></a>}</div>
       </section>
-      {embedded&&<section className="ex-card">
-        <h2 className="ex-category"><span className="ex-category-icon sage"><ArrowRight size={17}/></span>Continue in ResKit</h2>
-        <div className="ex-card-body ex-links">
-          <button className={"ex-remind"+(remind?" on":"")} aria-pressed={remind} onClick={()=>{setRemind(v=>!v);setNotice(remind?"Reminder removed.":"We will remind you in 1 week.");}}><BellRing size={15}/>{remind?"Reminder set for 1 week":"Remind me in 1 week"}{remind&&<Check size={14}/>}</button>
-          <a href="#prep" onClick={e=>e.preventDefault()}><GraduationCap size={15}/>Prepare for this job<ExternalLink size={13}/></a>
-          <a href="#timeline" onClick={e=>e.preventDefault()}><BriefcaseBusiness size={15}/>Timeline, follow-ups and messages<ExternalLink size={13}/></a>
-        </div>
-      </section>}
+      {embedded&&<a className="ex-prep-link" href="#prep" onClick={e=>e.preventDefault()}><GraduationCap size={16}/><span>Prepare for this job</span><ExternalLink size={13}/></a>}
     </main>}
     <footer className="ex-footer">
       {notice&&<div className="ex-notice" role="status">{notice}</div>}

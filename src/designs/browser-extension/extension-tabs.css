@@ -124,3 +124,19 @@
 .ex-af-fill:hover{background:#12654c}
 .ex-af-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;font-size:10px;color:#58736a}
 .ex-af-row .ex-af-main{padding:8px 0}
+.ex-rt-for{padding:2px 2px 0;display:grid;gap:1px}
+.ex-rt-for small{font-size:10px;color:#667a74}
+.ex-rt-for strong{font-size:15px;letter-spacing:-.3px}
+.ex-rt-for span{font-size:11px;color:#58736a}
+.ex-step{display:grid;gap:12px}
+.ex-step p{margin:0;font-size:11px;color:#4d665e}
+.ex-rt-actions-main{grid-template-columns:1fr auto}
+.ex-icon-btn{width:39px;display:grid;place-items:center;border:1px solid #aabcb9;background:#fff;border-radius:7px;color:#405f5b}
+.ex-icon-btn:hover{background:#f2f6f5}
+.ex-linkrow{display:flex;gap:16px;margin-top:10px;padding-top:9px;border-top:1px solid #e4ebe8}
+.ex-linkrow button{display:flex;align-items:center;gap:3px;border:0;background:none;padding:0;font-size:11px;font-weight:650;color:#375d58}
+.ex-changes-in{margin-top:10px}
+.ex-checks strong{display:flex;align-items:center;gap:5px}
+.ex-prep-link{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #cbd8d5;border-radius:9px;background:#fff;color:#254b42;font-size:12px;font-weight:650;text-decoration:none}
+.ex-prep-link span{flex:1}
+.ex-af-edit{align-self:flex-start}

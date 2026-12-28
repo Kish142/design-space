@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, ChevronUp, Copy, FileText, History, Mail, Paperclip, Plus, Sparkles, Minus, ShieldCheck, Download, ExternalLink } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Copy, Download, FileText, Mail, Paperclip, Plus, ArrowRight, ShieldCheck, Minus, Sparkles } from "lucide-react";
 import { readStudioProfiles } from "../../resume-studio/resume-store";
 import { analyzeJob } from "../extension-data";
 import { readExtension } from "../extension-store";
 
-type Rev = { id: number; label: string; time: string; note: string };
 const slug = (v: string) => v.trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
 export function ResumeTab({ intent }: { intent?: "resume" | "cover" | null }) {
@@ -15,10 +14,10 @@ export function ResumeTab({ intent }: { intent?: "resume" | "cover" | null }) {
   const [resume, setResume] = useState(intent === "resume");
   const [cover, setCover] = useState(intent === "cover");
   const [attached, setAttached] = useState(false);
-  const [diff, setDiff] = useState(true);
-  const [revs, setRevs] = useState<Rev[]>(intent === "resume" ? [{ id: 1, label: "Version 1", time: "Just now", note: "Generated from profile" }] : []);
-  const [viewing, setViewing] = useState(intent === "resume" ? 1 : 0);
+  const [coverAttached, setCoverAttached] = useState(false);
+  const [diff, setDiff] = useState(false);
   const [notice, setNotice] = useState("");
+  const flash = (m: string) => { setNotice(m); setTimeout(() => setNotice(""), 3500); };
   const filename = "Resume_" + slug(profile?.name.split(" ")[0] || "Candidate") + "_" + slug(job.title) + "_" + slug(job.company) + ".pdf";
   const changes = [
     { kind: "move", text: "Skills reordered", detail: matched.length ? matched.slice(0, 4).join(", ") + " now appear first." : "No matching skills to prioritize." },
@@ -32,54 +31,47 @@ export function ResumeTab({ intent }: { intent?: "resume" | "cover" | null }) {
     { ok: matched.length > 0, text: matched.length + " of " + ((insights?.matched.length ?? 0) + (insights?.missing.length ?? 0)) + " job skills included" },
     { ok: !(insights?.missing.length), text: insights?.missing.length ? insights.missing.length + " missing skills not claimed (" + insights.missing.slice(0, 2).join(", ") + ")" : "All required skills covered" },
   ];
-  const flash = (m: string) => { setNotice(m); setTimeout(() => setNotice(""), 3500); };
-  function generate() { setRevs([{ id: 1, label: "Version 1", time: "Just now", note: "Generated from " + (profile?.name ?? "profile") }]); setViewing(1); setResume(true); }
-  function regenerate() { const n = revs.length + 1; setRevs([{ id: n, label: "Version " + n, time: "Just now", note: "Regenerated with updated profile" }, ...revs]); setViewing(n); flash("Version " + n + " created. Earlier versions are kept."); }
 
   return <div className="ex-content ex-rt">
     {notice && <div className="ex-notice" role="status">{notice}</div>}
-    <section className="ex-job ex-rt-intro">
-      <div className="ex-rt-intro-top"><span className="ex-category-icon sage"><Sparkles size={17} /></span><div><small>Tailoring for</small><strong>{job.title}</strong><span> · {job.company}</span></div></div>
-      <p>Uses your <b>{profile?.name ?? "career profile"}</b> profile. Only your existing information is reordered or reworded.</p>
-      <div className="ex-footer-actions">
-        <button className="ex-primary" disabled={!profile} onClick={resume ? regenerate : generate}><Sparkles size={17} /> {resume ? "Regenerate resume" : "Tailor resume"}</button>
-        <button className="ex-outline" disabled={!profile} onClick={() => setCover(true)}><Mail size={17} /> {cover ? "Edit cover letter" : "Write cover letter"}</button>
+    <div className="ex-rt-for"><small>Tailoring for</small><strong>{job.title}</strong><span>{job.company} · using your {profile?.name ?? "career"} profile</span></div>
+
+    <section className="ex-card">
+      <h2 className="ex-category"><span className="ex-category-icon blue"><FileText size={17} /></span>Resume</h2>
+      <div className="ex-card-body">
+        {!resume ? <div className="ex-step">
+          <p>Create a version of your resume that puts the skills and experience for this job first. Only your existing information is reordered or reworded.</p>
+          <button className="ex-primary ex-wide" disabled={!profile} onClick={() => setResume(true)}><Sparkles size={17} /> Tailor resume</button>
+        </div> : <>
+          <div className="ex-file"><FileText size={20} /><div><strong>{filename}</strong><small>ATS-friendly PDF · 1 page</small></div></div>
+          <div className="ex-rt-actions ex-rt-actions-main">
+            <button className="ex-primary" onClick={() => { setAttached(true); flash("Resume attached to the upload field on this page."); }}>{attached ? <Check size={16} /> : <Paperclip size={16} />} {attached ? "Attached" : "Attach to application"}</button>
+            <button className="ex-icon-btn" aria-label="Download resume" title="Download" onClick={() => flash("Downloaded " + filename)}><Download size={17} /></button>
+          </div>
+          <small className="ex-rt-hint">If the site blocks automatic upload, download the file and choose it manually.</small>
+          <div className="ex-linkrow"><button onClick={() => { flash("Resume regenerated from your latest profile."); }}>Regenerate</button><button aria-expanded={diff} onClick={() => setDiff(v => !v)}>What changed {diff ? <ChevronUp size={13} /> : <ChevronDown size={13} />}</button></div>
+          {diff && <div className="ex-changes ex-changes-in">
+            {changes.map(c => <div key={c.text} className={"ex-change " + c.kind}><span>{c.kind === "add" ? <Plus size={13} /> : c.kind === "move" ? <ArrowRight size={13} /> : <Check size={13} />}</span><div><strong>{c.text}</strong><p>{c.detail}</p></div></div>)}
+            <div className="ex-checks"><strong><ShieldCheck size={13} /> Check before download</strong>{checks.map(c => <div key={c.text} className={c.ok ? "ok" : "warn"}>{c.ok ? <Check size={13} /> : <Minus size={13} />}{c.text}</div>)}</div>
+          </div>}
+        </>}
       </div>
     </section>
 
-    {!resume && <section className="ex-card"><div className="ex-card-body ex-rt-empty"><FileText size={26} /><strong>No tailored resume yet</strong><p>Tailor your resume to see what changed, check it, and attach it to the application.</p></div></section>}
-
-    {resume && <>
-      <section className="ex-card">
-        <h2 className="ex-category"><span className="ex-category-icon blue"><FileText size={17} /></span>Tailored resume<span className="ex-pill">{revs.find(r => r.id === viewing)?.label}</span></h2>
-        <div className="ex-card-body">
-          <div className="ex-file"><FileText size={20} /><div><strong>{filename}</strong><small>ATS-friendly PDF · 1 page</small></div></div>
-          <div className="ex-rt-actions">
-            <button className={"ex-primary"} onClick={() => { setAttached(true); flash("Resume attached to the upload field on this page."); }}><Paperclip size={16} /> {attached ? "Attached" : "Attach to application"}</button>
-            <button className="ex-outline" onClick={() => flash("Downloaded " + filename)}><Download size={16} /> Download</button>
-          </div>
-          {attached && <small className="ex-rt-hint"><Check size={13} /> Attached to the page's resume upload. Review it there before you submit.</small>}
-          <small className="ex-rt-hint">If the site blocks automatic upload, download the file and choose it manually.</small>
-        </div>
-      </section>
-
-      <section className="ex-card">
-        <button className="ex-category ex-expand" aria-expanded={diff} onClick={() => setDiff(v => !v)}><span className="ex-category-icon sage"><ShieldCheck size={17} /></span>What changed{diff ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
-        {diff && <div className="ex-card-body ex-changes">
-          {changes.map(c => <div key={c.text} className={"ex-change " + c.kind}><span>{c.kind === "add" ? <Plus size={13} /> : c.kind === "move" ? <ArrowRight size={13} /> : <Check size={13} />}</span><div><strong>{c.text}</strong><p>{c.detail}</p></div></div>)}
-          <div className="ex-checks"><strong>Check before download</strong>{checks.map(c => <div key={c.text} className={c.ok ? "ok" : "warn"}>{c.ok ? <Check size={13} /> : <Minus size={13} />}{c.text}</div>)}</div>
-        </div>}
-      </section>
-
-      <a className="ex-rev-link" href="#versions" onClick={e => e.preventDefault()}><History size={15} /><span><strong>{revs.find(r => r.id === viewing)?.label} · latest</strong><small>All versions are kept in ResKit</small></span><ExternalLink size={13} /></a>
-    </>}
-
-    {cover && <section className="ex-card">
-      <h2 className="ex-category"><span className="ex-category-icon gold"><Mail size={17} /></span>Cover letter<span className="ex-pill">Draft</span></h2>
+    <section className="ex-card">
+      <h2 className="ex-category"><span className="ex-category-icon gold"><Mail size={17} /></span>Cover letter</h2>
       <div className="ex-card-body">
-        <p className="ex-letter">Dear Hiring Team,{"\n\n"}I am writing to express my interest in the {job.title} position at {job.company}. My profile includes {matched.slice(0, 3).join(", ") || "relevant experience"}, which overlap with this role…</p>
-        <div className="ex-rt-actions"><button className="ex-outline" onClick={() => flash("Cover letter copied.")}><Copy size={16} /> Copy</button><button className="ex-primary" onClick={() => flash("Cover letter attached.")}><Paperclip size={16} /> Attach</button></div>
+        {!cover ? <div className="ex-step">
+          <p>Write a short letter for this role from your profile. You can edit it before using it.</p>
+          <button className="ex-outline ex-wide" disabled={!profile} onClick={() => setCover(true)}><Mail size={17} /> Write cover letter</button>
+        </div> : <>
+          <p className="ex-letter">Dear Hiring Team,{"\n\n"}I am writing to express my interest in the {job.title} position at {job.company}. My profile includes {matched.slice(0, 3).join(", ") || "relevant experience"}, which overlap with this role…</p>
+          <div className="ex-rt-actions ex-rt-actions-main">
+            <button className="ex-outline" onClick={() => { setCoverAttached(true); flash("Cover letter attached."); }}>{coverAttached ? <Check size={16} /> : <Paperclip size={16} />} {coverAttached ? "Attached" : "Attach"}</button>
+            <button className="ex-icon-btn" aria-label="Copy cover letter" title="Copy" onClick={() => flash("Cover letter copied.")}><Copy size={17} /></button>
+          </div>
+        </>}
       </div>
-    </section>}
+    </section>
   </div>;
 }

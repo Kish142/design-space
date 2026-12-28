@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, CornerDownRight, ExternalLink, FileUp, FormInput, Info, MousePointerClick, RefreshCw, ScanSearch, Sparkles, TextCursorInput, TriangleAlert } from "lucide-react";
+import { Check, Copy, CornerDownRight, ExternalLink, FileUp, FormInput, MousePointerClick, RefreshCw, ScanSearch, Sparkles, TextCursorInput, TriangleAlert } from "lucide-react";
 
 type Field = { key: string; label: string; value: string };
 const groups: { title: string; fields: Field[] }[] = [
@@ -18,7 +18,6 @@ const groups: { title: string; fields: Field[] }[] = [
 ];
 type Scene = "ready" | "noform" | "unknown" | "locked";
 const scenes: { id: Scene; label: string }[] = [{ id: "ready", label: "Detected" }, { id: "noform", label: "No form" }, { id: "unknown", label: "Unknown field" }, { id: "locked", label: "Not fillable" }];
-const needsInput = ["Expected salary", "Notice period", "Why do you want to join us?"];
 
 export function AutofillTab() {
   const [filled, setFilled] = useState<string[]>([]);
@@ -48,7 +47,7 @@ export function AutofillTab() {
         </ul>
       </div>
     </section> : <section className="ex-job ex-rt-intro">
-      <div className="ex-rt-intro-top"><span className="ex-category-icon sage"><FormInput size={17} /></span><div><small>Application form detected</small><strong>{total} of {total + needsInput.length} fields recognized</strong></div></div>
+      <div className="ex-rt-intro-top"><span className="ex-category-icon sage"><FormInput size={17} /></span><div><small>Application form detected</small><strong>{total} fields ready to fill</strong></div></div>
       <p>ResKit fills from your profile. Review every field. It never submits the form for you.</p>
       <button className="ex-primary ex-wide" onClick={() => { setFilled(all.map(f => f.key)); flash("Filled " + total + " fields. Review them on the page."); }}><Sparkles size={17} /> {filled.length === total ? "Filled all " + total + " fields" : "Fill " + total + " known fields"}</button>
     </section>}
@@ -86,13 +85,6 @@ export function AutofillTab() {
       </div>
     </section>)}
 
-    <section className="ex-card">
-      <h2 className="ex-category"><span className="ex-category-icon gold"><Info size={17} /></span>Needs your input</h2>
-      <div className="ex-card-body">
-        {needsInput.map(n => <div className="ex-need" key={n}>{n}</div>)}
-        <small className="ex-rt-hint">ResKit leaves these blank. Answer them yourself on the page.</small>
-        <a className="ex-job-link" href="#profile" onClick={e => e.preventDefault()}>Edit autofill details in ResKit <ExternalLink size={13} /></a>
-      </div>
-    </section>
+    <a className="ex-job-link ex-af-edit" href="#profile" onClick={e => e.preventDefault()}>Edit autofill details in ResKit <ExternalLink size={13} /></a>
   </div>;
 }
