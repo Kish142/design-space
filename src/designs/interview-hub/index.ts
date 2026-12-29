@@ -45,6 +45,8 @@ const StudioCoding = () => createElement(InterviewStudioPage, { view: "coding" }
 const JourneyHome = () => createElement(InterviewRoutePage, { view: "route", job: "developer" });
 const JourneyNurse = () => createElement(InterviewRoutePage, { view: "route", job: "nurse" });
 const EditRoundsPage = () => createElement(InterviewRoutePage, { view: "rounds" });
+const TableDeveloper = () => createElement(InterviewRoutePage, { view: "room", table: true });
+const TableNurse = () => createElement(InterviewRoutePage, { view: "room", job: "nurse", table: true });
 const RoomPage = () => createElement(InterviewRoutePage, { view: "room" });
 const PractisePage = () => createElement(InterviewRoutePage, { view: "practise" });
 const ScenarioPage = () => createElement(InterviewRoutePage, { view: "scenario" });
@@ -59,7 +61,7 @@ export const interviewHub: DesignModule = {
   pages: [{
     id: "overview",
     title: "Hub Home",
-    defaultVariant: "l",
+    defaultVariant: "p",
     variants: [
       { id: "a", title: "Design A · Practice in progress", component: ActiveUser },
       { id: "new", title: "Design A · New user", component: NewUser },
@@ -81,10 +83,15 @@ export const interviewHub: DesignModule = {
       { id: "m", title: "Design M · Interview command center", component: CommandCenter },
       { id: "n", title: "Design N · Practice studio", component: PracticeStudio },
       { id: "o", title: "Design O · Career journey", component: CareerJourney },
+      { id: "p", title: "Design P · Interview table, developer", component: TableDeveloper },
+      { id: "p-nurse", title: "Design P · Interview table, nurse", component: TableNurse },
     ],
   },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
-  { id: "interview-room", title: "Interview Room", component: RoomPage },
+  { id: "interview-room", title: "Interview Room", defaultVariant: "table", variants: [
+    { id: "table", title: "Interview table", component: TableDeveloper },
+    { id: "cards", title: "Cards", component: RoomPage },
+  ] },
   { id: "practise", title: "Practice Formats", component: PractisePage },
   { id: "scenario", title: "Scenario Simulator", component: ScenarioPage },
   { id: "story-bank", title: "Career Story Bank", component: StoriesPage },

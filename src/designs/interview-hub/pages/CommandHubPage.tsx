@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowLeft, Video, Mic, FileText, ListChecks, Sparkles, Target, BriefcaseBusiness, BookOpen, History, ChartNoAxesCombined, Check, ChevronRight, Bookmark, Play, Pause, Trash2, Search, CircleHelp, X, Square, ShieldCheck, AudioLines, CircleCheck, Layers, MessageSquare, Compass, Clock, RotateCcw, Plus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { readApplications } from "../../job-applications/application-store";
 import { readStudioProfiles } from "../../resume-studio/resume-store";

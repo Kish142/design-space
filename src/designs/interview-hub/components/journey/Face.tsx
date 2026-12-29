@@ -1,10 +1,8 @@
 import type { FaceStyle, Person } from "../../journey.types";
 import { VoiceWave } from "../boss/BossArt";
 import { InterviewerArt } from "../home/InterviewerArt";
-import type { InterviewerLook } from "../home/InterviewerArt";
+import { cartoons } from "./face-data";
 import { Portrait } from "../studio/Portrait";
-
-const cartoons: Record<Person["look"], InterviewerLook> = { slate: "violet", forest: "rose", plum: "teal", sand: "amber", brick: "plum", navy: "navy" };
 
 export function Face({ person, style }: { person: Person; style: FaceStyle }) {
   if (style === "cartoon") return <div className="ivj-face ivj-cartoon" data-look={person.look}><InterviewerArt look={cartoons[person.look]} /></div>;

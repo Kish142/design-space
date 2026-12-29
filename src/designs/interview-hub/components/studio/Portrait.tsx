@@ -19,7 +19,7 @@ const fringe = {
 };
 
 /** An illustrated, fictional interviewer in an office, framed like a video call. */
-export function Portrait({ look }: { look: PortraitLook }) {
+export function Portrait({ look, bare = false }: { look: PortraitLook; bare?: boolean }) {
   const id = useId().replace(/:/g, "");
   const { room, suit, skin, hair, cut } = looks[look];
   const gradients: [string, Pair][] = [["room", room], ["suit", suit], ["skin", skin], ["hair", hair]];
@@ -32,8 +32,10 @@ export function Portrait({ look }: { look: PortraitLook }) {
         <filter id={`shade-${id}`}><feGaussianBlur stdDeviation="3" /></filter>
         <clipPath id={`face-${id}`}><path d={face} /></clipPath>
       </defs>
+      {!bare && <>
       <rect x="-600" y="-400" width="1520" height="1020" fill={paint("room")} />
       <g filter={paint("blur")} fill="#fff" opacity=".5"><path d="M22-10h46v150H22zM78-10h46v150H78zM250 30h60v8h-60zM250 70h60v8h-60z" /></g>
+      </>}
       {cut === "long" && <path d="M118 92c-2-38 16-58 42-58s44 20 42 58c-1 26 4 44 8 58H110c4-14 9-32 8-58z" fill={paint("hair")} />}
       {cut === "up" && <ellipse cx="160" cy="36" rx="17" ry="12" fill={paint("hair")} />}
       <path d="M62 220c3-46 30-64 72-72h52c42 8 69 26 72 72z" fill={paint("suit")} />

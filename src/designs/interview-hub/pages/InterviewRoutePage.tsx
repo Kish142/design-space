@@ -10,6 +10,7 @@ import { Readiness } from "../components/journey/Readiness";
 import { RouteHome } from "../components/journey/RouteHome";
 import { ScenarioSim } from "../components/journey/ScenarioSim";
 import { StoryBank } from "../components/journey/StoryBank";
+import { TableRoom } from "../components/journey/TableRoom";
 import { CodingPractice } from "../components/studio/CodingPractice";
 import { InterviewReport } from "../components/studio/InterviewReport";
 import { LiveInterview } from "../components/studio/LiveInterview";
@@ -31,7 +32,7 @@ const parent: Partial<Record<JourneyView, JourneyView>> = { rounds: "route", sce
 
 const startSetup = (job: StudioJob): Setup => ({ ...defaultSetup(job), followUps: true, manner: "neutral", setting: "call" });
 
-function Journey({ startJob, startView, preview }: { startJob: StudioJob["id"]; startView: JourneyView; preview: Preview }) {
+function Journey({ startJob, startView, table, preview }: { startJob: StudioJob["id"]; startView: JourneyView; table: boolean; preview: Preview }) {
   const [jobId, setJobId] = useState(startJob);
   const [view, setView] = useState(startView);
   const [rounds, setRounds] = useState<Record<string, Round[]>>(() => Object.fromEntries(journeyJobs.map(item => [item.id, item.rounds])));
@@ -42,13 +43,13 @@ function Journey({ startJob, startView, preview }: { startJob: StudioJob["id"]; 
   const data = journeyJobs.find(item => item.id === base.id) ?? journeyJobs[0];
   const people = peopleFor(base, data.extraPeople);
   const job: StudioJob = { ...base, seats: people, moments: base.moments.map(moment => ({ ...moment, followUp: data.followUps[moment.id] })) };
-  const [setup, setSetup] = useState<Setup>(() => startSetup(base));
+  const [setup, setSetup] = useState<Setup>(() => ({ ...startSetup(base), ...(table ? { setting: "room" as const } : {}) }));
   const patch = (change: Partial<Setup>) => setSetup(current => ({ ...current, ...change }));
   const goRoom = () => setView("room");
 
   function changeJob(id: StudioJob["id"]) {
     setJobId(id);
-    setSetup(startSetup(studioJobs.find(item => item.id === id) ?? base));
+    setSetup({ ...startSetup(studioJobs.find(item => item.id === id) ?? base), ...(table ? { setting: "room" as const } : {}) });
     setAnswers({});
   }
   /** The person you meet in a round leads the interview, and speaks first. */
@@ -79,7 +80,8 @@ function Journey({ startJob, startView, preview }: { startJob: StudioJob["id"]; 
       <div className="ivj-body" key={`${base.id}-${view}`}>
         {view === "route" && <RouteHome job={job} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
-        {view === "room" && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && table && <TableRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "practise" && <PracticeFloor job={job} data={data} onView={setView} preview={preview} />}
         {view === "scenario" && <ScenarioSim scenarios={data.scenarios} />}
         {view === "stories" && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}
@@ -92,6 +94,6 @@ function Journey({ startJob, startView, preview }: { startJob: StudioJob["id"]; 
 }
 
 /** Design L: the hub is built around the journey to one job, with a page for each way to prepare. */
-export function InterviewRoutePage({ job = "developer", view = "route" }: { job?: StudioJob["id"]; view?: JourneyView }) {
-  return <HubShell>{preview => <Journey startJob={job} startView={view} preview={preview} />}</HubShell>;
+export function InterviewRoutePage({ job = "developer", view = "route", table = false }: { job?: StudioJob["id"]; view?: JourneyView; table?: boolean }) {
+  return <HubShell>{preview => <Journey startJob={job} startView={view} table={table} preview={preview} />}</HubShell>;
 }

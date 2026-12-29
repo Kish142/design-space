@@ -326,3 +326,9 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - **Interview room:** up to three of six fictional interviewers; professional, cartoon, initials or voice only; manner; video call, meeting room or phone; adaptive follow-ups.
 - **Honesty:** readiness is practice performance, never a hiring chance. Recordings are optional and can be deleted. Matching, scenario scores and playback are samples.
 - Class prefix is `ivj-`. `jr-` belongs to Job Applications.
+
+### Interview Hub — Design P (interview table, default)
+
+- Design L with a new interview room: the panel sits at a drawn table, and the setting changes the scene (meeting room, video call, phone).
+- **Colour has a job:** each interviewer keeps one colour (card, name plate), and the manner sets the mood of the room (friendly amber, neutral green, tough rose, quiet blue). Colour is always paired with a label.
+- Three quick starts fill in the settings: Warm up, Like the real day, Stress test.
