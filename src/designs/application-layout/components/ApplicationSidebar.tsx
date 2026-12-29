@@ -9,7 +9,7 @@ import {
   FileText,
   Layers,
   LayoutDashboard,
-  Mail,
+  AtSign,
   MessagesSquare,
   Route,
   Settings,
@@ -27,7 +27,7 @@ const groups = [
     { id: "my-profile", label: "My Profile", Icon: UserRound },
     { id: "resume-studio", label: "Resume Studio", Icon: FileText },
     { id: "job-applications", label: "Job Applications", Icon: BriefcaseBusiness },
-    { id: "career-inbox", label: "Career Inbox", Icon: Mail },
+    { id: "career-inbox", label: "Career Inbox", Icon: AtSign },
   ] },
   { id: "career-development", title: "Career Development", items: [
     { id: "ask-reskit", label: "Ask ResKit", Icon: AiIcon },
