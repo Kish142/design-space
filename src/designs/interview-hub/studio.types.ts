@@ -2,7 +2,7 @@ import type { AnswerMode } from "./boss.types";
 
 export type StudioView = "home" | "custom" | "live" | "report" | "mcq" | "coding";
 export type Level = "easy" | "medium" | "hard";
-export type PortraitLook = "slate" | "forest" | "plum";
+export type PortraitLook = "slate" | "forest" | "plum" | "sand" | "brick" | "navy";
 export type Seat = { id: string; look: PortraitLook; name: string; job: string };
 
 export type Moment = {
@@ -18,6 +18,7 @@ export type Moment = {
   camera: number;
   good: string;
   next: string;
+  followUp?: { ask: string; sample: string };
 };
 
 export type PastSession = { id: string; date: string; title: string; level: Level; questions: number; content: number; communication: number; pace: number; camera: number; fillers: number };
@@ -37,4 +38,6 @@ export type StudioJob = {
   coding: CodeTask[];
 };
 
-export type Setup = { role: string; mode: AnswerMode; level: Level; minutes: number; seatIds: string[]; momentIds: string[]; tips: boolean; jobAd: string };
+export type Setup = { role: string; mode: AnswerMode; level: Level; minutes: number; seatIds: string[]; momentIds: string[]; tips: boolean; jobAd: string; manner?: Manner; followUps?: boolean; setting?: Setting };
+export type Manner = "friendly" | "neutral" | "tough" | "quiet";
+export type Setting = "call" | "room" | "phone";

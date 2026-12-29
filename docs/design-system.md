@@ -318,3 +318,11 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - **Behaviour metrics:** show only what can be measured: speaking pace, looking at the camera, filler words and unsure phrases. Tone means the tone of the words. Never infer emotion, personality or ability from a face, voice or accent. Hide camera and pace results when the user did not use them.
 - **Ratings:** out of 5, for this practice only. Never present them as a chance of being hired.
 - **Fresh questions:** never show an answered question again. When a level runs out, say so.
+
+### Interview Hub — Design L (interview journey, default)
+
+- **One job, one route:** the hub opens on the job's rounds as a line with stations. The selected station shows who the user meets, the skills it tests and one primary action.
+- **Sections:** My journey, Interview room, Practise, Stories, Replay, Readiness, Career Intelligence. Edit rounds is its own screen.
+- **Interview room:** up to three of six fictional interviewers; professional, cartoon, initials or voice only; manner; video call, meeting room or phone; adaptive follow-ups.
+- **Honesty:** readiness is practice performance, never a hiring chance. Recordings are optional and can be deleted. Matching, scenario scores and playback are samples.
+- Class prefix is `ivj-`. `jr-` belongs to Job Applications.

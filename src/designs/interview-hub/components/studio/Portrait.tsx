@@ -2,7 +2,11 @@ import { useId } from "react";
 import type { PortraitLook } from "../../studio.types";
 
 type Pair = [light: string, dark: string];
+const glasses: PortraitLook[] = ["sand", "navy"];
 const looks: Record<PortraitLook, { room: Pair; suit: Pair; skin: Pair; hair: Pair; cut: "up" | "long" | "short" }> = {
+  sand: { room: ["#EFE9DC", "#CDBFA4"], suit: ["#4B5A52", "#2A3630"], skin: ["#F0C6A2", "#C9936C"], hair: ["#8A6442", "#4E3520"], cut: "short" },
+  brick: { room: ["#EBDDD8", "#C6A9A0"], suit: ["#6B2F35", "#3F181D"], skin: ["#C68B65", "#8F5B3D"], hair: ["#231915", "#0E0907"], cut: "up" },
+  navy: { room: ["#DDE3EC", "#A9B6CB"], suit: ["#1F2F52", "#0F1A33"], skin: ["#F2CDB0", "#CC9C7C"], hair: ["#6E6A66", "#3D3A37"], cut: "long" },
   slate: { room: ["#DCE6EA", "#9DB4BC"], suit: ["#2C4A57", "#16303B"], skin: ["#E9BE9B", "#C08C68"], hair: ["#4A342B", "#241814"], cut: "up" },
   forest: { room: ["#E9E1D6", "#BFAE98"], suit: ["#0B5B46", "#033D2E"], skin: ["#D9A27C", "#A86F4C"], hair: ["#2E2320", "#120D0B"], cut: "long" },
   plum: { room: ["#DAD9E6", "#A09FBC"], suit: ["#3D3A5C", "#211F38"], skin: ["#B57F5B", "#7D5237"], hair: ["#1E1917", "#0B0908"], cut: "short" },
@@ -21,14 +25,14 @@ export function Portrait({ look }: { look: PortraitLook }) {
   const gradients: [string, Pair][] = [["room", room], ["suit", suit], ["skin", skin], ["hair", hair]];
   const paint = (name: string) => `url(#${name}-${id})`;
   return (
-    <svg className="st-portrait" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+    <svg className="st-portrait" viewBox="0 0 320 220" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true">
       <defs>
         {gradients.map(([name, [light, dark]]) => <linearGradient key={name} id={`${name}-${id}`} x1="0" y1="0" x2="1" y2=".7"><stop offset={name === "skin" ? ".25" : "0"} stopColor={light} /><stop offset="1" stopColor={dark} /></linearGradient>)}
         <filter id={`blur-${id}`}><feGaussianBlur stdDeviation="7" /></filter>
         <filter id={`shade-${id}`}><feGaussianBlur stdDeviation="3" /></filter>
         <clipPath id={`face-${id}`}><path d={face} /></clipPath>
       </defs>
-      <rect width="320" height="220" fill={paint("room")} />
+      <rect x="-600" y="-400" width="1520" height="1020" fill={paint("room")} />
       <g filter={paint("blur")} fill="#fff" opacity=".5"><path d="M22-10h46v150H22zM78-10h46v150H78zM250 30h60v8h-60zM250 70h60v8h-60z" /></g>
       {cut === "long" && <path d="M118 92c-2-38 16-58 42-58s44 20 42 58c-1 26 4 44 8 58H110c4-14 9-32 8-58z" fill={paint("hair")} />}
       {cut === "up" && <ellipse cx="160" cy="36" rx="17" ry="12" fill={paint("hair")} />}
@@ -47,6 +51,7 @@ export function Portrait({ look }: { look: PortraitLook }) {
         <path d="M161 90c1 8 4 11 3 15-2 2-5 2-7 1" stroke={skin[1]} strokeWidth="2" /><path d="M150 116c6 3.5 14 3.5 20 0" stroke="#84463A" strokeWidth="2.5" />
       </g>
       <path d={fringe[cut]} fill={paint("hair")} />
+      {glasses.includes(look) && <g stroke="#2B2B30" strokeWidth="1.6"><rect x="138" y="83.5" width="18" height="13" rx="6" /><rect x="164" y="83.5" width="18" height="13" rx="6" /><path d="M156 88q4-3 8 0" /></g>}
     </svg>
   );
 }

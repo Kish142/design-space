@@ -46,7 +46,12 @@ export function quickFeedback(text: string) {
   return { good: "Specific and easy to follow.", next: "Finish with what you learned." };
 }
 
-export const seatFor = (job: StudioJob, moment: Moment, seatIds: string[]) => job.seats.find(seat => seat.id === moment.seatId && seatIds.includes(seat.id)) ?? job.seats.find(seat => seatIds.includes(seat.id)) ?? job.seats[0];
+/** The usual interviewer for a part, if they are on the panel. Otherwise the panel takes turns. */
+export function seatFor(job: StudioJob, moment: Moment, seatIds: string[]) {
+  const panel = seatIds.map(id => job.seats.find(seat => seat.id === id)).filter(seat => seat !== undefined);
+  const turn = job.moments.findIndex(item => item.id === moment.id);
+  return panel.find(seat => seat.id === moment.seatId) ?? panel[turn % panel.length] ?? job.seats[0];
+}
 
 export const defaultSetup = (job: StudioJob): Setup => ({ role: job.role, mode: "video", level: "medium", minutes: 20, seatIds: [job.seats[1].id], momentIds: job.moments.map(moment => moment.id), tips: true, jobAd: "" });
 

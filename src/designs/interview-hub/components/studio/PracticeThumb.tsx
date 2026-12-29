@@ -3,7 +3,7 @@ export type ThumbKind = "mcq" | "code" | "resume" | "ai" | "scene";
 /** Small previews of each practice screen. Decorative. */
 export function PracticeThumb({ kind }: { kind: ThumbKind }) {
   return (
-    <svg className="st-thumb" data-kind={kind} viewBox="0 0 240 104" fill="none" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg className="st-thumb" data-kind={kind} viewBox="0 0 240 104" fill="none" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <rect x="34" y="18" width="172" height="110" rx="10" fill="#fff" stroke="var(--thumb-line)" />
       {kind === "mcq" && <>
         <rect x="48" y="31" width="92" height="6" rx="3" fill="#C9D5CE" />

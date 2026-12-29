@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PastSession } from "../../studio.types";
 import { levelLabels, sessionRating } from "../../studio-data";
 import { Choice } from "./StudioParts";
 
 type Metric = "rating" | "content" | "communication";
 const read: Record<Metric, (session: PastSession) => number> = { rating: sessionRating, content: session => session.content, communication: session => session.communication };
-const width = 620;
 const height = 210;
 const left = 26;
 const right = 34;
@@ -14,6 +13,16 @@ const y = (value: number) => 14 + (5 - value) * ((height - 44) / 4);
 export function ProgressChart({ sessions }: { sessions: PastSession[] }) {
   const [metric, setMetric] = useState<Metric>("rating");
   const [active, setActive] = useState<number>();
+  // Draw at the real width, so text and dots keep their size on large screens.
+  const plot = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(620);
+  useEffect(() => {
+    const node = plot.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(280, Math.round(entry.contentRect.width))));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const values = sessions.map(read[metric]);
   const step = (width - left - right) / Math.max(1, sessions.length - 1);
   const x = (index: number) => left + index * step;
@@ -28,7 +37,7 @@ export function ProgressChart({ sessions }: { sessions: PastSession[] }) {
         <div><h2 id="st-progress-title">Progress over time</h2><p>{change >= 0 ? "Up" : "Down"} {Math.abs(change).toFixed(1)} since {sessions[0].date}</p></div>
         <Choice<Metric> label="Show" value={metric} onChange={setMetric} options={[{ id: "rating", label: "Overall" }, { id: "content", label: "Answers" }, { id: "communication", label: "Communication" }]} />
       </header>
-      <div className="st-plot" onPointerLeave={() => setActive(undefined)}>
+      <div className="st-plot" ref={plot} onPointerLeave={() => setActive(undefined)}>
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Rating out of 5 for each interview: ${sessions.map((session, index) => `${session.date} ${values[index].toFixed(1)}`).join(", ")}`}>
           <defs><linearGradient id="st-area" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#087A70" stopOpacity=".18" /><stop offset="1" stopColor="#087A70" stopOpacity="0" /></linearGradient></defs>
           {[1, 2, 3, 4, 5].map(mark => <g key={mark}><path d={`M${left} ${y(mark)}H${width - right}`} className="st-grid" /><text x="0" y={y(mark) + 4}>{mark}</text></g>)}

@@ -330,3 +330,6 @@
   .st-recent :is(th,td):nth-child(3),.st-recent :is(th,td):nth-child(4) { display:none; }
   .st-highlight,.st-mcq footer { align-items:flex-start; flex-wrap:wrap; }
 }
+.st-caption p { font-size:12.5px; font-weight:600; color:#8FD6C4; }
+.st-stage[data-setting=room] { background:linear-gradient(#1F3A33 0 62%,#6E5A45 62% 64%,#4A3B2D 64%); }
+.st-stage[data-setting=phone] { background:#1B2733; }

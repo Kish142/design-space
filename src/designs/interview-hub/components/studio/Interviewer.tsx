@@ -7,7 +7,7 @@ import type { InterviewerLook } from "../home/InterviewerArt";
 import { Portrait } from "./Portrait";
 import { Choice } from "./StudioParts";
 
-const cartoons: Record<PortraitLook, InterviewerLook> = { slate: "violet", forest: "rose", plum: "teal" };
+const cartoons: Record<PortraitLook, InterviewerLook> = { slate: "violet", forest: "rose", plum: "teal", sand: "amber", brick: "plum", navy: "navy" };
 
 /** A fictional interviewer, drawn in the style the user chose. */
 export function Interviewer({ look }: { look: PortraitLook }) {

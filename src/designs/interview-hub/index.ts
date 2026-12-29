@@ -7,6 +7,7 @@ import { BossOfAIPage } from "./pages/BossOfAIPage";
 import { JobPrepPage } from "./pages/JobPrepPage";
 import { InterviewRoomPage } from "./pages/InterviewRoomPage";
 import { LaunchpadPage } from "./pages/LaunchpadPage";
+import { InterviewRoutePage } from "./pages/InterviewRoutePage";
 import { InterviewStudioPage } from "./pages/InterviewStudioPage";
 import { GaugeBanner } from "./components/banner/GaugeBanner";
 import { PassBanner } from "./components/banner/PassBanner";
@@ -37,13 +38,24 @@ const StudioMcq = () => createElement(InterviewStudioPage, { view: "mcq" });
 const StudioMcqNurse = () => createElement(InterviewStudioPage, { job: "nurse", view: "mcq" });
 const StudioCoding = () => createElement(InterviewStudioPage, { view: "coding" });
 
+const JourneyHome = () => createElement(InterviewRoutePage, { view: "route", job: "developer" });
+const JourneyNurse = () => createElement(InterviewRoutePage, { view: "route", job: "nurse" });
+const EditRoundsPage = () => createElement(InterviewRoutePage, { view: "rounds" });
+const RoomPage = () => createElement(InterviewRoutePage, { view: "room" });
+const PractisePage = () => createElement(InterviewRoutePage, { view: "practise" });
+const ScenarioPage = () => createElement(InterviewRoutePage, { view: "scenario" });
+const StoriesPage = () => createElement(InterviewRoutePage, { view: "stories" });
+const ReplayPage = () => createElement(InterviewRoutePage, { view: "replay" });
+const ReadinessPage = () => createElement(InterviewRoutePage, { view: "readiness" });
+const IntelligencePage = () => createElement(InterviewRoutePage, { view: "intelligence" });
+
 export const interviewHub: DesignModule = {
   id: "interview-hub",
   title: "Interview Hub",
   pages: [{
     id: "overview",
     title: "Hub Home",
-    defaultVariant: "j",
+    defaultVariant: "l",
     variants: [
       { id: "a", title: "Design A · Practice in progress", component: ActiveUser },
       { id: "new", title: "Design A · New user", component: NewUser },
@@ -60,8 +72,18 @@ export const interviewHub: DesignModule = {
       { id: "j-nurse", title: "Design J · Complete hub, nurse", component: StudioNurse },
       { id: "k", title: "Design K · Cartoon or professional, developer", component: StudioStyles },
       { id: "k-nurse", title: "Design K · Cartoon or professional, nurse", component: StudioStylesNurse },
+      { id: "l", title: "Design L · Interview journey, developer", component: JourneyHome },
+      { id: "l-nurse", title: "Design L · Interview journey, nurse", component: JourneyNurse },
     ],
   },
+  { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
+  { id: "interview-room", title: "Interview Room", component: RoomPage },
+  { id: "practise", title: "Practice Formats", component: PractisePage },
+  { id: "scenario", title: "Scenario Simulator", component: ScenarioPage },
+  { id: "story-bank", title: "Career Story Bank", component: StoriesPage },
+  { id: "answer-replay", title: "Answer Replay", component: ReplayPage },
+  { id: "readiness", title: "Readiness Map", component: ReadinessPage },
+  { id: "career-intelligence", title: "Career Intelligence", component: IntelligencePage },
   { id: "create-interview", title: "Create Interview", component: StudioCustom },
   { id: "live-interview", title: "Live Interview", component: StudioLive },
   { id: "interview-report", title: "Interview Report", component: StudioReport },
