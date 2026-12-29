@@ -7,6 +7,7 @@ import { jobApplications } from "./job-applications";
 import { browserExtension } from "./browser-extension";
 import { interviewHub } from "./interview-hub";
 import { notifications } from "./notifications";
+import { emailSync } from "./email-sync";
 import type { DesignModule } from "./types";
 
 export const modules: DesignModule[] = [
@@ -19,6 +20,7 @@ export const modules: DesignModule[] = [
   jobApplications,
   interviewHub,
   browserExtension,
+  emailSync,
 ];
 
 export const designPath = (moduleId: string, pageId: string) =>
