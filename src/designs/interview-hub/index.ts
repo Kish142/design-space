@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { CommandHubPage } from "./pages/CommandHubPage";
 import type { DesignModule } from "../types";
 import { InterviewHubPage } from "./pages/InterviewHubPage";
 import { HubBannerPage } from "./pages/HubBannerPage";
@@ -14,6 +15,9 @@ import { PassBanner } from "./components/banner/PassBanner";
 import { SkylineBanner } from "./components/banner/SkylineBanner";
 import { hubAssessments } from "./hub-data";
 
+const CommandCenter = () => createElement(CommandHubPage, { layout: "command" });
+const PracticeStudio = () => createElement(CommandHubPage, { layout: "studio" });
+const CareerJourney = () => createElement(CommandHubPage, { layout: "journey" });
 const ActiveUser = () => createElement(InterviewHubPage, { assessments: hubAssessments });
 const NewUser = () => createElement(InterviewHubPage, { assessments: [] });
 const Skyline = () => createElement(HubBannerPage, { banner: SkylineBanner });
@@ -74,6 +78,9 @@ export const interviewHub: DesignModule = {
       { id: "k-nurse", title: "Design K · Cartoon or professional, nurse", component: StudioStylesNurse },
       { id: "l", title: "Design L · Interview journey, developer", component: JourneyHome },
       { id: "l-nurse", title: "Design L · Interview journey, nurse", component: JourneyNurse },
+      { id: "m", title: "Design M · Interview command center", component: CommandCenter },
+      { id: "n", title: "Design N · Practice studio", component: PracticeStudio },
+      { id: "o", title: "Design O · Career journey", component: CareerJourney },
     ],
   },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
