@@ -7,6 +7,7 @@ import { areaLabels, claimLabels } from "../../prep-data";
 import type { StudioJob } from "../../studio.types";
 import type { Preview } from "../HubShell";
 import { Portrait } from "../studio/Portrait";
+import { focusOf } from "./table-data";
 import "./practice-rooms.css";
 
 type RoomId = "mock" | "mcq" | "scenario" | "coding" | "resume" | "ai" | "stories";
@@ -18,7 +19,7 @@ const claimsByAi = {
   nurse: { lines: ["Clean your hands before touching a patient.", "In SBAR, the S means Situation.", "Alcohol handrub needs about 5 seconds."], wrong: 2, why: "The WHO guidance is 20 to 30 seconds." },
 };
 
-export function PracticeRooms({ job, data, people, rounds, stories, answers, onAnswer, onView, preview }: { job: StudioJob; data: JourneyJob; people: Person[]; rounds: Round[]; stories: Story[]; answers: Record<string, number>; onAnswer: (id: string, choice: number) => void; onView: (view: JourneyView) => void; preview: Preview }) {
+export function PracticeRooms({ job, data, people, rounds, stories, answers, onAnswer, onView, preview, plain = false }: { plain?: boolean; job: StudioJob; data: JourneyJob; people: Person[]; rounds: Round[]; stories: Story[]; answers: Record<string, number>; onAnswer: (id: string, choice: number) => void; onView: (view: JourneyView) => void; preview: Preview }) {
   const navigate = useNavigate();
   const developer = job.id === "developer";
   const [time, setTime] = useState(0);
@@ -38,7 +39,7 @@ export function PracticeRooms({ job, data, people, rounds, stories, answers, onA
   // Suggest the kind of practice that fits the weakest skill.
   const storyPick = { line: "Writing one true story is a quick way to work on it.", button: "Write a story", view: "stories" as const };
   const situationPick = { line: "A 10 minute situation is a quick way to work on it.", button: `Start "${scenario.title}"`, view: "scenario" as const };
-  const mockPick = { line: "A mock interview is the best way to work on it.", button: "Set your table", view: "room" as const };
+  const mockPick = { line: "A mock interview is the best way to work on it.", button: plain ? "Build your interview" : "Set your table", view: "room" as const };
   const picks = { experience: storyPick, problem: situationPick, judgment: situationPick, knowledge: { line: "A few questions will show what to revise.", button: "Answer questions", view: "mcq" as const }, communication: mockPick, role: mockPick };
   const pick = weakest ? picks[weakest.id] : mockPick;
   const openResume = () => navigate(`/designs/interview-hub/resume-defence?variant=${job.id}`);
@@ -49,7 +50,7 @@ export function PracticeRooms({ job, data, people, rounds, stories, answers, onA
   const meta = (id: RoomId) => <em>{minutes[id]} min</em>;
 
   return (
-    <div className="prx">
+    <div className="prx" data-plain={plain}>
       <section className="prx-pick" aria-labelledby="prx-pick-title" data-design-id="prx-pick" data-design-name="Pick for today">
         <div>
           <p>Picked for you{upcoming ? ` · ${upcoming.name} ${whenText(upcoming).toLowerCase()}` : ""}</p>
@@ -57,10 +58,10 @@ export function PracticeRooms({ job, data, people, rounds, stories, answers, onA
           <span>{pick.line}</span>
           <button type="button" onClick={() => onView(pick.view)}><Play size={15} fill="currentColor" aria-hidden="true" /> {pick.button}</button>
         </div>
-        <svg viewBox="0 0 220 150" aria-hidden="true">
+        {plain ? upcoming && <div className="prx-count"><strong>{whenText(upcoming).replace("In ", "")}</strong><span>to your {upcoming.name.toLowerCase()}</span></div> : <svg viewBox="0 0 220 150" aria-hidden="true">
           <circle cx="120" cy="76" r="66" fill="#fff" opacity=".1" /><circle cx="120" cy="76" r="44" fill="#fff" opacity=".14" /><circle cx="120" cy="76" r="22" fill="#F5C45B" />
           <path d="M20 132 112 82" stroke="#fff" strokeWidth="5" strokeLinecap="round" /><path d="m104 76 20-1-9 18z" fill="#fff" /><path d="M20 132 8 122m12 10-4 15" stroke="#A9E3CF" strokeWidth="5" strokeLinecap="round" />
-        </svg>
+        </svg>}
       </section>
 
       <div className="prx-bar">
@@ -71,9 +72,9 @@ export function PracticeRooms({ job, data, people, rounds, stories, answers, onA
       <div className="prx-grid" data-job={job.id}>
         <article {...tile("mock")}>
           <header><h3>Mock interview</h3>{meta("mock")}</header>
-          <p>One to one, or a panel of three at your table.</p>
-          <div className="prx-faces" aria-hidden="true">{people.slice(0, 3).map(person => <span key={person.id}><Portrait look={person.look} bare /></span>)}</div>
-          <button type="button" className="prx-go" onClick={() => onView("room")}>Set your table</button>
+          <p>One to one, or a panel of up to three.</p>
+          {plain ? <ul className="prx-panel">{people.slice(0, 3).map(person => <li key={person.id} data-tone={focusOf[person.id]?.tone}><b aria-hidden="true">{person.name.replace("Dr ", "").split(" ").map(part => part[0]).join("")}</b><strong>{person.job}</strong>{focusOf[person.id]?.tag}</li>)}</ul> : <div className="prx-faces" aria-hidden="true">{people.slice(0, 3).map(person => <span key={person.id}><Portrait look={person.look} bare /></span>)}</div>}
+          <button type="button" className="prx-go" onClick={() => onView("room")}>{plain ? "Build your interview" : "Set your table"}</button>
         </article>
 
         <article {...tile("mcq")}>

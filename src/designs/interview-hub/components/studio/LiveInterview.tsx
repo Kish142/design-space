@@ -62,9 +62,9 @@ export function LiveInterview({ job, setup, onLeave, onFinish }: { job: StudioJo
       <MomentRibbon moments={moments} minutes={setup.minutes} current={moment.id} />
       <div className="st-live-grid">
         <section className="st-stage" data-setting={setup.setting ?? "call"} aria-label="Interview" data-design-id="st-stage" data-design-name="Interview stage">
-          <div className="st-main-tile" data-talking={phase === "asked"}><Interviewer look={seat.look} /><span>{seat.name}, {seat.job}</span></div>
+          <div className="st-main-tile" data-talking={phase === "asked"}><Interviewer look={seat.look} name={seat.name} /><span>{seat.name}, {seat.job}</span></div>
           <div className="st-side-tiles">
-            {others.map(item => <div key={item.id}><Interviewer look={item.look} /><span>{item.name}</span></div>)}
+            {others.map(item => <div key={item.id}><Interviewer look={item.look} name={item.name} /><span>{item.name}</span></div>)}
             <div className="st-you" data-talking={phase === "speaking"}><b aria-hidden="true">AM</b><span>You</span></div>
           </div>
           <div className="st-caption">{follow && <p>Follow-up question</p>}<h2 aria-live="polite">{question}</h2></div>

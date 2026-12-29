@@ -65,3 +65,25 @@
   .prx-pick > svg { display:none; }
   .prx-mock .prx-go { position:static; margin-top:8px; }
 }
+
+/* Design Q: no drawings. White tiles, one line of colour each, real content only. */
+.prx[data-plain=true] .prx-tile { border:1px solid var(--line); border-top:4px solid var(--tone); border-radius:14px; background:var(--surface-card); }
+.prx[data-plain=true] .prx-tile[data-pick=true] { border-color:var(--tone); box-shadow:0 0 0 2px var(--tone); }
+.prx[data-plain=true] .prx-tile header em { background:var(--soft); }
+.ih-page .prx[data-plain=true] .prx-tile li button { border-color:var(--line); }
+.prx[data-plain=true] .prx-said { background:var(--soft); }
+.prx[data-plain=true] .prx-resume blockquote { border:1px solid var(--line); box-shadow:none; transform:none; }
+.prx[data-plain=true] .prx-pick { border-radius:16px; }
+.prx[data-plain=true] .prx-shelf { height:12px; gap:4px; border:0; align-items:stretch; }
+.prx[data-plain=true] .prx-shelf i { height:auto; border:0; border-radius:3px; opacity:1; background:#D9E4E0; }
+.prx[data-plain=true] .prx-shelf i[data-full=true] { background:var(--tone); }
+.prx-count { flex:none; text-align:right; }
+.prx-count strong { display:block; font:600 46px/52px var(--font-heading); letter-spacing:-1.8px; }
+.prx[data-plain=true] .prx-pick .prx-count span { color:#A9E3CF; }
+.prx-panel { margin:6px 0 2px; }
+.prx-panel li { --tone:var(--teal-100); display:grid; grid-template-columns:34px 150px minmax(0,1fr); align-items:center; gap:12px; padding:8px 0; border-top:1px solid var(--divider); color:var(--text-secondary); }
+.prx-panel li[data-tone=violet] { --tone:var(--violet-100); } .prx-panel li[data-tone=amber] { --tone:var(--warning-100); }
+.prx-panel b { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; font-size:12px; color:#fff; background:var(--tone); }
+.prx-panel strong { color:var(--text-primary); }
+.prx[data-plain=true] .prx-mock .prx-go { position:static; }
+@container (max-width:680px) { .prx-count { display:none; } .prx-panel li { grid-template-columns:34px minmax(0,1fr); } .prx-panel strong + * { display:none; } }

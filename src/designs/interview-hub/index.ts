@@ -48,6 +48,10 @@ const EditRoundsPage = () => createElement(InterviewRoutePage, { view: "rounds" 
 const TableDeveloper = () => createElement(InterviewRoutePage, { view: "room", table: true });
 const TableNurse = () => createElement(InterviewRoutePage, { view: "room", job: "nurse", table: true });
 const RoomsDeveloper = () => createElement(InterviewRoutePage, { view: "practise", table: true });
+const PlainHome = () => createElement(InterviewRoutePage, { table: true, plain: true });
+const PlainHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", table: true, plain: true });
+const PlainRoom = () => createElement(InterviewRoutePage, { view: "room", table: true, plain: true });
+const PlainPractise = () => createElement(InterviewRoutePage, { view: "practise", table: true, plain: true });
 const RoomPage = () => createElement(InterviewRoutePage, { view: "room" });
 const PractisePage = () => createElement(InterviewRoutePage, { view: "practise" });
 const ScenarioPage = () => createElement(InterviewRoutePage, { view: "scenario" });
@@ -62,7 +66,7 @@ export const interviewHub: DesignModule = {
   pages: [{
     id: "overview",
     title: "Hub Home",
-    defaultVariant: "p",
+    defaultVariant: "q",
     variants: [
       { id: "a", title: "Design A · Practice in progress", component: ActiveUser },
       { id: "new", title: "Design A · New user", component: NewUser },
@@ -86,14 +90,18 @@ export const interviewHub: DesignModule = {
       { id: "o", title: "Design O · Career journey", component: CareerJourney },
       { id: "p", title: "Design P · Interview table, developer", component: TableDeveloper },
       { id: "p-nurse", title: "Design P · Interview table, nurse", component: TableNurse },
+      { id: "q", title: "Design Q · No illustrations, developer", component: PlainHome },
+      { id: "q-nurse", title: "Design Q · No illustrations, nurse", component: PlainHomeNurse },
     ],
   },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
-  { id: "interview-room", title: "Interview Room", defaultVariant: "table", variants: [
+  { id: "interview-room", title: "Interview Room", defaultVariant: "plan", variants: [
+    { id: "plan", title: "Interview plan", component: PlainRoom },
     { id: "table", title: "Interview table", component: TableDeveloper },
     { id: "cards", title: "Cards", component: RoomPage },
   ] },
-  { id: "practise", title: "Practice Formats", defaultVariant: "rooms", variants: [
+  { id: "practise", title: "Practice Formats", defaultVariant: "plain", variants: [
+    { id: "plain", title: "No illustrations", component: PlainPractise },
     { id: "rooms", title: "Try it on the card", component: RoomsDeveloper },
     { id: "columns", title: "Columns", component: PractisePage },
   ] },

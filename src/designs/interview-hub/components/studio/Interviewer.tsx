@@ -8,8 +8,9 @@ import { Portrait } from "./Portrait";
 import { Choice } from "./StudioParts";
 
 /** A fictional interviewer, drawn in the style the user chose. */
-export function Interviewer({ look }: { look: PortraitLook }) {
+export function Interviewer({ look, name = "" }: { look: PortraitLook; name?: string }) {
   const { style } = useContext(InterviewerStyleContext);
+  if (style === "monogram") return <div className="st-portrait st-monogram" data-look={look}><span aria-hidden="true">{name.replace("Dr ", "").split(" ").map(part => part[0]).join("")}</span></div>;
   if (style === "professional") return <Portrait look={look} />;
   return <div className="st-portrait st-cartoon" data-look={look}><InterviewerArt look={cartoons[look]} /></div>;
 }

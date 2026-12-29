@@ -333,3 +333,10 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - **Colour has a job:** each interviewer keeps one colour (card, name plate), and the manner sets the mood of the room (friendly amber, neutral green, tough rose, quiet blue). Colour is always paired with a label.
 - Three quick starts fill in the settings: Warm up, Like the real day, Stress test.
 - **Practise page:** one pick for the weakest skill, a time filter and "Surprise me", then a tile per way to practise. Each tile has its own colour and shows the real thing (a question to answer, a statement to flag, the first line of a situation). Case study and Presentation are listed as coming next.
+
+### Interview Hub — Design Q (no illustrations, default)
+
+- **Do not use cartoon or drawn people and scenery** in new Interview Hub work (the user rejected both). Show interviewers as initials with one colour each.
+- The interview room is a plan: a panel list with each person's opening question, and a sheet showing who asks, for how long, and the settings.
+- Visuals must carry information: time shares, skill levels, code, real questions.
+- Design Q is Design P without drawings. Older variants stay for reference.

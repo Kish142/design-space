@@ -333,3 +333,13 @@
 .st-caption p { font-size:12.5px; font-weight:600; color:#8FD6C4; }
 .st-stage[data-setting=room] { background:linear-gradient(#1F3A33 0 62%,#6E5A45 62% 64%,#4A3B2D 64%); }
 .st-stage[data-setting=phone] { background:#1B2733; }
+.st-monogram { display:grid; place-items:center; background:#20343F; }
+.st-monogram span { position:static !important; display:grid; place-items:center; width:min(120px,70%); aspect-ratio:1; padding:0 !important; border-radius:50% !important; font:600 34px var(--font-heading) !important; color:#fff; background:var(--teal-100) !important; }
+.st-monogram[data-look=plum] span { background:var(--violet-100) !important; }
+.st-monogram[data-look=forest] span { background:var(--warning-100) !important; }
+.st-monogram[data-look=sand] span { background:var(--info-100) !important; }
+.st-monogram[data-look=brick] span { background:var(--error-100) !important; }
+.st-monogram[data-look=navy] span { background:var(--primary) !important; }
+.st-side-tiles .st-monogram span { font-size:17px !important; width:56px; }
+/* No drawn floor or table behind initials. */
+.st-stage:has(.st-monogram) { background:#15302A; }

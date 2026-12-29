@@ -5,6 +5,7 @@ import { AnswerReplay } from "../components/journey/AnswerReplay";
 import { EditRounds } from "../components/journey/EditRounds";
 import { InterviewRoom } from "../components/journey/InterviewRoom";
 import { Intelligence } from "../components/journey/Intelligence";
+import { PlanRoom } from "../components/journey/PlanRoom";
 import { PracticeRooms } from "../components/journey/PracticeRooms";
 import { PracticeFloor } from "../components/journey/PracticeFloor";
 import { Readiness } from "../components/journey/Readiness";
@@ -33,7 +34,7 @@ const parent: Partial<Record<JourneyView, JourneyView>> = { rounds: "route", sce
 
 const startSetup = (job: StudioJob): Setup => ({ ...defaultSetup(job), followUps: true, manner: "neutral", setting: "call" });
 
-function Journey({ startJob, startView, table, preview }: { startJob: StudioJob["id"]; startView: JourneyView; table: boolean; preview: Preview }) {
+function Journey({ startJob, startView, table, plain, preview }: { startJob: StudioJob["id"]; startView: JourneyView; table: boolean; plain: boolean; preview: Preview }) {
   const [jobId, setJobId] = useState(startJob);
   const [view, setView] = useState(startView);
   const [rounds, setRounds] = useState<Record<string, Round[]>>(() => Object.fromEntries(journeyJobs.map(item => [item.id, item.rounds])));
@@ -60,7 +61,7 @@ function Journey({ startJob, startView, table, preview }: { startJob: StudioJob[
   }
 
   const bare = view === "live" || view === "report" || view === "mcq" || view === "coding";
-  const faces = faceStyle === "cartoon" ? "cartoon" : "professional";
+  const faces = plain ? "monogram" : faceStyle === "cartoon" ? "cartoon" : "professional";
 
   if (bare) return (
     <InterviewerStyleContext.Provider value={{ style: faces, choosable: false, setStyle: () => {} }}>
@@ -79,11 +80,12 @@ function Journey({ startJob, startView, table, preview }: { startJob: StudioJob[
       </header>
       <nav className="ivj-tabs" aria-label="Interview Hub sections">{tabs.map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
       <div className="ivj-body" key={`${base.id}-${view}`}>
-        {view === "route" && <RouteHome job={job} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
+        {view === "route" && <RouteHome plain={plain} job={job} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
-        {view === "room" && table && <TableRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && table && !plain && <TableRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "practise" && table && <PracticeRooms job={job} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
+        {view === "practise" && table && <PracticeRooms plain={plain} job={job} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
         {view === "practise" && !table && <PracticeFloor job={job} data={data} onView={setView} preview={preview} />}
         {view === "scenario" && <ScenarioSim scenarios={data.scenarios} />}
         {view === "stories" && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}
@@ -96,6 +98,6 @@ function Journey({ startJob, startView, table, preview }: { startJob: StudioJob[
 }
 
 /** Design L: the hub is built around the journey to one job, with a page for each way to prepare. */
-export function InterviewRoutePage({ job = "developer", view = "route", table = false }: { job?: StudioJob["id"]; view?: JourneyView; table?: boolean }) {
-  return <HubShell>{preview => <Journey startJob={job} startView={view} table={table} preview={preview} />}</HubShell>;
+export function InterviewRoutePage({ job = "developer", view = "route", table = false, plain = false }: { job?: StudioJob["id"]; view?: JourneyView; table?: boolean; plain?: boolean }) {
+  return <HubShell>{preview => <Journey startJob={job} startView={view} table={table} plain={plain} preview={preview} />}</HubShell>;
 }

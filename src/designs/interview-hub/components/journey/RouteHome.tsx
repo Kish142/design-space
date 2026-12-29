@@ -7,7 +7,7 @@ import type { StudioJob } from "../../studio.types";
 import { ProgressChart } from "../studio/ProgressChart";
 import { Face } from "./Face";
 
-export function RouteHome({ job, data, rounds, people, onView, onRehearse }: { job: StudioJob; data: JourneyJob; rounds: Round[]; people: Person[]; onView: (view: JourneyView) => void; onRehearse: (round: Round) => void }) {
+export function RouteHome({ job, data, rounds, people, plain = false, onView, onRehearse }: { plain?: boolean; job: StudioJob; data: JourneyJob; rounds: Round[]; people: Person[]; onView: (view: JourneyView) => void; onRehearse: (round: Round) => void }) {
   const upcoming = nextRound(rounds);
   const [picked, setPicked] = useState(upcoming?.id ?? rounds[0].id);
   const round = rounds.find(item => item.id === picked) ?? rounds[0];
@@ -45,7 +45,7 @@ export function RouteHome({ job, data, rounds, people, onView, onRehearse }: { j
         </ol>
         <div className="ivj-station">
           <div className="ivj-meet">
-            <Face person={person} style="professional" />
+            <Face person={person} style={plain ? "initials" : "professional"} />
             <p><strong>{person.name}</strong>{person.job}</p>
             <q>{person.asks}</q>
           </div>
