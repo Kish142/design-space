@@ -5,6 +5,7 @@ import { AnswerReplay } from "../components/journey/AnswerReplay";
 import { EditRounds } from "../components/journey/EditRounds";
 import { InterviewRoom } from "../components/journey/InterviewRoom";
 import { Intelligence } from "../components/journey/Intelligence";
+import { PracticeRooms } from "../components/journey/PracticeRooms";
 import { PracticeFloor } from "../components/journey/PracticeFloor";
 import { Readiness } from "../components/journey/Readiness";
 import { RouteHome } from "../components/journey/RouteHome";
@@ -82,7 +83,8 @@ function Journey({ startJob, startView, table, preview }: { startJob: StudioJob[
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
         {view === "room" && table && <TableRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "practise" && <PracticeFloor job={job} data={data} onView={setView} preview={preview} />}
+        {view === "practise" && table && <PracticeRooms job={job} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
+        {view === "practise" && !table && <PracticeFloor job={job} data={data} onView={setView} preview={preview} />}
         {view === "scenario" && <ScenarioSim scenarios={data.scenarios} />}
         {view === "stories" && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}
         {view === "replay" && <AnswerReplay moments={base.moments} />}

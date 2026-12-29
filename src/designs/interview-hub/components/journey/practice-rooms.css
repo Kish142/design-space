@@ -1,0 +1,67 @@
+/* Design P · Practise. Each way to practise has its own colour and can be tried on the card. */
+.prx { display:flex; flex-direction:column; gap:16px; }
+.prx-pick { display:flex; align-items:center; justify-content:space-between; gap:20px; overflow:hidden; padding:22px 28px; border-radius:24px; color:#fff; background:var(--primary); }
+.prx-pick p { font-size:12.5px; font-weight:700; color:#A9E3CF; }
+.prx-pick h2 { margin:4px 0; font-size:24px !important; line-height:32px !important; letter-spacing:-.6px; }
+.prx-pick span { display:block; color:var(--text-inverse-secondary); }
+.ih-page .prx-pick button { display:inline-flex; align-items:center; gap:9px; margin-top:14px; min-height:42px; padding:9px 18px; border:0; border-radius:10px; font-weight:700; color:var(--primary); background:#fff; }
+.ih-page .prx-pick button:hover { background:var(--primary-300); }
+.prx-pick > svg { flex:none; width:220px; height:150px; }
+
+.prx-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.prx-bar > div { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+.prx-bar span { margin-right:3px; font-weight:700; }
+.ih-page .prx-bar button { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:6px 14px; border:1px solid var(--border-strong); border-radius:999px; font-weight:600; color:var(--text-secondary); background:var(--surface-card); }
+.ih-page .prx-bar button[aria-pressed=true] { border-color:var(--primary); color:#fff; background:var(--primary); }
+
+.prx-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:14px; }
+.prx-tile { --tone:var(--primary); --soft:var(--primary-300); display:flex; flex-direction:column; gap:10px; min-width:0; padding:18px 20px; border:2px solid transparent; border-radius:22px; background:var(--soft); transition:opacity .15s; }
+.prx-tile[data-dim=true] { opacity:.38; }
+.prx-tile[data-pick=true] { border-color:var(--tone); box-shadow:0 0 0 4px var(--soft),0 0 0 6px var(--tone); }
+.prx-tile header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.prx-tile h3 { font-size:17px !important; line-height:24px !important; }
+.prx-tile header em { padding:2px 10px; border-radius:999px; font-size:12px; font-style:normal; font-weight:700; white-space:nowrap; color:var(--tone); background:var(--surface-card); }
+.prx-tile ul { display:grid; gap:6px; }
+.ih-page .prx-tile li button { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:38px; padding:7px 12px; border:1.5px solid transparent; border-radius:10px; font-size:13px; line-height:18px; text-align:left; background:var(--surface-card); }
+.ih-page .prx-tile li button:enabled:hover { border-color:var(--tone); }
+.ih-page .prx-tile li button[data-state=right] { border-color:var(--success); background:var(--success-300); }
+.ih-page .prx-tile li button[data-state=wrong] { border-color:var(--error); background:var(--error-300); }
+.prx-tile li svg { flex:none; }
+.prx-tile small { display:block; font-size:12px; line-height:18px; }
+.ih-page .prx-tile .prx-go { align-self:flex-start; margin-top:auto; min-height:38px; padding:7px 16px; border:0; border-radius:10px; font-weight:700; color:#fff; background:var(--tone); }
+.ih-page .prx-tile .prx-go:hover { filter:brightness(1.12); }
+
+.prx-mock { grid-column:span 8; position:relative; }
+.prx-mcq { grid-column:span 4; grid-row:span 2; --tone:var(--info-100); --soft:var(--info-300); }
+.prx-scenario { grid-column:span 4; --tone:var(--warning-100); --soft:var(--warning-300); }
+.prx-coding { grid-column:span 4; --tone:#15302A; --soft:#E4ECE9; }
+.prx-resume { grid-column:span 4; --tone:var(--violet-100); --soft:var(--violet-300); }
+.prx-ai { grid-column:span 4; --tone:var(--error-100); --soft:var(--error-300); }
+.prx-stories { grid-column:span 4; --tone:var(--teal-100); --soft:var(--teal-300); }
+.prx-grid[data-job=nurse] .prx-scenario { grid-column:span 8; }
+
+.prx-faces { display:flex; align-items:flex-end; gap:6px; height:150px; margin-bottom:-4px; border-bottom:14px solid #C89A6B; }
+.prx-faces span { flex:1; max-width:170px; height:100%; }
+.prx-faces svg { display:block; width:100%; height:100%; }
+.prx-mock .prx-go { position:absolute; right:20px; bottom:36px; }
+.prx-said { align-self:flex-start; padding:10px 14px; border-radius:4px 16px 16px 16px; font-size:14px; line-height:21px; background:var(--surface-card); }
+.prx-said b { display:block; font-size:11.5px; color:var(--tone); }
+.prx-reply { align-self:flex-end; padding:8px 14px; border-radius:16px 4px 16px 16px; font-weight:700; color:#fff; background:var(--tone); }
+.prx-coding pre { overflow:auto; margin:0; padding:12px 14px; border-radius:12px; font:400 12px/19px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#CFEDE1; background:#15302A; }
+.prx-tests { display:flex; flex-wrap:wrap; gap:5px; }
+.prx-tests span { padding:2px 9px; border:1px dashed var(--border-strong); border-radius:999px; font-size:11.5px; background:var(--surface-card); }
+.prx-resume blockquote { margin:0; padding:14px 16px; border-radius:8px; font:600 15px/23px var(--font-heading); background:var(--surface-card); box-shadow:4px 5px 0 var(--violet-200); transform:rotate(-1deg); }
+.prx-shelf { display:flex; align-items:flex-end; gap:6px; height:70px; border-bottom:6px solid var(--tone); }
+.prx-shelf i { flex:1; height:44px; border:2px dashed var(--tone); border-bottom:0; border-radius:6px 6px 0 0; opacity:.5; }
+.prx-shelf i[data-full=true] { height:66px; border-style:solid; opacity:1; background:var(--tone); }
+.prx-shelf i[data-full=true]:nth-child(2n) { height:54px; background:var(--teal-200); }
+
+.prx-soon { display:flex; align-items:center; flex-wrap:wrap; gap:10px; color:var(--text-secondary); }
+.ih-page .prx-soon button { padding:6px 14px; border:1.5px dashed var(--border-strong); border-radius:999px; font-weight:600; color:var(--text-secondary); background:none; }
+
+@container (max-width:1000px) { .prx-grid > .prx-tile { grid-column:span 6; grid-row:auto; } .prx-grid > .prx-mock { grid-column:span 12; } }
+@container (max-width:680px) {
+  .prx-grid > .prx-tile { grid-column:span 12; }
+  .prx-pick > svg { display:none; }
+  .prx-mock .prx-go { position:static; margin-top:8px; }
+}

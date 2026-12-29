@@ -47,6 +47,7 @@ const JourneyNurse = () => createElement(InterviewRoutePage, { view: "route", jo
 const EditRoundsPage = () => createElement(InterviewRoutePage, { view: "rounds" });
 const TableDeveloper = () => createElement(InterviewRoutePage, { view: "room", table: true });
 const TableNurse = () => createElement(InterviewRoutePage, { view: "room", job: "nurse", table: true });
+const RoomsDeveloper = () => createElement(InterviewRoutePage, { view: "practise", table: true });
 const RoomPage = () => createElement(InterviewRoutePage, { view: "room" });
 const PractisePage = () => createElement(InterviewRoutePage, { view: "practise" });
 const ScenarioPage = () => createElement(InterviewRoutePage, { view: "scenario" });
@@ -92,7 +93,10 @@ export const interviewHub: DesignModule = {
     { id: "table", title: "Interview table", component: TableDeveloper },
     { id: "cards", title: "Cards", component: RoomPage },
   ] },
-  { id: "practise", title: "Practice Formats", component: PractisePage },
+  { id: "practise", title: "Practice Formats", defaultVariant: "rooms", variants: [
+    { id: "rooms", title: "Try it on the card", component: RoomsDeveloper },
+    { id: "columns", title: "Columns", component: PractisePage },
+  ] },
   { id: "scenario", title: "Scenario Simulator", component: ScenarioPage },
   { id: "story-bank", title: "Career Story Bank", component: StoriesPage },
   { id: "answer-replay", title: "Answer Replay", component: ReplayPage },

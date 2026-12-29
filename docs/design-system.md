@@ -332,3 +332,4 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - Design L with a new interview room: the panel sits at a drawn table, and the setting changes the scene (meeting room, video call, phone).
 - **Colour has a job:** each interviewer keeps one colour (card, name plate), and the manner sets the mood of the room (friendly amber, neutral green, tough rose, quiet blue). Colour is always paired with a label.
 - Three quick starts fill in the settings: Warm up, Like the real day, Stress test.
+- **Practise page:** one pick for the weakest skill, a time filter and "Surprise me", then a tile per way to practise. Each tile has its own colour and shows the real thing (a question to answer, a statement to flag, the first line of a situation). Case study and Presentation are listed as coming next.
