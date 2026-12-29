@@ -1,7 +1,7 @@
 import { NavLink, useSearchParams } from "react-router";
 import { refinedOnboardingVariantId } from "../designs/onboarding/OnboardingVariant";
 import {
-  AtSign, BriefcaseBusiness, ChevronDown, CircleCheck, Compass, File, Hand,
+  Mails, BriefcaseBusiness, ChevronDown, CircleCheck, Compass, File, Hand,
   IdCard, LayoutDashboard, PanelsTopLeft, Sparkles, UserRound,
 } from "lucide-react";
 import { modules, designPath } from "../designs/registry";
@@ -16,7 +16,7 @@ const pageIcons: Record<string, typeof File> = {
   shell: PanelsTopLeft,
   overview: IdCard,
   builder: File,
-  "career-inbox/overview": AtSign,
+  "career-inbox/overview": Mails,
   "job-applications/overview": BriefcaseBusiness,
 };
 
