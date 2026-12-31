@@ -170,13 +170,28 @@ function Tailor({ answer, ui, onUi }: CardProps) {
 }
 
 /* ---------- Interview ---------- */
+type Topic = { name: string; why: string; score?: number; status?: string; tone?: "good" | "new" };
 function Prepare({ answer }: CardProps) {
-  const topics: [string, string, number | null][] = [["Accessibility", answer.job ? "The job asks for it, and it's your lowest score" : "Your lowest score", 45], ["App performance", answer.job ? "Named in the job description" : "Worth a refresh", 68], ["Reusable components", "A strength, so prepare one good story", null]];
+  const job = answer.job, scores = answer.used.some(u => u.source === "practice");
+  const topics: Topic[] = [
+    { name: "Accessibility", why: scores ? job ? "The job asks for it, and it's your lowest score" : "This is your lowest score" : "The job asks for it", score: 45 },
+    ...(job ? [{ name: "GraphQL", why: "The job asks for it, but it's not in your profile", status: "New topic", tone: "new" as const }] : []),
+    { name: "App performance", why: job ? "The job asks for it, so refresh the basics" : "Refresh the basics", score: 68 },
+    { name: "Reusable components", why: "You know this well, so prepare one good story", status: "Strong", tone: "good" },
+  ];
   return <>
-    <p>{answer.job ? <>For <b>{answer.job.company}</b>, start with accessibility, then performance.</> : "Start with accessibility, your lowest practice score."}</p>
-    <ol className="ac-topics">{topics.map(([t, why, score]) => <li key={t}><div><strong>{t}</strong><small>{why}</small></div>{score === null ? <span className="ac-status" data-good>Strong</span> : <span className="ac-score" aria-label={`Practice score ${score} percent`}><i style={{ inlineSize: score + "%" }} /><b>{score}%</b></span>}</li>)}</ol>
-    <div className="ac-actions"><Handoff to={paths.practice} state={{ job: answer.job, topic: "Accessibility" }}>Practise accessibility{answer.job ? " for this job" : ""}</Handoff></div>
-    <p className="ac-note">Practice opens in Interview Hub, so your scores stay in one place.</p>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon"><BookOpenText size={22} aria-hidden="true" /></span>
+      <div><h4>{topics.length} topics to prepare</h4><p>{job ? `${job.title}, ${job.company}` : "From your practice results"}</p></div>
+      <p>Most important first</p>
+    </div>
+    <ol className="ac-reqs ac-fixes">{topics.map((t, i) => <li key={t.name}>
+      <span className="ac-req-mark" aria-hidden="true">{i + 1}</span>
+      <div><strong>{t.name}</strong><small>{t.why}</small></div>
+      {t.score === undefined ? <span className="ac-topic-state" data-tone={t.tone}>{t.status}</span> : scores && <span className="ac-score" role="img" aria-label={`Practice score ${t.score} percent`}><span>Your score <b>{t.score}%</b></span><i><i style={{ inlineSize: t.score + "%" }} /></i></span>}
+    </li>)}</ol>
+    <p><b>My advice:</b> practise accessibility first{job ? ", then learn the GraphQL basics" : ", then performance"}. Keep one short story ready about the components you built.</p>
+    <div className="ac-actions"><Handoff to={paths.practice} state={{ job, topic: "Accessibility" }}>Practise accessibility</Handoff><Handoff quiet to={paths.practice} state={{ job, topic: job ? "GraphQL" : "App performance" }}>Practise {job ? "GraphQL" : "performance"}</Handoff></div>
   </>;
 }
 function Mistake() {
