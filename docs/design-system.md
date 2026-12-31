@@ -342,10 +342,18 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - Visuals must carry information: time shares, skill levels, code, real questions.
 - Design Q is Design P without drawings. Older variants stay for reference.
 
-### Interview Hub — Design R (3D AI characters, default)
+### Interview Hub — Design R (3D AI characters)
 
 - Design P with six rendered AI characters who ask, talk, listen, nod, think, smile and doubt (`Character.tsx`, frames in `src/designs/interview-hub/characters/`). They stand still when the person prefers reduced motion.
 - **One control** ("3D characters, Professional, Cartoon, Initials, Voice only") sets both the look and who can be picked. Do not add a second people/AI switch.
 - A character's reaction follows the chosen manner. It must never suggest a judgement of the user's face, accent or feelings.
 - "What happens after each answer?" shows follow-ups and tips as steps in order, each with a switch and an example.
 - Say plainly that the characters are AI and not real people.
+
+### Interview Hub — Design S (Explore, default)
+
+- Design R with an Explore page first (`Explore.tsx`, `SkillTests.tsx`, data in `explore-data.ts` and `skill-tests.ts`).
+- One sentence holds the choice: "I have an interview for [role] at [company]". The coloured word you select decides which list shows below. Do not add a separate page for roles and for companies.
+- Roles and companies are plain names grouped in rows, not boxes. Any typed job title or company works.
+- Every role opens a complete interview (`interviewFor`). Companies use letters, never logos, and the page says that ResKit isn't linked to them.
+- Skill tests explain every answer. Show the true number of questions. Personality questionnaires are explained but never scored.
