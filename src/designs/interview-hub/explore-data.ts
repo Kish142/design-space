@@ -1,4 +1,4 @@
-import type { ExploreRole, ReadyPick, RoleField } from "./explore.types";
+import type { ExploreRole, ReadyPick, RoleField, Tone } from "./explore.types";
 import type { Person } from "./journey.types";
 import { studioJobs } from "./studio-data";
 import type { StudioJob } from "./studio.types";
@@ -57,7 +57,7 @@ const everyRole: ExploreRole[] = [
   { name: "HR Intern", field: "business", tests: ["Keeping things private", "Organisation", "Kind communication"], question: "A colleague asks you what someone else earns. What do you say?", sample: "I tell them politely that I can't share it, because it is private. If they have a question about their own pay, I tell them who can help." },
 ];
 /** A mix of professions comes first. */
-const first = ["Software Engineer", "Product Manager", "Data Analyst", "Customer Service Representative", "Business Analyst", "Marketing Manager", "Account Manager", "Sales Executive", "Financial Analyst", "Staff Nurse", "Cybersecurity Analyst", "Web Designer", "Primary School Teacher", "Project Manager", "Full Stack Developer"];
+const first = ["Staff Nurse", "Software Engineer", "Chef", "Marketing Manager", "Primary School Teacher", "Data Analyst", "Civil Engineer", "Customer Service Representative", "Accountant", "Web Designer", "Pharmacist", "Product Manager"];
 const rank = (role: ExploreRole) => { const place = first.indexOf(role.name); return place < 0 ? first.length : place; };
 export const roles = [...everyRole].sort((a, b) => rank(a) - rank(b));
 
@@ -69,22 +69,24 @@ export const ownRole = (name: string): ExploreRole => ({
 });
 export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", tone: "violet", look: "zara", host: "Zara" };
 
-const has = (pattern: RegExp) => (role: ExploreRole) => pattern.test(role.name);
-const inField = (...ids: string[]) => (role: ExploreRole) => ids.includes(role.field);
+/** Filters are the fields, plus two that cut across them. */
 export const roleFilters: { id: string; label: string; test: (role: ExploreRole) => boolean }[] = [
-  { id: "all", label: "All", test: () => true },
-  { id: "tech", label: "Tech", test: role => role.field === "tech" || role.name === "Data Scientist" },
-  { id: "management", label: "Management", test: has(/Manager|Supervisor|HR Executive/) },
-  { id: "intern", label: "Intern", test: has(/Intern$/) },
-  { id: "engineering", label: "Engineering", test: has(/Engineer|Developer|Electrician/) },
-  { id: "finance", label: "Finance", test: has(/Financ|Accountant/) },
-  { id: "analyst", label: "Analyst", test: has(/Analyst/) },
-  { id: "sales", label: "Sales and marketing", test: inField("sales") },
-  { id: "healthcare", label: "Healthcare", test: inField("care") },
-  { id: "service", label: "Service", test: inField("service") },
-  { id: "education", label: "Education", test: inField("teach") },
+  { id: "all", label: "Every field", test: () => true },
+  ...roleFields.map(field => ({ id: field.id, label: field.label, test: (role: ExploreRole) => role.field === field.id })),
+  { id: "first", label: "First jobs", test: role => role.name.endsWith("Intern") },
 ];
-export const companies = ["Google", "Accenture", "Aditya Birla Group", "Adobe", "Airbnb", "Amazon", "Ather Energy", "Capgemini", "Cognizant", "CRED", "Dabur", "Delhivery", "HCLTech", "Johnson & Johnson", "JPMorgan Chase", "LinkedIn", "Netflix", "NVIDIA", "Nykaa", "Ola", "Pinterest", "Reliance Industries", "Swiggy", "Walmart", "Wipro", "Max Healthcare", "X", "Sonata Software", "Hexaware", "Zendesk", "CarDekho", "Meesho"];
+export const industries: { id: string; label: string; tone: Tone; companies: string[] }[] = [
+  { id: "tech", label: "Software", tone: "violet", companies: ["Adobe", "Google", "LinkedIn", "Microsoft", "NVIDIA", "Zendesk", "Zoho"] },
+  { id: "services", label: "IT services", tone: "info", companies: ["Accenture", "Capgemini", "Cognizant", "HCLTech", "Infosys", "TCS", "Wipro"] },
+  { id: "shop", label: "Shopping and food", tone: "warning", companies: ["Amazon", "Flipkart", "Meesho", "Nykaa", "Swiggy", "Walmart"] },
+  { id: "travel", label: "Travel and hotels", tone: "teal", companies: ["Airbnb", "IndiGo", "Marriott", "Ola"] },
+  { id: "money", label: "Banks and money", tone: "green", companies: ["CRED", "HDFC Bank", "JPMorgan Chase"] },
+  { id: "health", label: "Healthcare", tone: "error", companies: ["Apollo Hospitals", "Johnson & Johnson", "Max Healthcare"] },
+  { id: "build", label: "Engineering", tone: "info", companies: ["Ather Energy", "Larsen & Toubro", "Tata Steel"] },
+  { id: "media", label: "Media", tone: "violet", companies: ["Netflix", "Pinterest"] },
+];
+export const companies = industries.flatMap(({ companies: names, ...industry }) => names.map(name => ({ name, industry }))).sort((a, b) => a.name.localeCompare(b.name));
+export const monogram = (name: string) => { const words = name.split(/[\s&]+/).filter(Boolean); return words.length > 1 ? `${words[0][0]}${words[1][0]}` : name.slice(0, 2); };
 
 /** Job titles and opening questions that fit any profession. */
 const anyJob: Record<string, [string, string?]> = {

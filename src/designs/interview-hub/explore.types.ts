@@ -9,8 +9,8 @@ export type ReadyPick = Pick & { role: ExploreRole };
 export type ExplorePart = "roles" | "companies" | "assessments";
 
 export type SkillQuestion = { ask: string; quote?: string; table?: string[][]; options: string[]; answer: number; why: string };
-export type SkillTest = { id: string; label: string; topic: string; minutes: number; questions: SkillQuestion[] };
+export type SkillTest = { id: string; label: string; minutes: number; questions: SkillQuestion[] };
 /** A questionnaire has statements and is never scored. */
-export type Questionnaire = { id: string; label: string; topic: string; minutes: number; statements: string[] };
+export type Questionnaire = { id: string; label: string; minutes: number; statements: string[] };
 export type Assessment = SkillTest | Questionnaire;
-export type AssessmentGroup = { id: string; label: string; note: string; tests: Assessment[] };
+export type AssessmentGroup = { id: string; tone: Tone; label: string; note: string; tests: Assessment[] };

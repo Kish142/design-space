@@ -101,14 +101,14 @@ export const interviewHub: DesignModule = {
       { id: "q-nurse", title: "Design Q · No illustrations, nurse", component: PlainHomeNurse },
       { id: "r", title: "Design R · 3D AI characters, developer", component: CharacterHome },
       { id: "r-nurse", title: "Design R · 3D AI characters, nurse", component: CharacterHomeNurse },
-      { id: "s", title: "Design S · Roles, companies and assessments", component: ExploreHome },
+      { id: "s", title: "Design S · Roles, companies and skill tests", component: ExploreHome },
       { id: "s-nurse", title: "Design S · Explore, nurse", component: ExploreHomeNurse },
     ],
   },
   { id: "explore", title: "Explore", defaultVariant: "roles", variants: [
     { id: "roles", title: "Roles", component: ExploreHome },
     { id: "companies", title: "Companies", component: ExploreCompanies },
-    { id: "assessments", title: "Assessments", component: ExploreAssessments },
+    { id: "assessments", title: "Skill tests", component: ExploreAssessments },
   ] },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
   { id: "interview-room", title: "Interview Room", defaultVariant: "characters", variants: [
