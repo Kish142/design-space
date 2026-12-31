@@ -23,7 +23,7 @@ export const askResKit: DesignModule = {
     page("resume-rewrite", "Resume rewrite", { ask: ["Make my first bullet stronger"] }, true),
     page("resume-handoff", "Send to Resume Studio", { ask: ["Customize my resume for Northstar Labs. Focus on performance and keep it to one page."] }, true),
     page("interview-prep", "Interview prep", { ask: ["What should I prepare for my Northstar Labs interview?"] }, true),
-    page("practice-mistake", "Practice mistake", { ask: ["Explain the accessibility question I got wrong"] }),
+    page("practice-mistake", "Practice mistake", { ask: ["Explain the accessibility question I got wrong"] }, true),
     page("compare-offers", "Compare offers", { ask: ["Compare my offers from Scale Products and Silverleaf Labs"] }),
     page("follow-up", "Follow-up message", { ask: ["Should I follow up with Cobalt Studio?"] }),
     page("scam-check", "Scam check", { ask: ["Is this real? \"Congratulations! You are selected at Northwind Tech. Pay ₹2,500 for laptop registration. Contact northwind.hr2026@gmail.com.\""] }),

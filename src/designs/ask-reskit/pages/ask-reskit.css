@@ -654,6 +654,7 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-diff > [data-new] { border:1.5px solid var(--primary); background:var(--primary-300); }
 .ac-diff [data-new] small { background:var(--primary); color:#fff; } .ac-diff [data-new] p { font-weight:500; color:var(--text-primary); }
 .ac-diff mark { padding:1px 3px; margin:0 -1px; border-radius:4px; background:var(--surface-card); color:var(--primary); font-weight:600; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.ac-diff[data-code] p { font:13.5px/24px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap:anywhere; }
 .ac-diff[data-skipped=true] > [data-new] { border:1px dashed var(--border-strong); background:var(--surface-card); } .ac-diff[data-skipped=true] [data-new] p { color:var(--text-muted); } .ac-diff[data-skipped=true] [data-new] small { background:var(--surface-muted); color:var(--text-secondary); } .ac-diff[data-skipped=true] .ac-diff-arrow { border-color:var(--border-default); color:var(--text-muted); }
 .an-page .ac-diff textarea { display:block; width:100%; margin-top:6px; padding:8px 11px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-card); font-size:14.5px; line-height:24px; resize:vertical; }
 .an-page .ac-diff textarea:focus-visible, .an-page .ac-number input:focus-visible { outline:none; border-color:var(--primary); }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, modulePaths as paths, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -194,10 +194,40 @@ function Prepare({ answer }: CardProps) {
     <div className="ac-actions"><Handoff to={paths.practice} state={{ job, topic: "Accessibility" }}>Practise accessibility</Handoff><Handoff quiet to={paths.practice} state={{ job, topic: job ? "GraphQL" : "App performance" }}>Practise {job ? "GraphQL" : "performance"}</Handoff></div>
   </>;
 }
-function Mistake() {
+/* ---------- Practice mistake ---------- */
+const mistakes = {
+  first: {
+    title: "Use a real button", about: "Accessibility practice", note: "Common mistake", question: "Build a control that opens a menu.", label: "Your answer",
+    before: "<div onClick={open}>Menu</div>", after: "<button aria-expanded={isOpen} onClick={open}>Menu</button>", added: ["<button aria-expanded={isOpen}", "</button>"],
+    why: [["It works with a keyboard", "People can reach it with Tab and press it with Enter"], ["Screen readers understand it", "They say it's a button, and if the menu is open"]],
+    rule: "if it does something, use a button. If it opens another page, use a link.",
+  },
+  next: {
+    title: "Name your icon buttons", about: "Another example of the same mistake", note: "", question: "Build an icon that deletes a file.", label: "Not this",
+    before: '<img src="bin.svg" onClick={remove} />', after: '<button onClick={remove}><img src="bin.svg" alt="Delete file" /></button>', added: ["<button onClick={remove}>", 'alt="Delete file"', "</button>"],
+    why: [["It works with a keyboard", "An image can't be reached with Tab, but a button can"], ["Screen readers can name it", "They say \"Delete file, button\""]],
+    rule: "if a button has no text, give it a name.",
+  },
+};
+function Mistake({ answer }: CardProps) {
+  const m = mistakes[answer.line ?? "first"];
   return <>
-    <p>The question asked for a control that opens a menu. You used a clickable <code>div</code>, which looks right but fails for people who use a keyboard or a screen reader.</p>
-    <div className="ac-diff"><div><small>Your answer</small><p><code>{"<div onClick={open}>Menu</div>"}</code></p></div><div data-new><small>Better</small><p><code>{"<button aria-expanded={isOpen} onClick={open}>Menu</button>"}</code></p></div><div data-why><small>Why</small><p>A button can be reached with Tab and pressed with Enter. <code>aria-expanded</code> tells screen readers if the menu is open.</p></div></div>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon"><Lightbulb size={22} aria-hidden="true" /></span>
+      <div><h4>{m.title}</h4><p>{m.about}</p></div>
+      {m.note && <p>{m.note}</p>}
+    </div>
+    <p><b>The question:</b> {m.question}</p>
+    <div className="ac-diff" data-code>
+      <div><small>{m.label}</small><p>{m.before}</p></div>
+      <span className="ac-diff-arrow" aria-hidden="true"><ArrowDown size={15} /></span>
+      <div data-new><small>Better</small><Marked text={m.after} added={m.added} /></div>
+    </div>
+    <div>
+      <p><b>Why it's better:</b></p>
+      <ul className="ac-reqs">{m.why.map(([name, why]) => <li key={name}><span className="ac-req-mark" aria-hidden="true"><Check size={15} /></span><div><strong>{name}</strong><small>{why}</small></div></li>)}</ul>
+    </div>
+    <p><b>Remember:</b> {m.rule}</p>
     <div className="ac-actions"><Handoff to={paths.practice} state={{ topic: "Accessibility" }}>Try a similar question</Handoff></div>
   </>;
 }
@@ -271,7 +301,7 @@ export function AnswerCard(p: CardProps) {
     case "which-job": return <WhichJob {...p} />;
     case "tailor": return <Tailor {...p} />;
     case "prepare": return <Prepare {...p} />;
-    case "mistake": return <Mistake />;
+    case "mistake": return <Mistake {...p} />;
     case "scam": return <Scam />;
     case "career": return <Career {...p} />;
     case "compare": return <Compare {...p} />;
