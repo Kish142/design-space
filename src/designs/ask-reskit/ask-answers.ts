@@ -41,13 +41,13 @@ export const daysSince = (date: string) => Math.max(0, Math.round((Date.now() - 
 export const jobRef = (j: JobApplication): JobRef => ({ id: j.id, title: j.title, company: j.company });
 
 /* ---------- Home suggestions: simple rules over existing data, no AI call ---------- */
-export type Suggestion = { id: string; tone: "gold" | "blue" | "teal" | "green" | "violet"; reason: string; question: string; /** Shorter wording: what to do, about what, and where it stands. */ title: string; about: string; state: string; /** What the answer will give, in a few words. */ detail: string; /** The job, when there is one. */ role?: string };
+export type Suggestion = { id: string; tone: "gold" | "blue" | "teal" | "green" | "violet"; reason: string; question: string; /** Shorter wording: what to do, then about what and where it stands, when there is something to say. */ title: string; about?: string; state?: string; /** What the answer will give, in a few words. */ detail: string; /** The job, when there is one. */ role?: string };
 export function suggestions(jobs: JobApplication[]): Suggestion[] {
   if (!jobs.length) return [
-    { id: "s1", tone: "green", reason: "Start here", question: "What can you help me with?", title: "See what I can help with", about: "A quick tour", state: "Start here", detail: "See what I do best" },
-    { id: "s2", tone: "blue", reason: "Improve your resume", question: "Review my resume", title: "Get your resume reviewed", about: "Your main resume", state: "Resume", detail: "Get your top three fixes" },
-    { id: "s3", tone: "teal", reason: "Find a direction", question: "What should I do next in my career?", title: "Plan your next career step", about: "Two quick questions", state: "Career", detail: "See roles that fit you" },
-    { id: "s4", tone: "gold", reason: "Stay safe", question: "Is this job message a scam?", title: "Check a job message", about: "Before you reply or pay", state: "Safety", detail: "Look for warning signs" },
+    { id: "s1", tone: "green", reason: "Start here", question: "What can you help me with?", title: "See what I can help with", state: "Start here", detail: "Take a quick tour" },
+    { id: "s2", tone: "blue", reason: "Improve your resume", question: "Review my resume", title: "Get your resume reviewed", detail: "Get your top three fixes" },
+    { id: "s3", tone: "teal", reason: "Find a direction", question: "What should I do next in my career?", title: "Plan your next career step", detail: "Answer two questions and see roles that fit" },
+    { id: "s4", tone: "gold", reason: "Stay safe", question: "Is this job message a scam?", title: "Check a job message", detail: "Look for warning signs before you reply" },
   ];
   const out: Suggestion[] = [];
   const interview = jobs.find(j => j.status === "interviewing");

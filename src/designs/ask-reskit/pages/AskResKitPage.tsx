@@ -149,7 +149,7 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
   const fill = (text: string) => { setDraft(text); inputRef.current?.focus(); };
 
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const greeting = start?.newUser ? "Welcome" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const activeTopic = topics.find(t => t.id === topic) ?? topics[0];
   const ops = { activeId, onOpen: (c: Chat) => setActiveId(c.id), onPatch: (id: string, patch: Partial<Chat>) => patchChat(id, c => ({ ...c, ...patch })), onDelete: (id: string) => { setState(s => ({ ...s, chats: s.chats.filter(x => x.id !== id) })); if (activeId === id) setActiveId(null); } };
   const deeper = mode === "deeper";

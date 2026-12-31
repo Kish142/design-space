@@ -36,7 +36,7 @@ export function AskSuggestions({ personal, items, topics, onAsk }: Props) {
       <ul>
         {topic ? questions.map(question => <li key={question}><button type="button" className="as-cell" onClick={() => onAsk(question)}><span className="as-question">{question}</span><ArrowRight size={16} aria-hidden="true" /></button></li>)
           : items.map(s => <li key={s.id}><button type="button" className="as-cell" data-tone={s.tone} onClick={() => onAsk(s.question)}>
-            <span className="as-text"><span className="as-head"><strong>{s.title}</strong><span className="as-state">{s.state}</span></span><span className="as-about">{s.role ? `${s.role}, ${s.about}` : s.about}</span><small>{s.detail}</small></span><ArrowRight size={16} aria-hidden="true" />
+            <span className="as-text"><span className="as-head"><strong>{s.title}</strong>{s.state && <span className="as-state">{s.state}</span>}</span>{s.about && <span className="as-about">{s.role ? `${s.role}, ${s.about}` : s.about}</span>}<small>{s.detail}</small></span><ArrowRight size={16} aria-hidden="true" />
           </button></li>)}
       </ul>
       {topic && <button type="button" className="as-more" onClick={() => setPage(n => n + 1)}><RefreshCw size={14} aria-hidden="true" />More questions</button>}

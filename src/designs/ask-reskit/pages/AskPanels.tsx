@@ -89,6 +89,7 @@ export function ChatsPanel({ state, ops }: { state: AskState; ops: ChatOps }) {
   const groups = groupHistoryBy(results, grouping);
   const count = (f: HistoryFilter) => searchHistory(state.chats, q, f).length;
   const groupIcons: Record<HistoryGrouping, ReactNode> = { date: null, company: <Building2 size={13} />, job: <BriefcaseBusiness size={13} />, role: <UserRound size={13} /> };
+  if (!state.chats.length) return <Empty title="No chats yet" note="Ask your first question and it will be saved here." />;
   return <>
     <Field value={q} onChange={setQ} placeholder="Search by topic, word or company" label="Search chats" />
     <Seg label="Filter" value={filter} onChange={setFilter} options={[{ id: "all", label: "All", count: count("all") }, { id: "pinned", label: "Pinned", count: count("pinned") }, { id: "projects", label: "Projects", count: count("projects") }, { id: "archived", label: "Archived", count: count("archived") }]} />
@@ -130,6 +131,7 @@ export function ProjectsPanel({ state, ops, current, onPick, onNewIn, onInstruct
   }
   return <>
     <Hero art="projects" kicker="Projects" title="Organise work by goal" stats={[[live.length, "projects"], [state.chats.filter(c => c.projectId).length, "chats inside"]]} />
+    {!live.length && <Empty title="No projects yet" note="Keep the chats and files for one goal together." />}
     <ul className="an-projects">{live.map((p, i) => { const n = state.chats.filter(c => c.projectId === p.id && !c.archived).length; return <li key={p.id}><button type="button" className="an-project" data-tone={projectTones[i % 5]} onClick={() => { setOpenId(p.id); setTab("chats"); }}>
       <span className="an-project-icon"><FolderOpen size={18} /></span>
       <span className="an-project-text"><strong>{p.name}{current === p.id && <span className="an-tag">Selected</span>}</strong><small>{p.description}</small><span className="an-project-meta"><span><MessageSquare size={11} /> {n}</span><span><Paperclip size={11} /> {p.files.length}</span><span><Pencil size={11} /> {p.instructions ? "Instructions" : "No instructions"}</span></span></span>
@@ -162,9 +164,10 @@ export function DocumentsPanel({ state, attached, onToggle, onUpload }: { state:
   const items = filterDocuments(all, { query: q, category: cat, sort: "recent" }).filter(f => !active || f.folderId === active.id);
   const total = all.reduce((n, f) => n + f.size, 0);
   return <>
-    <Hero art="documents" kicker="Library" title="Your files and folders" stats={[[all.length, "files"], [folders.length, "folders"], [formatSize(total), "total"]]}>
+    <Hero art="documents" kicker="Library" title="Your files and folders" stats={[[all.length, "files"], [folders.length, "folders"], ...(all.length ? [[formatSize(total), "total"] as [string, string]] : [])]}>
       <div className="an-hero-row"><Field value={q} onChange={setQ} placeholder="Search files" label="Search files" /><input ref={input} type="file" hidden multiple onChange={e => { onUpload(Array.from(e.target.files ?? [])); e.target.value = ""; }} /><Tip label="Upload files" side="left"><button type="button" className="an-upload" aria-label="Upload files" onClick={() => input.current?.click()}><Upload size={16} /></button></Tip></div>
     </Hero>
+    {!all.length && !folders.length ? <Empty title="No files yet" note="Upload a resume, notes or a job description to use in your chats." /> : <>
     {active ? <button type="button" className="an-back" onClick={() => setFolder(null)}><ArrowLeft size={14} /> All folders · <b>{active.name}</b></button>
       : <section className="an-psec"><h4>Folders<span>{folders.length}</span></h4><div className="an-folders">{folders.map((f, i) => <button key={f.id} type="button" className="an-folder" data-tone={projectTones[i % 5]} onClick={() => setFolder(f.id)}><FolderOpen size={18} /><strong>{f.name}</strong><small>{all.filter(d => d.folderId === f.id).length} {all.filter(d => d.folderId === f.id).length === 1 ? "file" : "files"}{f.pinned ? " · pinned" : ""}</small></button>)}</div></section>}
     <div className="an-typegrid" role="radiogroup" aria-label="File type">{(["All", "Favorites", ...documentCategories] as const).map(c => { const I = c === "All" ? LayoutGrid : c === "Favorites" ? Star : docIcons[c]; const n = c === "All" ? all.length : c === "Favorites" ? all.filter(f => f.favorite).length : all.filter(f => documentCategory(f) === c).length; return <button key={c} type="button" role="radio" aria-checked={cat === c} data-tone={c === "All" ? "green" : c === "Favorites" ? "gold" : docTone[c]} onClick={() => setCat(c)}><I size={14} aria-hidden="true" /><span>{c === "Favorites" ? "Favourites" : c === "Text & code" ? "Code" : c === "Presentations" ? "Slides" : c === "Spreadsheets" ? "Sheets" : c}</span><b>{n}</b></button>; })}</div>
@@ -172,5 +175,6 @@ export function DocumentsPanel({ state, attached, onToggle, onUpload }: { state:
       {items.length ? <ul className="an-files-list">{items.map(f => <DocRow key={f.id} f={f} attached={attached.includes(f.id)} onToggle={() => onToggle(f)} />)}</ul> : <Empty title="No files here" note="Upload a file or change the filter." />}
     </section>
     <p className="an-privacy">{attached.length ? `${attached.length} attached to your next message` : "Attach a file to use it in your next message"}</p>
+    </>}
   </>;
 }

@@ -4,15 +4,16 @@ import { AskResKitPage } from "./pages/AskResKitPage";
 import type { AskStart } from "./pages/AskResKitPage";
 
 // One page per case, so each can be revised and get more variants on its own.
-const page = (id: string, title: string, start?: AskStart): DesignPage =>
-  ({ id, title, variants: [{ id: "a", title: "Design A", component: () => createElement(AskResKitPage, { start }) }] });
+// `wash` marks the pages already moved to the chosen Home look.
+const page = (id: string, title: string, start?: AskStart, wash?: boolean): DesignPage =>
+  ({ id, title, variants: [{ id: "a", title: "Design A", component: () => createElement(AskResKitPage, { start, wash }) }] });
 
 export const askResKit: DesignModule = {
   id: "ask-reskit",
   title: "Ask ResKit",
   pages: [
-    { id: "overview", title: "Home", variants: [{ id: "a", title: "Design A", component: () => createElement(AskResKitPage, { wash: true }) }] },
-    page("new-user", "Home, new user", { newUser: true }),
+    page("overview", "Home", undefined, true),
+    page("new-user", "Home, new user", { newUser: true }, true),
     page("chats", "Chats and search", { panel: "chats" }),
     page("projects", "Projects", { panel: "projects" }),
     page("library", "Library", { panel: "library" }),
