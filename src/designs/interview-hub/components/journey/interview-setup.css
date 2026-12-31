@@ -10,52 +10,52 @@
 .exp .rom-card h3 { font-size:15px; line-height:22px; }
 .rom-main { display:grid; grid-template-columns:minmax(0,1fr) 316px; gap:16px; }
 
-/* The room: a deep green stage, with each interviewer in a light doorway. */
+/* The room: the lead interviewer stands large beside the question, and the others wait their turn. */
 .rom-stage { display:flex; flex-direction:column; overflow:hidden; }
-.rom-scene { flex:1; display:flex; flex-direction:column; padding:22px 22px 0; background:var(--primary); }
-.rom-ask { position:relative; align-self:center; max-width:560px; margin-bottom:26px; padding:14px 28px 17px; border-radius:18px; text-align:center; background:#fff; }
-.rom-ask::after { content:""; position:absolute; bottom:-9px; left:50%; width:20px; height:20px; margin-left:-10px; border-radius:4px; background:#fff; transform:rotate(45deg); }
-.rom-ask p { font-size:12.5px; font-weight:600; color:var(--text-secondary); }
-.rom-ask q { position:relative; z-index:1; display:block; margin-top:2px; font:600 20px/28px var(--font-heading); letter-spacing:-.3px; color:var(--text-primary); text-wrap:balance; }
-.rom-seats { position:relative; display:grid; grid-template-columns:1fr 1.22fr 1fr; align-items:end; gap:16px; width:100%; max-width:800px; margin:auto auto 0; }
-.rom-seats li { position:relative; min-width:0; }
-.rom-seats li[data-lead=true] { grid-column:2; }
-.rom-seats li:last-child { grid-column:3; }
-.ih-page .rom-seats li > button:first-child { display:flex; flex-direction:column; width:100%; padding:0; border:0; font-size:12.5px; line-height:18px; text-align:center; color:#FFFFFFC7; background:none; }
-.rom-face { position:relative; display:grid; place-items:end center; width:100%; height:214px; overflow:hidden; border-radius:999px 999px 0 0; color:#fff; background:var(--primary-200); transition:background-color 150ms; }
-.rom-seats li[data-lead=true] .rom-face { height:282px; background:var(--primary-300); }
-.ih-page .rom-seats li > button:first-child:hover .rom-face { background:#fff; }
-.ih-page .rom-seats [aria-pressed=true] .rom-face { background:#fff; box-shadow:0 0 0 4px var(--primary),0 0 0 7px #fff; }
-.ih-page .rom-seats [data-empty=true] .rom-face { place-items:center; border:2px dashed #FFFFFF80; border-bottom:0; background:none !important; box-shadow:none; }
-.ih-page .rom-seats [data-empty=true]:is(:hover,[aria-pressed=true]) .rom-face { border-color:#fff; }
-.rom-face :is(.chr,.st-portrait) { width:100%; height:94%; background:none !important; }
-.rom-face .chr { transform:scale(1.04); transform-origin:center bottom; }
-.rom-face > svg:not(.st-portrait):not(.lucide) { width:100%; height:86%; }
-.rom-name { position:relative; display:block; padding:11px 8px 18px; }
-.rom-name strong { display:block; overflow:hidden; font-size:15px; line-height:21px; color:#fff; text-overflow:ellipsis; white-space:nowrap; }
-.ih-page .rom-remove { position:absolute; top:0; right:0; display:grid; place-items:center; width:30px; height:30px; min-height:0; padding:0; border:0; border-radius:50%; color:#fff; background:#FFFFFF2B; }
-.ih-page .rom-remove:hover { color:var(--primary); background:#fff; }
-.rom-orb { display:grid; place-items:center; align-self:center; width:96px; height:96px; overflow:hidden; border-radius:50%; font:600 30px var(--font-heading); color:#fff; background:var(--primary); }
-.rom-orb .boss-wave { gap:3px; height:34px; }
-.rom-orb .boss-wave i { width:3px; opacity:1; background:currentColor; }
-.rom-orb .boss-wave i:nth-child(n+11) { display:none; }
+.rom-scene { flex:1; display:grid; grid-template-columns:minmax(0,310px) minmax(0,1fr); gap:30px; min-height:400px; padding:18px 26px 8px 18px; }
+.rom-lead { position:relative; min-width:0; }
+.ih-page .rom-lead > button:first-child { position:relative; display:grid; place-items:center; width:100%; height:100%; min-height:0; padding:0; overflow:hidden; border:0; border-radius:16px; font-size:13px; line-height:18px; text-align:left; color:var(--text-secondary); background:var(--primary-300); }
+.rom-lead :is(.chr,.st-portrait) { position:absolute; inset:0; width:100%; height:100%; background:none !important; }
+.rom-lead .chr { transform:translateY(-34px) scale(1.2); transform-origin:center bottom; }
+.rom-lead .st-portrait:not(.chr) { inset:auto -14% 40px; width:128%; height:82%; }
+.rom-lead > button:first-child > svg:not(.st-portrait) { position:absolute; inset:auto 0 50px; width:100%; height:72%; }
+.rom-plate { position:absolute; z-index:2; right:0; bottom:0; left:0; padding:13px 18px 14px; border-top:1px solid #CFE2D8; background:var(--primary-300); }
+.rom-plate strong { display:block; font:600 18px/24px var(--font-heading); color:var(--text-primary); }
+.ih-page .rom-lead > button[aria-pressed=true]:first-child { box-shadow:0 0 0 2px var(--primary); }
+.rom-talk { display:flex; flex-direction:column; min-width:0; padding:18px 0 14px; }
+.rom-talk > p { margin-bottom:6px; font-size:13px; font-weight:600; line-height:18px; color:var(--text-secondary); }
+.rom-talk q { font:600 31px/41px var(--font-heading); letter-spacing:-.9px; color:var(--text-primary); }
+.exp .rom-card .rom-talk h3 { margin-top:auto; padding-top:20px; font-size:13px; line-height:18px; color:var(--text-secondary); }
+.rom-talk ul { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+.rom-talk li { position:relative; }
+.ih-page .rom-talk li > button:first-child { display:flex; align-items:center; gap:13px; width:100%; min-height:72px; padding:0 44px 0 0; overflow:hidden; border:1px solid var(--line); border-radius:14px; font-size:12.5px; line-height:18px; text-align:left; color:var(--text-secondary); background:var(--surface-card); transition:border-color 150ms; }
+.rom-talk li strong { display:block; font-size:14.5px; line-height:20px; color:var(--text-primary); }
+.ih-page .rom-talk li > button:first-child:hover { border-color:var(--text-muted); }
+.ih-page .rom-talk li > button[aria-pressed=true]:first-child { border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
+.ih-page .rom-talk li > button[data-empty=true]:first-child { border-style:dashed; border-color:var(--border-strong); }
+.rom-face { position:relative; display:grid; flex:none; place-items:center; align-self:stretch; width:82px; overflow:hidden; color:var(--text-primary); background:var(--surface-muted); }
+.rom-face :is(.chr,.st-portrait) { position:absolute; inset:6px 0 0; width:100%; height:auto; background:none !important; }
+.rom-face .st-portrait:not(.chr) { inset:4px auto auto -22px; width:126px; height:88px; }
+.rom-face > svg:not(.st-portrait):not(.lucide) { position:absolute; inset:6px 0 0; width:100%; height:66px; }
+.rom-talk [data-empty=true] .rom-face { background:none; }
+.ih-page .rom-remove { position:absolute; top:50%; right:10px; display:grid; place-items:center; width:30px; height:30px; min-height:0; margin-top:-15px; padding:0; border:0; border-radius:50%; color:var(--text-secondary); background:none; }
+.ih-page .rom-remove:hover { color:var(--text-primary); background:var(--surface-muted); }
+.ih-page .rom-lead .rom-remove { top:12px; margin:0; background:var(--surface-card); }
+.rom-orb { display:grid; place-items:center; width:148px; height:148px; margin-bottom:56px; overflow:hidden; border-radius:50%; font:600 46px var(--font-heading); color:#fff; background:var(--primary); }
+.rom-orb .boss-wave { gap:4px; height:52px; }
+.rom-orb .boss-wave i { width:4px; opacity:1; background:currentColor; }
+.rom-orb .boss-wave i:nth-child(n+13) { display:none; }
+.rom-face .rom-orb { width:48px; height:48px; margin:0; font-size:15px; }
+.rom-face .rom-orb .boss-wave { gap:2px; height:20px; } .rom-face .rom-orb .boss-wave i { width:2px; } .rom-face .rom-orb .boss-wave i:nth-child(n+9) { display:none; }
 
-/* In a room: one long white table in front of them, with their name plates on it. */
-.rom-stage[data-setting=room] .rom-scene { padding-bottom:20px; }
-.rom-stage[data-setting=room] .rom-seats::before { content:""; position:absolute; z-index:1; right:0; bottom:0; left:0; height:62px; border-radius:12px; background:#fff; pointer-events:none; }
-.rom-stage[data-setting=room] .rom-name { z-index:2; height:62px; padding:10px 8px 0; color:var(--text-secondary); }
-.rom-stage[data-setting=room] .rom-name strong { color:var(--text-primary); }
-.rom-stage[data-setting=room] [aria-pressed=true] .rom-name::after { content:""; position:absolute; right:30%; bottom:0; left:30%; height:4px; border-radius:4px 4px 0 0; background:var(--primary); }
-/* On a call: each person is on a screen. */
-.rom-stage[data-setting=call] .rom-face { border-radius:16px; }
-.ih-page .rom-stage[data-setting=call] [data-empty=true] .rom-face { border-bottom:2px dashed #FFFFFF80; }
-.ih-page .rom-stage[data-setting=call] .rom-remove { top:8px; right:8px; background:#033D2EB3; }
-.ih-page .rom-stage[data-setting=call] .rom-remove:hover { color:#fff; background:var(--primary-100); }
-/* On the phone: no faces, only voices. */
-.rom-stage[data-setting=phone] .rom-seats { align-items:center; }
-.ih-page .rom-stage[data-setting=phone] .rom-face { width:148px; height:148px; margin:7px auto 0; border-radius:50%; place-items:center; }
-.ih-page .rom-stage[data-setting=phone] .rom-seats li[data-lead=true] .rom-face { width:180px; height:180px; }
-.ih-page .rom-stage[data-setting=phone] [data-empty=true] .rom-face { border-bottom:2px dashed #FFFFFF80; }
+/* In a room: a table in front of them. On a call: a screen with a frame. */
+.rom-stage[data-setting=room] .rom-plate { border-top:10px solid var(--primary); background:var(--surface-card); }
+.rom-stage[data-setting=room] .rom-lead > button::after { content:""; position:absolute; z-index:3; inset:0; border:1px solid var(--line); border-radius:inherit; pointer-events:none; }
+.ih-page .rom-stage[data-setting=call] .rom-lead > button:first-child { border:7px solid var(--text-primary); border-radius:20px; }
+.rom-stage[data-setting=call] .rom-plate { right:auto; bottom:12px; left:12px; padding:8px 14px 9px; border:0; border-radius:11px; background:var(--surface-card); }
+.rom-stage[data-setting=call] .rom-lead .chr { transform:scale(1.2); }
+.rom-stage[data-setting=call] .rom-lead .st-portrait:not(.chr) { bottom:0; } .rom-stage[data-setting=call] .rom-lead > button:first-child > svg:not(.st-portrait) { bottom:0; }
+.ih-page .rom-stage[data-setting=call] .rom-lead .rom-remove { top:18px; right:18px; }
 
 /* Choose a person for the open seat */
 .rom-pick { padding:16px 22px 18px; }
@@ -73,7 +73,7 @@
 .rom-thumb > :is(.chr,svg) { position:absolute; inset:0; width:46px; height:46px; border-radius:11px; }
 /* Closer in on a drawn person, so the face can be seen this small. */
 .rom-thumb > svg.st-portrait { inset:0 auto auto -25px; width:96px; height:66px; max-width:none; border-radius:0; clip-path:inset(0 25px 20px 25px round 11px); }
-.rom-thumb .rom-orb { color:var(--text-primary); position:absolute; inset:0; width:46px; height:46px; border:0; border-radius:11px; font-size:15px; background:none; }
+.rom-thumb .rom-orb { margin:0; color:var(--text-primary); position:absolute; inset:0; width:46px; height:46px; border:0; border-radius:11px; font-size:15px; background:none; }
 .rom-thumb .rom-orb .boss-wave { gap:2px; height:20px; }
 .rom-thumb i { position:absolute; right:-4px; bottom:-4px; display:grid; place-items:center; width:19px; height:19px; border:2px solid #fff; border-radius:50%; color:#fff; background:var(--primary); }
 .rom-pick small { display:block; margin-top:11px; font-size:12px; color:var(--text-secondary); }
@@ -81,9 +81,8 @@
 /* Settings */
 .rom-panel { display:flex; flex-direction:column; gap:18px; padding:20px; }
 .rom-row { min-width:0; margin:0; padding:0; border:0; }
-.rom-row legend { display:flex; align-items:baseline; justify-content:space-between; gap:12px; width:100%; margin-bottom:8px; padding:0; font-size:13.5px; line-height:20px; }
-.rom-row legend span { flex:none; font-weight:600; color:var(--text-primary); }
-.rom-row legend strong { font-size:12.5px; font-weight:500; text-align:right; color:var(--text-secondary); }
+.rom-row legend { margin-bottom:8px; padding:0; font-size:13.5px; font-weight:600; line-height:20px; color:var(--text-primary); }
+.rom-row > p { margin-top:7px; font-size:12.5px; line-height:18px; color:var(--text-secondary); }
 .rom-row > div { display:flex; gap:8px; }
 .ih-page .rom-row button { flex:1 1 0; min-width:0; min-height:0; padding:0; border:0; font-size:12.5px; font-weight:600; line-height:18px; color:var(--text-secondary); background:none; }
 /* Tiles */
@@ -149,10 +148,9 @@
 @container (max-width:680px) {
   .rom-panel { grid-template-columns:minmax(0,1fr); }
   .rom-pick ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .rom-scene { padding-inline:14px; } .rom-seats { gap:8px; }
-  .rom-face { height:112px; } .rom-seats li[data-lead=true] .rom-face { height:150px; }
-  .rom-stage[data-setting=room] .rom-name { height:80px; } .rom-stage[data-setting=room] .rom-seats::before { height:80px; }
-  .ih-page .rom-stage[data-setting=phone] .rom-seats li .rom-face { width:112px !important; height:112px !important; } .rom-orb { width:76px; height:76px; }
+  .rom-scene { grid-template-columns:minmax(0,1fr); gap:6px; padding:14px 16px 4px; } .rom-lead { height:330px; } .rom-stage .rom-lead .chr { transform:translateY(-68px) scale(.78); } .rom-stage[data-setting=call] .rom-lead .chr { transform:none; } .rom-talk q { font-size:23px; line-height:31px; }
+  .rom-lead .st-portrait:not(.chr) { inset-inline:0; width:100%; }
   .rom-pick .st-choice > div,.rom-parts ol { flex-wrap:wrap; }
 }
-@media (prefers-reduced-motion:reduce) { .rom-parts li,.rom-switches input::after,.rom-face,.rom-row button,.rom-row i { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .rom-parts li,.rom-switches input::after,.rom-talk button,.rom-row button,.rom-row i { transition:none; } }
+@container (min-width:1300px) { .rom-scene { grid-template-columns:420px minmax(0,1fr); gap:38px; } .rom-talk q { max-width:620px; font-size:36px; line-height:47px; } }
