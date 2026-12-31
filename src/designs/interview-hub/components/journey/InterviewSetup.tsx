@@ -23,7 +23,7 @@ const placeLabels: Record<Setting, string> = { call: "Video call", room: "In a r
 const mannerIcons = { friendly: Smile, neutral: Meh, tough: Annoyed, quiet: Ear };
 /** How the first question sounds in each manner. */
 const opening: Record<Manner, string> = { friendly: "Take your time. ", neutral: "", tough: "Be exact, please. ", quiet: "" };
-const seatNames = ["Leads", "Second", "Third"];
+const seatNames = ["Asks first", "Second", "Third"];
 const firstName = (name: string) => name.replace("Dr ", "").split(" ")[0];
 const letters = (name: string) => name.includes(" ") ? name.replace("Dr ", "").split(" ").map(part => part[0]).join("") : name.slice(0, 2);
 
@@ -32,10 +32,6 @@ function Face({ person, style, action }: { person: Person; style: FaceStyle; act
   if (style === "initials") return <span className="rom-orb">{letters(person.name)}</span>;
   if (style === "cartoon" && !isAi(person.look)) return <InterviewerArt look={cartoons[person.look]} />;
   return <Portrait look={person.look} bare action={action} />;
-}
-
-function Remove({ person, onLeave }: { person: Person; onLeave: (id: string) => void }) {
-  return <button type="button" className="rom-remove" aria-label={`Remove ${person.name}`} onClick={() => onLeave(person.id)}><X size={14} strokeWidth={3} aria-hidden="true" /></button>;
 }
 
 /** One setting. The note says more about the choice when its label is not enough. */
@@ -100,22 +96,19 @@ export function InterviewSetup({ general, job, people, setup, style, onStyle, on
       <div className="rom-main">
         <section className="rom-card rom-stage" data-setting={setting} aria-label="Your interview room" data-design-id="rom-stage" data-design-name="Interview room">
           <div className="rom-scene">
-            <div className="rom-lead">
-              <button type="button" aria-pressed={seat === 0} aria-label={`${seatNames[0]}: ${lead.name}. Change`} onClick={() => setSeat(0)}><Face person={lead} style={shown} action={manner === "neutral" ? "speaking" : mannerAction[manner]} /><span className="rom-plate"><strong>{lead.name}</strong>{lead.job}</span></button>
-              {panel.length > 1 && <Remove person={lead} onLeave={leave} />}
-            </div>
-            <div className="rom-talk">
-              <p>How {firstName(lead.name)} asks</p>
-              <q>{opening[manner]}{lead.asks}</q>
-              <h3>{panel.length > 1 ? "Also asking" : "One to one"}</h3>
-              <ul>
-                {panel.slice(1).map((person, index) => <li key={person.id}><button type="button" aria-pressed={seat === index + 1} aria-label={`${seatNames[index + 1]}: ${person.name}. Change`} onClick={() => setSeat(index + 1)}><span className="rom-face"><Face person={person} style={shown} action={mannerAction[manner]} /></span><span><strong>{person.name}</strong>{person.job}</span></button><Remove person={person} onLeave={leave} /></li>)}
-                {panel.length < 3 && <li><button type="button" data-empty="true" aria-pressed={seat >= panel.length} onClick={() => setSeat(panel.length)}><span className="rom-face"><Plus size={20} aria-hidden="true" /></span><span><strong>Add an interviewer</strong>Up to three</span></button></li>}
-              </ul>
-            </div>
+          <div className="rom-ask"><p>How {firstName(lead.name)} asks</p><q>{opening[manner]}{lead.asks}</q></div>
+          <ul className="rom-seats">
+            {[1, 0, 2].map(index => { const person = panel[index]; const open = seat === index || (!person && seat >= panel.length && index === panel.length); return (person || index === panel.length || index === 2) && <li key={index} data-lead={index === 0}>
+              <button type="button" data-empty={!person} aria-pressed={open} aria-label={person ? `${seatNames[index]}: ${person.name}. Change` : "Add another interviewer"} onClick={() => setSeat(person ? index : panel.length)}>
+                <span className="rom-face">{person ? <Face person={person} style={shown} action={index === 0 && manner === "neutral" ? "speaking" : mannerAction[manner]} /> : <Plus size={24} aria-hidden="true" />}</span>
+                <span className="rom-name">{person ? <><strong>{person.name}</strong>{person.job}</> : <><strong>Add someone</strong>Optional</>}</span>
+              </button>
+              {person && panel.length > 1 && <button type="button" className="rom-remove" aria-label={`Remove ${person.name}`} onClick={() => leave(person.id)}><X size={14} strokeWidth={3} aria-hidden="true" /></button>}
+            </li>; })}
+          </ul>
           </div>
           <div className="rom-pick" data-design-id="rom-pick" data-design-name="Choose an interviewer">
-            <header><h3>{seat >= panel.length ? "Who joins?" : ["Who leads?", "Who is second?", "Who is third?"][seat]}</h3><Choice<FaceStyle> label="How interviewers look" value={style} onChange={changeStyle} options={styles} /></header>
+            <header><h3>{seat >= panel.length ? "Who joins?" : `Who sits ${["in the middle", "on the left", "on the right"][seat]}?`}</h3><Choice<FaceStyle> label="How interviewers look" value={style} onChange={changeStyle} options={styles} /></header>
             <ul>{group.map(person => { const at = panel.findIndex(item => item.id === person.id); return <li key={person.id}><button type="button" aria-pressed={at === seat} data-seated={at >= 0} onClick={() => sit(person.id)}>
               <span className="rom-thumb"><Face person={person} style={style} />{at >= 0 && <i><Check size={11} strokeWidth={4} aria-hidden="true" /></i>}</span>
               <span><strong>{person.name}</strong>{person.job}</span>
