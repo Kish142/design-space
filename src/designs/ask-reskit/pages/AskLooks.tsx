@@ -4,7 +4,7 @@ import "./ask-looks.css";
 
 /* Background and big icon for each Home design. Every drawing is SVG in token colours.
    `Scene` scrolls with the home content; `Frame` stays fixed to the edges and also sits behind chats. */
-export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk";
+export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "letter" | "band";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? "L" : "M"}${n(x)} ${n(y)}`).join("");
@@ -186,12 +186,27 @@ function SilkIcon() {
   </svg>;
 }
 
+/* ---------- Simple and classic: plain surfaces, one flat icon each ---------- */
+const Spark = ({ scale, fill }: { scale: number; fill: string }) => <path d={spark} transform={`scale(${scale})`} fill={fill} />;
+/** Solid seal with a fine gold ring. */
+const SealIcon = () => <svg className="al-icon" viewBox="-50 -50 100 100"><circle r="48.5" fill="none" stroke="var(--warning-200)" strokeWidth="1.5" /><circle r="42" fill="var(--primary)" /><Spark scale={.44} fill="var(--text-inverse)" /></svg>;
+/** Outline only. */
+const RingIcon = () => <svg className="al-icon" viewBox="-50 -50 100 100"><circle r="47" fill="var(--surface-card)" stroke="var(--primary)" strokeWidth="2" /><Spark scale={.48} fill="var(--primary)" /></svg>;
+/** The mark on its own between two rules, like a letterhead. */
+const LetterIcon = () => <svg className="al-icon" viewBox="-50 -50 100 100"><g stroke="var(--border-strong)" strokeWidth="1.5"><path d="M-150 0H-54" /><path d="M54 0H150" /></g><Spark scale={.76} fill="var(--primary)" /></svg>;
+/** White seal sitting on the edge of the green band. */
+const BandIcon = () => <svg className="al-icon" viewBox="-50 -50 100 100"><circle r="49" fill="var(--surface-card)" /><circle r="42" fill="none" stroke="var(--primary)" strokeWidth="1.5" /><Spark scale={.46} fill="var(--primary)" /></svg>;
+
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
   bloom: { Frame: BloomFrame, Icon: BloomIcon },
   map: { Scene: MapScene, Frame: MapFrame, Icon: MapIcon },
   paper: { Frame: PaperFrame, Icon: PaperIcon },
   silk: { Scene: SilkScene, Icon: SilkIcon },
+  ivory: { Icon: SealIcon },
+  wash: { Frame: () => <i className="al-wash" />, Icon: RingIcon },
+  letter: { Frame: () => <i className="al-rule" />, Icon: LetterIcon },
+  band: { Scene: () => <i className="al-band" />, Icon: BandIcon },
 };
 
 /** Fixed behind the page. In a chat, a scene that normally scrolls is shown here, faded, instead. */

@@ -59,6 +59,17 @@
 /* Silk */
 .an-stage[data-look=silk] { background:var(--surface-card); }
 
+/* Simple and classic */
+.an-stage:is([data-look=wash], [data-look=letter], [data-look=band]) { background:var(--surface-card); }
+.an-stage[data-look=ivory] { background:var(--surface-light-ivory); }
+.al-wash { position:absolute; inset:0 0 auto; height:460px; background:linear-gradient(180deg, var(--surface-tint), var(--surface-card)); }
+.al-rule { position:absolute; inset:8px 8px -20px; border:1px solid var(--border-strong); border-radius:16px; }
+.al-band { position:absolute; inset:0 0 auto; height:116px; background:var(--primary); }
+.an-stage:is([data-look=ivory], [data-look=wash], [data-look=letter], [data-look=band]) .al-icon-wrap { width:88px; height:88px; margin-bottom:16px; }
+.an-stage:is([data-look=ivory], [data-look=wash], [data-look=letter], [data-look=band]) .an-composer { border:1px solid var(--border-strong); background:var(--surface-card); box-shadow:0 1px 2px #1729230F; }
+.an-stage:is([data-look=ivory], [data-look=wash], [data-look=letter], [data-look=band]) .an-composer:focus-within { border-color:var(--primary); }
+.an-stage:is([data-look=letter], [data-look=band])[data-mode=chat] .al-frame { display:none; }
+
 /* Chats keep the same background, quiet enough to read over. */
 .al-frame[data-chat=true] { opacity:.3; }
 .an-stage[data-look=map] .al-frame[data-chat=true] { opacity:.7; }
