@@ -472,8 +472,8 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:0 14px; border-radius:12px; font-size:13.5px; line-height:18px; font-weight:600; }
 .an-page .ac-btn { border:1px solid var(--border-strong); background:var(--surface-card); color:var(--text-primary); padding:0 14px; }
 .an-page .ac-btn:hover:not(:disabled) { background:var(--surface-muted); }
-.an-page .ac-btn[data-kind=main] { border:1.5px solid var(--primary); color:var(--primary); }
-.an-page .ac-btn[data-kind=main]:hover:not(:disabled) { background:var(--primary-300); }
+.an-page .ac-btn[data-kind=main]:not(:disabled) { border-color:var(--primary); background:var(--primary); color:#fff; }
+.an-page .ac-btn[data-kind=main]:hover:not(:disabled) { background:color-mix(in srgb, var(--primary) 88%, #fff); }
 .an-page .ac-btn[data-kind=danger] { border-color:var(--error-100); color:var(--error-100); }
 .an-page .ac-btn:disabled { color:var(--text-disabled); }
 .an-page .ac-small { min-height:32px; margin-top:8px; padding:0 11px; font-size:13px; }
@@ -651,16 +651,16 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-number label { display:flex; align-items:center; gap:8px; font-size:13.5px; line-height:20px; white-space:nowrap; color:var(--text-secondary); }
 .an-page .ac-number input { width:76px; min-height:38px; padding:0 11px; border:1px solid var(--border-strong); border-radius:11px; background:var(--surface-card); font-size:14px; color:var(--text-primary); }
 
-/* Before and after: the old bullet is quiet, the new one is outlined with its new words marked */
+/* Before and after: the old bullet is quiet, the new one is filled with its new words marked in white */
 .ac-diff { display:flex; flex-direction:column; }
 .ac-diff > div { padding:12px 16px 13px; border:1px solid var(--border-default); border-radius:14px; background:var(--surface-page); }
-.ac-diff small { display:block; margin-bottom:3px; font-size:12.5px; line-height:18px; font-weight:600; color:var(--text-secondary); }
+.ac-diff small { display:table; margin-bottom:7px; padding:2px 10px; border-radius:7px; background:var(--border-default); font-size:12.5px; line-height:18px; font-weight:600; color:var(--text-secondary); }
 .ac-diff p { font-size:14.5px; line-height:24px; color:var(--text-secondary); }
 .ac-diff-arrow { z-index:1; align-self:center; display:grid; place-items:center; width:26px; height:26px; margin:-8px 0; border:1px solid var(--primary-200); border-radius:50%; background:var(--surface-card); color:var(--primary); }
-.ac-diff > [data-new] { border:1.5px solid var(--primary); background:var(--surface-card); }
-.ac-diff [data-new] small { color:var(--primary); } .ac-diff [data-new] p { font-weight:500; color:var(--text-primary); }
-.ac-diff mark { padding:1px 3px; margin:0 -1px; border-radius:4px; background:var(--primary-300); color:var(--primary); font-weight:600; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
-.ac-diff[data-skipped=true] > [data-new] { border:1px dashed var(--border-strong); } .ac-diff[data-skipped=true] [data-new] :is(p, small) { color:var(--text-muted); } .ac-diff[data-skipped=true] .ac-diff-arrow { border-color:var(--border-default); color:var(--text-muted); }
+.ac-diff > [data-new] { border:1.5px solid var(--primary); background:var(--primary-300); }
+.ac-diff [data-new] small { background:var(--primary); color:#fff; } .ac-diff [data-new] p { font-weight:500; color:var(--text-primary); }
+.ac-diff mark { padding:1px 3px; margin:0 -1px; border-radius:4px; background:var(--surface-card); color:var(--primary); font-weight:600; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.ac-diff[data-skipped=true] > [data-new] { border:1px dashed var(--border-strong); background:var(--surface-card); } .ac-diff[data-skipped=true] [data-new] p { color:var(--text-muted); } .ac-diff[data-skipped=true] [data-new] small { background:var(--surface-muted); color:var(--text-secondary); } .ac-diff[data-skipped=true] .ac-diff-arrow { border-color:var(--border-default); color:var(--text-muted); }
 .an-page .ac-diff textarea { display:block; width:100%; margin-top:6px; padding:8px 11px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-card); font-size:14.5px; line-height:24px; resize:vertical; }
 .an-page .ac-diff textarea:focus-visible, .an-page .ac-number input:focus-visible { outline:none; border-color:var(--primary); }
 
