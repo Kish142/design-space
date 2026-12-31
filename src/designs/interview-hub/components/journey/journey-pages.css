@@ -151,7 +151,50 @@
 .rdy .st-progress { border-radius:18px; box-shadow:none; }
 .rdy .st-line { stroke:var(--primary); } .rdy .st-dot { fill:var(--primary); }
 
+/* Edit rounds */
+.rnd { gap:18px; }
+.rnd-main { display:grid; grid-template-columns:340px minmax(0,1fr); align-items:start; gap:16px; }
+.rnd .jny-rounds { grid-template-columns:minmax(0,1fr); gap:10px; }
+.jny-rounds button > span { min-width:0; overflow-wrap:anywhere; }
+.ih-page .rnd-add { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:56px; margin-top:10px; border:1.5px dashed var(--border-strong); border-radius:16px; font-size:14px; font-weight:600; color:var(--primary); background:none; }
+.ih-page .rnd-add:hover { border-color:var(--primary); }
+.rnd-types { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.ih-page .rnd-types button { min-height:38px; padding:6px 13px; border:1px solid var(--line); border-radius:11px; font-size:13px; font-weight:600; color:var(--text-primary); background:var(--surface-card); }
+.ih-page .rnd-types button:hover { border-color:var(--primary); }
+.rnd-undo { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:8px 8px 8px 16px; border-radius:14px; font-size:13px; line-height:19px; background:var(--primary-300); }
+.ih-page .rnd-undo button { display:inline-flex; flex:none; align-items:center; gap:7px; min-height:36px; padding:6px 10px; border:0; font-size:13px; font-weight:600; color:var(--primary); background:none; }
+.rnd-card { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--surface-card); }
+.rnd-card > header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 20px; padding:22px 28px 24px; background:var(--primary); }
+.rnd-card > header label { grid-column:1/-1; font-size:13.5px; font-weight:600; color:#FFFFFFD1; }
+.ih-page .rnd-card > header input { width:100%; min-width:0; height:50px; padding:0; border:0; border-bottom:2px solid #FFFFFF4D; border-radius:0; font:600 28px/36px var(--font-heading); letter-spacing:-.7px; color:#fff; background:none; box-shadow:none; }
+.ih-page .rnd-card > header input::placeholder { color:#FFFFFFA6; }
+.ih-page .rnd-card > header input:is(:hover,:focus,:focus-visible) { border-color:#fff; outline:0; }
+.rnd-card > header div { display:flex; gap:7px; }
+.ih-page .rnd-card > header button { display:grid; place-items:center; width:44px; height:44px; min-height:0; padding:0; border:0; border-radius:12px; color:#fff; background:#FFFFFF24; transition:background-color 150ms; }
+.ih-page .rnd-card > header button:hover:not(:disabled) { color:var(--primary); background:#fff; }
+.ih-page .rnd-card > header button:disabled { opacity:.4; }
+.ih-page .rnd-card > header button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.rnd-body { display:flex; flex-direction:column; gap:26px; padding:26px 28px 30px; }
+.rnd-body fieldset { min-width:0; margin:0; padding:0; border:0; }
+.rnd-body legend,.rnd-when > label:first-child { padding:0; font-size:15px; font-weight:600; line-height:22px; color:var(--text-primary); }
+.rnd-when { display:flex; align-items:flex-end; flex-wrap:wrap; gap:14px 28px; }
+.ih-page .rnd-when input[type=date] { display:block; width:200px; min-height:46px; margin-top:9px; padding:8px 14px; border:1px solid var(--border-strong); border-radius:12px; font:400 14px/22px var(--font-body); color:var(--text-primary); background:var(--surface-card); }
+.rnd-done { display:flex; align-items:center; gap:11px; min-height:46px; font-size:14px; font-weight:600; cursor:pointer; }
+.rnd-done input { appearance:none; position:relative; width:40px; height:24px; margin:0; border-radius:999px; background:#A9B8B2; cursor:pointer; transition:background-color 150ms; }
+.rnd-done input::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform 150ms ease-out; }
+.rnd-done input:checked { background:var(--primary); } .rnd-done input:checked::after { transform:translateX(16px); }
+.rnd-done input:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.rnd-people { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+.ih-page .rnd-people button { min-height:42px; padding:8px 16px; border:1px solid var(--line); border-radius:12px; font-size:13.5px; font-weight:600; color:var(--text-primary); background:var(--surface-card); transition:border-color 150ms; }
+.rnd-skills { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:11px; }
+.ih-page .rnd-skills button { display:flex; align-items:center; gap:12px; min-height:64px; padding:9px 13px 9px 10px; border:1px solid var(--line); border-radius:14px; font-size:13.5px; font-weight:600; line-height:19px; text-align:left; color:var(--text-primary); background:var(--surface-card); transition:border-color 150ms; }
+.rnd-skills i { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:12px; background:var(--surface-muted); }
+.rnd-skills [aria-pressed=true] i { color:#fff; background:var(--primary); }
+.ih-page :is(.rnd-people,.rnd-skills) button:hover { border-color:var(--text-muted); }
+.ih-page :is(.rnd-people,.rnd-skills) button[aria-pressed=true] { border-color:var(--primary); color:var(--primary); background:var(--primary-300); box-shadow:inset 0 0 0 1px var(--primary); }
+
 @container (max-width:900px) {
+  .rnd-main { grid-template-columns:270px minmax(0,1fr); } .rnd-skills { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .jny-hero { grid-template-columns:auto minmax(0,1fr); } .jny-hero > button { grid-column:1/-1; justify-self:start; }
   .jny-days { grid-template-columns:repeat(3,minmax(0,1fr)) !important; row-gap:20px; }
   .stb-main { grid-template-columns:290px minmax(0,1fr); }
@@ -159,6 +202,8 @@
   .rdy-round ul { display:grid; grid-template-columns:1fr 1fr; }
 }
 @container (max-width:680px) {
+  .rnd-main { grid-template-columns:minmax(0,1fr); } .rnd-card > header,.rnd-body { padding-inline:20px; }
+  .ih-page .rnd-card > header input { font-size:22px; }
   .jny-hero { gap:22px; padding:22px; } .jny-hero > div { padding-left:22px; } .jny-count { min-width:84px; }
   .jny-count strong { font-size:78px; line-height:74px; } .jny-count[data-short=true] strong { max-width:96px; font-size:24px; line-height:30px; }
   .exp .jny-hero h3 { font-size:23px; line-height:30px; } .jny-hero q { font-size:16px; line-height:24px; }

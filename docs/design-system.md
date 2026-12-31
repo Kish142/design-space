@@ -362,9 +362,10 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - The 60-second answer is never recorded or scored. People check their own answer.
 - Replay (`ReplayReview.tsx`): choose an answer, hear it with the words lighting up, jump to each filler or unsure phrase, then write or say a second try. Only words, numbers and pace are counted. Never judge looks, emotion or accent. People can always delete a recording.
 - My journey (`JourneyPlan.tsx`, `day-plan.ts`): choose a round, see the days left, and get one small task for each day. The weakest skill comes first and the day before is a rehearsal. A round with no date asks for one. A finished round asks what they asked you.
+- Edit rounds (`RoundsEditor.tsx`): the rounds are on the left and one round is open on the right. Changes save as you make them, and a removed round can be undone.
 - Stories (`StoryShelf.tsx`): questions on the left, your story on the right. People can link a story they have, or write a new one, one part at a time. Never write or score the story for them.
 - Readiness (`ReadyBoard.tsx`): skills sit under their level, and a chosen round tints the skills it checks. Always say that it is not the chance of being hired.
-- These three pages have one deep green area each, for what matters now. Everything else is white. No characters.
+- These four pages have one deep green area each, for what matters now. Everything else is white. No characters.
 - Interview room (`InterviewSetup.tsx`): one screen. Press a seat, then a person, to change who sits there. Every setting changes the room in front of you. The room is a deep green stage and is the one highlighted area; settings are white tiles, bars and a line, where green marks the choice. Saving a recording is a switch that starts off. In the live interview the question comes first.
 - Career Intelligence (`JobMatch.tsx`): the job description is the main control. Skills in the text can be pressed: a filled word has proof, a dashed word has none. People add a true example, practise the question, and see what the text leaves out. Never invent proof or claim to know the real questions.
 - Use ResKit's own green, tints and wording. Never copy the colours, card layout, list order or text of another product, even when it is the reference.

@@ -44,6 +44,7 @@ const StudioCoding = () => createElement(InterviewStudioPage, { view: "coding" }
 
 const JourneyHome = () => createElement(InterviewRoutePage, { view: "route", job: "developer" });
 const JourneyNurse = () => createElement(InterviewRoutePage, { view: "route", job: "nurse" });
+const RoundsEditorPage = () => createElement(InterviewRoutePage, { view: "rounds", table: true, characters: true, explore: true });
 const EditRoundsPage = () => createElement(InterviewRoutePage, { view: "rounds" });
 const TableDeveloper = () => createElement(InterviewRoutePage, { view: "room", table: true });
 const TableNurse = () => createElement(InterviewRoutePage, { view: "room", job: "nurse", table: true });
@@ -121,7 +122,10 @@ export const interviewHub: DesignModule = {
     { id: "plan", title: "Days until your interview", component: JourneyPlanPage },
     { id: "line", title: "Line of rounds", component: JourneyHome },
   ] },
-  { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
+  { id: "edit-rounds", title: "Edit Rounds", defaultVariant: "editor", variants: [
+    { id: "editor", title: "One round at a time", component: RoundsEditorPage },
+    { id: "list", title: "Long list", component: EditRoundsPage },
+  ] },
   { id: "interview-room", title: "Interview Room", defaultVariant: "setup", variants: [
     { id: "setup", title: "Set up on one screen", component: SetupRoom },
     { id: "characters", title: "3D AI characters", component: CharacterRoom },

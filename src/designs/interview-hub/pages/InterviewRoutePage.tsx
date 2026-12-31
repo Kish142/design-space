@@ -15,6 +15,7 @@ import { PracticeFloor } from "../components/journey/PracticeFloor";
 import { Readiness } from "../components/journey/Readiness";
 import { ReadyBoard } from "../components/journey/ReadyBoard";
 import { ReplayReview } from "../components/journey/ReplayReview";
+import { RoundsEditor } from "../components/journey/RoundsEditor";
 import { RouteHome } from "../components/journey/RouteHome";
 import { ScenarioSim } from "../components/journey/ScenarioSim";
 import { SkillPractice } from "../components/journey/SkillPractice";
@@ -135,7 +136,8 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
         {view === "explore" && <Explore part={part} onPart={setPart} pick={pick} onPick={setPick} onTry={tryRole} />}
         {view === "route" && explore && <JourneyPlan data={data} rounds={rounds[base.id]} people={people} stories={stories[base.id]} asked={asked[base.id] ?? {}} onAsked={(id, text) => setAsked(current => ({ ...current, [base.id]: { ...current[base.id], [id]: text } }))} onRound={(id, change) => setRounds(current => ({ ...current, [base.id]: current[base.id].map(item => item.id === id ? { ...item, ...change } : item) }))} onView={setView} onSkill={practise} onRehearse={rehearse} />}
         {view === "route" && !explore && <RouteHome plain={plain} job={ownJob} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
-        {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
+        {view === "rounds" && explore && <RoundsEditor rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
+        {view === "rounds" && !explore && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
         {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && explore && <InterviewSetup general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && table && !plain && !explore && <TableRoom characters={characters} general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
