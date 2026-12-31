@@ -1,4 +1,4 @@
-import type { Answer } from "./ask-answers";
+import type { Answer } from "../ask-reskit/ask-answers";
 export const documentCategories=["Documents","Images","Spreadsheets","Presentations","Text & code","Other"] as const;
 export type DocumentCategory=typeof documentCategories[number];
 export type Attachment = { id: string; name: string; size: number; type: string; category?:DocumentCategory; favorite?:boolean; addedAt?:number; folderId?:string };

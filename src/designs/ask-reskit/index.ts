@@ -1,0 +1,35 @@
+import { createElement } from "react";
+import type { DesignModule, DesignPage } from "../types";
+import { AskResKitPage } from "./pages/AskResKitPage";
+import type { AskStart } from "./pages/AskResKitPage";
+
+// One page per case, so each can be revised and get more variants on its own.
+const page = (id: string, title: string, start?: AskStart): DesignPage =>
+  ({ id, title, variants: [{ id: "a", title: "Design A", component: () => createElement(AskResKitPage, { start }) }] });
+
+export const askResKit: DesignModule = {
+  id: "ask-reskit",
+  title: "Ask ResKit",
+  pages: [
+    page("overview", "Home"),
+    page("new-user", "Home, new user", { newUser: true }),
+    page("chats", "Chats and search", { panel: "chats" }),
+    page("projects", "Projects", { panel: "projects" }),
+    page("library", "Library", { panel: "library" }),
+    page("knowledge", "What ResKit AI knows", { panel: "knows" }),
+    page("job-fit", "Job fit", { ask: ["Am I a good fit for the Northstar Labs job?"] }),
+    page("resume-review", "Resume review", { ask: ["Review my resume", "Use my Full Stack Resume"] }),
+    page("resume-rewrite", "Resume rewrite", { ask: ["Make my first bullet stronger"] }),
+    page("resume-handoff", "Send to Resume Studio", { ask: ["Customize my resume for Northstar Labs. Focus on performance and keep it to one page."] }),
+    page("interview-prep", "Interview prep", { ask: ["What should I prepare for my Northstar Labs interview?"] }),
+    page("practice-mistake", "Practice mistake", { ask: ["Explain the accessibility question I got wrong"] }),
+    page("compare-offers", "Compare offers", { ask: ["Compare my offers from Scale Products and Silverleaf Labs"] }),
+    page("follow-up", "Follow-up message", { ask: ["Should I follow up with Cobalt Studio?"] }),
+    page("scam-check", "Scam check", { ask: ["Is this real? \"Congratulations! You are selected at Northwind Tech. Pay ₹2,500 for laptop registration. Contact northwind.hr2026@gmail.com.\""] }),
+    page("memory", "Memory", { ask: ["I can't relocate, my parents are in Chennai."] }),
+    page("career-direction", "Career direction", { ask: ["What should I do next in my career?"] }),
+    page("learning", "Learning a topic", { ask: ["Teach me closures step by step"] }),
+    page("id-warning", "ID document warning", { file: "Aadhaar card.jpg" }),
+    page("error", "Error and retry", { ask: ["Teach me closures when the connection drops"] }),
+  ],
+};

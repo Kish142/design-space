@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, ArrowUp, BriefcaseBusiness, Building2, Check, Code2, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, GraduationCap, LayoutGrid, Lightbulb, MessageSquare, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, UserRound, X } from "lucide-react";
-import { documentCategories, documentCategory, documentType, filterDocuments, filterPrompts, formatSize, groupHistoryBy, groupingLabels, historySnippet, libraryDocuments, promptCategories, promptCategory, promptTitle, searchHistory } from "../ask-data";
-import type { AskState, Attachment, Chat, DocumentCategory, HistoryFilter, HistoryGrouping, LibraryDocument, PromptCategory } from "../ask-data";
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, BriefcaseBusiness, Building2, Check, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, LayoutGrid, MessageSquare, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, UserRound, X } from "lucide-react";
+import { documentCategories, documentCategory, documentType, filterDocuments, formatSize, groupHistoryBy, groupingLabels, historySnippet, libraryDocuments, searchHistory } from "../../ask-ai/ask-data";
+import type { AskState, Attachment, Chat, DocumentCategory, HistoryFilter, HistoryGrouping, LibraryDocument, } from "../../ask-ai/ask-data";
 import { Art } from "./AskArt";
 import type { ArtKind } from "./AskArt";
 
@@ -79,38 +79,27 @@ function ChatCard({ c, state, ops, query = "", matches = [] }: { c: Chat; state:
   </li>;
 }
 
-/* ---------- Search ---------- */
-export function SearchPanel({ state, ops }: { state: AskState; ops: ChatOps }) {
+/* ---------- Chats: search and history in one place ---------- */
+export function ChatsPanel({ state, ops }: { state: AskState; ops: ChatOps }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<HistoryFilter>("all");
-  const results = searchHistory(state.chats, q, filter);
-  const count = (f: HistoryFilter) => searchHistory(state.chats, q, f).length;
-  return <>
-    <Hero art="search" kicker="Search" title="Find any conversation" stats={[[state.chats.filter(c => !c.archived).length, "active chats"], [state.chats.filter(c => c.archived).length, "archived"]]}>
-      <Field autoFocus value={q} onChange={setQ} placeholder="Search by topic, word or company" label="Search chats" />
-    </Hero>
-    <Seg label="Filter" value={filter} onChange={setFilter} options={[{ id: "all", label: "All", count: count("all") }, { id: "pinned", label: "Pinned", count: count("pinned") }, { id: "projects", label: "Projects", count: count("projects") }, { id: "archived", label: "Archived", count: count("archived") }]} />
-    <section className="an-psec"><h4>{q.trim() ? `${results.length} ${results.length === 1 ? "result" : "results"}` : "Recent"}</h4>
-      {results.length ? <ul className="an-crows">{results.slice(0, q.trim() ? 30 : 6).map(r => <ChatCard key={r.chat.id} c={r.chat} state={state} ops={ops} query={q} matches={r.matches} />)}</ul>
-        : <Empty title="No matches yet" note={`Nothing matches "${q}". Try a shorter word, a topic or a company name.`} />}
-    </section>
-  </>;
-}
-
-/* ---------- History ---------- */
-export function HistoryPanel({ state, ops }: { state: AskState; ops: ChatOps }) {
   const [grouping, setGrouping] = useState<HistoryGrouping>("date");
-  const [archived, setArchived] = useState(false);
-  const entries = searchHistory(state.chats, "", archived ? "archived" : "all");
-  const groups = groupHistoryBy(entries, grouping);
-  const thisWeek = state.chats.filter(c => now() - c.updatedAt < 7 * DAY).length;
+  const searching = !!q.trim();
+  const results = searchHistory(state.chats, q, filter);
+  const groups = groupHistoryBy(results, grouping);
+  const count = (f: HistoryFilter) => searchHistory(state.chats, q, f).length;
   const groupIcons: Record<HistoryGrouping, ReactNode> = { date: null, company: <Building2 size={13} />, job: <BriefcaseBusiness size={13} />, role: <UserRound size={13} /> };
   return <>
-    <Hero art="history" kicker="History" title="Your conversations" stats={[[state.chats.filter(c => !c.archived).length, "active"], [thisWeek, "this week"], [state.chats.filter(c => c.pinned).length, "pinned"]]} />
-    <div className="an-prow"><Seg label="Show" value={archived ? "arch" : "act"} onChange={v => setArchived(v === "arch")} options={[{ id: "act", label: "Active" }, { id: "arch", label: "Archived", icon: <Archive size={12} />, count: state.chats.filter(c => c.archived).length }]} /></div>
-    <div className="an-group-by" role="radiogroup" aria-label="Group by">{(Object.keys(groupingLabels) as HistoryGrouping[]).map(g => <button key={g} type="button" role="radio" aria-checked={grouping === g} onClick={() => setGrouping(g)}>{groupIcons[g]}{groupingLabels[g].replace("By ", "")}</button>)}</div>
-    {groups.length ? groups.map(g => <section key={g.key} className="an-psec"><h4>{g.label}{g.detail && <em>{g.detail}</em>}<span>{g.entries.length}</span></h4><ul className="an-crows">{g.entries.map(e => <ChatCard key={g.key + e.chat.id} c={e.chat} state={state} ops={ops} />)}</ul></section>)
-      : <Empty title={archived ? "Nothing archived" : "No conversations yet"} note={archived ? "Chats you archive are kept here, out of the way." : "Start a chat and it will appear here."} />}
+    <Field value={q} onChange={setQ} placeholder="Search by topic, word or company" label="Search chats" />
+    <Seg label="Filter" value={filter} onChange={setFilter} options={[{ id: "all", label: "All", count: count("all") }, { id: "pinned", label: "Pinned", count: count("pinned") }, { id: "projects", label: "Projects", count: count("projects") }, { id: "archived", label: "Archived", count: count("archived") }]} />
+    {searching ? <section className="an-psec" aria-live="polite"><h4>{results.length} {results.length === 1 ? "result" : "results"}</h4>
+      {results.length ? <ul className="an-crows">{results.slice(0, 30).map(r => <ChatCard key={r.chat.id} c={r.chat} state={state} ops={ops} query={q} matches={r.matches} />)}</ul>
+        : <Empty title="No matches yet" note={`Nothing matches "${q.trim()}". Try a shorter word, a topic or a company name.`} />}
+    </section> : <>
+      {filter !== "archived" && <div className="an-group-by" role="radiogroup" aria-label="Group by">{(Object.keys(groupingLabels) as HistoryGrouping[]).map(g => <button key={g} type="button" role="radio" aria-checked={grouping === g} onClick={() => setGrouping(g)}>{groupIcons[g]}{groupingLabels[g].replace("By ", "").replace(" application", "").replace(" profile", "")}</button>)}</div>}
+      {groups.length ? groups.map(g => <section key={g.key} className="an-psec"><h4>{g.label}{g.detail && <em>{g.detail}</em>}<span>{g.entries.length}</span></h4><ul className="an-crows">{g.entries.map(e => <ChatCard key={g.key + e.chat.id} c={e.chat} state={state} ops={ops} />)}</ul></section>)
+        : <Empty title={filter === "archived" ? "Nothing archived" : filter === "pinned" ? "Nothing pinned" : "No chats yet"} note={filter === "archived" ? "Chats you archive are kept here." : filter === "pinned" ? "Pin a chat from its menu to keep it here." : "Start a chat and it will appear here."} />}
+    </>}
   </>;
 }
 
@@ -147,32 +136,6 @@ export function ProjectsPanel({ state, ops, current, onPick, onNewIn, onInstruct
       <ArrowRight size={15} className="an-project-go" />
     </button></li>; })}
       <li><button type="button" className="an-project an-project-new"><Plus size={16} /> New project</button></li></ul>
-  </>;
-}
-
-/* ---------- Prompts ---------- */
-const promptIcons: Record<PromptCategory, typeof FileText> = { Resume: FileText, Interview: MessageSquare, Career: BriefcaseBusiness, General: Lightbulb, Learning: GraduationCap, Writing: Pencil, Development: Code2 };
-const promptTone: Record<PromptCategory, string> = { Resume: "gold", Interview: "teal", Career: "green", General: "rose", Learning: "blue", Writing: "gold", Development: "violet" };
-export function PromptsPanel({ state, onUse, onFavorite }: { state: AskState; onUse: (text: string) => void; onFavorite: (id: string) => void }) {
-  const [q, setQ] = useState("");
-  const [cat, setCat] = useState<PromptCategory | "All">("All");
-  const [fav, setFav] = useState(false);
-  const items = filterPrompts(state.prompts, { query: q, category: cat, favorites: fav });
-  return <>
-    <Hero art="prompts" kicker="Prompt library" title="Reuse your best prompts" stats={[[state.prompts.length, "saved"], [state.prompts.filter(p => p.favorite).length, "favourites"]]}>
-      <Field value={q} onChange={setQ} placeholder="Search prompts" label="Search prompts" />
-    </Hero>
-    <div className="an-chipscroll" role="radiogroup" aria-label="Category">
-      <button type="button" role="checkbox" aria-checked={fav} className="an-fav-chip" onClick={() => setFav(v => !v)}><Star size={12} fill={fav ? "currentColor" : "none"} /> Favourites</button>
-      {(["All", ...promptCategories] as const).map(c => <button key={c} type="button" role="radio" aria-checked={cat === c} onClick={() => setCat(c)}>{c}</button>)}
-    </div>
-    {items.length ? <ul className="an-prompts">{items.map(p => { const k = promptCategory(p), I = promptIcons[k]; return <li key={p.id} className="an-prompt" data-tone={promptTone[k]}>
-      <div className="an-prompt-head"><span className="an-prompt-icon"><I size={15} /></span><span className="an-prompt-title"><strong>{promptTitle(p)}</strong><small>{k}{p.projectId ? " · " + (state.projects.find(x => x.id === p.projectId)?.name ?? "") : " · Personal"}</small></span>
-        <Tip label={p.favorite ? "Remove from favourites" : "Add to favourites"} side="left"><button type="button" className="an-star" aria-pressed={!!p.favorite} aria-label="Favourite" onClick={() => onFavorite(p.id)}><Star size={15} fill={p.favorite ? "currentColor" : "none"} /></button></Tip></div>
-      <p>{p.text}</p>
-      <button type="button" className="an-use" onClick={() => onUse(p.text)}>Use prompt <ArrowUp size={13} /></button>
-    </li>; })}</ul> : <Empty title="No prompts found" note="Try another word or category." />}
-    <button type="button" className="an-project an-project-new"><Plus size={16} /> Create prompt</button>
   </>;
 }
 

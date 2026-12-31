@@ -1,21 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, BookOpenText, Brain, BriefcaseBusiness, Check, ChevronLeft, ChevronRight, Code2, Compass, Copy, FileText, FolderKanban, GraduationCap, History, Info, LibraryBig, Lightbulb, Mic, PanelRightClose, PanelRightOpen, Paperclip, Pencil, PenLine, Plus, RefreshCw, Search, ShieldCheck, Sparkles, Square, ThumbsDown, ThumbsUp, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, BookOpenText, Brain, BriefcaseBusiness, Check, ChevronLeft, ChevronRight, Code2, Compass, Copy, FileText, FolderKanban, GraduationCap, History, Info, LibraryBig, Lightbulb, MessagesSquare, Mic, PanelRightClose, PanelRightOpen, Paperclip, Pencil, PenLine, Plus, RefreshCw, ShieldCheck, Sparkles, Square, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { AiIcon } from "../../../design-system/icons/AiIcon";
 import { readApplications } from "../../job-applications/application-store";
-import { attachDocument, companyAssociation, completeResponse, formatSize, makeId, previewFile, readAskState, responseVersionIndex, responseVersions, saveAskState, saveLibraryDocument } from "../ask-data";
-import type { Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../ask-data";
-import { readKnowledge, resolveAnswer, saveKnowledge, suggestions } from "../ask-answers";
+import { attachDocument, companyAssociation, completeResponse, formatSize, initialAskState, makeId, previewFile, readAskState, responseVersionIndex, responseVersions, saveAskState, saveLibraryDocument } from "../../ask-ai/ask-data";
+import type { Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../../ask-ai/ask-data";
+import { initialKnowledge, readKnowledge, resolveAnswer, saveKnowledge, suggestions } from "../ask-answers";
 import type { Suggestion } from "../ask-answers";
 import { AnswerCard, MemoryLine, UsedLine, WebLine } from "./AskAnswerCards";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { Art, Backdrop } from "./AskArt";
 import type { ArtKind } from "./AskArt";
-import { DocumentsPanel, HistoryPanel, ProjectsPanel, SearchPanel, Tip } from "./AskAuroraPanels";
-import "./ask-aurora.css";
+import { ChatsPanel, DocumentsPanel, ProjectsPanel, Tip } from "./AskPanels";
+import "./ask-reskit.css";
 
-type Panel = "foryou" | "search" | "history" | "projects" | "library" | "knows";
+type Panel = "chats" | "projects" | "library" | "knows";
 type Topic = { id: ArtKind; label: string; blurb: string; Icon: typeof Sparkles; items: string[] };
 const topics: Topic[] = [
   { id: "explore", label: "Explore", blurb: "Ask anything", Icon: Compass, items: ["Explain how large language models work, like I'm new to the topic", "Plan a relaxed 3-day trip to Goa on a student budget", "Compare the pros and cons of renting and buying a home", "Give me a 20-minute home workout with no equipment", "What's the science behind a good night's sleep?", "Suggest five books that will change how I think", "How do electric cars actually work?", "Help me plan healthy meals for a busy week"] },
@@ -47,17 +47,17 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
 
 export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean };
 
-export function AskAuroraPage({ start }: { start?: AskStart }) {
-  const [state, setState] = useState(readAskState);
+export function AskResKitPage({ start }: { start?: AskStart }) {
+  const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [mode, setMode] = useState<ToolMode>("standard");
   const [projectId, setProjectId] = useState("");
-  const [knowledge, setKnowledge] = useState(readKnowledge);
+  const [knowledge, setKnowledge] = useState(() => start ? { ...initialKnowledge, ...(start.newUser && { memory: [] }) } : readKnowledge());
   const [files, setFiles] = useState<Attachment[]>(() => start?.file ? [{ id: "start-file", name: start.file, size: 412000, type: "image/jpeg" }] : []);
   const [listening, setListening] = useState(false);
-  const [panel, setPanel] = useState<Panel | null>(start?.panel ?? "foryou");
-  const [lastPanel, setLastPanel] = useState<Panel>("foryou");
+  const [panel, setPanel] = useState<Panel | null>(start?.panel ?? null);
+  const [lastPanel, setLastPanel] = useState<Panel>(start?.panel ?? "chats");
   const [topic, setTopic] = useState<ArtKind>("explore");
   const [shuffle, setShuffle] = useState(0);
   const [editId, setEditId] = useState<string | null>(null);
@@ -78,8 +78,9 @@ export function AskAuroraPage({ start }: { start?: AskStart }) {
   const ideas = useMemo(() => suggestions(jobs), [jobs]);
   const idFile = files.find(f => idDocument.test(f.name) && !keepId.includes(f.id));
 
-  useEffect(() => { saveAskState(state); }, [state]);
-  useEffect(() => { saveKnowledge(knowledge); }, [knowledge]);
+  // Example pages always open on the same sample data, so only the home page saves.
+  useEffect(() => { if (!start) saveAskState(state); }, [state, start]);
+  useEffect(() => { if (!start) saveKnowledge(knowledge); }, [knowledge, start]);
   // Start each new exchange at the top, so a long answer is read from its first line.
   useEffect(() => { lastRef.current?.scrollIntoView({ block: "start" }); }, [chat?.id, chat?.messages.length, busy]);
   useEffect(() => { const t = timers.current; return () => Object.values(t).forEach(id => window.clearTimeout(id)); }, []);
@@ -147,7 +148,6 @@ export function AskAuroraPage({ start }: { start?: AskStart }) {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const activeTopic = topics.find(t => t.id === topic) ?? topics[0];
-  const recent = state.chats.filter(c => c.id !== activeId && !c.archived).sort((a, b) => b.updatedAt - a.updatedAt)[0];
   const ops = { activeId, onOpen: (c: Chat) => setActiveId(c.id), onPatch: (id: string, patch: Partial<Chat>) => patchChat(id, c => ({ ...c, ...patch })), onDelete: (id: string) => { setState(s => ({ ...s, chats: s.chats.filter(x => x.id !== id) })); if (activeId === id) setActiveId(null); } };
   const deeper = mode === "deeper";
   const composer = (hero: boolean) => <div className="an-composer-wrap">
@@ -177,15 +177,14 @@ export function AskAuroraPage({ start }: { start?: AskStart }) {
   const suggest = (s: Suggestion) => { const I = suggestionIcons[s.id] ?? Sparkles; return <li key={s.id}><button type="button" className="an-sug" data-tone={s.tone} onClick={() => send(s.question)}><span className="an-sug-icon"><I size={17} aria-hidden="true" /></span><span><small>{s.reason}</small><strong>{s.question}</strong></span><ArrowRight size={16} aria-hidden="true" /></button></li>; };
 
   const railItems: { id: Panel; label: string; Icon: typeof Plus }[] = [
-    { id: "search", label: "Search chats", Icon: Search },
-    { id: "history", label: "Chat history", Icon: History },
+    { id: "chats", label: "Chats and search", Icon: MessagesSquare },
     { id: "projects", label: "Projects", Icon: FolderKanban },
     { id: "library", label: "Library", Icon: LibraryBig },
   ];
-  const panelTitle: Record<Panel, string> = { foryou: "For you", search: "Search", history: "History", projects: "Projects", library: "Library", knows: "What ResKit AI knows" };
+  const panelTitle: Record<Panel, string> = { chats: "Chats", projects: "Projects", library: "Library", knows: "What ResKit AI knows" };
 
   return <ApplicationLayout activeItem="ask-reskit">
-    <div className="an-page" data-panel={panel ? "open" : "closed"} data-design-id="ask-aurora" data-design-name="Ask AI · Aurora">
+    <div className="an-page" data-panel={panel ? "open" : "closed"} data-design-id="ask-reskit" data-design-name="Ask ResKit">
       <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"}>
         <Backdrop />
         <header className="an-top">
@@ -273,15 +272,7 @@ export function AskAuroraPage({ start }: { start?: AskStart }) {
       {panel && <aside className="an-panel" aria-label={panelTitle[panel]} data-design-id="an-panel" data-view={panel}>
         <header className="an-panel-head"><h2>{panelTitle[panel]}</h2><Tip label="Close panel" side="left"><button type="button" className="an-icon-btn" aria-label="Close panel" onClick={() => setPanel(null)}><X size={16} /></button></Tip></header>
         <div className="an-panel-body">
-          {panel === "foryou" && <>
-            <section className="an-hl-list" aria-label="Highlights">
-              {recent && <button type="button" className="an-hl" data-tone="recent" onClick={() => setActiveId(recent.id)}><Art kind="recent" className="an-hl-art" /><span><small>Pick up where you left off</small><strong>{recent.title}</strong><em>Continue <ArrowRight size={12} /></em></span></button>}
-              <button type="button" className="an-hl" data-tone="spark" onClick={() => send("Explain how the internet works, from my Wi-Fi to a web page loading, in simple steps.")}><Art kind="spark" className="an-hl-art" /><span><small>Idea for today</small><strong>How does the internet actually work?</strong><em>Explain it to me <ArrowRight size={12} /></em></span></button>
-            </section>
-            <section className="an-knows" aria-labelledby="an-knows-h"><span className="an-ctx-icon"><UserRound size={16} /></span><div><h3 id="an-knows-h">ResKit AI already knows you</h3><p>It uses your profile and finds the rest when a question needs it.</p><button type="button" className="ac-link" onClick={() => openPanel("knows")}>See what it knows</button></div></section>
-          </>}
-          {panel === "search" && <SearchPanel state={state} ops={ops} />}
-          {panel === "history" && <HistoryPanel state={state} ops={ops} />}
+          {panel === "chats" && <ChatsPanel state={state} ops={ops} />}
           {panel === "projects" && <ProjectsPanel state={state} ops={ops} current={projectId} onPick={id => setProjectId(cur => cur === id ? "" : id)} onNewIn={id => { setProjectId(id); newChat(); }} onInstructions={(id, text) => setState(s => ({ ...s, projects: s.projects.map(p => p.id === id ? { ...p, instructions: text } : p) }))} />}
           {panel === "library" && <DocumentsPanel state={state} attached={files.map(f => f.id)} onToggle={f => setFiles(old => old.some(x => x.id === f.id) ? old.filter(x => x.id !== f.id) : attachDocument(old, f))} onUpload={list => setState(s => list.map(previewFile).reduce((acc, f) => saveLibraryDocument(acc, f), s))} />}
           {panel === "knows" && <KnowledgePanel value={knowledge} onChange={setKnowledge} chats={state.chats.length} onDeleteChats={() => { setState(x => ({ ...x, chats: [] })); setActiveId(null); }} />}
@@ -289,11 +280,10 @@ export function AskAuroraPage({ start }: { start?: AskStart }) {
       </aside>}
 
       <nav className="an-rail" aria-label="Ask tools">
-        <Tip label="For you · highlights" side="left"><button type="button" className="an-rail-logo" aria-label="For you" aria-pressed={panel === "foryou"} onClick={() => openPanel("foryou")}><AiIcon size={20} /></button></Tip>
         <Tip label="New chat" side="left"><button type="button" className="an-rail-btn an-rail-new" aria-label="New chat" onClick={newChat}><Plus size={19} /></button></Tip>
-        {railItems.slice(0, 2).map(({ id, label, Icon }) => <Tip key={id} label={label} side="left"><button type="button" className="an-rail-btn" aria-label={label} aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={19} /></button></Tip>)}
+        {railItems.slice(0, 1).map(({ id, label, Icon }) => <Tip key={id} label={label} side="left"><button type="button" className="an-rail-btn" aria-label={label} aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={19} /></button></Tip>)}
         <hr />
-        {railItems.slice(2).map(({ id, label, Icon }) => <Tip key={id} label={label} side="left"><button type="button" className="an-rail-btn" aria-label={label} aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={19} /></button></Tip>)}
+        {railItems.slice(1).map(({ id, label, Icon }) => <Tip key={id} label={label} side="left"><button type="button" className="an-rail-btn" aria-label={label} aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={19} /></button></Tip>)}
         <span className="an-rail-grow" />
         <Tip label="What ResKit AI knows" side="left"><button type="button" className="an-rail-btn" aria-label="What ResKit AI knows" aria-pressed={panel === "knows"} onClick={() => openPanel("knows")}><ShieldCheck size={19} /></button></Tip>
         <Tip label={panel ? "Collapse panel" : "Expand panel"} side="left"><button type="button" className="an-rail-btn" aria-label={panel ? "Collapse panel" : "Expand panel"} onClick={() => setPanel(p => p ? null : lastPanel)}>{panel ? <PanelRightClose size={19} /> : <PanelRightOpen size={19} />}</button></Tip>

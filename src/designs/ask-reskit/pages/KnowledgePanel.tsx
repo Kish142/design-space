@@ -2,7 +2,7 @@ import { useState } from "react";
 import { BriefcaseBusiness, Check, FileText, Lock, Mail, Pencil, ShieldCheck, Target, Trash2, UserRound, X } from "lucide-react";
 import { careerProfiles, profileSummary, sourceInfo } from "../ask-answers";
 import type { AskKnowledge, SourceId } from "../ask-answers";
-import { Tip } from "./AskAuroraPanels";
+import { Tip } from "./AskPanels";
 
 const icons: Record<SourceId, typeof FileText> = { profile: UserRound, resumes: FileText, applications: BriefcaseBusiness, practice: Target, mail: Mail };
 

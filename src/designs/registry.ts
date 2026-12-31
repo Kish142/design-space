@@ -2,6 +2,7 @@ import { onboarding } from "./onboarding";
 import { applicationLayout } from "./application-layout";
 import { myProfile } from "./my-profile";
 import { askAI } from "./ask-ai";
+import { askResKit } from "./ask-reskit";
 import { resumeStudio } from "./resume-studio";
 import { jobApplications } from "./job-applications";
 import { browserExtension } from "./browser-extension";
@@ -17,6 +18,7 @@ export const modules: DesignModule[] = [
   notifications,
   myProfile,
   askAI,
+  askResKit,
   resumeStudio,
   jobApplications,
   interviewHub,

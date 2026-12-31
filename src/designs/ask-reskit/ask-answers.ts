@@ -1,5 +1,5 @@
 import type { JobApplication } from "../job-applications/application.types";
-import type { ResponseBlock } from "./ask-data";
+import type { ResponseBlock } from "../ask-ai/ask-data";
 
 /* Sample answers for the Ask ResKit prototype. A real model replaces `resolveAnswer`; the shapes are what the screen renders. */
 export type SourceId = "profile" | "resumes" | "applications" | "practice" | "mail";
@@ -24,7 +24,7 @@ export const sourceInfo: Record<SourceId, { label: string; note: string }> = {
 };
 
 const key = "reskit:ask-ai:knowledge-v1";
-const initialKnowledge: AskKnowledge = {
+export const initialKnowledge: AskKnowledge = {
   sources: { profile: true, resumes: true, applications: true, practice: true, mail: false },
   memoryOn: true,
   memory: [{ id: "m1", text: "Prefers short answers with examples", from: "Frontend learning roadmap" }, { id: "m2", text: "Gets nervous in HR rounds", from: "Interview practice plan" }],

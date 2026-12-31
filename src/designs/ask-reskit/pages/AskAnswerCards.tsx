@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import { careerProfiles, modulePaths as paths, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
 import type { JobApplication } from "../../job-applications/application.types";
-import { Tip } from "./AskAuroraPanels";
+import { Tip } from "./AskPanels";
 
 type Ui = Record<string, string>;
 export type CardProps = { answer: Answer; ui: Ui; jobs: JobApplication[]; busy: boolean; onUi: (patch: Ui) => void; onAsk: (text: string) => void; onRetry: () => void; onSources: () => void };
