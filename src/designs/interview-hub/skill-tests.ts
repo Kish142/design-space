@@ -4,7 +4,7 @@ const returns = [["Day", "Orders", "Returned"], ["Monday", "120", "6"], ["Tuesda
 
 /** Original practice questions. Each answer was worked out by hand, and has its reason. */
 export const assessmentGroups: AssessmentGroup[] = [
-  { id: "aptitude", tone: "violet", label: "Numbers and logic", note: "Calculate, spot patterns and read data.", tests: [
+  { id: "aptitude", label: "Numbers and logic", note: "Calculate, spot patterns and read data.", tests: [
     { id: "numbers", label: "Numbers", minutes: 8, questions: [
       { ask: "A jacket costs ₹800 after a 20% discount. What was the price before?", options: ["₹960", "₹1,000", "₹1,020", "₹1,200"], answer: 1, why: "₹800 is 80% of the first price. 800 ÷ 0.8 = 1,000." },
       { ask: "Four people finish a job in 6 days. How long would three people take at the same speed?", options: ["4.5 days", "7 days", "8 days", "9 days"], answer: 2, why: "The job needs 4 × 6 = 24 days of work. 24 ÷ 3 = 8." },
@@ -27,7 +27,7 @@ export const assessmentGroups: AssessmentGroup[] = [
       { ask: "An invoice from 5 March must be paid 30 days later. What is the date?", options: ["3 April", "4 April", "5 April", "6 April"], answer: 1, why: "March has 31 days. 26 days after 5 March is 31 March, and 4 more days is 4 April." },
     ] },
   ] },
-  { id: "workplace", tone: "teal", label: "Workplace situations", note: "Choose the best first step at work.", tests: [
+  { id: "workplace", label: "Workplace situations", note: "Choose the best first step at work.", tests: [
     { id: "situations", label: "Everyday problems", minutes: 6, questions: [
       { ask: "You notice a mistake in a report that has already gone to the client. What is the best first step?", options: ["Wait and see if they notice", "Tell your manager and suggest a corrected version", "Fix your own copy only", "Find out who made the mistake"], answer: 1, why: "It is honest, quick, and comes with a solution. Finding the cause can wait." },
       { ask: "Two managers both want their task finished today, and you can finish only one. What do you do?", options: ["Do the easier one", "Work late without telling anyone", "Tell both, and ask them to agree which comes first", "Do half of each"], answer: 2, why: "The people who own the work can choose best, and nobody gets a surprise at the end of the day." },
@@ -46,12 +46,12 @@ export const assessmentGroups: AssessmentGroup[] = [
       { ask: "Your manager thanks you for work that a colleague mostly did. What do you say?", options: ["Thank you", "Nothing, and tell your colleague later", "Say who did the work", "Say it was easy"], answer: 2, why: "Naming your colleague is fair, and it builds trust in the team." },
     ] },
   ] },
-  { id: "psychometric", tone: "warning", label: "Personality questionnaires", note: "See what to expect. Never scored.", tests: [
+  { id: "psychometric", label: "Personality questionnaires", note: "See what to expect. Never scored.", tests: [
     { id: "style", label: "Work style", minutes: 3, statements: ["I plan my day before I start work.", "I prefer clear rules to open tasks.", "I like to finish one task before I start another.", "I decide quickly."] },
     { id: "people", label: "Working with people", minutes: 3, statements: ["I like meeting new people.", "I say what I think in meetings.", "I prefer to work alone.", "I ask for help early."] },
     { id: "values", label: "Values at work", minutes: 3, statements: ["Learning matters more to me than pay.", "I want to know why a task matters.", "I like work that changes every week.", "A steady job is important to me."] },
   ] },
-  { id: "digital", tone: "info", label: "Digital skills", note: "Everyday tools, staying safe online, and working with AI.", tests: [
+  { id: "digital", label: "Digital skills", note: "Everyday tools, staying safe online, and working with AI.", tests: [
     { id: "tools", label: "Office tools", minutes: 5, questions: [
       { ask: "Which formula adds the numbers from A1 to A10 in a spreadsheet?", options: ["=ADD(A1,A10)", "=SUM(A1:A10)", "=TOTAL(A1-A10)", "=SUM(A1,A10)"], answer: 1, why: "The colon means every cell from A1 to A10. With a comma, only two cells are added." },
       { ask: "A colleague should read your document but not change it. Which access do you give?", options: ["Viewer", "Editor", "Owner", "Commenter"], answer: 0, why: "A viewer can only read. A commenter can add notes, and an editor can change the text." },

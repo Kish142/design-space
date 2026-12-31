@@ -78,7 +78,7 @@ export function Assessments() {
   const test = group?.tests.find(item => item.id === openId);
 
   if (group && test) return (
-    <section data-tone={group.tone} aria-labelledby="exp-title" data-design-id="exp-test" data-design-name="Skill test">
+    <section aria-labelledby="exp-title" data-design-id="exp-test" data-design-name="Skill test">
       <button type="button" className="exp-back" onClick={() => setOpenId(undefined)}><ArrowLeft size={16} aria-hidden="true" /> All skill tests</button>
       <h2 id="exp-title" className="exp-testname">{test.label}</h2>
       {"questions" in test ? <Runner key={test.id} test={test} /> : <Statements key={test.id} test={test} />}
@@ -90,7 +90,7 @@ export function Assessments() {
       <header className="exp-head"><h2 id="exp-title">Warm up for the tests employers send</h2></header>
       <div className="exp-sheets">{assessmentGroups.map(item => {
         const Icon = groupIcons[item.id as keyof typeof groupIcons];
-        return <section key={item.id} data-tone={item.tone} aria-labelledby={`exp-${item.id}`}>
+        return <section key={item.id} aria-labelledby={`exp-${item.id}`}>
           <header><i aria-hidden="true"><Icon size={26} /></i><div><h3 id={`exp-${item.id}`}>{item.label}</h3><p>{item.note}</p></div></header>
           <ul>{item.tests.map(entry => <li key={entry.id}><button type="button" onClick={() => setOpenId(entry.id)}><strong>{entry.label}</strong><span>{sizeOf(entry)} {"questions" in entry ? "questions" : "statements"}, {entry.minutes} min</span><ArrowRight size={18} aria-hidden="true" /></button></li>)}</ul>
         </section>;

@@ -1,17 +1,17 @@
-import type { ExploreRole, ReadyPick, RoleField, Tone } from "./explore.types";
+import type { ExploreRole, ReadyPick, RoleField } from "./explore.types";
 import type { Person } from "./journey.types";
 import { studioJobs } from "./studio-data";
 import type { StudioJob } from "./studio.types";
 
 export const roleFields: RoleField[] = [
-  { id: "tech", label: "Technology", tone: "violet", look: "arjun", host: "Arjun" },
-  { id: "data", label: "Data and finance", tone: "info", look: "meera", host: "Meera" },
-  { id: "business", label: "Business and people", tone: "teal", look: "elena", host: "Elena" },
-  { id: "sales", label: "Sales and marketing", tone: "error", look: "kenji", host: "Kenji" },
-  { id: "care", label: "Healthcare", tone: "green", look: "zara", host: "Zara" },
-  { id: "service", label: "Service and hospitality", tone: "warning", look: "kofi", host: "Kofi" },
-  { id: "teach", label: "Education", tone: "slate", look: "elena", host: "Elena" },
-  { id: "trade", label: "Engineering and trades", tone: "sand", look: "kofi", host: "Kofi" },
+  { id: "tech", label: "Technology", look: "arjun", host: "Arjun" },
+  { id: "data", label: "Data and finance", look: "meera", host: "Meera" },
+  { id: "business", label: "Business and people", look: "elena", host: "Elena" },
+  { id: "sales", label: "Sales and marketing", look: "kenji", host: "Kenji" },
+  { id: "care", label: "Healthcare", look: "zara", host: "Zara" },
+  { id: "service", label: "Service and hospitality", look: "kofi", host: "Kofi" },
+  { id: "teach", label: "Education", look: "elena", host: "Elena" },
+  { id: "trade", label: "Engineering and trades", look: "kofi", host: "Kofi" },
 ];
 
 const everyRole: ExploreRole[] = [
@@ -75,12 +75,12 @@ export const ownRole = (name: string): ExploreRole => ({
   question: "Tell me about a difficult day at work. What did you do?",
   sample: "Two urgent jobs came in at the same time. I asked which one could wait, finished the other first, and told both people when to expect their work.",
 });
-export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", tone: "violet", look: "zara", host: "Zara" };
+export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", look: "zara", host: "Zara" };
 
 /** Filters are the fields, plus two that cut across them. */
-export const roleFilters: { id: string; label: string; tone?: Tone; test: (role: ExploreRole) => boolean }[] = [
+export const roleFilters: { id: string; label: string; test: (role: ExploreRole) => boolean }[] = [
   { id: "all", label: "All", test: () => true },
-  ...roleFields.map(field => ({ id: field.id, label: field.label, tone: field.tone, test: (role: ExploreRole) => role.field === field.id })),
+  ...roleFields.map(field => ({ id: field.id, label: field.label, test: (role: ExploreRole) => role.field === field.id })),
   { id: "first", label: "First jobs", test: role => role.name.endsWith("Intern") },
 ];
 export const industries: { id: string; label: string; companies: string[] }[] = [
