@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Check, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, LayoutGrid, MessageSquare, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, X } from "lucide-react";
+import type { FormEvent, ReactNode } from "react";
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Check, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, LayoutGrid, MessageSquare, MoreHorizontal, Paperclip, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, X } from "lucide-react";
 import { documentCategories, documentCategory, documentType, filterDocuments, formatSize, groupHistoryBy, historySnippet, libraryDocuments, searchHistory } from "../../ask-ai/ask-data";
 import type { AskState, Attachment, Chat, DocumentCategory, HistoryFilter, HistoryGrouping, LibraryDocument, } from "../../ask-ai/ask-data";
 import { Art } from "./AskArt";
@@ -10,6 +10,7 @@ import type { ArtKind } from "./AskArt";
 const DAY = 86400000;
 const now = () => Date.now();
 function ago(t: number) { const d = Math.round((now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; }
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const projectTones = ["teal", "violet", "gold", "blue", "rose"] as const;
 
 export function Tip({ label, side = "top", children }: { label: string; side?: "top" | "bottom" | "left"; children: ReactNode }) {
@@ -105,12 +106,18 @@ export function ChatsPanel({ state, ops }: { state: AskState; ops: ChatOps }) {
 }
 
 /* ---------- Projects ---------- */
-export function ProjectsPanel({ state, ops, current, onPick, onNewIn, onInstructions }: { state: AskState; ops: ChatOps; current: string; onPick: (id: string) => void; onNewIn: (id: string) => void; onInstructions: (id: string, text: string) => void }) {
+export function ProjectsPanel({ state, ops, current, onNewIn, onCreate, onPatch }: { state: AskState; ops: ChatOps; current: string; onNewIn: (id: string) => void; onCreate: (name: string, description: string) => string; onPatch: (id: string, patch: { instructions?: string; files?: File[] }) => void }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [tab, setTab] = useState<"chats" | "files" | "instructions">("chats");
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+  const [goal, setGoal] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   const live = state.projects.filter(p => !p.archived);
+  const closeForm = () => { setAdding(false); setName(""); setGoal(""); };
+  const create = (e: FormEvent) => { e.preventDefault(); if (!name.trim()) return; setOpenId(onCreate(name.trim(), goal.trim())); setTab("chats"); closeForm(); };
   const pi = live.findIndex(p => p.id === openId);
   const project = live[pi];
   if (project) {
@@ -118,26 +125,33 @@ export function ProjectsPanel({ state, ops, current, onPick, onNewIn, onInstruct
     return <>
       <button type="button" className="an-back" onClick={() => setOpenId(null)}><ArrowLeft size={14} /> All projects</button>
       <header className="an-proj-hero" data-tone={projectTones[pi % 5]}>
-        <span className="an-proj-icon"><FolderOpen size={20} /></span>
-        <h3>{project.name}</h3><p>{project.description}</p>
-        <p className="an-phero-stats"><span><b>{chats.length}</b> chats</span><span><b>{project.files.length}</b> files</span><span><b>{state.prompts.filter(x => x.projectId === project.id).length}</b> prompts</span></p>
-        <div className="an-proj-actions"><button type="button" className="an-btn-primary" onClick={() => onNewIn(project.id)}><Plus size={15} /> New chat here</button><Tip label={current === project.id ? "Used for new chats" : "Use for new chats"}><button type="button" className="an-btn-ghost" aria-pressed={current === project.id} onClick={() => onPick(project.id)}>{current === project.id ? <><Check size={14} /> Selected</> : "Select"}</button></Tip></div>
+        <h3><FolderOpen size={18} aria-hidden="true" />{project.name}</h3>
+        {project.description && <p>{project.description}</p>}
+        <div className="an-proj-actions"><button type="button" className="an-btn-primary" onClick={() => onNewIn(project.id)}><Plus size={15} /> New chat here</button></div>
       </header>
       <Seg label="Project section" value={tab} onChange={t => { setTab(t); if (t === "instructions") { setDraft(project.instructions); setSaved(false); } }} options={[{ id: "chats", label: "Chats", count: chats.length }, { id: "files", label: "Files", count: project.files.length }, { id: "instructions", label: "Instructions" }]} />
       {tab === "chats" && (chats.length ? <ul className="an-crows">{chats.map(c => <ChatCard key={c.id} c={c} state={state} ops={ops} hide="place" />)}</ul> : <Empty title="No chats yet" note="Start a chat here and it will keep this project's files and instructions in mind." />)}
-      {tab === "files" && (project.files.length ? <ul className="an-files-list">{project.files.map(f => <DocRow key={f.id} f={{ ...f, projectId: project.id }} />)}</ul> : <Empty title="No files yet" note="Add files from Documents to give this project more context." />)}
-      {tab === "instructions" && <div className="an-instr"><label className="an-sr" htmlFor="an-instr">Project instructions</label><textarea id="an-instr" rows={6} value={draft} placeholder="For example: keep answers short and use real examples." onChange={e => { setDraft(e.target.value); setSaved(false); }} /><div><small>ResKit follows these in every chat of this project.</small><button type="button" className="an-btn-primary" onClick={() => { onInstructions(project.id, draft); setSaved(true); }}>{saved ? <><Check size={14} /> Saved</> : "Save"}</button></div></div>}
+      {tab === "files" && <>
+        {project.files.length ? <ul className="an-files-list">{project.files.map(f => <DocRow key={f.id} f={{ ...f, projectId: project.id }} />)}</ul> : <Empty title="No files yet" note="Files you add here are used in every chat of this project." />}
+        <input ref={input} type="file" hidden multiple onChange={e => { onPatch(project.id, { files: Array.from(e.target.files ?? []) }); e.target.value = ""; }} />
+        <button type="button" className="an-project an-project-new" onClick={() => input.current?.click()}><Plus size={16} /> Add files</button>
+      </>}
+      {tab === "instructions" && <div className="an-instr"><label className="an-sr" htmlFor="an-instr">Project instructions</label><textarea id="an-instr" rows={6} value={draft} placeholder="For example: keep answers short and use real examples." onChange={e => { setDraft(e.target.value); setSaved(false); }} /><div><small>Used in every chat of this project.</small><button type="button" className="an-btn-primary" onClick={() => { onPatch(project.id, { instructions: draft }); setSaved(true); }}>{saved ? <><Check size={14} /> Saved</> : "Save"}</button></div></div>}
     </>;
   }
   return <>
-    <Hero art="projects" kicker="Projects" title="Organise work by goal" stats={[[live.length, "projects"], [state.chats.filter(c => c.projectId).length, "chats inside"]]} />
-    {!live.length && <Empty title="No projects yet" note="Keep the chats and files for one goal together." />}
+    <Hero art="projects" kicker="Projects" title="Organise work by goal" stats={[[live.length, live.length === 1 ? "project" : "projects"], [state.chats.filter(c => c.projectId).length, "chats inside"]]} />
+    {!live.length && !adding && <Empty title="No projects yet" note="Keep the chats and files for one goal together." />}
     <ul className="an-projects">{live.map((p, i) => { const n = state.chats.filter(c => c.projectId === p.id && !c.archived).length; return <li key={p.id}><button type="button" className="an-project" data-tone={projectTones[i % 5]} onClick={() => { setOpenId(p.id); setTab("chats"); }}>
       <span className="an-project-icon"><FolderOpen size={18} /></span>
-      <span className="an-project-text"><strong>{p.name}{current === p.id && <span className="an-tag">Selected</span>}</strong><small>{p.description}</small><span className="an-project-meta"><span><MessageSquare size={11} /> {n}</span><span><Paperclip size={11} /> {p.files.length}</span><span><Pencil size={11} /> {p.instructions ? "Instructions" : "No instructions"}</span></span></span>
+      <span className="an-project-text"><strong>{p.name}{current === p.id && <span className="an-tag">In use</span>}</strong><small>{p.description}</small><span className="an-project-meta">{plural(n, "chat")} · {plural(p.files.length, "file")}</span></span>
       <ArrowRight size={15} className="an-project-go" />
     </button></li>; })}
-      <li><button type="button" className="an-project an-project-new"><Plus size={16} /> New project</button></li></ul>
+      <li>{adding ? <form className="an-newproj" onSubmit={create} onKeyDown={e => { if (e.key === "Escape") closeForm(); }}>
+        <label>Project name<input autoFocus value={name} maxLength={60} onChange={e => setName(e.target.value)} placeholder="For example: Move to a lead role" /></label>
+        <label><span>Goal <small>Optional</small></span><input value={goal} maxLength={120} onChange={e => setGoal(e.target.value)} placeholder="What do you want to achieve?" /></label>
+        <div><button type="button" className="an-btn-ghost" onClick={closeForm}>Cancel</button><button type="submit" className="an-btn-primary" disabled={!name.trim()}>Create project</button></div>
+      </form> : <button type="button" className="an-project an-project-new" onClick={() => setAdding(true)}><Plus size={16} /> New project</button>}</li></ul>
   </>;
 }
 

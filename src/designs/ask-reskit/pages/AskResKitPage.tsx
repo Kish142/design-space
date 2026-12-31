@@ -310,7 +310,8 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
         <header className="an-panel-head"><h2>{panelTitle[panel]}</h2><Tip label="Close panel" side="left"><button type="button" className="an-icon-btn" aria-label="Close panel" onClick={() => setPanel(null)}><X size={16} /></button></Tip></header>
         <div className="an-panel-body">
           {panel === "chats" && <ChatsPanel state={state} ops={ops} />}
-          {panel === "projects" && <ProjectsPanel state={state} ops={ops} current={projectId} onPick={id => setProjectId(cur => cur === id ? "" : id)} onNewIn={id => { setProjectId(id); newChat(); }} onInstructions={(id, text) => setState(s => ({ ...s, projects: s.projects.map(p => p.id === id ? { ...p, instructions: text } : p) }))} />}
+          {panel === "projects" && <ProjectsPanel state={state} ops={ops} current={projectId} onNewIn={id => { setProjectId(id); newChat(); }} onCreate={(name, description) => { const id = "p" + now(); setState(s => ({ ...s, projects: [...s.projects, { id, name, description, instructions: "", files: [] }] })); return id; }}
+            onPatch={(id, { instructions, files: added }) => setState(s => ({ ...s, projects: s.projects.map(p => p.id === id ? { ...p, instructions: instructions ?? p.instructions, files: [...p.files, ...(added ?? []).map(previewFile)] } : p) }))} />}
           {panel === "library" && <DocumentsPanel state={state} attached={files.map(f => f.id)} onToggle={f => setFiles(old => old.some(x => x.id === f.id) ? old.filter(x => x.id !== f.id) : attachDocument(old, f))} onUpload={list => setState(s => list.map(previewFile).reduce((acc, f) => saveLibraryDocument(acc, f), s))} />}
           {panel === "knows" && <KnowledgePanel value={knowledge} onChange={setKnowledge} chats={state.chats.length} onDeleteChats={() => { setState(x => ({ ...x, chats: [] })); setActiveId(null); }} />}
         </div>
