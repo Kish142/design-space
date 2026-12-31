@@ -70,6 +70,9 @@
 .al-echo { mask-image:linear-gradient(180deg, #000 100px, transparent 176px); }
 .al-mark-large { position:absolute; right:-78px; bottom:-78px; color:var(--primary-300); }
 @container (max-width: 960px) { .al-mark-large { display:none; } }
+.al-cover { position:absolute; inset:0; width:100%; height:100%; }
+.al-grid { position:absolute; inset:0; background:linear-gradient(180deg, var(--surface-tint), var(--surface-card) 70%); }
+.al-grid::before { content:""; position:absolute; inset:0; background-image:linear-gradient(var(--primary-200) 1px, transparent 1px), linear-gradient(90deg, var(--primary-200) 1px, transparent 1px); background-size:44px 44px; background-position:50% 0; opacity:.38; mask-image:radial-gradient(ellipse 62% 78% at 50% 46%, transparent 30%, #000 100%); }
 .al-rule { position:absolute; inset:8px 8px -20px; border:1px solid var(--border-strong); border-radius:16px; }
 .al-band { position:absolute; inset:0 0 auto; height:116px; background:var(--primary); }
 .an-stage:is([data-look=ivory], [data-look=wash], [data-look=letter], [data-look=band]) .al-icon-wrap { width:88px; height:88px; margin-bottom:16px; }

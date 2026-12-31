@@ -4,7 +4,7 @@ import "./ask-looks.css";
 
 /* Background and big icon for each Home design. Every drawing is SVG in token colours.
    `Scene` scrolls with the home content; `Frame` stays fixed to the edges and also sits behind chats. */
-export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "wash-plain" | "wash-echo" | "wash-mark" | "wash-resume" | "wash-chat" | "wash-steps" | "letter" | "band";
+export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "wash-plain" | "wash-echo" | "wash-mark" | "wash-resume" | "wash-chat" | "wash-steps" | "wash-folds" | "wash-window" | "wash-arch" | "wash-horizon" | "wash-grid" | "letter" | "band";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? "L" : "M"}${n(x)} ${n(y)}`).join("");
@@ -251,6 +251,36 @@ const StepsFrame = () => <><i className="al-wash" />
   <Nook at="br"><path d="M10 190V166H45V138H80V110H115V82H150V190Z" fill="var(--primary-300)" /><path d="M10 190V166H45V138H80V110H115V82H150" fill="none" stroke="var(--primary-200)" strokeWidth="1.5" strokeLinejoin="round" /><g transform="translate(132 58) scale(.24)"><path d={spark} fill="var(--primary)" /></g></Nook>
 </>;
 
+/* ---------- Full backgrounds: the whole surface is the design, nothing is placed on top ---------- */
+/** Satin folds: each crease is one curve, shaded by copies of itself that fade away below it. */
+const creases: [number, number, number, number][] = [[-70, 330, 120, .4], [150, 300, 110, 1.5], [400, 260, 120, 2.5], [640, 250, 100, 3.6], [860, 210, 90, 4.7]];
+const crease = (y: number, tilt: number, wave: number, phase: number, drop: number) => line(range(57).map(i => { const x = i * 25; return [x, y + tilt * (1 - x / 1400) + Math.sin(x / 260 + phase) * wave * .55 + Math.sin(x / 140 + phase * 2) * wave * .12 + drop * (1 + .35 * Math.sin(x / 300 + phase))]; }));
+const FoldsFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+  <defs><filter id="al-satin" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="4" /></filter></defs>
+  <rect width="1400" height="900" fill="var(--surface-green-soft)" />
+  {creases.map(([y, tilt, wave, phase]) => <g key={y} fill="none" stroke="var(--primary-200)" strokeWidth="10"><g filter="url(#al-satin)">{range(30).map(k => <path key={k} d={crease(y, tilt, wave, phase, k * 6)} strokeOpacity={n((1 - k / 30) ** 2 * 100 * .2) / 100} />)}</g><path d={crease(y, tilt, wave, phase, -9)} stroke="var(--surface-green-soft)" strokeWidth="14" /></g>)}
+</svg>;
+/** Morning light falling through a window onto a pale wall. */
+const WindowFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="al-pane" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--surface-card)" /><stop offset="1" stopColor="var(--surface-card)" stopOpacity=".35" /></linearGradient><filter id="al-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7" /></filter></defs>
+  <rect width="1400" height="900" fill="var(--primary-300)" />
+  <g filter="url(#al-soft)" transform="matrix(1 .16 -.62 1 470 -190)" fill="url(#al-pane)">{range(3).flatMap(col => range(4).map(row => <rect key={`${col}${row}`} x={col * 300} y={row * 290} width="272" height="262" />))}</g>
+</svg>;
+/** Nested arches, like an open doorway around the content. */
+const arch = (half: number, top: number) => `M${700 - half} 900V${top + half * .62}A${half} ${n(half * .62)} 0 01${700 + half} ${top + half * .62}V900Z`;
+const ArchFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMin slice">
+  <rect width="1400" height="900" fill="var(--primary-300)" />
+  {([[640, -52, 30], [555, -8, 55], [470, 36, 100]] as const).map(([half, top, tint]) => <path key={half} d={arch(half, top)} fill={`color-mix(in srgb, var(--surface-card) ${tint}%, var(--primary-300))`} stroke="var(--surface-card)" strokeWidth="1.5" />)}
+</svg>;
+/** Three long, calm curves rising across the lower half. */
+const HorizonFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" preserveAspectRatio="none">
+  <defs>{["al-h0", "al-h1", "al-h2"].map((id, i) => <linearGradient key={id} id={id} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={`color-mix(in srgb, var(--primary-200) ${8 + i * 9}%, var(--surface-card))`} /><stop offset="1" stopColor={`color-mix(in srgb, var(--primary-200) ${20 + i * 16}%, var(--surface-card))`} /></linearGradient>)}</defs>
+  <rect width="1400" height="900" fill="var(--surface-card)" />
+  <path d="M0 520C360 640 760 420 1400 150V900H0Z" fill="url(#al-h0)" /><path d="M0 690C420 760 860 610 1400 330V900H0Z" fill="url(#al-h1)" /><path d="M0 840C480 870 960 780 1400 540V900H0Z" fill="url(#al-h2)" />
+</svg>;
+/** Drafting paper: a fine grid that clears behind the content. */
+const GridFrame = () => <i className="al-grid" />;
+
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
   bloom: { Frame: BloomFrame, Icon: BloomIcon },
@@ -270,6 +300,11 @@ const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode;
   "wash-resume": { Frame: ResumeFrame, Icon: RingIcon },
   "wash-chat": { Frame: ChatFrame, Icon: RingIcon },
   "wash-steps": { Frame: StepsFrame, Icon: RingIcon },
+  "wash-folds": { Frame: FoldsFrame, Icon: RingIcon },
+  "wash-window": { Frame: WindowFrame, Icon: RingIcon },
+  "wash-arch": { Frame: ArchFrame, Icon: RingIcon },
+  "wash-horizon": { Frame: HorizonFrame, Icon: RingIcon },
+  "wash-grid": { Frame: GridFrame, Icon: RingIcon },
   letter: { Frame: () => <i className="al-rule" />, Icon: LetterIcon },
   band: { Scene: () => <i className="al-band" />, Icon: BandIcon },
 };
