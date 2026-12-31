@@ -19,8 +19,11 @@ export const askResKit: DesignModule = {
     {
       id: "overview",
       title: "Home",
-      defaultVariant: "n1",
+      defaultVariant: "p2",
       variants: [
+        home("p1", "P1 · Folder tabs", "wash-original", "folder"),
+        home("p2", "P2 · Open pictures", "wash-original", "open"),
+        home("p3", "P3 · Side by side", "wash-original", "side"),
         home("n1", "N1 · One section, tabs", "wash-original", "tabs"),
         home("n2", "N2 · One section, topic cards", "wash-original", "art"),
         home("n3", "N3 · Job search only", "wash-original", "only"),

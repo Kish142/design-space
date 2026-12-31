@@ -69,3 +69,41 @@
 .as-merged[data-look=art] .as-tabs button::after { display:none; }
 .as-art { width:auto; height:46px; max-width:100%; }
 .as-merged[data-look=art] .as-panel { margin-top:10px; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); overflow:hidden; }
+
+/* Refined topic cards: larger drawings, plain questions, fewer boxes */
+:is([data-look=folder], [data-look=open], [data-look=side]) > .as-tabs { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:0; padding:0; }
+.an-page :is([data-look=folder], [data-look=open], [data-look=side]) > .as-tabs button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:12px 4px; font-size:13px; }
+:is([data-look=folder], [data-look=open], [data-look=side]) .as-art { height:58px; }
+:is([data-look=folder], [data-look=open], [data-look=side]) .as-text { gap:2px; }
+:is([data-look=folder], [data-look=open], [data-look=side]) .as-text .as-state { font-size:inherit; }
+:is([data-look=folder], [data-look=open], [data-look=side]) .as-cell { min-height:62px; }
+
+/* Folder tabs: the open topic flows into its questions */
+[data-look=folder] > .as-tabs { background:var(--surface-muted); border-bottom:0; }
+.an-page [data-look=folder] > .as-tabs button { border-bottom:1px solid var(--border-default); }
+.an-page [data-look=folder] > .as-tabs button + button { border-left:1px solid var(--border-default); }
+.an-page [data-look=folder] > .as-tabs button[aria-selected=true] { background:var(--surface-card); border-bottom-color:transparent; }
+[data-look=folder] > .as-tabs button::after { display:none; }
+[data-look=folder] > .as-panel { min-height:180px; }
+
+/* Open pictures: no boxes on the topics, a small pointer joins them to the card */
+.as-merged[data-look=open] { border:0; border-radius:0; background:none; overflow:visible; margin-top:14px; }
+[data-look=open] > .as-tabs { border-bottom:0; }
+.an-page [data-look=open] > .as-tabs button { padding:8px 4px 16px; }
+[data-look=open] > .as-tabs .as-art { height:66px; }
+[data-look=open] > .as-tabs button[aria-selected=true]::after { left:50%; right:auto; bottom:-7px; z-index:1; width:13px; height:13px; margin-left:-6.5px; border:solid var(--border-strong); border-width:1px 0 0 1px; border-radius:3px 0 0; background:var(--surface-card); transform:rotate(45deg); }
+[data-look=open] > .as-panel { min-height:180px; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface-card); }
+[data-look=open] .as-cell { border-radius:19px; }
+
+/* Side by side: topics on the left, questions on the right */
+.as-merged[data-look=side] { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+[data-look=side] > .as-tabs { grid-template-columns:repeat(3, minmax(0,1fr)); grid-template-rows:1fr 1fr; gap:2px; padding:8px; border-bottom:0; border-right:1px solid var(--border-default); }
+.an-page [data-look=side] > .as-tabs button { padding-inline:2px; border:1px solid transparent; border-radius:14px; font-size:12.5px; }
+.an-page [data-look=side] > .as-tabs button:hover { border-color:var(--border-default); }
+.an-page [data-look=side] > .as-tabs button[aria-selected=true] { border-color:var(--primary); }
+[data-look=side] > .as-tabs button::after { display:none; }
+[data-look=side] > .as-panel { min-height:270px; }
+[data-look=side] > .as-panel ul { grid-template-columns:minmax(0,1fr); }
+.as-merged[data-look=side] li { border-left:0; }
+.as-merged[data-look=side] li + li { border-top:1px solid var(--divider); }
+[data-look=side] .as-cell { min-height:56px; padding-block:7px; }

@@ -16,10 +16,11 @@ import { ChatsPanel, DocumentsPanel, ProjectsPanel, Tip } from "./AskPanels";
 import { LookFrame, LookIcon, LookMark, LookScene } from "./AskLooks";
 import type { AskLook } from "./AskLooks";
 import { AskMerged, AskSuggestions } from "./AskSuggestions";
-import type { SuggestionLayout } from "./AskSuggestions";
+import type { MergedLook, SuggestionLayout } from "./AskSuggestions";
 import "./ask-reskit.css";
 
 type Panel = "chats" | "projects" | "library" | "knows";
+const isMerged = (l: SuggestionLayout): l is MergedLook => ["tabs", "art", "folder", "open", "side"].includes(l);
 type Topic = { id: ArtKind; label: string; blurb: string; Icon: typeof Sparkles; items: string[] };
 const topics: Topic[] = [
   { id: "explore", label: "Explore", blurb: "Ask anything", Icon: Compass, items: ["Explain how large language models work, like I'm new to the topic", "Plan a relaxed 3-day trip to Goa on a student budget", "Compare the pros and cons of renting and buying a home", "Give me a 20-minute home workout with no equipment", "What's the science behind a good night's sleep?", "Suggest five books that will change how I think", "How do electric cars actually work?", "Help me plan healthy meals for a busy week"] },
@@ -205,7 +206,7 @@ export function AskResKitPage({ start, look, layout }: { start?: AskStart; look?
             <h2>{greeting}, Alex<span className="an-wave">.</span></h2>
             <p className="an-lede">What shall we <span className="an-grad">explore</span> today?</p>
             <div className="an-home-composer">{composer(true)}</div>
-            {layout === "tabs" || layout === "art"
+            {layout && isMerged(layout)
               ? <AskMerged look={layout} personal={jobs.length ? "Your job search" : "Getting started"} items={ideas} icons={suggestionIcons} topics={topics.filter(t => t.id !== "career")} onAsk={send} />
               : <><section className="an-sugs" aria-labelledby="an-sugs-h"><h3 id="an-sugs-h">{jobs.length ? "From your job search" : "Good first questions"}</h3>{layout ? <AskSuggestions layout={layout === "only" ? "lead" : layout} items={ideas} icons={suggestionIcons} onAsk={send} /> : <ul>{ideas.map(suggest)}</ul>}</section>
             {layout !== "only" && <><h3 className="an-or">Or ask about anything</h3>

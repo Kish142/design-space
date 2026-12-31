@@ -8,8 +8,10 @@ import type { ArtKind } from "./AskArt";
 import "./ask-suggestions.css";
 
 type SplitLayout = "list" | "lead" | "cards" | "pills";
-/** "tabs" and "art" merge both Home sections into one; "only" drops the general topics. */
-export type SuggestionLayout = SplitLayout | "tabs" | "art" | "only";
+/** Both Home sections in one. All but "tabs" use the drawn topics as tabs. */
+export type MergedLook = "tabs" | "art" | "folder" | "open" | "side";
+/** "only" drops the general topics. */
+export type SuggestionLayout = SplitLayout | MergedLook | "only";
 type Props = { layout: SplitLayout; items: Suggestion[]; icons: Record<string, LucideIcon>; onAsk: (question: string) => void };
 
 /** The user's own next steps. Pressing one asks its full question. */
@@ -47,17 +49,20 @@ export function AskSuggestions({ layout, items, icons, onAsk }: Props) {
 }
 
 type Topic = { id: ArtKind; label: string; blurb: string; items: string[] };
-type MergedProps = Omit<Props, "layout"> & { look: "tabs" | "art"; personal: string; topics: Topic[] };
+type MergedProps = Omit<Props, "layout"> & { look: MergedLook; personal: string; topics: Topic[] };
 
 /** One section: the user's own next steps first, general topics beside them. */
 export function AskMerged({ look, personal, items, icons, topics, onAsk }: MergedProps) {
   const [open, setOpen] = useState("personal");
   const [page, setPage] = useState(0);
+  /* The pictures carry the colour here, so the questions stay plain. */
+  const quiet = look !== "tabs" && look !== "art";
   const topic = topics.find(t => t.id === open);
   const tabs = [{ id: "personal", label: personal, art: "career" as ArtKind }, ...topics.map(t => ({ id: t.id as string, label: t.label, art: t.id }))];
   const choose = (id: string) => { setOpen(id); setPage(0); };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    const row = look === "side" ? 3 : 0;
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: row, ArrowUp: -row }[e.key] ?? 0;
     if (!step) return;
     e.preventDefault();
     const next = tabs[(tabs.findIndex(t => t.id === open) + step + tabs.length) % tabs.length];
@@ -69,12 +74,15 @@ export function AskMerged({ look, personal, items, icons, topics, onAsk }: Merge
   return <section className="as-merged" data-look={look} aria-label="Things to ask">
     <div className="as-tabs" role="tablist" aria-label="What would you like help with?" onKeyDown={onKey}>
       {tabs.map(t => <button key={t.id} id={`as-tab-${t.id}`} type="button" role="tab" aria-selected={t.id === open} aria-controls="as-panel" tabIndex={t.id === open ? 0 : -1} onClick={() => choose(t.id)}>
-        {look === "art" && <Art kind={t.art} className="as-art" />}{t.label}
+        {look !== "tabs" && <Art kind={t.art} className="as-art" />}{t.label}
       </button>)}
     </div>
     <div className="as-panel" id="as-panel" role="tabpanel" aria-labelledby={`as-tab-${open}`}>
       <ul>
         {topic ? questions.map(question => <li key={question}><button type="button" className="as-cell" onClick={() => onAsk(question)}><span className="as-question">{question}</span><ArrowRight size={16} aria-hidden="true" /></button></li>)
+          : quiet ? items.map(s => <li key={s.id}><button type="button" className="as-cell" data-tone={s.tone} onClick={() => onAsk(s.question)}>
+            <span className="as-text"><strong>{s.title}</strong><small>{s.about} · <span className="as-state">{s.state}</span></small></span><ArrowRight size={16} aria-hidden="true" />
+          </button></li>)
           : items.map(s => { const Icon = icons[s.id] ?? Sparkles; return <li key={s.id}><button type="button" className="as-cell" data-tone={s.tone} onClick={() => onAsk(s.question)}>
             <span className="as-icon"><Icon size={18} aria-hidden="true" /></span>
             <span className="as-text"><strong>{s.title}</strong><small>{s.about}</small><span className="as-state">{s.state}</span></span><ArrowRight size={16} aria-hidden="true" />
