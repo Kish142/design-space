@@ -38,7 +38,7 @@ export function Explore({ part, onPart, pick, onPick, onTry }: { part: ExplorePa
 
   return (
     <div className="exp">
-      <div className="exp-parts" role="group" aria-label="Explore">
+      <div className="exp-parts" role="group" aria-label="Start here">
         {parts.map(item => <button key={item.id} type="button" aria-pressed={part === item.id} onClick={() => open(item.id)}><item.icon size={17} aria-hidden="true" />{item.label}</button>)}
       </div>
 
@@ -52,14 +52,14 @@ export function Explore({ part, onPart, pick, onPick, onTry }: { part: ExplorePa
             </form>
           </header>
           <div className="exp-filters" role="group" aria-label={part === "roles" ? "Filter roles" : "Filter companies"}>
-            {part === "roles" ? roleFilters.map(item => { const Icon = fieldIcons[item.id]; return <button key={item.id} type="button" data-tone={item.tone} aria-pressed={!typed && filter === item.id} onClick={() => { setFilter(item.id); setQuery(""); }}>{Icon && <Icon size={16} aria-hidden="true" />}{item.label}</button>; })
+            {part === "roles" ? roleFilters.map(item => { const Icon = fieldIcons[item.id]; return <button key={item.id} type="button" aria-pressed={!typed && filter === item.id} onClick={() => { setFilter(item.id); setQuery(""); }}>{Icon && <Icon size={16} aria-hidden="true" />}{item.label}</button>; })
               : [{ id: "all", label: "All" }, ...industries].map(item => <button key={item.id} type="button" aria-pressed={!typed && industry === item.id} onClick={() => { setIndustry(item.id); setQuery(""); }}>{item.label}</button>)}
           </div>
           {typed && !known && <button type="button" className="exp-own" onClick={takeTyped}>{part === "roles" ? `Practise for “${typed}”` : `Use “${typed}”`}<ArrowRight size={16} aria-hidden="true" /></button>}
 
           {part === "roles" ? <ul className="exp-roles">{roleCards.map(item => {
             const area = fieldOf(item); const Icon = fieldIcons[area.id] ?? Briefcase; const on = item.name === role?.name;
-            return <li key={item.name}><button type="button" data-tone={area.tone} aria-pressed={on} onClick={() => chooseRole(item)}><i aria-hidden="true">{on ? <Check size={21} strokeWidth={3} /> : <Icon size={21} />}</i><strong>{item.name}</strong><span>{item.tests.join(", ")}</span></button></li>;
+            return <li key={item.name}><button type="button" aria-pressed={on} onClick={() => chooseRole(item)}><i aria-hidden="true">{on ? <Check size={21} strokeWidth={3} /> : <Icon size={21} />}</i><strong>{item.name}</strong><span>{item.tests.join(", ")}</span></button></li>;
           })}</ul> : <ul className="exp-firms">{companyCards.map(item => {
             const on = item.name === company;
             return <li key={item.name}><button type="button" aria-pressed={on} onClick={() => chooseCompany(on ? "" : item.name)}><i aria-hidden="true">{on ? <Check size={18} strokeWidth={3} /> : monogram(item.name)}</i><span><strong>{item.name}</strong>{item.industry.label}</span></button></li>;
@@ -72,7 +72,7 @@ export function Explore({ part, onPart, pick, onPick, onTry }: { part: ExplorePa
       {part !== "assessments" && (role || company) && (
         <aside className="exp-bar" aria-label="Your interview" data-design-id="exp-bar" data-design-name="Chosen interview">
           {role && field ? <>
-            <span className="exp-mark" data-tone={part === "roles" ? field.tone : undefined} aria-hidden="true">{createElement(fieldIcons[field.id] ?? Briefcase, { size: 24 })}</span>
+            <span className="exp-mark" aria-hidden="true">{createElement(fieldIcons[field.id] ?? Briefcase, { size: 24 })}</span>
             <p><strong>{role.name}{company && ` at ${company}`}</strong><span>You might hear: “{role.question}”</span></p>
             <Choice label="Your experience" value={pick.level} onChange={level => onPick({ ...pick, level })} options={stages} />
             {!company && <button type="button" className="st-secondary" onClick={() => open("companies")}>Add a company</button>}
