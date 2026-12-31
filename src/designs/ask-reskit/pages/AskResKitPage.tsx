@@ -283,20 +283,22 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
               const saved = !!a?.memoryId && knowledge.memory.some(x => x.id === a.memoryId);
               return <article key={m.id} className="an-msg an-ai" aria-label="ResKit AI reply">
                 {wash ? <LookMark thinking={m.state === "generating"} /> : <Orb size="sm" thinking={m.state === "generating"} />}
-                <div className="an-ai-card">
+                <div className="an-ai-col"><div className="an-ai-card">
                   <p className="an-ai-meta"><strong>ResKit AI</strong>{m.mode === "deeper" && <span className="an-mode-chip"><Brain size={12} /> Thought deeper</span>}</p>
                   {m.state === "generating" ? <div className="an-thinking" role="status"><span className="an-shimmer">{m.mode === "deeper" ? "Thinking it through" : "Finding what I need"}</span><i /><i /><i /></div>
                     : m.state === "stopped" && !blocks.length ? <p className="an-muted">You stopped this response.</p>
                     : <div className="an-prose">{card ? <AnswerCard answer={a} ui={m.ui ?? {}} jobs={jobs} busy={busy} onUi={patch => patchMsg(chat.id, m.id, { ui: { ...m.ui, ...patch } })} onAsk={send} onRetry={() => { patchMsg(chat.id, m.id, { state: "generating" }); finish(chat.id, m.id, "Teach me closures", "standard", ""); }} onSources={() => { setPanel("knows"); setLastPanel("knows"); }} /> : blocks.map((b, j) => <BlockView key={j} b={b} onAction={send} />)}</div>}
                   {m.state === "done" && a?.kind === "memory" && <MemoryLine text={m.text} saved={saved} onUndo={() => setKnowledge(k => ({ ...k, memory: k.memory.filter(x => x.id !== a.memoryId) }))} onOpen={() => { setPanel("knows"); setLastPanel("knows"); }} />}
-                  {m.state === "done" && a && <><WebLine answer={a} /><UsedLine items={a.used} /></>}
+                  {m.state === "done" && a && <WebLine answer={a} />}
+                  <div className="an-ai-foot">{m.state === "done" && a && <UsedLine items={a.used} />}
                   {m.state !== "generating" && !!blocks.length && a?.kind !== "error" && <div className="an-tools" role="group" aria-label="Reply actions">
                     {versions.length > 1 && <span className="an-versions"><Tip label="Previous version"><button type="button" aria-label="Previous version" disabled={vi === 0} onClick={() => patchMsg(chat.id, m.id, { versionIndex: vi - 1 })}><ChevronLeft size={14} /></button></Tip><span>{vi + 1}/{versions.length}</span><Tip label="Next version"><button type="button" aria-label="Next version" disabled={vi === versions.length - 1} onClick={() => patchMsg(chat.id, m.id, { versionIndex: vi + 1 })}><ChevronRight size={14} /></button></Tip></span>}
                     <Tip label="Copy reply"><button type="button" aria-label="Copy reply" onClick={() => void navigator.clipboard?.writeText(blocks.map(b => "text" in b ? b.text : "").join("\n")).catch(() => undefined)}><Copy size={15} /></button></Tip>
                     {last && <Tip label="Try again"><button type="button" aria-label="Regenerate" onClick={() => regenerate(m, prompt)}><RefreshCw size={15} /></button></Tip>}
                     <Tip label="Helpful"><button type="button" aria-label="Helpful" aria-pressed={rated[m.id] === "up"} onClick={() => setRated(r => ({ ...r, [m.id]: "up" }))}><ThumbsUp size={15} /></button></Tip>
                     <Tip label="Not helpful"><button type="button" aria-label="Not helpful" aria-pressed={rated[m.id] === "down"} onClick={() => setRated(r => ({ ...r, [m.id]: "down" }))}><ThumbsDown size={15} /></button></Tip>
-                  </div>}
+                  </div>}</div>
+                </div>
                   {last && m.state === "done" && !!a?.next?.length && <ul className="an-next" aria-label="Suggested follow-ups">{a.next.map(n => <li key={n}><button type="button" onClick={() => send(n)}>{n}</button></li>)}</ul>}
                 </div>
               </article>;

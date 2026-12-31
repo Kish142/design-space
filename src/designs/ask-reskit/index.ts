@@ -18,7 +18,7 @@ export const askResKit: DesignModule = {
     page("projects", "Projects", { panel: "projects" }, true),
     page("library", "Library", { panel: "library" }, true),
     page("knowledge", "What ResKit AI knows", { panel: "knows" }, true),
-    page("job-fit", "Job fit", { ask: ["Am I a good fit for the Northstar Labs job?"] }),
+    page("job-fit", "Job fit", { ask: ["Am I a good fit for the Northstar Labs job?"] }, true),
     page("resume-review", "Resume review", { ask: ["Review my resume", "Use my Full Stack Resume"] }),
     page("resume-rewrite", "Resume rewrite", { ask: ["Make my first bullet stronger"] }),
     page("resume-handoff", "Send to Resume Studio", { ask: ["Customize my resume for Northstar Labs. Focus on performance and keep it to one page."] }),

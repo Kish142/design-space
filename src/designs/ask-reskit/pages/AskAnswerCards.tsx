@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Mail, MapPin, Pencil, Plus, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, modulePaths as paths, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -28,33 +28,37 @@ function Choices({ label, options, value, onPick, disabled }: { label: string; o
 /* ---------- Job fit ---------- */
 type Status = "met" | "resume" | "ask" | "gap";
 const fitRows: { id: string; name: string; status: Status; note: string }[] = [
-  { id: "react", name: "React and reusable components", status: "met", note: "Used in 4 projects" },
+  { id: "react", name: "React and reusable components", status: "met", note: "Used in 4 of your projects" },
   { id: "a11y", name: "Accessible interfaces", status: "met", note: "In your profile and resume" },
-  { id: "perf", name: "App performance", status: "resume", note: "In your profile, missing from your resume" },
+  { id: "perf", name: "App performance", status: "resume", note: "You have this, but your resume doesn't show it" },
   { id: "cypress", name: "Testing with Cypress", status: "ask", note: "Not in your profile. Have you used it?" },
-  { id: "graphql", name: "GraphQL", status: "gap", note: "Not found. This is your biggest gap" },
+  { id: "graphql", name: "GraphQL", status: "gap", note: "Not in your profile. This is your biggest gap" },
 ];
-const statusLabel: Record<Status, string> = { met: "Matched", resume: "Resume gap", ask: "Not sure", gap: "Skill gap" };
-function Fit({ answer, ui, onUi }: CardProps) {
-  const rows = fitRows.map(r => r.id === "cypress" && ui.cypress ? ui.cypress === "no" ? { ...r, status: "gap" as Status, note: "You haven't used it yet" } : { ...r, status: "resume" as Status, note: ui.cypress === "added" ? "Added to your profile, missing from your resume" : "You've used it, missing from your profile" } : r);
+const statusLabel: Record<Exclude<Status, "ask">, string> = { met: "Matched", resume: "Not in resume", gap: "To learn" };
+function Fit({ answer, ui, jobs, onUi }: CardProps) {
+  const rows = fitRows.map(r => r.id !== "cypress" || !ui.cypress ? r : ui.cypress === "no" ? { ...r, status: "gap" as Status, note: "You haven't used it yet" } : { ...r, status: "resume" as Status, note: ui.cypress === "added" ? "Added to your profile, not in your resume yet" : "You've used it, but it's not in your profile" });
   const met = rows.filter(r => r.status === "met" || r.status === "resume").length;
+  const status = jobs.find(j => j.id === answer.job?.id)?.status;
+  const interviewing = status === "interviewing" || status === "shortlisted";
+  const toResume = <Handoff key="resume" quiet={interviewing} to={paths.resume} state={{ job: answer.job, instructions: ["Add performance work"] }}>Update my resume</Handoff>;
+  const toPractice = <Handoff key="practice" quiet={!interviewing} to={paths.practice} state={{ job: answer.job, topic: "GraphQL" }}>Practise GraphQL</Handoff>;
   return <>
     <div className="ac-verdict">
-      <span className="ac-verdict-icon"><Target size={22} /></span>
-      <div><h4>Good fit</h4><p>You meet <b>{met} of {rows.length}</b> key requirements for {answer.job?.title} at {answer.job?.company}.</p></div>
-      <span className="ac-pips" aria-hidden="true">{rows.map((_, i) => <i key={i} data-on={i < met} />)}</span>
+      <span className="ac-verdict-icon"><Target size={22} aria-hidden="true" /></span>
+      <div><h4>Good fit</h4><p>{answer.job?.title}, {answer.job?.company}</p></div>
+      <div className="ac-count"><span className="ac-pips" aria-hidden="true">{rows.map((_, i) => <i key={i} data-on={i < met} />)}</span><p><b>{met} of {rows.length}</b> key requirements</p></div>
     </div>
     <ul className="ac-reqs">{rows.map(r => <li key={r.id} data-status={r.status}>
-      <span className="ac-req-mark" aria-hidden="true">{r.status === "met" ? <Check size={14} strokeWidth={3} /> : r.status === "resume" ? <FileText size={14} /> : r.status === "ask" ? <CircleHelp size={15} /> : <Plus size={15} />}</span>
-      <div><strong>{r.name}</strong><small>{r.note}</small>
+      <span className="ac-req-mark" aria-hidden="true">{r.status === "met" ? <Check size={14} strokeWidth={3} /> : r.status === "resume" ? <FileText size={14} /> : r.status === "ask" ? <CircleHelp size={15} /> : <BookOpenText size={14} />}</span>
+      <div><strong>{r.name}</strong><small>{r.note}</small></div>
+      <div className="ac-req-end">{r.status !== "ask" && <span>{statusLabel[r.status]}</span>}
         {r.id === "cypress" && !ui.cypress && <Choices label="Have you used Cypress?" options={["Yes, I have", "Not yet"]} onPick={v => onUi({ cypress: v === "Not yet" ? "no" : "yes" })} />}
-        {r.id === "cypress" && ui.cypress === "yes" && <button type="button" className="ac-btn ac-small" onClick={() => onUi({ cypress: "added" })}><Plus size={14} /> Add Cypress to my profile</button>}
+        {r.id === "cypress" && ui.cypress === "yes" && <button type="button" className="ac-link" onClick={() => onUi({ cypress: "added" })}>Add to my profile</button>}
         {r.id === "cypress" && (ui.cypress === "added" || ui.cypress === "no") && <button type="button" className="ac-link" onClick={() => onUi({ cypress: "" })}>Undo</button>}
       </div>
-      <span className="ac-status">{statusLabel[r.status]}</span>
     </li>)}</ul>
-    <p><b>My advice:</b> apply, but add your performance work to your resume first. It takes a few minutes and this job asks for it.</p>
-    <div className="ac-actions"><Handoff to={paths.resume} state={{ job: answer.job, instructions: ["Add performance work"] }}>Fix my resume</Handoff><Handoff quiet to={paths.practice} state={{ job: answer.job, topic: "GraphQL" }}>Practise GraphQL</Handoff></div>
+    <p><b>My advice:</b> {interviewing ? "you're already in their interview process, so learn the GraphQL basics before you meet them. Be ready to talk about your performance work too." : status ? "you've already applied, so use this time to learn the GraphQL basics. Add your performance work to your resume in case they ask for it again." : "apply, but add your performance work to your resume first. It takes a few minutes, and this job asks for it."}</p>
+    <div className="ac-actions">{interviewing ? [toPractice, toResume] : [toResume, toPractice]}</div>
   </>;
 }
 

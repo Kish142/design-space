@@ -493,9 +493,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-verdict-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--surface-card); color:var(--primary); }
 .an-prose .ac-verdict h4, .an-prose .ac-risk h4 { margin:0; font:700 18px/24px var(--font-heading); }
 .ac-verdict p, .ac-risk p { font-size:14px; line-height:20px; color:var(--text-secondary); }
-.ac-pips { display:flex; gap:4px; }
-.ac-pips i { width:8px; height:26px; border-radius:4px; background:var(--surface-card); box-shadow:inset 0 0 0 1px var(--primary-200); }
-.ac-pips i[data-on=true] { background:var(--primary); box-shadow:none; }
 .an-page .an-prose .ac-reqs { gap:0; }
 .ac-reqs li { display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:12px; align-items:start; }
 .an-page .an-prose .ac-reqs li { padding:11px 2px; border-top:1px solid var(--divider); }
@@ -507,7 +504,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-req-mark { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--bg); color:var(--c); }
 .ac-reqs strong, .ac-signs strong, .ac-topics strong, .ac-jobs strong { display:block; font-size:14.5px; line-height:20px; font-weight:600; }
 .ac-reqs small, .ac-signs small, .ac-topics small, .ac-jobs small { display:block; font-size:13px; line-height:18px; color:var(--text-secondary); }
-.ac-reqs .ac-choices { margin-top:8px; }
 .ac-status { padding:2px 10px; border-radius:99px; background:var(--bg, var(--success-300)); color:var(--c, var(--success-100)); font-size:12.5px; line-height:20px; font-weight:600; white-space:nowrap; }
 .ac-diff { display:grid; border:1px solid var(--border-default); border-radius:16px; overflow:hidden; background:var(--surface-card); }
 .ac-diff > div { display:grid; grid-template-columns:92px minmax(0,1fr); gap:12px; padding:12px 16px; font-size:14.5px; line-height:22px; }
@@ -638,3 +634,28 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .kp-facts li { display:flex; gap:11px; padding:9px 0; font-size:13px; line-height:18px; color:var(--text-primary); } .kp-facts svg { flex:none; margin-top:1px; color:var(--text-secondary); }
 .kp-delete { align-self:flex-start; margin-top:4px; }
 .kp-confirm { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; padding:12px; border-radius:14px; background:var(--error-300); font-size:13px; } .kp-confirm p { width:100%; }
+
+/* Chat answers: a flat card, one footer row for what was used and the reply tools, follow-ups under the card */
+.an-thread { padding-top:22px; gap:14px; }
+.an-user { position:relative; }
+.an-bubble { box-shadow:none; }
+.an-avatar { border:0; box-shadow:none; }
+.an-user-tools { position:absolute; top:calc(100% - 2px); right:44px; z-index:1; }
+.an-msg + .an-user { margin-top:14px; }
+.an-user:has(+ .an-ai) { margin-bottom:12px; }
+.an-ai-col { flex:1; min-width:0; }
+.an-ai-card { padding:16px 18px 10px; background:var(--surface-card); backdrop-filter:none; box-shadow:none; }
+.an-ai-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; margin-top:16px; padding-top:8px; border-top:1px solid var(--divider); }
+.an-ai-foot:empty { display:none; }
+.an-ai-foot .ac-used { margin:0; font-size:12.5px; }
+.an-ai-foot .an-tools { margin:0 -6px 0 auto; padding:0; border:0; }
+.ac-verdict { padding:14px 18px; }
+.ac-count { text-align:right; } .ac-count p { margin-top:5px; font-size:13px; line-height:18px; }
+.ac-pips { display:flex; justify-content:flex-end; gap:4px; }
+.ac-pips i { width:20px; height:6px; border-radius:3px; background:var(--surface-card); box-shadow:inset 0 0 0 1px var(--primary-200); }
+.ac-pips i[data-on=true] { background:var(--primary); box-shadow:none; }
+.ac-reqs li { align-items:center; }
+.ac-req-end { display:flex; flex-direction:row-reverse; align-items:center; gap:12px; font-size:13px; line-height:18px; }
+.ac-req-end > span { font-weight:600; color:var(--c); white-space:nowrap; }
+.ac-req-end .ac-choices { flex-wrap:nowrap; }
+.an-page .ac-req-end .ac-choices button { min-height:30px; padding:3px 12px; font-size:13px; }

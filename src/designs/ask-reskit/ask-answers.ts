@@ -92,7 +92,7 @@ export function resolveAnswer(prompt: string, env: Env): Resolved {
   });
   if (/good fit|right fit|am i (a )?fit|skill gap|missing for/.test(q)) return needs("applications", () => {
     if (!job) return { answer: { kind: "which-job", about: "fit", used: [] }, blocks: [P("Which job do you mean?")] };
-    return { answer: { kind: "fit", job: jobRef(job), used: allowed([...jobUsed(job), { source: "profile", label: "Full profile" }, { source: "resumes", label: "Frontend Resume" }]), next: [`What should I prepare for ${job.company}?`, `Customize my resume for ${job.company}`] }, blocks: [P(`Good fit for ${job.title} at ${job.company}. You meet 3 of 5 key requirements.`)] };
+    return { answer: { kind: "fit", job: jobRef(job), used: allowed([...jobUsed(job), { source: "profile", label: "Full profile" }, { source: "resumes", label: "Frontend Resume" }]), next: [`What should I prepare for ${job.company}?`, "Which application should I focus on?"] }, blocks: [P(`Good fit for ${job.title} at ${job.company}. You meet 3 of 5 key requirements.`)] };
   });
   if (/compare.*(offer|job)|which.*(offer|job|application)/.test(q)) return needs("applications", () => {
     const local = k.memoryOn && k.memory.some(m => /relocate/i.test(m.text));
