@@ -1,113 +1,35 @@
-/* Layouts for "From your job search" */
-:is(.as-row, .as-card, .as-first, .as-cell, .as-pills button) { --c:var(--primary); --bg:var(--primary-300); text-align:left; color:var(--text-primary); }
-:is(.as-list, .as-lead, .as-pills, .as-cards, .as-panel) [data-tone=gold] { --c:var(--warning-100); --bg:var(--warning-300); }
-:is(.as-list, .as-lead, .as-pills, .as-cards, .as-panel) [data-tone=blue] { --c:var(--info-100); --bg:var(--info-300); }
-:is(.as-list, .as-lead, .as-pills, .as-cards, .as-panel) [data-tone=teal] { --c:var(--teal-100); --bg:var(--teal-300); }
-.as-icon { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--bg); color:var(--c); }
-.as-text { flex:1; min-width:0; display:flex; flex-direction:column; }
-.as-text strong { font:600 14.5px/20px var(--font-body); }
-.as-text small, .as-card small { font-size:13px; line-height:18px; color:var(--text-secondary); }
-.as-state { font-size:12.5px; line-height:18px; font-weight:600; color:var(--c); }
-
-/* One card, one row each */
-.an-page .an-sugs .as-list { display:block; overflow:hidden; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); }
-.as-list li + li { border-top:1px solid var(--divider); }
-.an-page .as-row { width:100%; display:flex; align-items:center; gap:12px; padding:9px 14px; transition:background .15s; }
-.an-page .as-row:hover { background:var(--surface-muted); }
-.an-page .as-row:focus-visible { outline-offset:-2px; border-radius:16px; }
-.as-row > svg { flex:none; color:var(--text-disabled); }
-
-/* Quiet cards without icons */
-.an-page .an-sugs .as-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
-.an-page .as-card { width:100%; display:flex; flex-direction:column; gap:4px; padding:14px; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); transition:border-color .15s; }
-.as-card strong { font:600 14.5px/20px var(--font-body); }
-.as-card small { margin-top:auto; }
-.an-page :is(.as-card, .as-first):hover { border-color:var(--c); }
-
-/* The most pressing step first */
-.as-lead { display:flex; flex-direction:column; gap:10px; }
-.an-page .as-first { width:100%; display:flex; align-items:center; gap:16px; padding:16px 18px; border:1px solid var(--border-strong); border-radius:16px; background:var(--surface-card); transition:border-color .15s; }
-.as-first .as-icon { width:48px; height:48px; }
-.as-first .as-text strong { font:600 17px/24px var(--font-heading); }
-.as-go { flex:none; display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 14px; border:1.5px solid var(--primary); border-radius:11px; color:var(--primary); font-size:14px; font-weight:600; }
-.as-first:hover .as-go { background:var(--primary-300); }
-
-/* Buttons only */
-.an-page .an-sugs .as-pills { display:flex; flex-wrap:wrap; gap:8px; }
-.an-page .as-pills button { display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:0 11px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface-card); font-size:13px; font-weight:600; transition:border-color .15s; }
-.an-page .as-pills button:hover { border-color:var(--c); }
-.as-pills svg { flex:none; color:var(--c); }
-
-/* Both sections in one */
-.as-merged { width:100%; margin-top:20px; border:1px solid var(--border-default); border-radius:20px; background:var(--surface-card); overflow:hidden; }
-.as-tabs { display:flex; gap:4px; padding:0 10px; border-bottom:1px solid var(--border-default); }
-.an-page .as-tabs button { position:relative; min-height:48px; padding:0 13px; color:var(--text-secondary); font-size:14px; font-weight:600; white-space:nowrap; }
+/* Things to ask: drawn topics as tabs, with a small pointer joining them to one card of questions */
+.as-merged { width:100%; margin-top:14px; }
+.as-tabs { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); }
+.an-page .as-tabs button { position:relative; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:6px 4px 14px; color:var(--text-secondary); font-size:13px; font-weight:600; white-space:nowrap; }
 .an-page .as-tabs button:hover { color:var(--text-primary); }
 .an-page .as-tabs button:focus-visible { outline-offset:-4px; border-radius:12px; }
 .an-page .as-tabs button[aria-selected=true] { color:var(--primary); }
-.as-tabs button[aria-selected=true]::after { content:""; position:absolute; left:13px; right:13px; bottom:-1px; height:2px; background:var(--primary); }
-.as-panel { position:relative; min-height:203px; display:flex; flex-direction:column; }
+.as-tabs button[aria-selected=true]::after { content:""; position:absolute; left:50%; bottom:-7px; z-index:1; width:13px; height:13px; margin-left:-6.5px; border:solid var(--border-strong); border-width:1px 0 0 1px; border-radius:3px 0 0; background:var(--surface-card); transform:rotate(45deg); }
+.as-art { width:auto; height:50px; max-width:100%; }
+
+/* One height for every tab, so nothing jumps when switching */
+.as-panel { position:relative; min-height:204px; display:flex; flex-direction:column; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface-card); }
 .as-panel ul { flex:1; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
 .as-panel li { display:flex; }
 .as-panel li:nth-child(even) { border-left:1px solid var(--divider); }
 .as-panel li:nth-child(n+3) { border-top:1px solid var(--divider); }
-.an-page .as-cell { width:100%; display:flex; align-items:center; gap:12px; padding:12px 16px; transition:background .15s; }
+.an-page .as-cell { --c:var(--primary); width:100%; min-height:62px; display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:19px; text-align:left; color:var(--text-primary); transition:background .15s; }
+.an-page .as-cell[data-tone=gold] { --c:var(--warning-100); }
+.an-page .as-cell[data-tone=blue] { --c:var(--info-100); }
+.an-page .as-cell[data-tone=teal] { --c:var(--teal-100); }
 .an-page .as-cell:hover { background:var(--surface-green-soft); }
 .an-page .as-cell:focus-visible { outline-offset:-3px; }
 .as-cell > svg { flex:none; color:var(--text-disabled); }
 .as-cell:hover > svg { color:var(--primary); }
 .as-question { flex:1; font-size:14.5px; line-height:21px; }
+
+.as-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.as-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 10px; }
+.as-text strong { font:600 14.5px/20px var(--font-body); }
+.as-state { line-height:18px; font-weight:600; color:var(--c); }
+.as-about { font-size:13px; line-height:18px; font-weight:500; color:var(--text-primary); }
+.as-text small { margin-top:4px; font-size:13px; line-height:18px; color:var(--text-secondary); }
+
 .an-page .as-more { display:flex; align-items:center; justify-content:center; gap:7px; min-height:42px; border-top:1px solid var(--divider); color:var(--primary); font-size:13px; font-weight:600; }
 .an-page .as-more:hover { background:var(--surface-green-soft); }
-
-/* The same section with the drawn topic cards as its tabs */
-.as-merged[data-look=art] { border:0; border-radius:0; background:none; overflow:visible; }
-.as-merged[data-look=art] .as-tabs { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; padding:0; border:0; }
-.an-page .as-merged[data-look=art] .as-tabs button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 6px 11px; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); font-size:13px; }
-.an-page .as-merged[data-look=art] .as-tabs button:hover { border-color:var(--border-strong); }
-.an-page .as-merged[data-look=art] .as-tabs button[aria-selected=true] { border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
-.as-merged[data-look=art] .as-tabs button::after { display:none; }
-.as-art { width:auto; height:46px; max-width:100%; }
-.as-merged[data-look=art] .as-panel { margin-top:10px; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); overflow:hidden; }
-
-/* Refined topic cards: larger drawings, plain questions, fewer boxes */
-:is([data-look=folder], [data-look=open], [data-look=side]) > .as-tabs { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:0; padding:0; }
-.an-page :is([data-look=folder], [data-look=open], [data-look=side]) > .as-tabs button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:12px 4px; font-size:13px; }
-:is([data-look=folder], [data-look=open], [data-look=side]) .as-art { height:58px; }
-:is([data-look=folder], [data-look=open], [data-look=side]) .as-text { gap:2px; }
-:is([data-look=folder], [data-look=open], [data-look=side]) .as-text .as-state { font-size:inherit; }
-:is([data-look=folder], [data-look=open], [data-look=side]) .as-cell { min-height:62px; }
-
-/* Folder tabs: the open topic flows into its questions */
-[data-look=folder] > .as-tabs { background:var(--surface-muted); border-bottom:0; }
-.an-page [data-look=folder] > .as-tabs button { border-bottom:1px solid var(--border-default); }
-.an-page [data-look=folder] > .as-tabs button + button { border-left:1px solid var(--border-default); }
-.an-page [data-look=folder] > .as-tabs button[aria-selected=true] { background:var(--surface-card); border-bottom-color:transparent; }
-[data-look=folder] > .as-tabs button::after { display:none; }
-[data-look=folder] > .as-panel { min-height:180px; }
-
-/* Open pictures: no boxes on the topics, a small pointer joins them to the card */
-.as-merged[data-look=open] { border:0; border-radius:0; background:none; overflow:visible; margin-top:14px; }
-[data-look=open] > .as-tabs { border-bottom:0; }
-.an-page [data-look=open] > .as-tabs button { gap:5px; padding:6px 4px 14px; }
-[data-look=open] > .as-tabs .as-art { height:50px; }
-[data-look=open] > .as-tabs button[aria-selected=true]::after { left:50%; right:auto; bottom:-7px; z-index:1; width:13px; height:13px; margin-left:-6.5px; border:solid var(--border-strong); border-width:1px 0 0 1px; border-radius:3px 0 0; background:var(--surface-card); transform:rotate(45deg); }
-[data-look=open] > .as-panel { min-height:204px; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface-card); }
-.an-page [data-look=open] .as-cell { gap:12px; padding:16px 18px; border-radius:19px; }
-[data-look=open] .as-text { gap:4px; }
-[data-look=open] .as-text small { margin-top:4px; }
-.as-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 10px; }
-.as-about { font-size:13px; line-height:18px; font-weight:500; color:var(--text-primary); }
-
-/* Side by side: topics on the left, questions on the right */
-.as-merged[data-look=side] { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-[data-look=side] > .as-tabs { grid-template-columns:repeat(3, minmax(0,1fr)); grid-template-rows:1fr 1fr; gap:2px; padding:8px; border-bottom:0; border-right:1px solid var(--border-default); }
-.an-page [data-look=side] > .as-tabs button { padding-inline:2px; border:1px solid transparent; border-radius:14px; font-size:12.5px; }
-.an-page [data-look=side] > .as-tabs button:hover { border-color:var(--border-default); }
-.an-page [data-look=side] > .as-tabs button[aria-selected=true] { border-color:var(--primary); }
-[data-look=side] > .as-tabs button::after { display:none; }
-[data-look=side] > .as-panel { min-height:270px; }
-[data-look=side] > .as-panel ul { grid-template-columns:minmax(0,1fr); }
-.as-merged[data-look=side] li { border-left:0; }
-.as-merged[data-look=side] li + li { border-top:1px solid var(--divider); }
-[data-look=side] .as-cell { min-height:56px; padding-block:7px; }

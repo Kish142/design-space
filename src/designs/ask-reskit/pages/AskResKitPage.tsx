@@ -13,14 +13,11 @@ import { KnowledgePanel } from "./KnowledgePanel";
 import { Art, Backdrop } from "./AskArt";
 import type { ArtKind } from "./AskArt";
 import { ChatsPanel, DocumentsPanel, ProjectsPanel, Tip } from "./AskPanels";
-import { LookFrame, LookIcon, LookMark, LookScene } from "./AskLooks";
-import type { AskLook } from "./AskLooks";
-import { AskMerged, AskSuggestions } from "./AskSuggestions";
-import type { MergedLook, SuggestionLayout } from "./AskSuggestions";
+import { LookFrame, LookIcon, LookMark } from "./AskLooks";
+import { AskSuggestions } from "./AskSuggestions";
 import "./ask-reskit.css";
 
 type Panel = "chats" | "projects" | "library" | "knows";
-const isMerged = (l: SuggestionLayout): l is MergedLook => ["tabs", "art", "folder", "open", "side"].includes(l);
 type Topic = { id: ArtKind; label: string; blurb: string; Icon: typeof Sparkles; items: string[] };
 const topics: Topic[] = [
   { id: "explore", label: "Explore", blurb: "Ask anything", Icon: Compass, items: ["Explain how large language models work, like I'm new to the topic", "Plan a relaxed 3-day trip to Goa on a student budget", "Compare the pros and cons of renting and buying a home", "Give me a 20-minute home workout with no equipment", "What's the science behind a good night's sleep?", "Suggest five books that will change how I think", "How do electric cars actually work?", "Help me plan healthy meals for a busy week"] },
@@ -52,7 +49,7 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
 
 export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean };
 
-export function AskResKitPage({ start, look, layout }: { start?: AskStart; look?: AskLook; layout?: SuggestionLayout }) {
+export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean }) {
   const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -191,8 +188,8 @@ export function AskResKitPage({ start, look, layout }: { start?: AskStart; look?
 
   return <ApplicationLayout activeItem="ask-reskit">
     <div className="an-page" data-panel={panel ? "open" : "closed"} data-design-id="ask-reskit" data-design-name="Ask ResKit">
-      <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"} data-look={look?.split("-")[0]} data-scrolled={scrolled}>
-        {look ? <LookFrame look={look} chat={!!chat} /> : <Backdrop />}
+      <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"} data-look={wash ? "wash" : undefined} data-scrolled={scrolled}>
+        {wash ? <LookFrame chat={!!chat} /> : <Backdrop />}
         <header className="an-top">
           {chat ? <div className="an-top-chat"><Tip label="Back to home" side="bottom"><button type="button" className="an-icon-btn" aria-label="Back to home" onClick={newChat}><ChevronLeft size={18} /></button></Tip><div><h1>{chat.title}</h1><p>{state.projects.find(p => p.id === chat.projectId)?.name ?? chat.associations?.map(a => a.label).slice(0, 2).join(", ") ?? "General chat"}</p></div></div>
             : <span className="an-badge"><AiIcon size={13} /> Ask ResKit <em>Knows your career, answers anything</em></span>}
@@ -200,16 +197,15 @@ export function AskResKitPage({ start, look, layout }: { start?: AskStart; look?
         </header>
 
         <div className="an-scroll" ref={scrollRef} data-chat={!!chat} onScroll={e => { const el = e.currentTarget; setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 160); setScrolled(el.scrollTop > 24); }}>
-          {!chat && look && <LookScene look={look} />}
           {!chat ? <div className="an-home" data-design-id="an-home">
-            {look ? <LookIcon look={look} /> : <div className="an-orbit-wrap"><span className="an-orbit-ring" /><span className="an-orbit-ring an-orbit-ring-2" /><span className="an-sat an-sat-1"><BookOpenText size={13} /></span><span className="an-sat an-sat-2"><Lightbulb size={13} /></span><span className="an-sat an-sat-3"><BriefcaseBusiness size={13} /></span><Orb /></div>}
+            {wash ? <LookIcon /> : <div className="an-orbit-wrap"><span className="an-orbit-ring" /><span className="an-orbit-ring an-orbit-ring-2" /><span className="an-sat an-sat-1"><BookOpenText size={13} /></span><span className="an-sat an-sat-2"><Lightbulb size={13} /></span><span className="an-sat an-sat-3"><BriefcaseBusiness size={13} /></span><Orb /></div>}
             <h2>{greeting}, Alex<span className="an-wave">.</span></h2>
             <p className="an-lede">What shall we <span className="an-grad">explore</span> today?</p>
             <div className="an-home-composer">{composer(true)}</div>
-            {layout && isMerged(layout)
-              ? <AskMerged look={layout} personal={jobs.length ? "Your job search" : "Getting started"} items={ideas} icons={suggestionIcons} topics={topics.filter(t => t.id !== "career")} onAsk={send} />
-              : <><section className="an-sugs" aria-labelledby="an-sugs-h"><h3 id="an-sugs-h">{jobs.length ? "From your job search" : "Good first questions"}</h3>{layout ? <AskSuggestions layout={layout === "only" ? "lead" : layout} items={ideas} icons={suggestionIcons} onAsk={send} /> : <ul>{ideas.map(suggest)}</ul>}</section>
-            {layout !== "only" && <><h3 className="an-or">Or ask about anything</h3>
+            {wash
+              ? <AskSuggestions personal={jobs.length ? "Your job search" : "Getting started"} items={ideas} topics={topics.filter(t => t.id !== "career")} onAsk={send} />
+              : <><section className="an-sugs" aria-labelledby="an-sugs-h"><h3 id="an-sugs-h">{jobs.length ? "From your job search" : "Good first questions"}</h3><ul>{ideas.map(suggest)}</ul></section>
+            <h3 className="an-or">Or ask about anything</h3>
             <div className="an-explorer" style={{ "--i": topics.findIndex(t => t.id === topic) } as React.CSSProperties} data-tone={activeTopic.id}>
               <div className="an-cards" role="tablist" aria-label="What would you like to do?">
                 {topics.map(t => <button key={t.id} type="button" role="tab" id={`an-tab-${t.id}`} aria-controls="an-ideas" aria-selected={t.id === topic} className="an-card" data-tone={t.id} onClick={() => { setTopic(t.id); setShuffle(0); }}>
@@ -228,7 +224,7 @@ export function AskResKitPage({ start, look, layout }: { start?: AskStart; look?
                   <Tip label="Ask now" side="left"><button type="button" className="an-idea-send" aria-label={`Ask: ${it}`} onClick={() => send(it)}><ArrowUp size={14} /></button></Tip>
                 </li>)}</ul>
               </div>
-            </div></>}</>}
+            </div></>}
           </div> : <div className="an-thread" role="log" aria-live="polite">
             {chat.messages.map((m, i) => {
               if (m.role === "user") {
@@ -254,7 +250,7 @@ export function AskResKitPage({ start, look, layout }: { start?: AskStart; look?
               const card = a && a.kind !== "general" && a.kind !== "memory" && a.kind !== "web";
               const saved = !!a?.memoryId && knowledge.memory.some(x => x.id === a.memoryId);
               return <article key={m.id} className="an-msg an-ai" aria-label="ResKit AI reply">
-                {look ? <LookMark thinking={m.state === "generating"} /> : <Orb size="sm" thinking={m.state === "generating"} />}
+                {wash ? <LookMark thinking={m.state === "generating"} /> : <Orb size="sm" thinking={m.state === "generating"} />}
                 <div className="an-ai-card">
                   <p className="an-ai-meta"><strong>ResKit AI</strong>{m.mode === "deeper" && <span className="an-mode-chip"><Brain size={12} /> Thought deeper</span>}</p>
                   {m.state === "generating" ? <div className="an-thinking" role="status"><span className="an-shimmer">{m.mode === "deeper" ? "Thinking it through" : "Finding what I need"}</span><i /><i /><i /></div>
