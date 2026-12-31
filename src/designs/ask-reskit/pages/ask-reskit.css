@@ -629,3 +629,11 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-msg { scroll-margin-top:22px; }
 .an-page .an-explorer .an-ideas .an-idea-send { place-content:center; }
 .an-page .an-explorer .an-shuffle { align-items:center; }
+
+/* Side panels: only the header carries colour. The cards below are flat grey, with the tone on the icon alone. */
+.an-project:not(.an-project-new), .an-folder { background:var(--surface-page); border-color:var(--border-default); }
+.an-project:not(.an-project-new):hover, .an-folder:hover { border-color:var(--border-strong); box-shadow:none; transform:none; background:var(--surface-muted); }
+.an-project-icon { border:1px solid var(--border-default); box-shadow:none; }
+.an-project-meta { color:var(--text-secondary); }
+.an-folder small { color:var(--text-secondary); }
+.an-phero { background:var(--bg); }
