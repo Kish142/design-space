@@ -1,86 +1,101 @@
 import { useState } from "react";
-import { ArrowRight, Briefcase, Building2, Check, ChartNoAxesColumn, ClipboardCheck, Code, ConciergeBell, GraduationCap, HardHat, HeartPulse, Megaphone, Search, Sparkles, UserRound, UsersRound } from "lucide-react";
-import { companies, fieldOf, industries, monogram, ownRole, roleFilters, roles } from "../../explore-data";
-import type { ExplorePart, Pick } from "../../explore.types";
+import { ArrowRight, Briefcase, Building2, ChartNoAxesColumn, Check, Code, ConciergeBell, GraduationCap, HardHat, HeartPulse, Megaphone, Sparkles, UsersRound } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { fieldOf, industries, monogram, ownRole, roleFields, roles } from "../../explore-data";
+import type { Pick } from "../../explore.types";
 import type { Level } from "../../studio.types";
 import { Character } from "../studio/Character";
 import { Choice } from "../studio/StudioParts";
-import { Assessments } from "./SkillTests";
+import { SkillTests, TestPage } from "./SkillTests";
 import "./explore.css";
 
-const parts: { id: ExplorePart; label: string; icon: typeof UserRound }[] = [{ id: "roles", label: "Roles", icon: UserRound }, { id: "companies", label: "Companies", icon: Building2 }, { id: "assessments", label: "Skill tests", icon: ClipboardCheck }];
 const stages: { id: Level; label: string }[] = [{ id: "easy", label: "First job" }, { id: "medium", label: "Some years" }, { id: "hard", label: "Senior" }];
-const has = (text: string, query: string) => text.toLowerCase().includes(query.trim().toLowerCase());
-const PAGE = 12;
-const fieldIcons: Record<string, typeof UserRound> = { tech: Code, data: ChartNoAxesColumn, business: UsersRound, sales: Megaphone, care: HeartPulse, service: ConciergeBell, teach: GraduationCap, trade: HardHat, own: Sparkles };
-const ownIndustry = { id: "own", label: "Your own company", tone: "teal" as const };
+const fieldIcons: Record<string, LucideIcon> = { tech: Code, data: ChartNoAxesColumn, business: UsersRound, sales: Megaphone, care: HeartPulse, service: ConciergeBell, teach: GraduationCap, trade: HardHat };
+const companyNames = industries.flatMap(item => item.companies);
+const starters = ["Staff Nurse", "Software Engineer", "Chef", "Accountant"];
+const roleNamed = (name: string) => roles.find(role => role.name.toLowerCase() === name.trim().toLowerCase()) ?? ownRole(name.trim());
 
-/** Browse roles, companies and assessments as cards. A role and a company together make one interview. */
-export function Explore({ part, onPart, pick, onPick, onTry }: { part: ExplorePart; onPart: (part: ExplorePart) => void; pick: Pick; onPick: (pick: Pick) => void; onTry: () => void }) {
-  const [filter, setFilter] = useState("all");
-  const [industry, setIndustry] = useState("all");
-  const [query, setQuery] = useState("");
-  const [all, setAll] = useState(false);
-  const typed = query.trim();
-  const matching = roles.filter(role => has(role.name, query) && (typed || roleFilters.find(item => item.id === filter)?.test(role)));
-  const shownRoles = all || typed || filter !== "all" ? matching : matching.slice(0, PAGE);
-  const shownCompanies = companies.filter(item => has(item.name, query) && (typed || industry === "all" || item.industry.id === industry));
-  const known = (part === "roles" ? roles.map(role => role.name) : companies.map(item => item.name)).some(name => name.toLowerCase() === typed.toLowerCase());
+/** One page: say your job, or browse jobs by field, companies by industry, and skill tests. */
+export function Explore({ pick, onPick, onTry }: { pick: Pick; onPick: (pick: Pick) => void; onTry: (pick: Pick) => void }) {
+  const [fieldId, setFieldId] = useState(pick.role && pick.role.field !== "own" ? pick.role.field : "care");
+  const [title, setTitle] = useState(pick.role?.name ?? "");
+  const [place, setPlace] = useState(pick.company);
+  const [testId, setTestId] = useState<string>();
+  const field = roleFields.find(item => item.id === fieldId) ?? roleFields[0];
+  const inField = roles.filter(role => role.field === field.id);
+  const heard = title.trim() ? roleNamed(title) : undefined;
   const { role, company } = pick;
-  const field = role && fieldOf(role);
+  const host = role && fieldOf(role);
 
-  function open(next: ExplorePart) { onPart(next); setQuery(""); }
-  function chooseRole(next: Pick["role"]) { onPick({ ...pick, role: next, level: next?.name.endsWith("Intern") ? "easy" : pick.level }); setQuery(""); }
-  function chooseCompany(name: string) { onPick({ ...pick, company: name }); setQuery(""); }
-  const takeTyped = () => part === "roles" ? chooseRole(ownRole(typed)) : chooseCompany(typed);
-  // A typed role or company joins the cards, so your choice is always in view.
-  const roleCards = role?.field === "own" && !typed ? [role, ...shownRoles] : shownRoles;
-  const companyCards = company && !companies.some(item => item.name === company) && !typed ? [{ name: company, industry: ownIndustry }, ...shownCompanies] : shownCompanies;
+  if (testId) return <div className="exp"><TestPage id={testId} onBack={() => setTestId(undefined)} /></div>;
+
+  function chooseRole(next: NonNullable<Pick["role"]>) {
+    setTitle(next.name);
+    onPick({ ...pick, role: next, level: next.name.endsWith("Intern") ? "easy" : pick.level });
+  }
+  function chooseCompany(name: string) { setPlace(name); onPick({ ...pick, company: name }); }
+  function start() {
+    if (!heard) return;
+    const next: Pick = { ...pick, role: heard, company: place.trim(), level: heard.name.endsWith("Intern") ? "easy" : pick.level };
+    onPick(next);
+    onTry(next);
+  }
 
   return (
     <div className="exp">
-      <div className="exp-parts" role="group" aria-label="Explore">
-        {parts.map(item => <button key={item.id} type="button" aria-pressed={part === item.id} onClick={() => open(item.id)}><item.icon size={17} aria-hidden="true" />{item.label}</button>)}
-      </div>
+      <section className="exp-hero" aria-labelledby="exp-title" data-design-id="exp-hero" data-design-name="Start an interview">
+        <div className="exp-say">
+          <h2 id="exp-title">Practise the interview before the interview</h2>
+          <form onSubmit={event => { event.preventDefault(); start(); }}>
+            <label><Briefcase size={19} aria-hidden="true" /><span>Job title<input list="exp-roles" value={title} onChange={event => setTitle(event.target.value)} placeholder="Any job" maxLength={48} required /></span></label>
+            <label><Building2 size={19} aria-hidden="true" /><span>Company<input list="exp-firms" value={place} onChange={event => setPlace(event.target.value)} placeholder="Optional" maxLength={48} /></span></label>
+            <button type="submit">Set up <ArrowRight size={17} aria-hidden="true" /></button>
+            <datalist id="exp-roles">{roles.map(item => <option key={item.name} value={item.name} />)}</datalist>
+            <datalist id="exp-firms">{companyNames.map(name => <option key={name} value={name} />)}</datalist>
+          </form>
+          <p className="exp-try">Try {starters.map(name => <button key={name} type="button" onClick={() => setTitle(name)}>{name}</button>)}</p>
+        </div>
+        <div className="exp-crew">
+          <p>“{heard ? heard.question : "Tell me about the job you want."}”</p>
+          <Character look="elena" bare /><Character look="arjun" bare /><Character look="zara" action="speaking" bare />
+        </div>
+      </section>
 
-      {part === "assessments" ? <Assessments /> : (
-        <section aria-labelledby="exp-title" data-design-id={`exp-${part}`} data-design-name={part === "roles" ? "Roles" : "Companies"}>
-          <header className="exp-head">
-            <h2 id="exp-title">{part === "roles" ? "Which job are you preparing for?" : "Where is the interview?"}</h2>
-            <form onSubmit={event => { event.preventDefault(); if (typed && !known) takeTyped(); }}>
-              <Search size={17} aria-hidden="true" />
-              <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={part === "roles" ? "Search or type any job title" : "Search or type any company"} placeholder={part === "roles" ? "Search or type any job title" : "Search or type any company"} maxLength={48} />
-            </form>
-          </header>
-          <div className="exp-filters" role="group" aria-label={part === "roles" ? "Filter roles" : "Filter companies"}>
-            {part === "roles" ? roleFilters.map(item => <button key={item.id} type="button" aria-pressed={!typed && filter === item.id} onClick={() => { setFilter(item.id); setQuery(""); }}>{item.label}</button>)
-              : [{ id: "all", label: "Every industry" }, ...industries].map(item => <button key={item.id} type="button" aria-pressed={!typed && industry === item.id} onClick={() => { setIndustry(item.id); setQuery(""); }}>{item.label}</button>)}
+      <section aria-labelledby="exp-jobs" data-design-id="exp-jobs" data-design-name="Jobs by field">
+        <h2 id="exp-jobs" className="exp-title">Find your job</h2>
+        <div className="exp-desk" data-tone={field.tone}>
+          <div className="exp-rail" role="group" aria-label="Field">
+            {roleFields.map(item => { const Icon = fieldIcons[item.id]; return <button key={item.id} type="button" data-tone={item.tone} aria-pressed={item.id === field.id} onClick={() => setFieldId(item.id)}><Icon size={19} aria-hidden="true" />{item.label}</button>; })}
           </div>
-          {typed && !known && <button type="button" className="exp-own" onClick={takeTyped}>{part === "roles" ? `Practise for “${typed}”` : `Use “${typed}”`}<ArrowRight size={16} aria-hidden="true" /></button>}
+          <div className="exp-jobs">
+            <ul>{inField.map(item => { const on = item.name === role?.name; return <li key={item.name}><button type="button" aria-pressed={on} onClick={() => chooseRole(item)}><span><strong>{item.name}</strong>{item.tests.join(", ")}</span><i aria-hidden="true">{on ? <Check size={17} strokeWidth={3} /> : <ArrowRight size={17} />}</i></button></li>; })}</ul>
+            <aside><p><span>{field.host} might ask</span>“{(role?.field === field.id ? role : inField[0]).question}”</p><Character key={field.id} look={field.look} action="listening" bare /></aside>
+          </div>
+        </div>
+      </section>
 
-          {part === "roles" ? <ul className="exp-roles">{roleCards.map(item => {
-            const area = fieldOf(item); const Icon = fieldIcons[area.id] ?? Briefcase; const on = item.name === role?.name;
-            return <li key={item.name}><button type="button" data-tone={area.tone} aria-pressed={on} onClick={() => chooseRole(item)}><strong>{item.name}</strong><span>{area.label}</span><i aria-hidden="true">{on ? <Check size={20} strokeWidth={3} /> : <Icon size={20} />}</i></button></li>;
-          })}</ul> : <ul className="exp-firms">{companyCards.map(item => {
-            const on = item.name === company;
-            return <li key={item.name}><button type="button" data-tone={item.industry.tone} aria-pressed={on} onClick={() => chooseCompany(on ? "" : item.name)}><i aria-hidden="true">{on ? <Check size={18} strokeWidth={3} /> : monogram(item.name)}</i><span><strong>{item.name}</strong>{item.industry.label}</span></button></li>;
-          })}</ul>}
-          {part === "roles" && shownRoles.length < matching.length && <button type="button" className="st-secondary exp-more" onClick={() => setAll(true)}>Show {matching.length - shownRoles.length} more roles</button>}
-          {part === "companies" && <p className="exp-note">ResKit isn't linked to these companies. We write our own questions, and don't claim to know theirs.</p>}
-        </section>
-      )}
+      <SkillTests onOpen={setTestId} />
 
-      {part !== "assessments" && (role || company) && (
+      <section aria-labelledby="exp-places" data-design-id="exp-companies" data-design-name="Companies by industry">
+        <h2 id="exp-places" className="exp-title">Going somewhere specific?</h2>
+        <div className="exp-places">{industries.map(item => <section key={item.id} data-tone={item.tone} aria-labelledby={`exp-in-${item.id}`}>
+          <h3 id={`exp-in-${item.id}`}>{item.label}</h3>
+          <ul>{item.companies.map(name => { const on = name === company; return <li key={name}><button type="button" aria-pressed={on} onClick={() => chooseCompany(on ? "" : name)}><i aria-hidden="true">{on ? <Check size={14} strokeWidth={3.5} /> : monogram(name)}</i>{name}</button></li>; })}</ul>
+        </section>)}</div>
+        <p className="exp-note">ResKit isn't linked to these companies. We write our own questions, and don't claim to know theirs.</p>
+      </section>
+
+      {(role || company) && (
         <aside className="exp-bar" aria-label="Your interview" data-design-id="exp-bar" data-design-name="Chosen interview">
-          {role && field ? <>
-            <span className="exp-host"><Character key={field.look} look={field.look} action="listening" bare /></span>
-            <p><strong>{role.name}{company && ` at ${company}`}</strong><span>{field.host} might ask: “{role.question}”</span></p>
+          {role && host ? <>
+            <span className="exp-host"><Character key={host.look} look={host.look} bare /></span>
+            <p><strong>{role.name}{company && ` at ${company}`}</strong><span>{role.field === "own" ? "Questions that fit any job" : host.label}</span></p>
             <Choice label="Your experience" value={pick.level} onChange={level => onPick({ ...pick, level })} options={stages} />
-            {!company && <button type="button" className="st-secondary" onClick={() => open("companies")}>Add a company</button>}
-            <button type="button" className="st-primary" onClick={onTry}>Set up this interview <ArrowRight size={16} aria-hidden="true" /></button>
+            <button type="button" className="st-primary" onClick={() => onTry(pick)}>Set up this interview <ArrowRight size={16} aria-hidden="true" /></button>
           </> : <>
-            <p><strong>{company}</strong><span>Now choose the role you want there.</span></p>
-            <button type="button" className="st-primary" onClick={() => open("roles")}>Choose a role <ArrowRight size={16} aria-hidden="true" /></button>
+            <span className="exp-host"><Sparkles size={24} aria-hidden="true" /></span>
+            <p><strong>{company}</strong><span>Now choose the job you want there.</span></p>
+            <button type="button" className="st-primary" onClick={() => document.getElementById("exp-jobs")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Choose a job <ArrowRight size={16} aria-hidden="true" /></button>
           </>}
         </aside>
       )}

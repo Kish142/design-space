@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Calculator, Check, Handshake, Laptop, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from "lucide-react";
 import { clock } from "../../boss-data";
 import { agreement, assessmentGroups } from "../../skill-tests";
 import type { Assessment, Questionnaire, SkillTest } from "../../explore.types";
@@ -69,32 +69,37 @@ function Statements({ test }: { test: Questionnaire }) {
 
 const sizeOf = (test: Assessment) => "questions" in test ? test.questions.length : test.statements.length;
 
-const groupIcons = { aptitude: Calculator, workplace: Handshake, psychometric: MessageCircleQuestion, digital: Laptop };
+/** A small picture of what each kind of test looks like. */
+function Sample({ id }: { id: string }) {
+  if (id === "aptitude") return <span className="exp-sample" data-kind="row" aria-hidden="true"><b>3</b><b>6</b><b>11</b><b>18</b><b data-ask="true">?</b></span>;
+  if (id === "workplace") return <span className="exp-sample" data-kind="chat" aria-hidden="true"><b>Where is my order?</b><b>I'm sorry. Let me check.</b></span>;
+  if (id === "psychometric") return <span className="exp-sample" data-kind="scale" aria-hidden="true"><b>I plan my day first.</b><i /><i /><i data-on="true" /><i /><i /></span>;
+  return <span className="exp-sample" data-kind="sheet" aria-hidden="true"><b>=SUM(A1:A3)</b><i>120</i><i>80</i><i>45</i></span>;
+}
 
-/** Four sheets, one for each kind of test. Every line opens a test. */
-export function Assessments() {
-  const [openId, setOpenId] = useState<string>();
-  const group = assessmentGroups.find(item => item.tests.some(test => test.id === openId));
-  const test = group?.tests.find(item => item.id === openId);
-
-  if (group && test) return (
+export function TestPage({ id, onBack }: { id: string; onBack: () => void }) {
+  const group = assessmentGroups.find(item => item.tests.some(test => test.id === id));
+  const test = group?.tests.find(item => item.id === id);
+  if (!group || !test) return null;
+  return (
     <section data-tone={group.tone} aria-labelledby="exp-title" data-design-id="exp-test" data-design-name="Skill test">
-      <button type="button" className="exp-back" onClick={() => setOpenId(undefined)}><ArrowLeft size={16} aria-hidden="true" /> All skill tests</button>
+      <button type="button" className="exp-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /> Back to Explore</button>
       <h2 id="exp-title" className="exp-testname">{test.label}</h2>
-      {"questions" in test ? <Runner key={test.id} test={test} /> : <Statements key={test.id} test={test} />}
+      {"questions" in test ? <Runner test={test} /> : <Statements test={test} />}
     </section>
   );
+}
 
+export function SkillTests({ onOpen }: { onOpen: (id: string) => void }) {
   return (
-    <section aria-labelledby="exp-title" data-design-id="exp-assessments" data-design-name="Skill tests">
-      <header className="exp-head"><h2 id="exp-title">Warm up for the tests employers send</h2></header>
-      <div className="exp-sheets">{assessmentGroups.map(item => {
-        const Icon = groupIcons[item.id as keyof typeof groupIcons];
-        return <section key={item.id} data-tone={item.tone} aria-labelledby={`exp-${item.id}`}>
-          <header><i aria-hidden="true"><Icon size={26} /></i><div><h3 id={`exp-${item.id}`}>{item.label}</h3><p>{item.note}</p></div></header>
-          <ul>{item.tests.map(entry => <li key={entry.id}><button type="button" onClick={() => setOpenId(entry.id)}><strong>{entry.label}</strong><span>{sizeOf(entry)} {"questions" in entry ? "questions" : "statements"}, {entry.minutes} min</span><ArrowRight size={18} aria-hidden="true" /></button></li>)}</ul>
-        </section>;
-      })}</div>
+    <section aria-labelledby="exp-tests" data-design-id="exp-tests" data-design-name="Skill tests">
+      <h2 id="exp-tests" className="exp-title">A test before the interview?</h2>
+      <div className="exp-tests">{assessmentGroups.map(group => <section key={group.id} data-tone={group.tone} aria-labelledby={`exp-${group.id}`}>
+        <Sample id={group.id} />
+        <h3 id={`exp-${group.id}`}>{group.label}</h3>
+        <ul>{group.tests.map(test => <li key={test.id}><button type="button" onClick={() => onOpen(test.id)}>{test.label}<span>{sizeOf(test)} {"questions" in test ? "questions" : "statements"}</span></button></li>)}</ul>
+        {group.id === "psychometric" && <p>Only to see what to expect. Never scored.</p>}
+      </section>)}</div>
     </section>
   );
 }

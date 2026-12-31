@@ -6,7 +6,6 @@ export type ExploreRole = { name: string; field: string; tests: [string, string,
 /** What the person chose on the Explore page. An empty company means any company. */
 export type Pick = { role?: ExploreRole; company: string; level: Level };
 export type ReadyPick = Pick & { role: ExploreRole };
-export type ExplorePart = "roles" | "companies" | "assessments";
 
 export type SkillQuestion = { ask: string; quote?: string; table?: string[][]; options: string[]; answer: number; why: string };
 export type SkillTest = { id: string; label: string; minutes: number; questions: SkillQuestion[] };
