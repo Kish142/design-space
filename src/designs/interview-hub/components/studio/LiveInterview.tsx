@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Lightbulb, Mic, PhoneOff, Square, ThumbsUp } from "lucide-react";
 import { clock } from "../../boss-data";
-import type { Setup, StudioJob } from "../../studio.types";
+import type { CharacterAction, Setup, StudioJob } from "../../studio.types";
 import { levelLabels, quickFeedback, schedule, seatFor } from "../../studio-data";
 import { VoiceWave } from "../boss/BossArt";
 import { Interviewer } from "./Interviewer";
 import { MomentRibbon } from "./StudioParts";
 
 type Phase = "asked" | "speaking" | "answered";
+/** How a character takes your answer. It follows the manner you chose, not how you look or sound. */
+const reaction: Record<string, CharacterAction> = { friendly: "smiling", neutral: "nodding", tough: "doubting", quiet: "thinking" };
 const mannerLead = { friendly: "Thank you. ", neutral: "", tough: "I'm not convinced yet. ", quiet: "Go on. " };
 
 export function LiveInterview({ job, setup, onLeave, onFinish }: { job: StudioJob; setup: Setup; onLeave: () => void; onFinish: () => void }) {
@@ -62,7 +64,7 @@ export function LiveInterview({ job, setup, onLeave, onFinish }: { job: StudioJo
       <MomentRibbon moments={moments} minutes={setup.minutes} current={moment.id} />
       <div className="st-live-grid">
         <section className="st-stage" data-setting={setup.setting ?? "call"} aria-label="Interview" data-design-id="st-stage" data-design-name="Interview stage">
-          <div className="st-main-tile" data-talking={phase === "asked"}><Interviewer look={seat.look} name={seat.name} /><span>{seat.name}, {seat.job}</span></div>
+          <div className="st-main-tile" data-talking={phase === "asked"}><Interviewer look={seat.look} name={seat.name} action={phase === "asked" ? "speaking" : phase === "speaking" ? "listening" : reaction[setup.manner ?? "neutral"]} /><span>{seat.name}, {seat.job}</span></div>
           <div className="st-side-tiles">
             {others.map(item => <div key={item.id}><Interviewer look={item.look} name={item.name} /><span>{item.name}</span></div>)}
             <div className="st-you" data-talking={phase === "speaking"}><b aria-hidden="true">AM</b><span>You</span></div>

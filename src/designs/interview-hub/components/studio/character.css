@@ -1,0 +1,12 @@
+/* Rendered AI characters. Frames sit on top of each other, and one shows at a time. */
+.chr { position:relative; isolation:isolate; display:block; overflow:hidden; --wall:var(--violet-200); }
+.chr[data-look=meera] { --wall:var(--warning-200); } .chr[data-look=kofi] { --wall:var(--info-200); } .chr[data-look=elena] { --wall:var(--teal-200); }
+.chr[data-look=kenji] { --wall:var(--error-200); } .chr[data-look=zara] { --wall:var(--primary-200); }
+.chr:not([data-bare=true]) { background:var(--wall); }
+.chr img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; opacity:0; user-select:none; }
+.chr img[data-on=true] { opacity:1; }
+.st-main-tile .chr { position:absolute; inset:0; }
+.st-side-tiles .chr { position:absolute !important; inset:0 !important; padding:0 !important; border-radius:0 !important; background:var(--wall) !important; }
+.st-people .chr,.st-seats .chr { overflow:hidden; }
+/* Large enough that the sleeves run off the edge of the call window. */
+.st-main-tile .chr img { transform:translateY(12%) scale(1.18); transform-origin:center bottom; }

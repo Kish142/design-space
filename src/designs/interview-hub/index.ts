@@ -48,6 +48,9 @@ const EditRoundsPage = () => createElement(InterviewRoutePage, { view: "rounds" 
 const TableDeveloper = () => createElement(InterviewRoutePage, { view: "room", table: true });
 const TableNurse = () => createElement(InterviewRoutePage, { view: "room", job: "nurse", table: true });
 const RoomsDeveloper = () => createElement(InterviewRoutePage, { view: "practise", table: true });
+const CharacterHome = () => createElement(InterviewRoutePage, { table: true, characters: true });
+const CharacterHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", table: true, characters: true });
+const CharacterRoom = () => createElement(InterviewRoutePage, { view: "room", table: true, characters: true });
 const PlainHome = () => createElement(InterviewRoutePage, { table: true, plain: true });
 const PlainHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", table: true, plain: true });
 const PlainRoom = () => createElement(InterviewRoutePage, { view: "room", table: true, plain: true });
@@ -66,7 +69,7 @@ export const interviewHub: DesignModule = {
   pages: [{
     id: "overview",
     title: "Hub Home",
-    defaultVariant: "q",
+    defaultVariant: "r",
     variants: [
       { id: "a", title: "Design A · Practice in progress", component: ActiveUser },
       { id: "new", title: "Design A · New user", component: NewUser },
@@ -92,10 +95,13 @@ export const interviewHub: DesignModule = {
       { id: "p-nurse", title: "Design P · Interview table, nurse", component: TableNurse },
       { id: "q", title: "Design Q · No illustrations, developer", component: PlainHome },
       { id: "q-nurse", title: "Design Q · No illustrations, nurse", component: PlainHomeNurse },
+      { id: "r", title: "Design R · 3D AI characters, developer", component: CharacterHome },
+      { id: "r-nurse", title: "Design R · 3D AI characters, nurse", component: CharacterHomeNurse },
     ],
   },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
-  { id: "interview-room", title: "Interview Room", defaultVariant: "plan", variants: [
+  { id: "interview-room", title: "Interview Room", defaultVariant: "characters", variants: [
+    { id: "characters", title: "3D AI characters", component: CharacterRoom },
     { id: "plan", title: "Interview plan", component: PlainRoom },
     { id: "table", title: "Interview table", component: TableDeveloper },
     { id: "cards", title: "Cards", component: RoomPage },

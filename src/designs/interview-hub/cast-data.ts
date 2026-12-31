@@ -1,5 +1,5 @@
 import type { Person } from "./journey.types";
-import type { AiLook } from "./studio.types";
+import type { AiLook, CharacterLook } from "./studio.types";
 
 /** More people for the interview table (Design P). All fictional. */
 const morePeople: Record<string, Person[]> = {
@@ -25,6 +25,16 @@ const characters: { look: AiLook; name: string; job: string; asks: Record<string
   { look: "echo", name: "Echo", job: "Asks for proof", asks: { developer: "You said it got faster. How did you measure that?", nurse: "You said care improved. What showed you that?" } },
   { look: "atlas", name: "Atlas", job: "Covers the whole job ad", asks: { developer: "The job ad asks for accessibility. Where have you done it?", nurse: "The job ad asks for leadership. Where have you led?" } },
   { look: "calm", name: "Calm", job: "Slow, with time to think", asks: { developer: "Take your time. What work are you proud of?", nurse: "Take your time. Which patient taught you the most?" } },
+];
+
+/** The same six ways of asking, with a face (Design R). */
+const faces: Record<AiLook, { look: CharacterLook; name: string }> = {
+  orbit: { look: "arjun", name: "Arjun" }, echo: { look: "meera", name: "Meera" }, prism: { look: "kofi", name: "Kofi" },
+  atlas: { look: "elena", name: "Elena" }, pulse: { look: "kenji", name: "Kenji" }, calm: { look: "zara", name: "Zara" },
+};
+export const characterCast = (jobId: string): Person[] => [
+  ...(morePeople[jobId] ?? morePeople.developer),
+  ...characters.map(({ asks, job, look }) => ({ ...faces[look], job, id: `ai-${faces[look].look}`, asks: asks[jobId] ?? asks.developer })),
 ];
 
 export const castFor = (jobId: string): Person[] => [

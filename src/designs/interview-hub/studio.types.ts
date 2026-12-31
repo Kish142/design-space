@@ -4,7 +4,11 @@ export type StudioView = "home" | "custom" | "live" | "report" | "mcq" | "coding
 export type Level = "easy" | "medium" | "hard";
 export type HumanLook = "slate" | "forest" | "plum" | "sand" | "brick" | "navy" | "stone" | "olive" | "clay" | "indigo";
 export type AiLook = "orbit" | "pulse" | "prism" | "echo" | "atlas" | "calm";
-export type PortraitLook = HumanLook | AiLook;
+/** AI characters with a rendered face that can move (Design R). */
+export type CharacterLook = "arjun" | "meera" | "kofi" | "elena" | "kenji" | "zara";
+/** What a character is doing. "speaking" and "listening" move on their own. */
+export type CharacterAction = "speaking" | "listening" | "thinking" | "smiling" | "doubting" | "nodding";
+export type PortraitLook = HumanLook | AiLook | CharacterLook;
 export type Seat = { id: string; look: PortraitLook; name: string; job: string };
 
 export type Moment = {

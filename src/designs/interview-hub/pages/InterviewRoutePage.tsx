@@ -17,7 +17,7 @@ import { CodingPractice } from "../components/studio/CodingPractice";
 import { InterviewReport } from "../components/studio/InterviewReport";
 import { LiveInterview } from "../components/studio/LiveInterview";
 import { McqPractice } from "../components/studio/McqPractice";
-import { castFor } from "../cast-data";
+import { castFor, characterCast } from "../cast-data";
 import { InterviewerStyleContext } from "../interviewer-style";
 import { journeyJobs, peopleFor } from "../journey-data";
 import type { FaceStyle, JourneyView, Round, Story } from "../journey.types";
@@ -35,26 +35,27 @@ const parent: Partial<Record<JourneyView, JourneyView>> = { rounds: "route", sce
 
 const startSetup = (job: StudioJob): Setup => ({ ...defaultSetup(job), followUps: true, manner: "neutral", setting: "call" });
 
-function Journey({ startJob, startView, table, plain, preview }: { startJob: StudioJob["id"]; startView: JourneyView; table: boolean; plain: boolean; preview: Preview }) {
+function Journey({ startJob, startView, table, plain, characters, preview }: { startJob: StudioJob["id"]; startView: JourneyView; table: boolean; plain: boolean; characters: boolean; preview: Preview }) {
   const [jobId, setJobId] = useState(startJob);
   const [view, setView] = useState(startView);
   const [rounds, setRounds] = useState<Record<string, Round[]>>(() => Object.fromEntries(journeyJobs.map(item => [item.id, item.rounds])));
   const [stories, setStories] = useState<Record<string, Story[]>>(() => Object.fromEntries(journeyJobs.map(item => [item.id, item.stories])));
-  const [faceStyle, setFaceStyle] = useState<FaceStyle>("professional");
+  const [faceStyle, setFaceStyle] = useState<FaceStyle>(characters ? "three" : "professional");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const base = studioJobs.find(item => item.id === jobId) ?? studioJobs[0];
   const data = journeyJobs.find(item => item.id === base.id) ?? journeyJobs[0];
   const people = peopleFor(base, data.extraPeople);
   // The table in Design P can also seat more people and the AI characters.
-  const cast = table && !plain ? [...people, ...castFor(base.id)] : people;
+  const cast = table && !plain ? [...people, ...(characters ? characterCast : castFor)(base.id)] : people;
   const job: StudioJob = { ...base, seats: cast, moments: base.moments.map(moment => ({ ...moment, followUp: data.followUps[moment.id] })) };
-  const [setup, setSetup] = useState<Setup>(() => ({ ...startSetup(base), ...(table ? { setting: "room" as const } : {}) }));
+  const extra: Partial<Setup> = { ...(table ? { setting: "room" as const } : {}), ...(characters ? { seatIds: ["ai-arjun", "ai-meera", "ai-kofi"] } : {}) };
+  const [setup, setSetup] = useState<Setup>(() => ({ ...startSetup(base), ...extra }));
   const patch = (change: Partial<Setup>) => setSetup(current => ({ ...current, ...change }));
   const goRoom = () => setView("room");
 
   function changeJob(id: StudioJob["id"]) {
     setJobId(id);
-    setSetup({ ...startSetup(studioJobs.find(item => item.id === id) ?? base), ...(table ? { setting: "room" as const } : {}) });
+    setSetup({ ...startSetup(studioJobs.find(item => item.id === id) ?? base), ...extra });
     setAnswers({});
   }
   /** The person you meet in a round leads the interview, and speaks first. */
@@ -86,7 +87,7 @@ function Journey({ startJob, startView, table, plain, preview }: { startJob: Stu
         {view === "route" && <RouteHome plain={plain} job={job} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
         {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "room" && table && !plain && <TableRoom job={job} people={cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && table && !plain && <TableRoom characters={characters} job={job} people={cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "practise" && table && <PracticeRooms plain={plain} job={job} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
         {view === "practise" && !table && <PracticeFloor job={job} data={data} onView={setView} preview={preview} />}
@@ -101,6 +102,6 @@ function Journey({ startJob, startView, table, plain, preview }: { startJob: Stu
 }
 
 /** Design L: the hub is built around the journey to one job, with a page for each way to prepare. */
-export function InterviewRoutePage({ job = "developer", view = "route", table = false, plain = false }: { job?: StudioJob["id"]; view?: JourneyView; table?: boolean; plain?: boolean }) {
-  return <HubShell>{preview => <Journey startJob={job} startView={view} table={table} plain={plain} preview={preview} />}</HubShell>;
+export function InterviewRoutePage({ job = "developer", view = "route", table = false, plain = false, characters = false }: { job?: StudioJob["id"]; view?: JourneyView; table?: boolean; plain?: boolean; characters?: boolean }) {
+  return <HubShell>{preview => <Journey startJob={job} startView={view} table={table} plain={plain} characters={characters} preview={preview} />}</HubShell>;
 }

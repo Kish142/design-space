@@ -335,9 +335,17 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - **Two casts at the table:** ten people and six AI characters (`cast-data.ts`), which can be mixed. AI characters have a glass head with no face, so nobody mistakes them for a person. Each one is a way of asking (why, quick, other views, proof, job ad, slow), not a personality.
 - **Practise page:** one pick for the weakest skill, a time filter and "Surprise me", then a tile per way to practise. Each tile has its own colour and shows the real thing (a question to answer, a statement to flag, the first line of a situation). Case study and Presentation are listed as coming next.
 
-### Interview Hub — Design Q (no illustrations, default)
+### Interview Hub — Design Q (no illustrations)
 
 - **Do not use cartoon or drawn people and scenery** in new Interview Hub work (the user rejected both). Show interviewers as initials with one colour each.
 - The interview room is a plan: a panel list with each person's opening question, and a sheet showing who asks, for how long, and the settings.
 - Visuals must carry information: time shares, skill levels, code, real questions.
 - Design Q is Design P without drawings. Older variants stay for reference.
+
+### Interview Hub — Design R (3D AI characters, default)
+
+- Design P with six rendered AI characters who ask, talk, listen, nod, think, smile and doubt (`Character.tsx`, frames in `src/designs/interview-hub/characters/`). They stand still when the person prefers reduced motion.
+- **One control** ("3D characters, Professional, Cartoon, Initials, Voice only") sets both the look and who can be picked. Do not add a second people/AI switch.
+- A character's reaction follows the chosen manner. It must never suggest a judgement of the user's face, accent or feelings.
+- "What happens after each answer?" shows follow-ups and tips as steps in order, each with a switch and an example.
+- Say plainly that the characters are AI and not real people.
