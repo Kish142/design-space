@@ -1,0 +1,39 @@
+/* Layouts for "From your job search" */
+:is(.as-row, .as-card, .as-first, .as-pills button) { --c:var(--primary); --bg:var(--primary-300); text-align:left; color:var(--text-primary); }
+:is(.as-list, .as-lead, .as-pills, .as-cards) [data-tone=gold] { --c:var(--warning-100); --bg:var(--warning-300); }
+:is(.as-list, .as-lead, .as-pills, .as-cards) [data-tone=blue] { --c:var(--info-100); --bg:var(--info-300); }
+:is(.as-list, .as-lead, .as-pills, .as-cards) [data-tone=teal] { --c:var(--teal-100); --bg:var(--teal-300); }
+.as-icon { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--bg); color:var(--c); }
+.as-text { flex:1; min-width:0; display:flex; flex-direction:column; }
+.as-text strong { font:600 14.5px/20px var(--font-body); }
+.as-text small, .as-card small { font-size:13px; line-height:18px; color:var(--text-secondary); }
+.as-state { font-size:12.5px; line-height:18px; font-weight:600; color:var(--c); }
+
+/* One card, one row each */
+.an-page .an-sugs .as-list { display:block; overflow:hidden; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); }
+.as-list li + li { border-top:1px solid var(--divider); }
+.an-page .as-row { width:100%; display:flex; align-items:center; gap:12px; padding:9px 14px; transition:background .15s; }
+.an-page .as-row:hover { background:var(--surface-muted); }
+.an-page .as-row:focus-visible { outline-offset:-2px; border-radius:16px; }
+.as-row > svg { flex:none; color:var(--text-disabled); }
+
+/* Quiet cards without icons */
+.an-page .an-sugs .as-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+.an-page .as-card { width:100%; display:flex; flex-direction:column; gap:4px; padding:14px; border:1px solid var(--border-default); border-radius:16px; background:var(--surface-card); transition:border-color .15s; }
+.as-card strong { font:600 14.5px/20px var(--font-body); }
+.as-card small { margin-top:auto; }
+.an-page :is(.as-card, .as-first):hover { border-color:var(--c); }
+
+/* The most pressing step first */
+.as-lead { display:flex; flex-direction:column; gap:10px; }
+.an-page .as-first { width:100%; display:flex; align-items:center; gap:16px; padding:16px 18px; border:1px solid var(--border-strong); border-radius:16px; background:var(--surface-card); transition:border-color .15s; }
+.as-first .as-icon { width:48px; height:48px; }
+.as-first .as-text strong { font:600 17px/24px var(--font-heading); }
+.as-go { flex:none; display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 14px; border:1.5px solid var(--primary); border-radius:11px; color:var(--primary); font-size:14px; font-weight:600; }
+.as-first:hover .as-go { background:var(--primary-300); }
+
+/* Buttons only */
+.an-page .an-sugs .as-pills { display:flex; flex-wrap:wrap; gap:8px; }
+.an-page .as-pills button { display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:0 11px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface-card); font-size:13px; font-weight:600; transition:border-color .15s; }
+.an-page .as-pills button:hover { border-color:var(--c); }
+.as-pills svg { flex:none; color:var(--c); }

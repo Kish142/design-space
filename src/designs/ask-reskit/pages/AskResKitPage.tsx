@@ -15,6 +15,8 @@ import type { ArtKind } from "./AskArt";
 import { ChatsPanel, DocumentsPanel, ProjectsPanel, Tip } from "./AskPanels";
 import { LookFrame, LookIcon, LookMark, LookScene } from "./AskLooks";
 import type { AskLook } from "./AskLooks";
+import { AskSuggestions } from "./AskSuggestions";
+import type { SuggestionLayout } from "./AskSuggestions";
 import "./ask-reskit.css";
 
 type Panel = "chats" | "projects" | "library" | "knows";
@@ -49,7 +51,7 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
 
 export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean };
 
-export function AskResKitPage({ start, look }: { start?: AskStart; look?: AskLook }) {
+export function AskResKitPage({ start, look, layout }: { start?: AskStart; look?: AskLook; layout?: SuggestionLayout }) {
   const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -203,7 +205,7 @@ export function AskResKitPage({ start, look }: { start?: AskStart; look?: AskLoo
             <h2>{greeting}, Alex<span className="an-wave">.</span></h2>
             <p className="an-lede">What shall we <span className="an-grad">explore</span> today?</p>
             <div className="an-home-composer">{composer(true)}</div>
-            <section className="an-sugs" aria-labelledby="an-sugs-h"><h3 id="an-sugs-h">{jobs.length ? "From your job search" : "Good first questions"}</h3><ul>{ideas.map(suggest)}</ul></section>
+            <section className="an-sugs" aria-labelledby="an-sugs-h"><h3 id="an-sugs-h">{jobs.length ? "From your job search" : "Good first questions"}</h3>{layout ? <AskSuggestions layout={layout} items={ideas} icons={suggestionIcons} onAsk={send} /> : <ul>{ideas.map(suggest)}</ul>}</section>
             <h3 className="an-or">Or ask about anything</h3>
             <div className="an-explorer" style={{ "--i": topics.findIndex(t => t.id === topic) } as React.CSSProperties} data-tone={activeTopic.id}>
               <div className="an-cards" role="tablist" aria-label="What would you like to do?">

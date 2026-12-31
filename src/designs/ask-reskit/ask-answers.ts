@@ -41,22 +41,22 @@ export const daysSince = (date: string) => Math.max(0, Math.round((Date.now() - 
 export const jobRef = (j: JobApplication): JobRef => ({ id: j.id, title: j.title, company: j.company });
 
 /* ---------- Home suggestions: simple rules over existing data, no AI call ---------- */
-export type Suggestion = { id: string; tone: "gold" | "blue" | "teal" | "green" | "violet"; reason: string; question: string };
+export type Suggestion = { id: string; tone: "gold" | "blue" | "teal" | "green" | "violet"; reason: string; question: string; /** Shorter wording: what to do, about what, where it stands, and as a button. */ title: string; about: string; state: string; action: string; short: string };
 export function suggestions(jobs: JobApplication[]): Suggestion[] {
   if (!jobs.length) return [
-    { id: "s1", tone: "green", reason: "Start here", question: "What can you help me with?" },
-    { id: "s2", tone: "blue", reason: "Improve your resume", question: "Review my resume" },
-    { id: "s3", tone: "teal", reason: "Find a direction", question: "What should I do next in my career?" },
-    { id: "s4", tone: "gold", reason: "Stay safe", question: "Is this job message a scam?" },
+    { id: "s1", tone: "green", reason: "Start here", question: "What can you help me with?", title: "See what I can help with", about: "A quick tour", state: "Start here", action: "Show me", short: "What can you help with?" },
+    { id: "s2", tone: "blue", reason: "Improve your resume", question: "Review my resume", title: "Get your resume reviewed", about: "Your main resume", state: "Resume", action: "Review", short: "Review my resume" },
+    { id: "s3", tone: "teal", reason: "Find a direction", question: "What should I do next in my career?", title: "Plan your next career step", about: "Two quick questions", state: "Career", action: "Plan", short: "Plan my next step" },
+    { id: "s4", tone: "gold", reason: "Stay safe", question: "Is this job message a scam?", title: "Check a job message", about: "Before you reply or pay", state: "Safety", action: "Check", short: "Check a job message" },
   ];
   const out: Suggestion[] = [];
   const interview = jobs.find(j => j.status === "interviewing");
   const offers = jobs.filter(j => j.status === "offer");
   const quiet = jobs.find(j => j.status === "applied" && daysSince(j.appliedDate) >= 10);
-  if (interview) out.push({ id: "interview", tone: "gold", reason: `Interviewing at ${interview.company}`, question: `What should I prepare for my ${interview.company} interview?` });
-  if (offers.length > 1) out.push({ id: "offers", tone: "green", reason: `${offers.length} offers waiting`, question: `Compare my offers from ${offers[0].company} and ${offers[1].company}` });
-  out.push({ id: "practice", tone: "blue", reason: "45% in accessibility practice", question: "Explain the accessibility question I got wrong" });
-  if (quiet) out.push({ id: "quiet", tone: "teal", reason: `No update for ${daysSince(quiet.appliedDate)} days`, question: `Should I follow up with ${quiet.company}?` });
+  if (interview) out.push({ id: "interview", tone: "gold", reason: `Interviewing at ${interview.company}`, question: `What should I prepare for my ${interview.company} interview?`, title: "Prepare for your interview", about: interview.company, state: "Interviewing", action: "Prepare", short: "Prepare for interview" });
+  if (offers.length > 1) out.push({ id: "offers", tone: "green", reason: `${offers.length} offers waiting`, question: `Compare my offers from ${offers[0].company} and ${offers[1].company}`, title: "Compare your offers", about: `${offers[0].company}, ${offers[1].company}`, state: `${offers.length} offers`, action: "Compare", short: `Compare ${offers.length} offers` });
+  out.push({ id: "practice", tone: "blue", reason: "45% in accessibility practice", question: "Explain the accessibility question I got wrong", title: "Review your wrong answer", about: "Accessibility practice", state: "45% score", action: "Review", short: "Review wrong answer" });
+  if (quiet) out.push({ id: "quiet", tone: "teal", reason: `No update for ${daysSince(quiet.appliedDate)} days`, question: `Should I follow up with ${quiet.company}?`, title: "Follow up or wait?", about: quiet.company, state: `${daysSince(quiet.appliedDate)} days, no reply`, action: "Follow up", short: "Follow up or wait?" });
   return out.slice(0, 4);
 }
 

@@ -3,13 +3,14 @@ import type { DesignModule, DesignPage } from "../types";
 import { AskResKitPage } from "./pages/AskResKitPage";
 import type { AskStart } from "./pages/AskResKitPage";
 import type { AskLook } from "./pages/AskLooks";
+import type { SuggestionLayout } from "./pages/AskSuggestions";
 
 // One page per case, so each can be revised and get more variants on its own.
 const page = (id: string, title: string, start?: AskStart): DesignPage =>
   ({ id, title, variants: [{ id: "a", title: "Design A", component: () => createElement(AskResKitPage, { start }) }] });
 
-const home = (id: string, title: string, look?: AskLook) =>
-  ({ id, title, component: () => createElement(AskResKitPage, { look }) });
+const home = (id: string, title: string, look?: AskLook, layout?: SuggestionLayout) =>
+  ({ id, title, component: () => createElement(AskResKitPage, { look, layout }) });
 
 export const askResKit: DesignModule = {
   id: "ask-reskit",
@@ -18,14 +19,13 @@ export const askResKit: DesignModule = {
     {
       id: "overview",
       title: "Home",
-      defaultVariant: "l1",
+      defaultVariant: "m2",
       variants: [
-        home("l1", "L1 · Original, smooth colour", "wash-original"),
-        home("k1", "K1 · Soft folds", "wash-folds"),
-        home("k2", "K2 · Window light", "wash-window"),
-        home("k3", "K3 · Arch", "wash-arch"),
-        home("k4", "K4 · Long curves", "wash-horizon"),
-        home("k5", "K5 · Dotted", "wash-dotted"),
+        home("m1", "M1 · Simple list", "wash-original", "list"),
+        home("m2", "M2 · Next step first", "wash-original", "lead"),
+        home("m3", "M3 · Four cards", "wash-original", "cards"),
+        home("m4", "M4 · Short buttons", "wash-original", "pills"),
+        home("l1", "L1 · Two by two", "wash-original"),
       ],
     },
     {
@@ -51,6 +51,11 @@ export const askResKit: DesignModule = {
         home("h10", "H10 · Resume", "wash-resume"),
         home("h11", "H11 · Question and answer", "wash-chat"),
         home("h12", "H12 · Career steps", "wash-steps"),
+        home("k1", "K1 · Soft folds", "wash-folds"),
+        home("k2", "K2 · Window light", "wash-window"),
+        home("k3", "K3 · Arch", "wash-arch"),
+        home("k4", "K4 · Long curves", "wash-horizon"),
+        home("k5", "K5 · Dotted", "wash-dotted"),
         home("i", "Design I · Letterhead", "letter"),
         home("j", "Design J · Green band", "band"),
       ],
