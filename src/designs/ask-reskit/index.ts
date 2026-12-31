@@ -2,16 +2,31 @@ import { createElement } from "react";
 import type { DesignModule, DesignPage } from "../types";
 import { AskResKitPage } from "./pages/AskResKitPage";
 import type { AskStart } from "./pages/AskResKitPage";
+import type { AskLook } from "./pages/AskLooks";
 
 // One page per case, so each can be revised and get more variants on its own.
 const page = (id: string, title: string, start?: AskStart): DesignPage =>
   ({ id, title, variants: [{ id: "a", title: "Design A", component: () => createElement(AskResKitPage, { start }) }] });
 
+const home = (id: string, title: string, look?: AskLook) =>
+  ({ id, title, component: () => createElement(AskResKitPage, { look }) });
+
 export const askResKit: DesignModule = {
   id: "ask-reskit",
   title: "Ask ResKit",
   pages: [
-    page("overview", "Home"),
+    {
+      id: "overview",
+      title: "Home",
+      variants: [
+        home("a", "Design A · Aurora"),
+        home("b", "Design B · Misty valley", "valley"),
+        home("c", "Design C · In bloom", "bloom"),
+        home("d", "Design D · Career map", "map"),
+        home("e", "Design E · Paper cut", "paper"),
+        home("f", "Design F · Silk lines", "silk"),
+      ],
+    },
     page("new-user", "Home, new user", { newUser: true }),
     page("chats", "Chats and search", { panel: "chats" }),
     page("projects", "Projects", { panel: "projects" }),

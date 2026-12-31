@@ -627,3 +627,5 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-ai-card { background:#FFFFFFF5; }
 .an-thread { min-height:calc(100% - 1px); }
 .an-msg { scroll-margin-top:22px; }
+.an-page .an-explorer .an-ideas .an-idea-send { place-content:center; }
+.an-page .an-explorer .an-shuffle { align-items:center; }

@@ -1,0 +1,65 @@
+/* Home designs B to F: each data-look changes only the background and the big icon. */
+.al-frame { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.al-scene-wrap { position:absolute; left:0; right:0; top:0; z-index:-1; height:700px; overflow:hidden; pointer-events:none; }
+.al-scene { position:absolute; left:50%; top:0; margin-left:-1000px; max-width:none; }
+.al-fill { position:absolute; top:0; left:50%; transform:translateX(-50%); width:max(100%, 1060px); height:100%; }
+
+/* The scene scrolls with the content, so the top bar floats over it. */
+.an-stage[data-look] .an-top { position:absolute; inset:0 0 auto; z-index:3; pointer-events:none; }
+.an-stage[data-look] .an-top > * { pointer-events:auto; }
+.an-stage[data-look] .an-scroll { position:relative; isolation:isolate; }
+.an-stage[data-look][data-mode=home] .an-scroll { padding-top:60px; }
+.an-stage[data-look][data-scrolled=true][data-mode=home] .an-top { opacity:0; visibility:hidden; }
+.an-stage[data-look] .an-top { transition:opacity .16s ease-out, visibility .16s; }
+.an-stage[data-look][data-mode=chat] .an-top { position:relative; inset:auto; background:var(--surface-card); border-bottom:1px solid var(--border-default); }
+.an-stage[data-look] :is(.an-badge, .an-safe) { background:var(--surface-card); backdrop-filter:none; }
+.an-stage[data-look] .an-explorer .an-card:not([aria-selected=true]) { background:var(--surface-card); }
+.an-stage[data-look] .an-home { padding-top:12px; }
+.an-stage[data-look] .an-grad { background:none; color:var(--primary); }
+.an-stage[data-look] .an-wave { color:inherit; }
+
+.al-icon-wrap { display:grid; place-items:center; width:136px; height:136px; margin-bottom:10px; }
+.al-icon { width:100%; height:100%; overflow:visible; }
+.al-mark { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--primary); color:var(--text-inverse); }
+.al-mark[data-thinking=true] { animation:an-pulse 1.4s ease-in-out infinite; }
+
+/* Icons settle once when the page opens. */
+.al-rise { animation:al-rise .7s ease-out both; }
+.al-petals, .al-fold { animation:al-open .5s ease-out both; }
+.al-needle { animation:al-needle .8s ease-out both; }
+.al-turn { animation:al-turn .9s ease-out both; }
+@keyframes al-rise { from { transform:translateY(44px); } }
+@keyframes al-open { from { transform:scale(.5) rotate(-24deg); opacity:0; } }
+@keyframes al-needle { from { transform:rotate(-70deg); } }
+@keyframes al-turn { from { transform:rotate(-45deg); opacity:0; } }
+
+/* Valley */
+.an-stage[data-look=valley] { background:var(--surface-green-soft); }
+
+/* Bloom */
+.an-stage[data-look=bloom] { background:var(--surface-light-ivory); }
+.al-corner { position:absolute; width:clamp(230px, 27cqw, 380px); }
+.al-frame { container-type:inline-size; }
+.al-tl { left:0; top:0; } .al-br { right:0; bottom:0; }
+.al-tr { right:0; top:0; width:clamp(170px, 20cqw, 280px); } .al-bl { left:0; bottom:0; width:clamp(170px, 20cqw, 280px); }
+/* No side margins left (a side panel is open): keep the top corners only, so labels stay clear. */
+@container (max-width: 960px) { :is(.al-br, .al-bl) { display:none; } .al-tl { width:200px; } .al-tr { width:150px; } }
+
+/* Map */
+.an-stage[data-look=map] { background:var(--surface-light-ivory); }
+.an-stage[data-look=map][data-mode=home] .al-frame { opacity:0; }
+.an-stage[data-look=map] .an-home h2 { color:var(--text-inverse); }
+.an-stage[data-look=map] .an-lede { color:var(--text-inverse-secondary); }
+.an-stage[data-look=map] .an-grad { color:var(--warning-200); }
+
+/* Paper */
+.an-stage[data-look=paper] { background:var(--surface-card); }
+.al-sheet { filter:drop-shadow(0 3px 7px color-mix(in srgb, var(--primary-100) 38%, transparent)); }
+
+/* Silk */
+.an-stage[data-look=silk] { background:var(--surface-card); }
+
+/* Chats keep the same background, quiet enough to read over. */
+.al-frame[data-chat=true] { opacity:.3; }
+.an-stage[data-look=map] .al-frame[data-chat=true] { opacity:.7; }
+@media (prefers-reduced-motion: reduce) { .an-page [class^="al-"] { animation:none; } }

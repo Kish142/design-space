@@ -13,6 +13,8 @@ import { KnowledgePanel } from "./KnowledgePanel";
 import { Art, Backdrop } from "./AskArt";
 import type { ArtKind } from "./AskArt";
 import { ChatsPanel, DocumentsPanel, ProjectsPanel, Tip } from "./AskPanels";
+import { LookFrame, LookIcon, LookMark, LookScene } from "./AskLooks";
+import type { AskLook } from "./AskLooks";
 import "./ask-reskit.css";
 
 type Panel = "chats" | "projects" | "library" | "knows";
@@ -47,7 +49,7 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
 
 export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean };
 
-export function AskResKitPage({ start }: { start?: AskStart }) {
+export function AskResKitPage({ start, look }: { start?: AskStart; look?: AskLook }) {
   const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -69,6 +71,7 @@ export function AskResKitPage({ start }: { start?: AskStart }) {
   const lastRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const jobs = useMemo(() => start?.newUser ? [] : readApplications(), [start?.newUser]);
@@ -185,17 +188,18 @@ export function AskResKitPage({ start }: { start?: AskStart }) {
 
   return <ApplicationLayout activeItem="ask-reskit">
     <div className="an-page" data-panel={panel ? "open" : "closed"} data-design-id="ask-reskit" data-design-name="Ask ResKit">
-      <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"}>
-        <Backdrop />
+      <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"} data-look={look} data-scrolled={scrolled}>
+        {look ? <LookFrame look={look} chat={!!chat} /> : <Backdrop />}
         <header className="an-top">
           {chat ? <div className="an-top-chat"><Tip label="Back to home" side="bottom"><button type="button" className="an-icon-btn" aria-label="Back to home" onClick={newChat}><ChevronLeft size={18} /></button></Tip><div><h1>{chat.title}</h1><p>{state.projects.find(p => p.id === chat.projectId)?.name ?? chat.associations?.map(a => a.label).slice(0, 2).join(", ") ?? "General chat"}</p></div></div>
             : <span className="an-badge"><AiIcon size={13} /> Ask ResKit <em>Knows your career, answers anything</em></span>}
           <span className="an-top-right"><button type="button" className="an-safe" onClick={() => { setPanel("knows"); setLastPanel("knows"); }}><ShieldCheck size={14} /> Private to you</button></span>
         </header>
 
-        <div className="an-scroll" ref={scrollRef} data-chat={!!chat} onScroll={e => { const el = e.currentTarget; setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 160); }}>
+        <div className="an-scroll" ref={scrollRef} data-chat={!!chat} onScroll={e => { const el = e.currentTarget; setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 160); setScrolled(el.scrollTop > 24); }}>
+          {!chat && look && <LookScene look={look} />}
           {!chat ? <div className="an-home" data-design-id="an-home">
-            <div className="an-orbit-wrap"><span className="an-orbit-ring" /><span className="an-orbit-ring an-orbit-ring-2" /><span className="an-sat an-sat-1"><BookOpenText size={13} /></span><span className="an-sat an-sat-2"><Lightbulb size={13} /></span><span className="an-sat an-sat-3"><BriefcaseBusiness size={13} /></span><Orb /></div>
+            {look ? <LookIcon look={look} /> : <div className="an-orbit-wrap"><span className="an-orbit-ring" /><span className="an-orbit-ring an-orbit-ring-2" /><span className="an-sat an-sat-1"><BookOpenText size={13} /></span><span className="an-sat an-sat-2"><Lightbulb size={13} /></span><span className="an-sat an-sat-3"><BriefcaseBusiness size={13} /></span><Orb /></div>}
             <h2>{greeting}, Alex<span className="an-wave">.</span></h2>
             <p className="an-lede">What shall we <span className="an-grad">explore</span> today?</p>
             <div className="an-home-composer">{composer(true)}</div>
@@ -245,7 +249,7 @@ export function AskResKitPage({ start }: { start?: AskStart }) {
               const card = a && a.kind !== "general" && a.kind !== "memory" && a.kind !== "web";
               const saved = !!a?.memoryId && knowledge.memory.some(x => x.id === a.memoryId);
               return <article key={m.id} className="an-msg an-ai" aria-label="ResKit AI reply">
-                <Orb size="sm" thinking={m.state === "generating"} />
+                {look ? <LookMark thinking={m.state === "generating"} /> : <Orb size="sm" thinking={m.state === "generating"} />}
                 <div className="an-ai-card">
                   <p className="an-ai-meta"><strong>ResKit AI</strong>{m.mode === "deeper" && <span className="an-mode-chip"><Brain size={12} /> Thought deeper</span>}</p>
                   {m.state === "generating" ? <div className="an-thinking" role="status"><span className="an-shimmer">{m.mode === "deeper" ? "Thinking it through" : "Finding what I need"}</span><i /><i /><i /></div>
