@@ -343,3 +343,6 @@
 .st-side-tiles .st-monogram span { font-size:17px !important; width:56px; }
 /* No drawn floor or table behind initials. */
 .st-stage:has(.st-monogram) { background:#15302A; }
+/* The light inside an AI character breathes while it is asking. */
+@media (prefers-reduced-motion:no-preference) { [data-talking=true] .st-ai-signal { animation:st-ai-breathe 1.8s ease-in-out infinite; } }
+@keyframes st-ai-breathe { 50% { opacity:.45; } }

@@ -2,7 +2,9 @@ import type { AnswerMode } from "./boss.types";
 
 export type StudioView = "home" | "custom" | "live" | "report" | "mcq" | "coding";
 export type Level = "easy" | "medium" | "hard";
-export type PortraitLook = "slate" | "forest" | "plum" | "sand" | "brick" | "navy";
+export type HumanLook = "slate" | "forest" | "plum" | "sand" | "brick" | "navy" | "stone" | "olive" | "clay" | "indigo";
+export type AiLook = "orbit" | "pulse" | "prism" | "echo" | "atlas" | "calm";
+export type PortraitLook = HumanLook | AiLook;
 export type Seat = { id: string; look: PortraitLook; name: string; job: string };
 
 export type Moment = {

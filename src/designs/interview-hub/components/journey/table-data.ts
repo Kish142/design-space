@@ -8,6 +8,9 @@ export const focusOf: Record<string, { tag: string; tone: string }> = {
   senior: { tag: "Craft and standards", tone: "blue" },
   design: { tag: "Collaboration", tone: "rose" },
   patient: { tag: "Care and empathy", tone: "rose" },
+  architect: { tag: "System thinking", tone: "blue" }, quality: { tag: "Testing and risk", tone: "teal" }, founder: { tag: "Speed and focus", tone: "amber" }, customer: { tag: "Customer view", tone: "violet" },
+  safety: { tag: "Safety and risk", tone: "blue" }, educator: { tag: "Learning", tone: "teal" }, emergency: { tag: "Under pressure", tone: "amber" }, pharmacist: { tag: "Medicines", tone: "violet" },
+  "ai-orbit": { tag: "Depth", tone: "violet" }, "ai-pulse": { tag: "Speed", tone: "rose" }, "ai-prism": { tag: "Other views", tone: "blue" }, "ai-echo": { tag: "Evidence", tone: "amber" }, "ai-atlas": { tag: "Job match", tone: "green" }, "ai-calm": { tag: "Confidence", tone: "teal" },
   director: { tag: "The big picture", tone: "green" },
 };
 export const mannerMood: Record<Manner, string> = { friendly: "amber", neutral: "green", tough: "rose", quiet: "blue" };
