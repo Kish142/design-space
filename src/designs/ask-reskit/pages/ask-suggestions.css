@@ -24,11 +24,10 @@
 .as-cell:hover > svg { color:var(--primary); }
 .as-question { flex:1; font-size:14.5px; line-height:21px; }
 
-/* First questions for a new user: separate cards */
-.as-panel[data-cards=true] { border:0; border-radius:0; background:none; }
-.as-panel[data-cards=true] ul { flex:none; gap:10px; }
+/* First questions for a new user: separate cards inside the same outer box */
+.as-panel[data-cards=true] ul { gap:10px; padding:12px; }
 .as-panel[data-cards=true] li { border:0; }
-.an-page .as-panel[data-cards=true] .as-cell { min-height:76px; border:1px solid var(--border-strong); border-radius:18px; background:var(--surface-card); }
+.an-page .as-panel[data-cards=true] .as-cell { padding:12px 16px; border:1px solid var(--border-default); border-radius:12px; }
 .an-page .as-panel[data-cards=true] .as-cell:hover { border-color:var(--c); background:var(--surface-card); }
 .as-reason { font-size:13px; line-height:18px; font-weight:600; color:var(--c); }
 
