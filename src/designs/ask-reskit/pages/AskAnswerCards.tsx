@@ -35,18 +35,31 @@ const fitRows: { id: string; name: string; status: Status; note: string }[] = [
   { id: "graphql", name: "GraphQL", status: "gap", note: "Not in your profile. This is your biggest gap" },
 ];
 const statusLabel: Record<Exclude<Status, "ask">, string> = { met: "Matched", resume: "Not in resume", gap: "To learn" };
+/* One part per requirement, filled for each one that is met. */
+function FitRing({ met, total }: { met: number; total: number }) {
+  const part = 100 / total, space = 5.5;
+  return <svg className="ac-ring" viewBox="0 0 48 48" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {Array.from({ length: total }, (_, i) => <circle key={i} cx="24" cy="24" r="19" pathLength={100} strokeDasharray={`${part - space} ${100 - part + space}`} transform={`rotate(${-90 + (i * part + space / 2) * 3.6} 24 24)`} data-on={i < met} />)}
+    <path d="M16.5 24.5l5 5 10-10.5" />
+  </svg>;
+}
 function Fit({ answer, ui, jobs, onUi }: CardProps) {
   const rows = fitRows.map(r => r.id !== "cypress" || !ui.cypress ? r : ui.cypress === "no" ? { ...r, status: "gap" as Status, note: "You haven't used it yet" } : { ...r, status: "resume" as Status, note: ui.cypress === "added" ? "Added to your profile, not in your resume yet" : "You've used it, but it's not in your profile" });
   const met = rows.filter(r => r.status === "met" || r.status === "resume").length;
   const status = jobs.find(j => j.id === answer.job?.id)?.status;
   const interviewing = status === "interviewing" || status === "shortlisted";
-  const toResume = <Handoff key="resume" quiet={interviewing} to={paths.resume} state={{ job: answer.job, instructions: ["Add performance work"] }}>Update my resume</Handoff>;
+  const used = ui.cypress === "yes" || ui.cypress === "added";
+  const toResume = <Handoff key="resume" quiet={interviewing} to={paths.resume} state={{ job: answer.job, instructions: used ? ["Add performance work", "Add Cypress testing"] : ["Add performance work"] }}>Update my resume</Handoff>;
   const toPractice = <Handoff key="practice" quiet={!interviewing} to={paths.practice} state={{ job: answer.job, topic: "GraphQL" }}>Practise GraphQL</Handoff>;
+  const learn = ui.cypress === "no" ? "learn the GraphQL basics first, then Cypress" : "learn the GraphQL basics";
+  const show = used ? "your performance work and Cypress" : "your performance work";
+  const advice = interviewing ? `you're already in their interview process. Before you meet them, ${learn}. ${used ? `Add ${show} to your resume, and be ready to talk about both.` : `Be ready to talk about ${show} too.`}`
+    : `you've already applied, so use this time to ${learn}. Add ${show} to your resume in case they ask for it again.`;
   return <>
     <div className="ac-verdict">
-      <span className="ac-verdict-icon"><Target size={22} aria-hidden="true" /></span>
+      <FitRing met={met} total={rows.length} />
       <div><h4>Good fit</h4><p>{answer.job?.title}, {answer.job?.company}</p></div>
-      <div className="ac-count"><span className="ac-pips" aria-hidden="true">{rows.map((_, i) => <i key={i} data-on={i < met} />)}</span><p><b>{met} of {rows.length}</b> key requirements</p></div>
+      <p><b>{met} of {rows.length}</b> key requirements</p>
     </div>
     <ul className="ac-reqs">{rows.map(r => <li key={r.id} data-status={r.status}>
       <span className="ac-req-mark" aria-hidden="true">{r.status === "met" ? <Check size={14} strokeWidth={3} /> : r.status === "resume" ? <FileText size={14} /> : r.status === "ask" ? <CircleHelp size={15} /> : <BookOpenText size={14} />}</span>
@@ -54,10 +67,10 @@ function Fit({ answer, ui, jobs, onUi }: CardProps) {
       <div className="ac-req-end">{r.status !== "ask" && <span>{statusLabel[r.status]}</span>}
         {r.id === "cypress" && !ui.cypress && <Choices label="Have you used Cypress?" options={["Yes, I have", "Not yet"]} onPick={v => onUi({ cypress: v === "Not yet" ? "no" : "yes" })} />}
         {r.id === "cypress" && ui.cypress === "yes" && <button type="button" className="ac-link" onClick={() => onUi({ cypress: "added" })}>Add to my profile</button>}
-        {r.id === "cypress" && (ui.cypress === "added" || ui.cypress === "no") && <button type="button" className="ac-link" onClick={() => onUi({ cypress: "" })}>Undo</button>}
+        {r.id === "cypress" && ui.cypress && <button type="button" className="ac-link" onClick={() => onUi({ cypress: "" })}>Undo</button>}
       </div>
     </li>)}</ul>
-    <p><b>My advice:</b> {interviewing ? "you're already in their interview process, so learn the GraphQL basics before you meet them. Be ready to talk about your performance work too." : status ? "you've already applied, so use this time to learn the GraphQL basics. Add your performance work to your resume in case they ask for it again." : "apply, but add your performance work to your resume first. It takes a few minutes, and this job asks for it."}</p>
+    <p><b>My advice:</b> {advice}</p>
     <div className="ac-actions">{interviewing ? [toPractice, toResume] : [toResume, toPractice]}</div>
   </>;
 }
