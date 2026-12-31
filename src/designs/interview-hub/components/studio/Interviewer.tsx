@@ -3,7 +3,7 @@ import { InterviewerStyleContext } from "../../interviewer-style";
 import type { InterviewerStyle } from "../../interviewer-style";
 import type { PortraitLook } from "../../studio.types";
 import { InterviewerArt } from "../home/InterviewerArt";
-import { cartoons } from "../journey/face-data";
+import { cartoons, isAi } from "../journey/face-data";
 import { Portrait } from "./Portrait";
 import { Choice } from "./StudioParts";
 
@@ -11,7 +11,7 @@ import { Choice } from "./StudioParts";
 export function Interviewer({ look, name = "" }: { look: PortraitLook; name?: string }) {
   const { style } = useContext(InterviewerStyleContext);
   if (style === "monogram") return <div className="st-portrait st-monogram" data-look={look}><span aria-hidden="true">{name.replace("Dr ", "").split(" ").map(part => part[0]).join("")}</span></div>;
-  if (style === "professional") return <Portrait look={look} />;
+  if (style === "professional" || isAi(look)) return <Portrait look={look} />;
   return <div className="st-portrait st-cartoon" data-look={look}><InterviewerArt look={cartoons[look]} /></div>;
 }
 

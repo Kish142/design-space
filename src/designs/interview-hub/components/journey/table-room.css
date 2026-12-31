@@ -113,3 +113,26 @@
   .tbl-plate { padding-inline:4px; font-size:11px; }
   .tbl-table { flex-wrap:wrap; justify-content:center; }
 }
+
+/* Two casts: people and AI characters. */
+.ih-page .tbl-shuffle { display:inline-flex; align-items:center; gap:8px; padding:9px 15px; border:1px solid var(--border-strong); border-radius:10px; font-weight:600; background:var(--surface-card); }
+.ih-page .tbl-shuffle:hover { border-color:var(--primary); }
+.tbl-cast { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+.tbl-cast legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.tbl-cast .st-choice > div { margin:0; }
+.tbl-cast > div { display:flex; flex-wrap:wrap; gap:8px; }
+.ih-page .tbl-cast > div > button { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:8px 16px; border:1px solid var(--line); border-radius:999px; font-weight:600; background:var(--surface-card); }
+.ih-page .tbl-cast > div > button[aria-pressed=true] { border-color:var(--ink,#15302A); color:#fff; background:#15302A; }
+.tbl-cast span { opacity:.7; font-variant-numeric:tabular-nums; }
+.tbl-cast em { padding:1px 9px; border-radius:999px; font-size:11.5px; font-style:normal; color:#15302A; background:#A9E3CF; }
+.tbl-guests[data-cast=people] { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.ih-page .tbl-guests[data-cast=ai] button { padding-top:0; overflow:hidden; border-color:var(--edge); background:var(--surface-card); }
+.ih-page .tbl-guests[data-cast=ai] button[aria-pressed=true] { border-color:var(--tone); }
+.tbl-guests[data-cast=ai] .tbl-avatar { width:calc(100% + 16px); height:128px; margin:0 -8px 11px; border-radius:0; background:#15242B; }
+.tbl-guests[data-cast=ai] .tbl-avatar > svg { width:100%; }
+.tbl-guests[data-cast=ai] em { background:var(--soft); }
+.tbl-guests[data-cast=ai] em { margin-top:auto; }
+.tbl-guests[data-cast=ai] strong + span { margin-bottom:8px; }
+.tbl-scene[data-setting=call] .tbl-sitter:has(.st-ai) { background:#24363F !important; }
+@container (max-width:1000px) { .tbl-guests[data-cast] { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container (max-width:680px) { .tbl-guests[data-cast] { grid-template-columns:repeat(2,minmax(0,1fr)); } }

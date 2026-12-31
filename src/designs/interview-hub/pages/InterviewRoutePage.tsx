@@ -17,6 +17,7 @@ import { CodingPractice } from "../components/studio/CodingPractice";
 import { InterviewReport } from "../components/studio/InterviewReport";
 import { LiveInterview } from "../components/studio/LiveInterview";
 import { McqPractice } from "../components/studio/McqPractice";
+import { castFor } from "../cast-data";
 import { InterviewerStyleContext } from "../interviewer-style";
 import { journeyJobs, peopleFor } from "../journey-data";
 import type { FaceStyle, JourneyView, Round, Story } from "../journey.types";
@@ -44,7 +45,9 @@ function Journey({ startJob, startView, table, plain, preview }: { startJob: Stu
   const base = studioJobs.find(item => item.id === jobId) ?? studioJobs[0];
   const data = journeyJobs.find(item => item.id === base.id) ?? journeyJobs[0];
   const people = peopleFor(base, data.extraPeople);
-  const job: StudioJob = { ...base, seats: people, moments: base.moments.map(moment => ({ ...moment, followUp: data.followUps[moment.id] })) };
+  // The table in Design P can also seat more people and the AI characters.
+  const cast = table && !plain ? [...people, ...castFor(base.id)] : people;
+  const job: StudioJob = { ...base, seats: cast, moments: base.moments.map(moment => ({ ...moment, followUp: data.followUps[moment.id] })) };
   const [setup, setSetup] = useState<Setup>(() => ({ ...startSetup(base), ...(table ? { setting: "room" as const } : {}) }));
   const patch = (change: Partial<Setup>) => setSetup(current => ({ ...current, ...change }));
   const goRoom = () => setView("room");
@@ -83,7 +86,7 @@ function Journey({ startJob, startView, table, plain, preview }: { startJob: Stu
         {view === "route" && <RouteHome plain={plain} job={job} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
         {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "room" && table && !plain && <TableRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && table && !plain && <TableRoom job={job} people={cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "practise" && table && <PracticeRooms plain={plain} job={job} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
         {view === "practise" && !table && <PracticeFloor job={job} data={data} onView={setView} preview={preview} />}

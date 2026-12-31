@@ -327,11 +327,12 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - **Honesty:** readiness is practice performance, never a hiring chance. Recordings are optional and can be deleted. Matching, scenario scores and playback are samples.
 - Class prefix is `ivj-`. `jr-` belongs to Job Applications.
 
-### Interview Hub — Design P (interview table, default)
+### Interview Hub — Design P (interview table)
 
 - Design L with a new interview room: the panel sits at a drawn table, and the setting changes the scene (meeting room, video call, phone).
 - **Colour has a job:** each interviewer keeps one colour (card, name plate), and the manner sets the mood of the room (friendly amber, neutral green, tough rose, quiet blue). Colour is always paired with a label.
 - Three quick starts fill in the settings: Warm up, Like the real day, Stress test.
+- **Two casts at the table:** ten people and six AI characters (`cast-data.ts`), which can be mixed. AI characters have a glass head with no face, so nobody mistakes them for a person. Each one is a way of asking (why, quick, other views, proof, job ad, slow), not a personality.
 - **Practise page:** one pick for the weakest skill, a time filter and "Surprise me", then a tile per way to practise. Each tile has its own colour and shows the real thing (a question to answer, a statement to flag, the first line of a situation). Case study and Presentation are listed as coming next.
 
 ### Interview Hub — Design Q (no illustrations, default)

@@ -1,4 +1,5 @@
-import { Check, Clock3, Flame, Mic, PenLine, Play, Plus, Sparkles, Sun, Target, Video } from "lucide-react";
+import { useState } from "react";
+import { Check, Clock3, Flame, Mic, PenLine, Play, Plus, Shuffle, Sparkles, Sun, Target, Video } from "lucide-react";
 import type { FaceStyle, Person } from "../../journey.types";
 import { manners, settings } from "../../journey-data";
 import { modeLabels } from "../../boss-data";
@@ -8,7 +9,7 @@ import { VoiceWave } from "../boss/BossArt";
 import { InterviewerArt } from "../home/InterviewerArt";
 import { Portrait } from "../studio/Portrait";
 import { Choice, LevelChoice, ModeChoice } from "../studio/StudioParts";
-import { cartoons } from "./face-data";
+import { cartoons, isAi } from "./face-data";
 import { focusOf, mannerMood, presets } from "./table-data";
 import "./table-room.css";
 
@@ -18,14 +19,18 @@ const modeIcons = { video: Video, voice: Mic, written: PenLine };
 const initials = (name: string) => name.replace("Dr ", "").split(" ").map(part => part[0]).join("");
 const firstName = (name: string) => name.replace("Dr ", "").split(" ")[0];
 
+const letters = (person: Person) => isAi(person.look) ? person.name.slice(0, 2) : initials(person.name);
+
 /** A person with no background, so they can sit in the room. */
 function Sitter({ person, style }: { person: Person; style: FaceStyle }) {
-  if (style === "professional") return <Portrait look={person.look} bare />;
-  if (style === "cartoon") return <InterviewerArt look={cartoons[person.look]} />;
-  return <div className="tbl-orb" data-tone={focusOf[person.id]?.tone}>{style === "voice" ? <VoiceWave /> : initials(person.name)}</div>;
+  if (style === "professional" || (style === "cartoon" && isAi(person.look))) return <Portrait look={person.look} bare />;
+  if (style === "cartoon" && !isAi(person.look)) return <InterviewerArt look={cartoons[person.look]} />;
+  return <div className="tbl-orb" data-tone={focusOf[person.id]?.tone}>{style === "voice" ? <VoiceWave /> : letters(person)}</div>;
 }
 
 export function TableRoom({ job, people, setup, style, onStyle, onSetup, onStart }: { job: StudioJob; people: Person[]; setup: Setup; style: FaceStyle; onStyle: (style: FaceStyle) => void; onSetup: (patch: Partial<Setup>) => void; onStart: () => void }) {
+  const [group, setGroup] = useState<"people" | "ai">("people");
+  const groups = { people: people.filter(person => !isAi(person.look)), ai: people.filter(person => isAi(person.look)) };
   const panel = setup.seatIds.map(id => people.find(person => person.id === id)).filter((person): person is Person => Boolean(person));
   const manner = setup.manner ?? "neutral";
   const setting = setup.setting ?? "call";
@@ -38,8 +43,13 @@ export function TableRoom({ job, people, setup, style, onStyle, onSetup, onStart
     if (setup.seatIds.includes(id)) { if (setup.seatIds.length > 1) onSetup({ seatIds: setup.seatIds.filter(item => item !== id) }); return; }
     onSetup({ seatIds: [...setup.seatIds, id].slice(-3) });
   };
+  /** Two people and one AI character, so the panel is always mixed. */
+  const surprise = () => {
+    const pick = (list: Person[], count: number) => [...list].sort(() => Math.random() - 0.5).slice(0, count).map(person => person.id);
+    onSetup({ seatIds: [...pick(groups.people, 2), ...pick(groups.ai, 1)] });
+  };
   const applyPreset = (preset: (typeof presets)[number]) => {
-    const ids = [setup.seatIds[0], ...people.map(person => person.id).filter(id => id !== setup.seatIds[0])].slice(0, preset.people);
+    const ids = [setup.seatIds[0], ...groups.people.map(person => person.id).filter(id => id !== setup.seatIds[0])].slice(0, preset.people);
     onSetup({ ...preset.setup, seatIds: ids });
   };
   const active = presets.find(preset => Object.entries(preset.setup).every(([key, value]) => setup[key as keyof Setup] === value) && preset.people === panel.length);
@@ -71,15 +81,21 @@ export function TableRoom({ job, people, setup, style, onStyle, onSetup, onStart
       </section>
 
       <section aria-labelledby="tbl-guests" data-design-id="tbl-guests" data-design-name="Interviewers">
-        <header className="tbl-head"><h2 id="tbl-guests">Who sits at your table?</h2><Choice<FaceStyle> label="How they look" value={style} onChange={onStyle} options={styles} /></header>
-        <ul className="tbl-guests">
-          {people.map(person => { const on = setup.seatIds.includes(person.id); const focus = focusOf[person.id]; return <li key={person.id}><button type="button" data-tone={focus?.tone} aria-pressed={on} onClick={() => toggle(person.id)}>
+        <header className="tbl-head"><h2 id="tbl-guests">Who sits at your table?</h2><button type="button" className="tbl-shuffle" onClick={surprise}><Shuffle size={15} aria-hidden="true" /> Mix a panel</button></header>
+        <div className="tbl-cast">
+          <div role="group" aria-label="Type of interviewer">
+            {(["people", "ai"] as const).map(id => { const count = panel.filter(person => groups[id].includes(person)).length; return <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)}>{id === "people" ? "People" : "AI characters"} <span>{groups[id].length}</span>{count > 0 && <em>{count} at the table</em>}</button>; })}
+          </div>
+          <Choice<FaceStyle> label="How they look" value={style} onChange={onStyle} options={styles} />
+        </div>
+        <ul className="tbl-guests" data-cast={group}>
+          {groups[group].map(person => { const on = setup.seatIds.includes(person.id); const focus = focusOf[person.id]; return <li key={person.id}><button type="button" data-tone={focus?.tone} aria-pressed={on} onClick={() => toggle(person.id)}>
             <span className="tbl-avatar"><Sitter person={person} style={style} /></span>
             <strong>{person.name}</strong><span>{person.job}</span><em>{focus?.tag}</em>
             <b aria-hidden="true">{on ? <Check size={14} strokeWidth={3.5} /> : <Plus size={14} strokeWidth={3} />}</b>
           </button></li>; })}
         </ul>
-        <p className="tbl-small">All interviewers are fictional. Up to three can sit at once.</p>
+        <p className="tbl-small">{group === "ai" ? "Each character has its own way of asking." : "These people are fictional, and AI plays every one of them."} Mix both, up to three at once.</p>
       </section>
 
       <div className="tbl-options">
