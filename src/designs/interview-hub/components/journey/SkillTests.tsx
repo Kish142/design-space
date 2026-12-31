@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Calculator, Check, ClipboardList, Laptop, RotateCcw, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ClipboardCheck, RotateCcw, X } from "lucide-react";
 import { clock } from "../../boss-data";
-import { agreement, questionnaire, skillTests } from "../../skill-tests";
-import type { SkillTest } from "../../explore.types";
-
-const icons = { reasoning: Calculator, digital: Laptop, work: Users };
+import { agreement, assessmentGroups } from "../../skill-tests";
+import type { Assessment, Questionnaire, SkillTest } from "../../explore.types";
 
 /** One test at a time. The reason appears after each answer, and nothing repeats until you start again. */
 function Runner({ test }: { test: SkillTest }) {
@@ -27,7 +25,7 @@ function Runner({ test }: { test: SkillTest }) {
     const correct = test.questions.filter((item, place) => answers[place] === item.answer).length;
     const review = test.questions.map((item, place) => ({ item, place })).filter(({ item, place }) => answers[place] !== item.answer);
     return (
-      <div className="exp-run" data-tone={test.tone}>
+      <div className="exp-run">
         <h3>{left === 0 ? "Time is up. " : ""}{correct} of {total} correct</h3>
         {review.length ? <><p>Look at {review.length === 1 ? "this one" : "these"} again:</p><ul className="exp-review">{review.map(({ item, place }) => <li key={place}><strong>{item.ask}</strong><span>{item.options[item.answer]}</span>{item.why}</li>)}</ul></> : <p>Every answer was right.</p>}
         <button type="button" className="st-secondary" onClick={restart}><RotateCcw size={15} aria-hidden="true" /> Start again</button>
@@ -39,7 +37,7 @@ function Runner({ test }: { test: SkillTest }) {
   const choice = answers[index];
   const answered = choice !== undefined;
   return (
-    <div className="exp-run" data-tone={test.tone}>
+    <div className="exp-run">
       <header>
         <p>Question {index + 1} of {total}</p>
         <ol className="exp-steps" aria-hidden="true">{test.questions.map((item, place) => <li key={place} data-state={answers[place] === undefined ? place === index ? "now" : undefined : answers[place] === item.answer ? "right" : "wrong"} />)}</ol>
@@ -58,30 +56,50 @@ function Runner({ test }: { test: SkillTest }) {
 }
 
 /** Personality questionnaires are only explained. We never score or judge personality. */
-function Questionnaire() {
+function Statements({ test }: { test: Questionnaire }) {
   const [picked, setPicked] = useState<Record<string, string>>({});
   return (
-    <div className="exp-run" data-tone="warning">
-      <h3>Some employers send statements like these</h3>
-      <ul className="exp-statements">{questionnaire.map(line => <li key={line}><span>{line}</span><div role="group" aria-label={line}>{agreement.map(word => <button key={word} type="button" aria-pressed={picked[line] === word} onClick={() => setPicked(current => ({ ...current, [line]: word }))}>{word}</button>)}</div></li>)}</ul>
+    <div className="exp-run">
+      <h3>How much do you agree?</h3>
+      <ul className="exp-statements">{test.statements.map(line => <li key={line}><span>{line}</span><div role="group" aria-label={line}>{agreement.map(word => <button key={word} type="button" aria-pressed={picked[line] === word} onClick={() => setPicked(current => ({ ...current, [line]: word }))}>{word}</button>)}</div></li>)}</ul>
       <p>There are no right answers, so answer as yourself. ResKit never scores your personality.</p>
     </div>
   );
 }
 
-export function SkillTests() {
-  const [openId, setOpenId] = useState(skillTests[0].id);
-  const test = skillTests.find(item => item.id === openId);
+const sizeOf = (test: Assessment) => "questions" in test ? test.questions.length : test.statements.length;
+
+export function Assessments() {
+  const [filter, setFilter] = useState<string>();
+  const [openId, setOpenId] = useState<string>();
+  const test = assessmentGroups.flatMap(group => group.tests).find(item => item.id === openId);
+
+  if (test) return (
+    <section className="exp-panel" aria-labelledby="exp-title" data-design-id="exp-test" data-design-name="Assessment">
+      <button type="button" className="exp-back" onClick={() => setOpenId(undefined)}><ArrowLeft size={16} aria-hidden="true" /> All assessments</button>
+      <h2 id="exp-title" className="exp-testname">{test.label}</h2>
+      {"questions" in test ? <Runner key={test.id} test={test} /> : <Statements key={test.id} test={test} />}
+    </section>
+  );
+
   return (
-    <section className="exp-tests" aria-labelledby="exp-tests-title" data-design-id="exp-tests" data-design-name="Skill tests">
-      <header><h2 id="exp-tests-title">Practise the tests employers send</h2><p>Many jobs ask for one before the interview.</p></header>
-      <div className="exp-bench">
-        <div className="exp-kinds" role="group" aria-label="Skill tests">
-          {skillTests.map(item => { const Icon = icons[item.id as keyof typeof icons]; return <button key={item.id} type="button" data-tone={item.tone} aria-pressed={openId === item.id} onClick={() => setOpenId(item.id)}><i><Icon size={19} aria-hidden="true" /></i><span><strong>{item.label}</strong>{item.note}</span><em>{item.questions.length} questions</em></button>; })}
-          <button type="button" data-tone="warning" aria-pressed={!test} onClick={() => setOpenId("questionnaire")}><i><ClipboardList size={19} aria-hidden="true" /></i><span><strong>Personality questionnaire</strong>See what to expect</span><em>Not scored</em></button>
-        </div>
-        {test ? <Runner key={test.id} test={test} /> : <Questionnaire />}
+    <section className="exp-panel" aria-labelledby="exp-title" data-design-id="exp-assessments" data-design-name="Assessments">
+      <header className="exp-head"><h2 id="exp-title"><ClipboardCheck size={30} aria-hidden="true" />Assessments</h2></header>
+      <div className="exp-filters" role="group" aria-label="Filter assessments">
+        <button type="button" aria-pressed={!filter} onClick={() => setFilter(undefined)}>All</button>
+        {assessmentGroups.map(group => <button key={group.id} type="button" aria-pressed={filter === group.id} onClick={() => setFilter(group.id)}>{group.label}</button>)}
       </div>
+      {assessmentGroups.filter(group => !filter || group.id === filter).map(group => (
+        <section key={group.id} className="exp-group" aria-labelledby={`exp-${group.id}`}>
+          <header><div><h3 id={`exp-${group.id}`}>{group.label}</h3><p>{group.note}</p></div><span>{group.tests.length} tests</span></header>
+          <ul>{group.tests.map(item => <li key={item.id}>
+            <p><b>Free</b><span>{item.topic}</span></p>
+            <h4>{item.label}</h4>
+            <dl><div><dt>{"questions" in item ? "Questions" : "Statements"}</dt><dd>{sizeOf(item)}</dd></div><div><dt>Duration</dt><dd>{item.minutes} min</dd></div>{"statements" in item && <div><dt>Score</dt><dd>None</dd></div>}</dl>
+            <button type="button" aria-label={`Start ${item.label}`} onClick={() => setOpenId(item.id)}>{"questions" in item ? "Start test" : "See example"}</button>
+          </li>)}</ul>
+        </section>
+      ))}
     </section>
   );
 }

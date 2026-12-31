@@ -102,7 +102,7 @@ export function TableRoom({ characters = false, general = false, job, people, se
             <b aria-hidden="true">{on ? <Check size={14} strokeWidth={3.5} /> : <Plus size={14} strokeWidth={3} />}</b>
           </button></li>; })}
         </ul>}
-        <p className="tbl-small">{characters && style === "three" ? "These characters are AI, not real people. Each one asks in its own way." : !characters && group === "ai" ? "Each character has its own way of asking." : "These people are fictional, and AI plays every one of them."} {characters ? "Up to three can sit at once." : "Mix both, up to three at once."}</p>
+        <p className="tbl-small">{characters && style === "three" ? "These characters are AI, not real people. Point at one to see what it asks." : !characters && group === "ai" ? "Each character has its own way of asking." : "These people are fictional, and AI plays every one of them."} {characters ? "Up to three can sit at once." : "Mix both, up to three at once."}</p>
       </section>
 
       <div className="tbl-options">

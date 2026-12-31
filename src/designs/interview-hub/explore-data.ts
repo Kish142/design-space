@@ -1,4 +1,4 @@
-import type { ExploreRole, Industry, Pick, RoleField, Tone } from "./explore.types";
+import type { ExploreRole, ReadyPick, RoleField } from "./explore.types";
 import type { Person } from "./journey.types";
 import { studioJobs } from "./studio-data";
 import type { StudioJob } from "./studio.types";
@@ -14,7 +14,7 @@ export const roleFields: RoleField[] = [
   { id: "trade", label: "Engineering and trades", tone: "teal", look: "kofi", host: "Kofi" },
 ];
 
-export const roles: ExploreRole[] = [
+const everyRole: ExploreRole[] = [
   { name: "Software Engineer", field: "tech", tests: ["Problem solving", "Code quality", "Teamwork"], question: "Tell me about a bug that was hard to find. How did you find it?", sample: "Orders sometimes failed for no clear reason. I compared the failed ones, saw they all used a saved address, and repeated the steps until it broke. Then I wrote a test and fixed it." },
   { name: "Full Stack Developer", field: "tech", tests: ["System thinking", "APIs and data", "User experience"], question: "How do you decide what belongs in the browser and what belongs on the server?", sample: "I keep prices, permissions and anything private on the server. The browser handles what the user sees and quick checks on a form. I still repeat those checks on the server." },
   { name: "Web Designer", field: "tech", tests: ["Layout and type", "User needs", "Taking feedback"], question: "Show me a design you changed after feedback. What did you change?", sample: "People missed the booking button on my first version. I moved it next to the price, removed two other buttons, and tested it again with the same people." },
@@ -50,7 +50,16 @@ export const roles: ExploreRole[] = [
   { name: "Civil Engineer", field: "trade", tests: ["Site safety", "Technical judgement", "Working with contractors"], question: "The work on site doesn't match the drawing. What do you do?", sample: "I stop that part of the work, measure and photograph it, and compare it with the latest drawing. Then I raise it with the designer before anyone continues." },
   { name: "Electrician", field: "trade", tests: ["Safe working", "Finding faults", "Explaining the work"], question: "A circuit keeps tripping. How do you find the fault?", sample: "I isolate the circuit and prove it is dead. Then I unplug everything, test the wiring, and add one item back at a time until I find the cause." },
   { name: "Warehouse Supervisor", field: "trade", tests: ["Safety", "Organising people", "Meeting targets"], question: "Your team is behind before the last lorry leaves. What do you do?", sample: "I move people to the orders that must go on that lorry and keep the walkways clear. Then I tell transport early what may not make it." },
+
+  { name: "Software Engineering Intern", field: "tech", tests: ["Coding basics", "Willing to learn", "Asking for help"], question: "Tell me about a project you built. Which part was hardest?", sample: "I built a timetable app for my college. Saving changes without internet was hardest. I read the guide, tried a small example first, and then added it to the app." },
+  { name: "Marketing Intern", field: "sales", tests: ["Writing clearly", "Curiosity", "Organisation"], question: "Which advert did you notice this month, and why did it work?", sample: "A bus advert for a bank had only five words. I could read it before the bus moved, and it answered a question I really had." },
+  { name: "Finance Intern", field: "data", tests: ["Accuracy", "Spreadsheets", "Willing to learn"], question: "How do you make sure a spreadsheet has no mistakes?", sample: "I add the total in two ways and compare. Then I check the largest and smallest numbers, because a typing mistake often shows there." },
+  { name: "HR Intern", field: "business", tests: ["Keeping things private", "Organisation", "Kind communication"], question: "A colleague asks you what someone else earns. What do you say?", sample: "I tell them politely that I can't share it, because it is private. If they have a question about their own pay, I tell them who can help." },
 ];
+/** A mix of professions comes first. */
+const first = ["Software Engineer", "Product Manager", "Data Analyst", "Customer Service Representative", "Business Analyst", "Marketing Manager", "Account Manager", "Sales Executive", "Financial Analyst", "Staff Nurse", "Cybersecurity Analyst", "Web Designer", "Primary School Teacher", "Project Manager", "Full Stack Developer"];
+const rank = (role: ExploreRole) => { const place = first.indexOf(role.name); return place < 0 ? first.length : place; };
+export const roles = [...everyRole].sort((a, b) => rank(a) - rank(b));
 
 /** Any job title works, even when it isn't in the list. */
 export const ownRole = (name: string): ExploreRole => ({
@@ -60,18 +69,22 @@ export const ownRole = (name: string): ExploreRole => ({
 });
 export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", tone: "violet", look: "zara", host: "Zara" };
 
-export const industries: Industry[] = [
-  { id: "tech", label: "Software and internet", tone: "violet", companies: ["Google", "Adobe", "NVIDIA", "LinkedIn", "Zendesk"] },
-  { id: "services", label: "IT services and consulting", tone: "info", companies: ["Accenture", "Capgemini", "Cognizant", "HCLTech", "Hexaware", "Sonata Software", "Wipro"] },
-  { id: "shop", label: "Shopping and food", tone: "warning", companies: ["Amazon", "Meesho", "Nykaa", "Swiggy", "Walmart"] },
-  { id: "move", label: "Travel and transport", tone: "teal", companies: ["Airbnb", "Ather Energy", "CarDekho", "Delhivery", "Ola"] },
-  { id: "money", label: "Money and payments", tone: "green", companies: ["CRED", "JPMorgan Chase"] },
-  { id: "health", label: "Health and home", tone: "error", companies: ["Dabur", "Johnson & Johnson", "Max Healthcare"] },
-  { id: "media", label: "Media and social", tone: "violet", companies: ["Netflix", "Pinterest", "X"] },
-  { id: "group", label: "Business groups", tone: "info", companies: ["Aditya Birla Group", "Reliance Industries"] },
+const has = (pattern: RegExp) => (role: ExploreRole) => pattern.test(role.name);
+const inField = (...ids: string[]) => (role: ExploreRole) => ids.includes(role.field);
+export const roleFilters: { id: string; label: string; test: (role: ExploreRole) => boolean }[] = [
+  { id: "all", label: "All", test: () => true },
+  { id: "tech", label: "Tech", test: role => role.field === "tech" || role.name === "Data Scientist" },
+  { id: "management", label: "Management", test: has(/Manager|Supervisor|HR Executive/) },
+  { id: "intern", label: "Intern", test: has(/Intern$/) },
+  { id: "engineering", label: "Engineering", test: has(/Engineer|Developer|Electrician/) },
+  { id: "finance", label: "Finance", test: has(/Financ|Accountant/) },
+  { id: "analyst", label: "Analyst", test: has(/Analyst/) },
+  { id: "sales", label: "Sales and marketing", test: inField("sales") },
+  { id: "healthcare", label: "Healthcare", test: inField("care") },
+  { id: "service", label: "Service", test: inField("service") },
+  { id: "education", label: "Education", test: inField("teach") },
 ];
-export const monogram = (name: string) => { const words = name.split(/[\s&]+/).filter(Boolean); return words.length > 1 ? `${words[0][0]}${words[1][0]}` : name.slice(0, 2); };
-export const toneOfCompany = (name: string): Tone => industries.find(item => item.companies.includes(name))?.tone ?? "teal";
+export const companies = ["Google", "Accenture", "Aditya Birla Group", "Adobe", "Airbnb", "Amazon", "Ather Energy", "Capgemini", "Cognizant", "CRED", "Dabur", "Delhivery", "HCLTech", "Johnson & Johnson", "JPMorgan Chase", "LinkedIn", "Netflix", "NVIDIA", "Nykaa", "Ola", "Pinterest", "Reliance Industries", "Swiggy", "Walmart", "Wipro", "Max Healthcare", "X", "Sonata Software", "Hexaware", "Zendesk", "CarDekho", "Meesho"];
 
 /** Job titles and opening questions that fit any profession. */
 const anyJob: Record<string, [string, string?]> = {
@@ -83,7 +96,7 @@ const anyJob: Record<string, [string, string?]> = {
 };
 
 /** A complete interview for the chosen role and company, so every role can be practised. */
-export function interviewFor({ role, company }: Pick, cast: Person[]): { job: StudioJob; people: Person[] } {
+export function interviewFor({ role, company }: ReadyPick, cast: Person[]): { job: StudioJob; people: Person[] } {
   const why = company ? `Why do you want to work at ${company}?` : "Why do you want this job?";
   const moments: StudioJob["moments"] = [
     { id: "intro", label: "Introduction", weight: 2, seatId: "hr", question: "Tell me about yourself and the work you do now.", sample: "I've done this kind of work for three years. I like helping people and solving problems, and now I want a role where I can take on more.", rating: 4.1, pace: 141, camera: 78, good: "You were short and clear.", next: "Add one result you are proud of.", followUp: { ask: "What do you want to take on more of?", sample: "I'd like to train new people, because I already help the new starters in my team." } },
