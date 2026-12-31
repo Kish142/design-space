@@ -71,7 +71,7 @@
 .al-mark-large { position:absolute; right:-78px; bottom:-78px; color:var(--primary-300); }
 @container (max-width: 960px) { .al-mark-large { display:none; } }
 .al-cover { position:absolute; inset:0; width:100%; height:100%; }
-.al-dotted { mask-image:radial-gradient(ellipse 60% 80% at 50% 46%, transparent 34%, #000 100%); }
+.al-dotted { position:absolute; inset:0; background:radial-gradient(circle, var(--primary-200) 1.2px, transparent 1.7px) 50% 0 / 22px 22px; mask-image:radial-gradient(ellipse 60% 80% at 50% 42%, #0004 30%, #000C 100%); }
 .al-rule { position:absolute; inset:8px 8px -20px; border:1px solid var(--border-strong); border-radius:16px; }
 .al-band { position:absolute; inset:0 0 auto; height:116px; background:var(--primary); }
 .an-stage:is([data-look=ivory], [data-look=wash], [data-look=letter], [data-look=band]) .al-icon-wrap { width:88px; height:88px; margin-bottom:16px; }
