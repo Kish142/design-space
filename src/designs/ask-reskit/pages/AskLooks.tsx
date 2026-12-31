@@ -4,7 +4,7 @@ import "./ask-looks.css";
 
 /* Background and big icon for each Home design. Every drawing is SVG in token colours.
    `Scene` scrolls with the home content; `Frame` stays fixed to the edges and also sits behind chats. */
-export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "wash-plain" | "wash-echo" | "wash-mark" | "wash-resume" | "wash-chat" | "wash-steps" | "wash-folds" | "wash-window" | "wash-arch" | "wash-horizon" | "wash-dotted" | "letter" | "band";
+export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "wash-plain" | "wash-echo" | "wash-mark" | "wash-resume" | "wash-chat" | "wash-steps" | "wash-folds" | "wash-window" | "wash-arch" | "wash-horizon" | "wash-dotted" | "wash-original" | "letter" | "band";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? "L" : "M"}${n(x)} ${n(y)}`).join("");
@@ -281,6 +281,9 @@ const HorizonFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" pres
 /** Evenly spaced dots: a little at the top, slowly fading out before the message box. */
 const DottedFrame = () => <><i className="al-wash" /><i className="al-dotted" /></>;
 
+/** The first Ask ResKit background (soft colour and fine dots) without its drawn shapes. */
+const OriginalFrame = () => <><i className="an-blob an-blob-1" /><i className="an-blob an-blob-2" /><i className="an-blob an-blob-3" /><i className="an-dots" /></>;
+
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
   bloom: { Frame: BloomFrame, Icon: BloomIcon },
@@ -305,6 +308,7 @@ const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode;
   "wash-arch": { Frame: ArchFrame, Icon: RingIcon },
   "wash-horizon": { Frame: HorizonFrame, Icon: RingIcon },
   "wash-dotted": { Frame: DottedFrame, Icon: RingIcon },
+  "wash-original": { Frame: OriginalFrame, Icon: RingIcon },
   letter: { Frame: () => <i className="al-rule" />, Icon: LetterIcon },
   band: { Scene: () => <i className="al-band" />, Icon: BandIcon },
 };
