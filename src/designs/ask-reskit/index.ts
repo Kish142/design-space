@@ -18,6 +18,7 @@ export const askResKit: DesignModule = {
     {
       id: "overview",
       title: "Home",
+      defaultVariant: "h",
       variants: [
         home("a", "Design A · Aurora"),
         home("b", "Design B · Misty valley", "valley"),

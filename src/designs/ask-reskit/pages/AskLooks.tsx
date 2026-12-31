@@ -197,6 +197,18 @@ const LetterIcon = () => <svg className="al-icon" viewBox="-50 -50 100 100"><g s
 /** White seal sitting on the edge of the green band. */
 const BandIcon = () => <svg className="al-icon" viewBox="-50 -50 100 100"><circle r="49" fill="var(--surface-card)" /><circle r="42" fill="none" stroke="var(--primary)" strokeWidth="1.5" /><Spark scale={.46} fill="var(--primary)" /></svg>;
 
+/** Soft green wash with a few small shapes tucked into the corners. */
+const Dots = ({ x, y }: { x: number; y: number }) => <g fill="var(--primary-200)">{range(12).map(i => <circle key={i} cx={x + (i % 4) * 12} cy={y + Math.floor(i / 4) * 12} r="1.6" />)}</g>;
+function WashFrame() {
+  return <>
+    <i className="al-wash" />
+    <svg className="al-nook al-nook-tl" viewBox="0 0 150 190"><g fill="none" stroke="var(--primary-200)" strokeWidth="1.5"><path d="M0 104A104 104 0 00104 0" /><path d="M0 126A126 126 0 00126 0" strokeOpacity=".5" /></g><circle cx="89" cy="89" r="5" fill="var(--warning-200)" /><Dots x={22} y={148} /></svg>
+    <svg className="al-nook al-nook-tr" viewBox="0 0 150 190"><circle cx="112" cy="104" r="15" fill="none" stroke="var(--primary-200)" strokeWidth="5" /><g transform="translate(62 84) scale(.17)"><path d={spark} fill="var(--warning)" fillOpacity=".7" /></g><path d="M66 140l12 20H54z" fill="none" stroke="var(--teal-200)" strokeWidth="3" strokeLinejoin="round" /></svg>
+    <svg className="al-nook al-nook-bl" viewBox="0 0 150 190"><path d="M0 104A86 86 0 0186 190H0Z" fill="var(--primary-300)" /><path d="M0 78A112 112 0 01112 190" fill="none" stroke="var(--primary-200)" strokeWidth="1.5" /><g transform="translate(92 92) scale(.2)"><path d={spark} fill="var(--primary-200)" /></g></svg>
+    <svg className="al-nook al-nook-br" viewBox="0 0 150 190"><path d="M150 78A112 112 0 0038 190" fill="none" stroke="var(--primary-200)" strokeWidth="1.5" /><path d="M150 112A78 78 0 0072 190H150Z" fill="var(--warning-300)" /><Dots x={96} y={30} /><circle cx="52" cy="112" r="5" fill="var(--primary-200)" /></svg>
+  </>;
+}
+
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
   bloom: { Frame: BloomFrame, Icon: BloomIcon },
@@ -204,7 +216,7 @@ const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode;
   paper: { Frame: PaperFrame, Icon: PaperIcon },
   silk: { Scene: SilkScene, Icon: SilkIcon },
   ivory: { Icon: SealIcon },
-  wash: { Frame: () => <i className="al-wash" />, Icon: RingIcon },
+  wash: { Frame: WashFrame, Icon: RingIcon },
   letter: { Frame: () => <i className="al-rule" />, Icon: LetterIcon },
   band: { Scene: () => <i className="al-band" />, Icon: BandIcon },
 };
