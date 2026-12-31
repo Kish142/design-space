@@ -355,8 +355,8 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 ### Interview Hub — Design S (Explore, default)
 
 - Design R with an Explore page first (`Explore.tsx`, `SkillTests.tsx`, data in `explore-data.ts` and `skill-tests.ts`).
-- Explore is one page: a green start area with the 3D characters and one form (job and company), jobs by field, skill tests, and companies by industry. Each part has its own layout. Do not turn it back into a wall of equal cards.
-- In "Find your job", the field on the left changes the jobs and the character who asks. Each skill test group has a small picture of the test itself.
+- Explore has three parts: Roles, Companies and Skill tests. Roles and companies are tinted cards, with one colour for each field or industry. Skill tests are four tinted sheets. This card design was asked for.
+- Do not put the 3D characters on Explore. They belong in the interview room.
 - Use ResKit's own green, tints and wording. Never copy the colours, card layout, list order or text of another product, even when it is the reference.
 - A chosen job or company shows in the bar at the bottom. Any typed job title or company works.
 - Every role opens a complete interview (`interviewFor`). Companies show their name, never a logo, and the page says that ResKit isn't linked to them.

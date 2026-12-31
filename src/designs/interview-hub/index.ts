@@ -52,6 +52,8 @@ const CharacterHome = () => createElement(InterviewRoutePage, { table: true, cha
 const CharacterHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", table: true, characters: true });
 const ExploreHome = () => createElement(InterviewRoutePage, { view: "explore", table: true, characters: true, explore: true });
 const ExploreHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", view: "explore", table: true, characters: true, explore: true });
+const ExploreCompanies = () => createElement(InterviewRoutePage, { view: "explore", part: "companies", table: true, characters: true, explore: true });
+const ExploreAssessments = () => createElement(InterviewRoutePage, { view: "explore", part: "assessments", table: true, characters: true, explore: true });
 const CharacterRoom = () => createElement(InterviewRoutePage, { view: "room", table: true, characters: true });
 const PlainHome = () => createElement(InterviewRoutePage, { table: true, plain: true });
 const PlainHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", table: true, plain: true });
@@ -99,11 +101,15 @@ export const interviewHub: DesignModule = {
       { id: "q-nurse", title: "Design Q · No illustrations, nurse", component: PlainHomeNurse },
       { id: "r", title: "Design R · 3D AI characters, developer", component: CharacterHome },
       { id: "r-nurse", title: "Design R · 3D AI characters, nurse", component: CharacterHomeNurse },
-      { id: "s", title: "Design S · Explore jobs, tests and companies", component: ExploreHome },
+      { id: "s", title: "Design S · Roles, companies and skill tests", component: ExploreHome },
       { id: "s-nurse", title: "Design S · Explore, nurse", component: ExploreHomeNurse },
     ],
   },
-  { id: "explore", title: "Explore", component: ExploreHome },
+  { id: "explore", title: "Explore", defaultVariant: "roles", variants: [
+    { id: "roles", title: "Roles", component: ExploreHome },
+    { id: "companies", title: "Companies", component: ExploreCompanies },
+    { id: "assessments", title: "Skill tests", component: ExploreAssessments },
+  ] },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
   { id: "interview-room", title: "Interview Room", defaultVariant: "characters", variants: [
     { id: "characters", title: "3D AI characters", component: CharacterRoom },

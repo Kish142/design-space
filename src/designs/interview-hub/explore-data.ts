@@ -10,11 +10,11 @@ export const roleFields: RoleField[] = [
   { id: "sales", label: "Sales and marketing", tone: "error", look: "kenji", host: "Kenji" },
   { id: "care", label: "Healthcare", tone: "green", look: "zara", host: "Zara" },
   { id: "service", label: "Service and hospitality", tone: "warning", look: "kofi", host: "Kofi" },
-  { id: "teach", label: "Education", tone: "info", look: "elena", host: "Elena" },
-  { id: "trade", label: "Engineering and trades", tone: "teal", look: "kofi", host: "Kofi" },
+  { id: "teach", label: "Education", tone: "slate", look: "elena", host: "Elena" },
+  { id: "trade", label: "Engineering and trades", tone: "sand", look: "kofi", host: "Kofi" },
 ];
 
-export const roles: ExploreRole[] = [
+const everyRole: ExploreRole[] = [
   { name: "Software Engineer", field: "tech", tests: ["Problem solving", "Code quality", "Teamwork"], question: "Tell me about a bug that was hard to find. How did you find it?", sample: "Orders sometimes failed for no clear reason. I compared the failed ones, saw they all used a saved address, and repeated the steps until it broke. Then I wrote a test and fixed it." },
   { name: "Full Stack Developer", field: "tech", tests: ["System thinking", "APIs and data", "User experience"], question: "How do you decide what belongs in the browser and what belongs on the server?", sample: "I keep prices, permissions and anything private on the server. The browser handles what the user sees and quick checks on a form. I still repeat those checks on the server." },
   { name: "Web Designer", field: "tech", tests: ["Layout and type", "User needs", "Taking feedback"], question: "Show me a design you changed after feedback. What did you change?", sample: "People missed the booking button on my first version. I moved it next to the price, removed two other buttons, and tested it again with the same people." },
@@ -64,6 +64,11 @@ export const roles: ExploreRole[] = [
   { name: "Maintenance Technician", field: "trade", tests: ["Finding faults", "Safe working", "Preventing problems"], question: "A machine stops for the third time this week. What do you do differently?", sample: "I stop fixing only the symptom. I check the repair notes for a pattern, find the worn part, and add it to the regular checks." },
   { name: "Delivery Driver", field: "trade", tests: ["Road safety", "Planning a route", "Customer care"], question: "You are running late with ten deliveries left. What do you do?", sample: "I don't drive faster. I tell the office, change the order to save time, and make sure the urgent parcels arrive first." },
 ];
+/** A mix of professions comes first. */
+const first = ["Staff Nurse", "Software Engineer", "Chef", "Marketing Manager", "Primary School Teacher", "Data Analyst", "Civil Engineer", "Customer Service Representative", "Accountant", "Web Designer", "Pharmacist", "Product Manager"];
+const rank = (role: ExploreRole) => { const place = first.indexOf(role.name); return place < 0 ? first.length : place; };
+export const roles = [...everyRole].sort((a, b) => rank(a) - rank(b));
+
 /** Any job title works, even when it isn't in the list. */
 export const ownRole = (name: string): ExploreRole => ({
   name, field: "own", tests: ["Knowing the job", "Solving problems", "Working with people"],
@@ -72,6 +77,12 @@ export const ownRole = (name: string): ExploreRole => ({
 });
 export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", tone: "violet", look: "zara", host: "Zara" };
 
+/** Filters are the fields, plus two that cut across them. */
+export const roleFilters: { id: string; label: string; tone?: Tone; test: (role: ExploreRole) => boolean }[] = [
+  { id: "all", label: "All", test: () => true },
+  ...roleFields.map(field => ({ id: field.id, label: field.label, tone: field.tone, test: (role: ExploreRole) => role.field === field.id })),
+  { id: "first", label: "First jobs", test: role => role.name.endsWith("Intern") },
+];
 export const industries: { id: string; label: string; tone: Tone; companies: string[] }[] = [
   { id: "tech", label: "Software", tone: "violet", companies: ["Adobe", "Google", "LinkedIn", "Microsoft", "NVIDIA", "Zendesk", "Zoho"] },
   { id: "services", label: "IT services", tone: "info", companies: ["Accenture", "Capgemini", "Cognizant", "HCLTech", "Infosys", "TCS", "Wipro"] },
@@ -79,9 +90,10 @@ export const industries: { id: string; label: string; tone: Tone; companies: str
   { id: "travel", label: "Travel and hotels", tone: "teal", companies: ["Airbnb", "IndiGo", "Marriott", "Ola"] },
   { id: "money", label: "Banks and money", tone: "green", companies: ["CRED", "HDFC Bank", "JPMorgan Chase"] },
   { id: "health", label: "Healthcare", tone: "error", companies: ["Apollo Hospitals", "Johnson & Johnson", "Max Healthcare"] },
-  { id: "build", label: "Engineering", tone: "info", companies: ["Ather Energy", "Larsen & Toubro", "Tata Steel"] },
-  { id: "media", label: "Media", tone: "violet", companies: ["Netflix", "Pinterest"] },
+  { id: "build", label: "Engineering", tone: "sand", companies: ["Ather Energy", "Larsen & Toubro", "Tata Steel"] },
+  { id: "media", label: "Media", tone: "slate", companies: ["Netflix", "Pinterest"] },
 ];
+export const companies = industries.flatMap(({ companies: names, ...industry }) => names.map(name => ({ name, industry }))).sort((a, b) => a.name.localeCompare(b.name));
 export const monogram = (name: string) => { const words = name.split(/[\s&]+/).filter(Boolean); return words.length > 1 ? `${words[0][0]}${words[1][0]}` : name.slice(0, 2); };
 
 /** Job titles and opening questions that fit any profession. */
