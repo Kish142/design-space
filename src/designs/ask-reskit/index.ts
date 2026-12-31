@@ -20,7 +20,7 @@ export const askResKit: DesignModule = {
       title: "Home",
       defaultVariant: "l1",
       variants: [
-        home("l1", "L1 · Original, no shapes", "wash-original"),
+        home("l1", "L1 · Original, smooth colour", "wash-original"),
         home("k1", "K1 · Soft folds", "wash-folds"),
         home("k2", "K2 · Window light", "wash-window"),
         home("k3", "K3 · Arch", "wash-arch"),

@@ -72,6 +72,7 @@
 @container (max-width: 960px) { .al-mark-large { display:none; } }
 .al-cover { position:absolute; inset:0; width:100%; height:100%; }
 .al-dotted { position:absolute; inset:0; background:radial-gradient(circle, var(--primary-200) 1.2px, transparent 1.7px) 50% 0 / 22px 22px; mask-image:linear-gradient(180deg, #000D 8%, transparent 38%); }
+.al-blend { position:absolute; inset:0; background:linear-gradient(100deg in oklab, var(--primary-400) 0%, color-mix(in oklab, var(--primary-400), var(--info-300)) 32%, var(--info-300) 54%, color-mix(in oklab, var(--info-300), var(--violet-300)) 76%, var(--violet-300) 100%); mask-image:linear-gradient(180deg, #000 0%, #000000E0 14%, #000000A8 28%, #00000066 42%, #0000002E 56%, #0000000D 68%, transparent 80%); }
 .al-rule { position:absolute; inset:8px 8px -20px; border:1px solid var(--border-strong); border-radius:16px; }
 .al-band { position:absolute; inset:0 0 auto; height:116px; background:var(--primary); }
 .an-stage:is([data-look=ivory], [data-look=wash], [data-look=letter], [data-look=band]) .al-icon-wrap { width:88px; height:88px; margin-bottom:16px; }

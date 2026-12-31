@@ -281,8 +281,8 @@ const HorizonFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" pres
 /** Evenly spaced dots: a little at the top, slowly fading out before the message box. */
 const DottedFrame = () => <><i className="al-wash" /><i className="al-dotted" /></>;
 
-/** The first Ask ResKit background (soft colour and fine dots) without its drawn shapes. */
-const OriginalFrame = () => <><i className="an-blob an-blob-1" /><i className="an-blob an-blob-2" /><i className="an-blob an-blob-3" /><i className="an-dots" /></>;
+/** The first Ask ResKit colours as one wash: green flows through blue into violet, then fades down. */
+const OriginalFrame = () => <><i className="al-blend" /><i className="an-dots" /></>;
 
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
