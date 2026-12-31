@@ -14,7 +14,7 @@ export const askResKit: DesignModule = {
   pages: [
     page("overview", "Home", undefined, true),
     page("new-user", "Home, new user", { newUser: true }, true),
-    page("chats", "Chats and search", { panel: "chats" }),
+    page("chats", "Chats and search", { panel: "chats" }, true),
     page("projects", "Projects", { panel: "projects" }),
     page("library", "Library", { panel: "library" }),
     page("knowledge", "What ResKit AI knows", { panel: "knows" }),

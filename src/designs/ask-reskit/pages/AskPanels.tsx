@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, BriefcaseBusiness, Building2, Check, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, LayoutGrid, MessageSquare, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, UserRound, X } from "lucide-react";
-import { documentCategories, documentCategory, documentType, filterDocuments, formatSize, groupHistoryBy, groupingLabels, historySnippet, libraryDocuments, searchHistory } from "../../ask-ai/ask-data";
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Check, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, LayoutGrid, MessageSquare, MoreHorizontal, Paperclip, Pencil, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, X } from "lucide-react";
+import { documentCategories, documentCategory, documentType, filterDocuments, formatSize, groupHistoryBy, historySnippet, libraryDocuments, searchHistory } from "../../ask-ai/ask-data";
 import type { AskState, Attachment, Chat, DocumentCategory, HistoryFilter, HistoryGrouping, LibraryDocument, } from "../../ask-ai/ask-data";
 import { Art } from "./AskArt";
 import type { ArtKind } from "./AskArt";
@@ -45,10 +45,8 @@ function Empty({ title, note }: { title: string; note: string }) {
 
 type ChatOps = { activeId: string | null; onOpen: (c: Chat) => void; onPatch: (id: string, patch: Partial<Chat>) => void; onDelete: (id: string) => void };
 
-function ChatCard({ c, state, ops, query = "", matches = [] }: { c: Chat; state: AskState; ops: ChatOps; query?: string; matches?: { messageId: string; text: string }[] }) {
-  const pi = state.projects.findIndex(p => p.id === c.projectId);
-  const project = state.projects[pi];
-  const links = c.associations ?? [];
+function ChatCard({ c, state, ops, query = "", matches = [], hide }: { /** Leave out what the heading above already says. */ hide?: "place" | "time"; c: Chat; state: AskState; ops: ChatOps; query?: string; matches?: { messageId: string; text: string }[] }) {
+  const place = state.projects.find(p => p.id === c.projectId)?.name ?? c.associations?.[0]?.label ?? "General chat";
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
@@ -60,10 +58,10 @@ function ChatCard({ c, state, ops, query = "", matches = [] }: { c: Chat; state:
   }, [open]);
   return <li ref={ref} className="an-crow" data-active={c.id === ops.activeId} data-open={open}>
     <button type="button" className="an-crow-main" onClick={() => ops.onOpen(c)} aria-current={c.id === ops.activeId ? "true" : undefined}>
-      <span className="an-crow-icon" data-tone={project ? projectTones[pi % 5] : "plain"}>{c.pinned ? <Pin size={14} /> : <MessageSquare size={14} />}</span>
+      <span className="an-crow-icon">{c.pinned ? <Pin size={14} /> : <MessageSquare size={14} />}</span>
       <span className="an-crow-text">
         <strong>{query ? <Highlight text={c.title} query={query} /> : c.title}</strong>
-        <small>{project ? project.name + " · " : ""}{ago(c.updatedAt)}{links[0] ? " · " + links[0].label : ""}</small>
+        <small>{[hide !== "place" && place, hide !== "time" && ago(c.updatedAt)].filter(Boolean).join(" · ")}</small>
         {matches.slice(0, 2).map(m => <span key={m.messageId} className="an-snippet"><Highlight text={m.text} query={query} /></span>)}
       </span>
     </button>
@@ -80,15 +78,16 @@ function ChatCard({ c, state, ops, query = "", matches = [] }: { c: Chat; state:
 }
 
 /* ---------- Chats: search and history in one place ---------- */
+const groupNames: Record<HistoryGrouping, string> = { date: "Date", company: "Company", job: "Job", role: "Role" };
 export function ChatsPanel({ state, ops }: { state: AskState; ops: ChatOps }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<HistoryFilter>("all");
   const [grouping, setGrouping] = useState<HistoryGrouping>("date");
   const searching = !!q.trim();
+  const grouped = filter === "all" || filter === "projects";
   const results = searchHistory(state.chats, q, filter);
   const groups = groupHistoryBy(results, grouping);
   const count = (f: HistoryFilter) => searchHistory(state.chats, q, f).length;
-  const groupIcons: Record<HistoryGrouping, ReactNode> = { date: null, company: <Building2 size={13} />, job: <BriefcaseBusiness size={13} />, role: <UserRound size={13} /> };
   if (!state.chats.length) return <Empty title="No chats yet" note="Ask your first question and it will be saved here." />;
   return <>
     <Field value={q} onChange={setQ} placeholder="Search by topic, word or company" label="Search chats" />
@@ -97,8 +96,9 @@ export function ChatsPanel({ state, ops }: { state: AskState; ops: ChatOps }) {
       {results.length ? <ul className="an-crows">{results.slice(0, 30).map(r => <ChatCard key={r.chat.id} c={r.chat} state={state} ops={ops} query={q} matches={r.matches} />)}</ul>
         : <Empty title="No matches yet" note={`Nothing matches "${q.trim()}". Try a shorter word, a topic or a company name.`} />}
     </section> : <>
-      {filter !== "archived" && <div className="an-group-by" role="radiogroup" aria-label="Group by">{(Object.keys(groupingLabels) as HistoryGrouping[]).map(g => <button key={g} type="button" role="radio" aria-checked={grouping === g} onClick={() => setGrouping(g)}>{groupIcons[g]}{groupingLabels[g].replace("By ", "").replace(" application", "").replace(" profile", "")}</button>)}</div>}
-      {groups.length ? groups.map(g => <section key={g.key} className="an-psec"><h4>{g.label}{g.detail && <em>{g.detail}</em>}<span>{g.entries.length}</span></h4><ul className="an-crows">{g.entries.map(e => <ChatCard key={g.key + e.chat.id} c={e.chat} state={state} ops={ops} />)}</ul></section>)
+      {grouped && <label className="an-groupby">Group by<select value={grouping} onChange={e => setGrouping(e.target.value as HistoryGrouping)}>{(Object.keys(groupNames) as HistoryGrouping[]).map(g => <option key={g} value={g}>{groupNames[g]}</option>)}</select></label>}
+      {results.length && !grouped ? <ul className="an-crows">{results.map(r => <ChatCard key={r.chat.id} c={r.chat} state={state} ops={ops} />)}</ul>
+        : groups.length ? groups.map(g => <section key={g.key} className="an-psec"><h4>{g.key === "unlinked" ? "Other chats" : g.label}{g.detail && <em>{g.detail}</em>}<span>{g.entries.length}</span></h4><ul className="an-crows">{g.entries.map(e => <ChatCard key={g.key + e.chat.id} c={e.chat} state={state} ops={ops} hide={/^(Today|Yesterday)$/.test(g.label) ? "time" : undefined} />)}</ul></section>)
         : <Empty title={filter === "archived" ? "Nothing archived" : filter === "pinned" ? "Nothing pinned" : "No chats yet"} note={filter === "archived" ? "Chats you archive are kept here." : filter === "pinned" ? "Pin a chat from its menu to keep it here." : "Start a chat and it will appear here."} />}
     </>}
   </>;
@@ -124,7 +124,7 @@ export function ProjectsPanel({ state, ops, current, onPick, onNewIn, onInstruct
         <div className="an-proj-actions"><button type="button" className="an-btn-primary" onClick={() => onNewIn(project.id)}><Plus size={15} /> New chat here</button><Tip label={current === project.id ? "Used for new chats" : "Use for new chats"}><button type="button" className="an-btn-ghost" aria-pressed={current === project.id} onClick={() => onPick(project.id)}>{current === project.id ? <><Check size={14} /> Selected</> : "Select"}</button></Tip></div>
       </header>
       <Seg label="Project section" value={tab} onChange={t => { setTab(t); if (t === "instructions") { setDraft(project.instructions); setSaved(false); } }} options={[{ id: "chats", label: "Chats", count: chats.length }, { id: "files", label: "Files", count: project.files.length }, { id: "instructions", label: "Instructions" }]} />
-      {tab === "chats" && (chats.length ? <ul className="an-crows">{chats.map(c => <ChatCard key={c.id} c={c} state={state} ops={ops} />)}</ul> : <Empty title="No chats yet" note="Start a chat here and it will keep this project's files and instructions in mind." />)}
+      {tab === "chats" && (chats.length ? <ul className="an-crows">{chats.map(c => <ChatCard key={c.id} c={c} state={state} ops={ops} hide="place" />)}</ul> : <Empty title="No chats yet" note="Start a chat here and it will keep this project's files and instructions in mind." />)}
       {tab === "files" && (project.files.length ? <ul className="an-files-list">{project.files.map(f => <DocRow key={f.id} f={{ ...f, projectId: project.id }} />)}</ul> : <Empty title="No files yet" note="Add files from Documents to give this project more context." />)}
       {tab === "instructions" && <div className="an-instr"><label className="an-sr" htmlFor="an-instr">Project instructions</label><textarea id="an-instr" rows={6} value={draft} placeholder="For example: keep answers short and use real examples." onChange={e => { setDraft(e.target.value); setSaved(false); }} /><div><small>ResKit follows these in every chat of this project.</small><button type="button" className="an-btn-primary" onClick={() => { onInstructions(project.id, draft); setSaved(true); }}>{saved ? <><Check size={14} /> Saved</> : "Save"}</button></div></div>}
     </>;

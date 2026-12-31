@@ -286,9 +286,7 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
 
       <nav className="an-rail" aria-label="Ask tools">
         <Tip label="New chat" side="left"><button type="button" className="an-rail-btn an-rail-new" aria-label="New chat" onClick={newChat}><Plus size={19} /></button></Tip>
-        {railItems.slice(0, 1).map(({ id, label, Icon }) => <Tip key={id} label={label} side="left"><button type="button" className="an-rail-btn" aria-label={label} aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={19} /></button></Tip>)}
-        <hr />
-        {railItems.slice(1).map(({ id, label, Icon }) => <Tip key={id} label={label} side="left"><button type="button" className="an-rail-btn" aria-label={label} aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={19} /></button></Tip>)}
+        {railItems.map(({ id, label, Icon }) => <Tip key={id} label={label} side="left"><button type="button" className="an-rail-btn" aria-label={label} aria-pressed={panel === id} onClick={() => openPanel(id)}><Icon size={19} /></button></Tip>)}
         <span className="an-rail-grow" />
         <Tip label="What ResKit AI knows" side="left"><button type="button" className="an-rail-btn" aria-label="What ResKit AI knows" aria-pressed={panel === "knows"} onClick={() => openPanel("knows")}><ShieldCheck size={19} /></button></Tip>
         <Tip label={panel ? "Collapse panel" : "Expand panel"} side="left"><button type="button" className="an-rail-btn" aria-label={panel ? "Collapse panel" : "Expand panel"} onClick={() => setPanel(p => p ? null : lastPanel)}>{panel ? <PanelRightClose size={19} /> : <PanelRightOpen size={19} />}</button></Tip>
