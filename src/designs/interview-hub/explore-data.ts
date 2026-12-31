@@ -4,14 +4,14 @@ import { studioJobs } from "./studio-data";
 import type { StudioJob } from "./studio.types";
 
 export const roleFields: RoleField[] = [
-  { id: "tech", label: "Technology", tone: "navy", look: "arjun", host: "Arjun" },
-  { id: "data", label: "Data and finance", tone: "petrol", look: "meera", host: "Meera" },
-  { id: "business", label: "Business and people", tone: "forest", look: "elena", host: "Elena" },
-  { id: "sales", label: "Sales and marketing", tone: "coral", look: "kenji", host: "Kenji" },
-  { id: "care", label: "Healthcare", tone: "rose", look: "zara", host: "Zara" },
-  { id: "service", label: "Service and hospitality", tone: "honey", look: "kofi", host: "Kofi" },
-  { id: "teach", label: "Education", tone: "olive", look: "elena", host: "Elena" },
-  { id: "trade", label: "Engineering and trades", tone: "copper", look: "kofi", host: "Kofi" },
+  { id: "tech", label: "Technology", tone: "violet", look: "arjun", host: "Arjun" },
+  { id: "data", label: "Data and finance", tone: "info", look: "meera", host: "Meera" },
+  { id: "business", label: "Business and people", tone: "teal", look: "elena", host: "Elena" },
+  { id: "sales", label: "Sales and marketing", tone: "error", look: "kenji", host: "Kenji" },
+  { id: "care", label: "Healthcare", tone: "green", look: "zara", host: "Zara" },
+  { id: "service", label: "Service and hospitality", tone: "warning", look: "kofi", host: "Kofi" },
+  { id: "teach", label: "Education", tone: "slate", look: "elena", host: "Elena" },
+  { id: "trade", label: "Engineering and trades", tone: "sand", look: "kofi", host: "Kofi" },
 ];
 
 const everyRole: ExploreRole[] = [
@@ -75,7 +75,7 @@ export const ownRole = (name: string): ExploreRole => ({
   question: "Tell me about a difficult day at work. What did you do?",
   sample: "Two urgent jobs came in at the same time. I asked which one could wait, finished the other first, and told both people when to expect their work.",
 });
-export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", tone: "navy", look: "zara", host: "Zara" };
+export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", tone: "violet", look: "zara", host: "Zara" };
 
 /** Filters are the fields, plus two that cut across them. */
 export const roleFilters: { id: string; label: string; tone?: Tone; test: (role: ExploreRole) => boolean }[] = [
@@ -83,15 +83,15 @@ export const roleFilters: { id: string; label: string; tone?: Tone; test: (role:
   ...roleFields.map(field => ({ id: field.id, label: field.label, tone: field.tone, test: (role: ExploreRole) => role.field === field.id })),
   { id: "first", label: "First jobs", test: role => role.name.endsWith("Intern") },
 ];
-export const industries: { id: string; label: string; tone: Tone; companies: string[] }[] = [
-  { id: "tech", label: "Software", tone: "navy", companies: ["Adobe", "Google", "LinkedIn", "Microsoft", "NVIDIA", "Zendesk", "Zoho"] },
-  { id: "services", label: "IT services", tone: "petrol", companies: ["Accenture", "Capgemini", "Cognizant", "HCLTech", "Infosys", "TCS", "Wipro"] },
-  { id: "shop", label: "Shopping and food", tone: "honey", companies: ["Amazon", "Flipkart", "Meesho", "Nykaa", "Swiggy", "Walmart"] },
-  { id: "travel", label: "Travel and hotels", tone: "olive", companies: ["Airbnb", "IndiGo", "Marriott", "Ola"] },
-  { id: "money", label: "Banks and money", tone: "forest", companies: ["CRED", "HDFC Bank", "JPMorgan Chase"] },
-  { id: "health", label: "Healthcare", tone: "rose", companies: ["Apollo Hospitals", "Johnson & Johnson", "Max Healthcare"] },
-  { id: "build", label: "Engineering", tone: "copper", companies: ["Ather Energy", "Larsen & Toubro", "Tata Steel"] },
-  { id: "media", label: "Media", tone: "coral", companies: ["Netflix", "Pinterest"] },
+export const industries: { id: string; label: string; companies: string[] }[] = [
+  { id: "tech", label: "Software", companies: ["Adobe", "Google", "LinkedIn", "Microsoft", "NVIDIA", "Zendesk", "Zoho"] },
+  { id: "services", label: "IT services", companies: ["Accenture", "Capgemini", "Cognizant", "HCLTech", "Infosys", "TCS", "Wipro"] },
+  { id: "shop", label: "Shopping and food", companies: ["Amazon", "Flipkart", "Meesho", "Nykaa", "Swiggy", "Walmart"] },
+  { id: "travel", label: "Travel and hotels", companies: ["Airbnb", "IndiGo", "Marriott", "Ola"] },
+  { id: "money", label: "Banks and money", companies: ["CRED", "HDFC Bank", "JPMorgan Chase"] },
+  { id: "health", label: "Healthcare", companies: ["Apollo Hospitals", "Johnson & Johnson", "Max Healthcare"] },
+  { id: "build", label: "Engineering", companies: ["Ather Energy", "Larsen & Toubro", "Tata Steel"] },
+  { id: "media", label: "Media", companies: ["Netflix", "Pinterest"] },
 ];
 export const companies = industries.flatMap(({ companies: names, ...industry }) => names.map(name => ({ name, industry }))).sort((a, b) => a.name.localeCompare(b.name));
 export const monogram = (name: string) => { const words = name.split(/[\s&]+/).filter(Boolean); return words.length > 1 ? `${words[0][0]}${words[1][0]}` : name.slice(0, 2); };

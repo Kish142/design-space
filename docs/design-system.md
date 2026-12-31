@@ -21,7 +21,6 @@ Existing green, blue, amber and rose families reuse Success, Info, Warning and E
 | Violet/violet-100   | --violet-100 | #6D40CB | Interview Hub icon                |
 | Violet/violet-200   | --violet-200 | #DDD2FA | Interview Hub icon tile and wave  |
 | Violet/violet-300   | --violet-300 | #F3EFFB | Interview Hub gradient            |
-| Field colours       | --field-*    | 8 × 3   | Explore jobs, industries and tests |
 | Teal/teal-100       | --teal-100   | #087A70 | Career Library icon               |
 | Teal/teal-200       | --teal-200   | #BCEBE4 | Career Library icon tile and wave |
 | Teal/teal-300       | --teal-300   | #EAF8F6 | Career Library gradient           |
@@ -356,9 +355,7 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 ### Interview Hub — Design S (Explore, default)
 
 - Design R with an Explore page first (`Explore.tsx`, `SkillTests.tsx`, data in `explore-data.ts` and `skill-tests.ts`).
-- Explore has three parts: Roles, Companies and Skill tests. Roles and companies are tinted cards, with one colour for each field or industry. Skill tests are 12 picture cards in four columns, one colour for each group. An open test has a coloured panel beside the question.
-- Explore colours come from the `--field-*` tokens: navy, petrol, forest, coral, rose, honey, olive and copper. The base colour takes white text, `-200` is for lines and hover, and `-300` is the card. The chosen card is filled with the base colour, and its icon is yellow.
-- Each test picture (`TestPicture.tsx`) shows what the test asks.
+- Explore has three parts: Roles, Companies and Skill tests. Roles are tinted cards, with one colour for each field. Companies are plain white cards with no colour for the industry; only the chosen one is marked in green. Skill tests are four tinted sheets. This card design was asked for.
 - Do not put the 3D characters on Explore. They belong in the interview room.
 - Use ResKit's own green, tints and wording. Never copy the colours, card layout, list order or text of another product, even when it is the reference.
 - A chosen job or company shows in the bar at the bottom. Any typed job title or company works.
