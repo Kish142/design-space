@@ -80,6 +80,9 @@ export function AskMerged({ look, personal, items, icons, topics, onAsk }: Merge
     <div className="as-panel" id="as-panel" role="tabpanel" aria-labelledby={`as-tab-${open}`}>
       <ul>
         {topic ? questions.map(question => <li key={question}><button type="button" className="as-cell" onClick={() => onAsk(question)}><span className="as-question">{question}</span><ArrowRight size={16} aria-hidden="true" /></button></li>)
+          : look === "open" ? items.map(s => <li key={s.id}><button type="button" className="as-cell" data-tone={s.tone} onClick={() => onAsk(s.question)}>
+            <span className="as-text"><span className="as-head"><strong>{s.title}</strong><span className="as-state">{s.state}</span></span><span className="as-about">{s.role ? `${s.role}, ${s.about}` : s.about}</span><small>{s.detail}</small></span><ArrowRight size={16} aria-hidden="true" />
+          </button></li>)
           : quiet ? items.map(s => <li key={s.id}><button type="button" className="as-cell" data-tone={s.tone} onClick={() => onAsk(s.question)}>
             <span className="as-text"><strong>{s.title}</strong><small>{s.about} · <span className="as-state">{s.state}</span></small></span><ArrowRight size={16} aria-hidden="true" />
           </button></li>)

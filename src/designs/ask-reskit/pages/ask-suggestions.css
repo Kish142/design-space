@@ -92,8 +92,10 @@
 .an-page [data-look=open] > .as-tabs button { gap:5px; padding:6px 4px 14px; }
 [data-look=open] > .as-tabs .as-art { height:50px; }
 [data-look=open] > .as-tabs button[aria-selected=true]::after { left:50%; right:auto; bottom:-7px; z-index:1; width:13px; height:13px; margin-left:-6.5px; border:solid var(--border-strong); border-width:1px 0 0 1px; border-radius:3px 0 0; background:var(--surface-card); transform:rotate(45deg); }
-[data-look=open] > .as-panel { min-height:180px; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface-card); }
+[data-look=open] > .as-panel { min-height:232px; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface-card); }
 [data-look=open] .as-cell { border-radius:19px; }
+.as-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 10px; }
+.as-about { font-size:13px; line-height:18px; font-weight:500; color:var(--text-primary); }
 
 /* Side by side: topics on the left, questions on the right */
 .as-merged[data-look=side] { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
