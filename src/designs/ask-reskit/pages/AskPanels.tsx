@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Check, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, LayoutGrid, MessageSquare, MoreHorizontal, Paperclip, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, X } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Check, FileCode2, FileImage, FileSpreadsheet, FileText, FolderOpen, MessageSquare, MoreHorizontal, Paperclip, Pin, PinOff, Plus, Presentation, Search, Star, Trash2, Upload, X } from "lucide-react";
 import { documentCategories, documentCategory, documentType, filterDocuments, formatSize, groupHistoryBy, historySnippet, libraryDocuments, searchHistory } from "../../ask-ai/ask-data";
 import type { AskState, Attachment, Chat, DocumentCategory, HistoryFilter, HistoryGrouping, LibraryDocument, } from "../../ask-ai/ask-data";
 import { Art } from "./AskArt";
@@ -167,7 +167,7 @@ function DocRow({ f, attached, onToggle }: { f: LibraryDocument; attached?: bool
     {onToggle && <Tip label={attached ? "Remove from message" : "Attach to message"} side="left"><button type="button" className="an-attach" aria-pressed={!!attached} aria-label={attached ? `Remove ${f.name}` : `Attach ${f.name}`} onClick={onToggle}>{attached ? <Check size={14} /> : <Paperclip size={14} />}</button></Tip>}
   </li>;
 }
-export function DocumentsPanel({ state, attached, onToggle, onUpload }: { state: AskState; attached: string[]; onToggle: (f: Attachment) => void; onUpload: (files: File[]) => void }) {
+export function DocumentsPanel({ state, attached, onToggle, onUpload }: { state: AskState; attached: string[]; onToggle: (f: Attachment) => void; onUpload: (files: File[], folderId?: string) => void }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<DocumentCategory | "All" | "Favorites">("All");
   const [folder, setFolder] = useState<string | null>(null);
@@ -175,20 +175,28 @@ export function DocumentsPanel({ state, attached, onToggle, onUpload }: { state:
   const all = libraryDocuments(state);
   const folders = state.folders ?? [];
   const active = folders.find(f => f.id === folder);
-  const items = filterDocuments(all, { query: q, category: cat, sort: "recent" }).filter(f => !active || f.folderId === active.id);
+  const searching = !!q.trim();
+  const place = active ? all.filter(f => f.folderId === active.id) : all;
+  const items = filterDocuments(place, { query: q, category: cat, sort: "recent" });
+  const inFolder = (id: string) => all.filter(f => f.folderId === id).length;
+  const kinds = documentCategories.map(c => [c, place.filter(f => documentCategory(f) === c).length] as const).filter(([c, n]) => n || c === cat);
+  const goTo = (id: string | null) => { setFolder(id); setCat("All"); };
   const total = all.reduce((n, f) => n + f.size, 0);
   return <>
     <Hero art="documents" kicker="Library" title="Your files and folders" stats={[[all.length, "files"], [folders.length, "folders"], ...(all.length ? [[formatSize(total), "total"] as [string, string]] : [])]}>
-      <div className="an-hero-row"><Field value={q} onChange={setQ} placeholder="Search files" label="Search files" /><input ref={input} type="file" hidden multiple onChange={e => { onUpload(Array.from(e.target.files ?? [])); e.target.value = ""; }} /><Tip label="Upload files" side="left"><button type="button" className="an-upload" aria-label="Upload files" onClick={() => input.current?.click()}><Upload size={16} /></button></Tip></div>
+      <div className="an-hero-row"><Field value={q} onChange={setQ} placeholder="Search files" label="Search files" /><input ref={input} type="file" hidden multiple onChange={e => { onUpload(Array.from(e.target.files ?? []), active?.id); e.target.value = ""; }} /><Tip label="Upload files" side="left"><button type="button" className="an-upload" aria-label="Upload files" onClick={() => input.current?.click()}><Upload size={16} /></button></Tip></div>
     </Hero>
     {!all.length && !folders.length ? <Empty title="No files yet" note="Upload a resume, notes or a job description to use in your chats." /> : <>
-    {active ? <button type="button" className="an-back" onClick={() => setFolder(null)}><ArrowLeft size={14} /> All folders · <b>{active.name}</b></button>
-      : <section className="an-psec"><h4>Folders<span>{folders.length}</span></h4><div className="an-folders">{folders.map((f, i) => <button key={f.id} type="button" className="an-folder" data-tone={projectTones[i % 5]} onClick={() => setFolder(f.id)}><FolderOpen size={18} /><strong>{f.name}</strong><small>{all.filter(d => d.folderId === f.id).length} {all.filter(d => d.folderId === f.id).length === 1 ? "file" : "files"}{f.pinned ? " · pinned" : ""}</small></button>)}</div></section>}
-    <div className="an-typegrid" role="radiogroup" aria-label="File type">{(["All", "Favorites", ...documentCategories] as const).map(c => { const I = c === "All" ? LayoutGrid : c === "Favorites" ? Star : docIcons[c]; const n = c === "All" ? all.length : c === "Favorites" ? all.filter(f => f.favorite).length : all.filter(f => documentCategory(f) === c).length; return <button key={c} type="button" role="radio" aria-checked={cat === c} data-tone={c === "All" ? "green" : c === "Favorites" ? "gold" : docTone[c]} onClick={() => setCat(c)}><I size={14} aria-hidden="true" /><span>{c === "Favorites" ? "Favourites" : c === "Text & code" ? "Code" : c === "Presentations" ? "Slides" : c === "Spreadsheets" ? "Sheets" : c}</span><b>{n}</b></button>; })}</div>
-    <section className="an-psec"><h4>Files<span>{items.length}</span></h4>
-      {items.length ? <ul className="an-files-list">{items.map(f => <DocRow key={f.id} f={f} attached={attached.includes(f.id)} onToggle={() => onToggle(f)} />)}</ul> : <Empty title="No files here" note="Upload a file or change the filter." />}
-    </section>
-    <p className="an-privacy">{attached.length ? `${attached.length} attached to your next message` : "Attach a file to use it in your next message"}</p>
+      {active ? <button type="button" className="an-back" onClick={() => goTo(null)}><ArrowLeft size={14} /> All folders</button>
+        : !searching && <section className="an-psec"><h4>Folders<span>{folders.length}</span></h4><div className="an-folders">{folders.map((f, i) => <button key={f.id} type="button" className="an-folder" data-tone={projectTones[i % 5]} onClick={() => goTo(f.id)}><FolderOpen size={18} aria-hidden="true" /><span><strong>{f.name}</strong><small>{plural(inFolder(f.id), "file")}</small></span></button>)}</div></section>}
+      <section className="an-psec">
+        <div className="an-files-head"><h4>{active ? active.name : searching ? "Results" : "Files"}<span>{items.length}</span></h4>
+          {place.length > 0 && <select aria-label="File type" value={cat} onChange={e => setCat(e.target.value as typeof cat)}><option value="All">All types</option><option value="Favorites">Favourites</option>{kinds.map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}</select>}</div>
+        {items.length ? <ul className="an-files-list">{items.map(f => <DocRow key={f.id} f={f} attached={attached.includes(f.id)} onToggle={() => onToggle(f)} />)}</ul>
+          : searching ? <Empty title="No matches yet" note={`Nothing matches "${q.trim()}". Try a shorter word or another type.`} />
+          : place.length ? <Empty title="Nothing of this type" note="Choose another type to see your files." />
+          : <Empty title="This folder is empty" note="Files you upload now are saved here." />}
+      </section>
     </>}
   </>;
 }

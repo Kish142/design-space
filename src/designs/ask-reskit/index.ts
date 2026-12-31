@@ -16,7 +16,7 @@ export const askResKit: DesignModule = {
     page("new-user", "Home, new user", { newUser: true }, true),
     page("chats", "Chats and search", { panel: "chats" }, true),
     page("projects", "Projects", { panel: "projects" }, true),
-    page("library", "Library", { panel: "library" }),
+    page("library", "Library", { panel: "library" }, true),
     page("knowledge", "What ResKit AI knows", { panel: "knows" }),
     page("job-fit", "Job fit", { ask: ["Am I a good fit for the Northstar Labs job?"] }),
     page("resume-review", "Resume review", { ask: ["Review my resume", "Use my Full Stack Resume"] }),

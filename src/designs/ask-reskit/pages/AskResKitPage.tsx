@@ -312,7 +312,7 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
           {panel === "chats" && <ChatsPanel state={state} ops={ops} />}
           {panel === "projects" && <ProjectsPanel state={state} ops={ops} current={projectId} onNewIn={id => { setProjectId(id); newChat(); }} onCreate={(name, description) => { const id = "p" + now(); setState(s => ({ ...s, projects: [...s.projects, { id, name, description, instructions: "", files: [] }] })); return id; }}
             onPatch={(id, { instructions, files: added }) => setState(s => ({ ...s, projects: s.projects.map(p => p.id === id ? { ...p, instructions: instructions ?? p.instructions, files: [...p.files, ...(added ?? []).map(previewFile)] } : p) }))} />}
-          {panel === "library" && <DocumentsPanel state={state} attached={files.map(f => f.id)} onToggle={f => setFiles(old => old.some(x => x.id === f.id) ? old.filter(x => x.id !== f.id) : attachDocument(old, f))} onUpload={list => setState(s => list.map(previewFile).reduce((acc, f) => saveLibraryDocument(acc, f), s))} />}
+          {panel === "library" && <DocumentsPanel state={state} attached={files.map(f => f.id)} onToggle={f => setFiles(old => old.some(x => x.id === f.id) ? old.filter(x => x.id !== f.id) : attachDocument(old, f))} onUpload={(list, folderId) => setState(s => list.map(previewFile).reduce((acc, f) => saveLibraryDocument(acc, { ...f, folderId, projectId: s.folders?.find(x => x.id === folderId)?.projectId }), s))} />}
           {panel === "knows" && <KnowledgePanel value={knowledge} onChange={setKnowledge} chats={state.chats.length} onDeleteChats={() => { setState(x => ({ ...x, chats: [] })); setActiveId(null); }} />}
         </div>
       </aside>}
