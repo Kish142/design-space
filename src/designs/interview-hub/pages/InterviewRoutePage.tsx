@@ -53,7 +53,7 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
   const ownJob: StudioJob = { ...base, seats: cast, moments: base.moments.map(moment => ({ ...moment, followUp: data.followUps[moment.id] })) };
   const [pick, setPick] = useState<Pick>({ company: "", level: "medium" });
   const [part, setPart] = useState(startPart);
-  /** Set while you practise for a role from Explore instead of your own job. */
+  /** Set while you practise for a role from Start here instead of your own job. */
   const [trying, setTrying] = useState<ReadyPick>();
   const tried = trying && interviewFor(trying, cast);
   const job = tried?.job ?? ownJob;
@@ -79,7 +79,7 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
     if (!pick.role) return;
     const ready: ReadyPick = { ...pick, role: pick.role };
     setTrying(ready);
-    // The character shown on Explore opens the interview.
+    // The character shown on Start here opens the interview.
     const host = `ai-${fieldOf(ready.role).look}`;
     setSetup({ ...startSetup(interviewFor(ready, cast).job), ...extra, seatIds: [host, ...["ai-arjun", "ai-meera", "ai-kofi"].filter(id => id !== host)].slice(0, 3), level: pick.level });
     goRoom();
@@ -105,7 +105,7 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
         <h1>Interview Hub</h1>
         <div className="ivj-jobs" role="group" aria-label="Job">{studioJobs.map(item => <button key={item.id} type="button" aria-pressed={item.id === base.id && !onTry && view !== "explore"} onClick={() => { changeJob(item.id); if (view === "explore") setView("route"); }}><strong>{item.role}</strong>{item.place}</button>)}{trying && <button type="button" aria-pressed={onTry} onClick={goRoom}><strong>{trying.role.name}</strong>{trying.company || "Any company"}</button>}</div>
       </header>
-      <nav className="ivj-tabs" aria-label="Interview Hub sections">{(explore ? [{ view: "explore" as const, label: "Explore" }, ...tabs] : tabs).map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
+      <nav className="ivj-tabs" aria-label="Interview Hub sections">{(explore ? [{ view: "explore" as const, label: "Start here" }, ...tabs] : tabs).map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
       <div className="ivj-body" key={`${base.id}-${view}`}>
         {view === "explore" && <Explore part={part} onPart={setPart} pick={pick} onPick={setPick} onTry={tryRole} />}
         {view === "route" && <RouteHome plain={plain} job={ownJob} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}

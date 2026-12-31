@@ -2,7 +2,7 @@ import type { CharacterLook, Level } from "./studio.types";
 
 export type RoleField = { id: string; label: string; look: CharacterLook; host: string };
 export type ExploreRole = { name: string; field: string; tests: [string, string, string]; question: string; sample: string };
-/** What the person chose on the Explore page. An empty company means any company. */
+/** What the person chose on the Start here page. An empty company means any company. */
 export type Pick = { role?: ExploreRole; company: string; level: Level };
 export type ReadyPick = Pick & { role: ExploreRole };
 export type ExplorePart = "roles" | "companies" | "assessments";

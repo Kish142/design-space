@@ -352,11 +352,11 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - The faces are stylised like an animated film: large eyes, full brows, even skin and a slight turn to one side. Avoid near-real faces, which look stiff.
 - `CharacterCards` shows all six in one line with the whole head in view. Pointing at one makes it ask its question. Do not crop hair or shrink a face to a thumbnail there.
 
-### Interview Hub — Design S (Explore, default)
+### Interview Hub — Design S (Start here, default)
 
-- Design R with an Explore page first (`Explore.tsx`, `SkillTests.tsx`, data in `explore-data.ts` and `skill-tests.ts`).
-- Explore has three parts: Roles, Companies and Skill tests. All three use plain white cards with a thin border and grey icon tiles. Do not use a colour for each field, industry or test group. Green marks only the choice you made.
-- Do not put the 3D characters on Explore. They belong in the interview room.
+- Design R with a Start here page first (the page people see is called "Start here"; the code still says `explore`: `Explore.tsx`, `SkillTests.tsx`, data in `explore-data.ts` and `skill-tests.ts`).
+- Start here has three parts: Roles, Companies and Skill tests. All three use plain white cards with a thin border and grey icon tiles. Do not use a colour for each field, industry or test group. Green marks only the choice you made.
+- Do not put the 3D characters on Start here. They belong in the interview room.
 - Use ResKit's own green, tints and wording. Never copy the colours, card layout, list order or text of another product, even when it is the reference.
 - A chosen job or company shows in the bar at the bottom. Any typed job title or company works.
 - Every role opens a complete interview (`interviewFor`). Companies show their name, never a logo, and the page says that ResKit isn't linked to them.

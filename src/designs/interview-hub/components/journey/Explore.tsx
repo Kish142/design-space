@@ -38,7 +38,7 @@ export function Explore({ part, onPart, pick, onPick, onTry }: { part: ExplorePa
 
   return (
     <div className="exp">
-      <div className="exp-parts" role="group" aria-label="Explore">
+      <div className="exp-parts" role="group" aria-label="Start here">
         {parts.map(item => <button key={item.id} type="button" aria-pressed={part === item.id} onClick={() => open(item.id)}><item.icon size={17} aria-hidden="true" />{item.label}</button>)}
       </div>
 
