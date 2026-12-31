@@ -7,7 +7,7 @@ export type UsedItem = { source: SourceId | "memory" | "file"; label: string };
 export type WebSource = { title: string; site: string };
 export type JobRef = { id: string; title: string; company: string };
 export type AnswerKind = "general" | "fit" | "which-resume" | "review" | "rewrite" | "which-job" | "tailor" | "prepare" | "mistake" | "scam" | "memory" | "career" | "compare" | "follow-up" | "web" | "off" | "error";
-export type Answer = { kind: AnswerKind; job?: JobRef; resume?: string; used: UsedItem[]; web?: WebSource[]; memoryId?: string; off?: SourceId; about?: "fit" | "tailor"; instructions?: string[]; next?: string[]; days?: number; /** Resume rewrite only: which bullet, and whether the short version was asked for. */ line?: "first" | "next"; short?: boolean };
+export type Answer = { kind: AnswerKind; job?: JobRef; resume?: string; used: UsedItem[]; web?: WebSource[]; memoryId?: string; off?: SourceId; about?: "fit" | "tailor"; instructions?: string[]; next?: string[]; days?: number; /** Resume rewrite only: which bullet, and whether the short version was asked for. */ line?: "first" | "next"; short?: boolean; /** The career profile chosen for new chats. */ profile?: string };
 export type MemoryItem = { id: string; text: string; from: string };
 export type AskKnowledge = { sources: Record<SourceId, boolean>; memoryOn: boolean; memory: MemoryItem[]; profile: string };
 
@@ -89,7 +89,7 @@ export function resolveAnswer(prompt: string, env: Env): Resolved {
   if (/customi[sz]e|tailor|cover letter/.test(q)) return needs("applications", () => {
     if (!job) return { answer: { kind: "which-job", about: "tailor", used: [] }, blocks: [P("Which job should I set this up for?")] };
     const instructions = [/one page/.test(q) && "Keep it to one page", /payment/.test(q) && "Focus on payments work", /performance/.test(q) && "Focus on performance work", /cover letter/.test(q) && "Include a cover letter"].filter((x): x is string => !!x);
-    return { answer: { kind: "tailor", job: jobRef(job), instructions, used: allowed(jobUsed(job)) }, blocks: [P(`I'll set this up in Resume Studio for ${job.title} at ${job.company}.`)] };
+    return { answer: { kind: "tailor", job: jobRef(job), instructions, profile: k.profile, used: allowed(jobUsed(job)), next: [`Am I a good fit for ${job.company}?`, `What should I prepare for ${job.company}?`] }, blocks: [P(`I'll set this up in Resume Studio for ${job.title} at ${job.company}.`)] };
   });
   if (/good fit|right fit|am i (a )?fit|skill gap|missing for/.test(q)) return needs("applications", () => {
     if (!job) return { answer: { kind: "which-job", about: "fit", used: [] }, blocks: [P("Which job do you mean?")] };

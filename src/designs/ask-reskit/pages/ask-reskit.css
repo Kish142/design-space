@@ -513,12 +513,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-steps li { counter-increment:s; display:grid; grid-template-columns:28px minmax(0,1fr); column-gap:12px; }
 .an-prose .ac-steps li::before { content:counter(s); position:static; grid-row:span 2; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--primary-300); color:var(--primary); font-size:13px; font-weight:700; transform:none; }
 .ac-steps strong { font-weight:600; } .ac-steps span { font-size:14px; line-height:21px; color:var(--text-secondary); }
-.ac-pass { margin:0; border:1px dashed var(--primary-200); border-radius:16px; background:var(--surface-green-soft); }
-.ac-pass > div { display:grid; grid-template-columns:160px minmax(0,1fr); gap:12px; align-items:center; padding:12px 16px; }
-.ac-pass > div + div { border-top:1px dashed var(--primary-200); }
-.ac-pass dt { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:var(--text-secondary); }
-.ac-pass dt svg { color:var(--primary); }
-.ac-pass dd { margin:0; font-size:14px; line-height:21px; }
 .ac-topics li, .ac-jobs li { display:flex; align-items:center; gap:14px; }
 .ac-topics li > div, .ac-jobs li > div { flex:1; min-width:0; }
 .ac-score { position:relative; display:flex; align-items:center; width:120px; height:22px; border-radius:7px; overflow:hidden; background:var(--surface-muted); }
@@ -556,7 +550,7 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
   .an-panel { inset:8px 8px 64px; width:auto; } .an-badge em { display:none; }
   .an-thread { padding-inline:12px; } .an-msg { gap:8px; } .an-ai > .an-orb, .an-avatar { display:none; } .an-user-col { max-width:90%; }
   .an-dock { padding-inline:8px; } .ac-verdict { grid-template-columns:auto minmax(0,1fr); }
-  .ac-diff > div, .ac-pass > div { grid-template-columns:minmax(0,1fr); gap:2px; } .ac-jobs li { flex-wrap:wrap; } .ac-place { padding-left:44px; }
+  .ac-jobs li { flex-wrap:wrap; } .ac-place { padding-left:44px; }
 }
 .an-ai-card { background:#FFFFFFF5; }
 .an-thread { min-height:calc(100% - 1px); }
@@ -669,3 +663,13 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-diff[data-skipped=true] > [data-new] { border:1px dashed var(--border-strong); } .ac-diff[data-skipped=true] [data-new] :is(p, small) { color:var(--text-muted); } .ac-diff[data-skipped=true] .ac-diff-arrow { border-color:var(--border-default); color:var(--text-muted); }
 .an-page .ac-diff textarea { display:block; width:100%; margin-top:6px; padding:8px 11px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-card); font-size:14.5px; line-height:24px; resize:vertical; }
 .an-page .ac-diff textarea:focus-visible, .an-page .ac-number input:focus-visible { outline:none; border-color:var(--primary); }
+
+/* What goes to Resume Studio */
+.ac-pass section { display:grid; grid-template-columns:128px minmax(0,1fr); gap:12px; align-items:start; padding:13px 2px; }
+.ac-pass section + section { border-top:1px solid var(--divider); }
+.an-prose .ac-pass h5 { margin:0; font:600 14px/34px var(--font-body); color:var(--text-primary); }
+.an-page .an-prose .ac-pass ul { gap:0; margin-bottom:8px; }
+.an-page .an-prose .ac-pass li { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px; padding:0; font-size:14px; line-height:20px; } .an-prose .ac-pass li::before { content:none; }
+.ac-pass li button { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:9px; color:var(--text-muted); } .ac-pass li button:hover { background:var(--surface-muted); color:var(--text-primary); }
+.ac-pass form { display:flex; gap:8px; }
+.an-page .ac-pass input { flex:1; min-width:0; min-height:38px; padding:0 12px; border:1px solid var(--border-default); border-radius:11px; background:var(--surface-card); font-size:14px; } .an-page .ac-pass input:focus-visible { outline:none; border-color:var(--primary); }

@@ -142,17 +142,30 @@ function Review({ answer }: CardProps) {
     <div className="ac-actions"><Handoff to={paths.resume} state={{ job: answer.job, resume: answer.resume, instructions: fixes.map(f => f.title) }}>Fix in Resume Studio</Handoff></div>
   </>;
 }
+/* Shows exactly what goes to Resume Studio. Nothing is created until the user generates it there. */
 function Tailor({ answer, ui, onUi }: CardProps) {
-  const profile = ui.profile ?? careerProfiles[0];
+  const [note, setNote] = useState("");
+  const profile = ui.profile ?? answer.profile ?? careerProfiles[0];
+  const notes = ui.notes === undefined ? answer.instructions ?? [] : ui.notes.split("\n").filter(Boolean);
+  const keep = (list: string[]) => onUi({ notes: list.join("\n") });
+  const add = note.trim();
   return <>
-    <p>I'll set this up in Resume Studio. Check the details, then create it there with the page in view.</p>
-    <dl className="ac-pass">
-      <div><dt><BriefcaseBusiness size={16} /> Job</dt><dd>{answer.job?.title}, {answer.job?.company}</dd></div>
-      <div><dt><UserRound size={16} /> Career profile</dt><dd><Choices label="Career profile" options={[...careerProfiles]} value={profile} onPick={v => onUi({ profile: v })} /></dd></div>
-      <div><dt><Pencil size={16} /> Your instructions</dt><dd>{answer.instructions?.length ? answer.instructions.join(". ") : "None yet. Add them here in the chat, such as \"keep it to one page\"."}</dd></div>
-    </dl>
-    <div className="ac-actions"><Handoff to={paths.resume} state={{ job: answer.job, profile, instructions: answer.instructions }}>Open in Resume Studio</Handoff></div>
-    <p className="ac-note">Your main resume stays as it is. This creates "Resume – {answer.job?.company}".</p>
+    <div className="ac-verdict" data-tone="blue">
+      <span className="ac-verdict-icon"><FileText size={22} aria-hidden="true" /></span>
+      <div><h4>New resume for {answer.job?.company}</h4><p>{answer.job?.title}</p></div>
+      <p>Not created yet</p>
+    </div>
+    <div className="ac-pass">
+      <section><h5>Career profile</h5><Choices label="Career profile" options={[...careerProfiles]} value={profile} onPick={v => onUi({ profile: v })} /></section>
+      <section><h5>Your instructions</h5>
+        <div>
+          {notes.length > 0 && <ul>{notes.map(n => <li key={n}>{n}<button type="button" aria-label={`Remove: ${n}`} onClick={() => keep(notes.filter(x => x !== n))}><X size={14} /></button></li>)}</ul>}
+          <form onSubmit={e => { e.preventDefault(); if (add) { if (!notes.includes(add)) keep([...notes, add]); setNote(""); } }}><input aria-label="Add an instruction" placeholder={notes.length ? "Add another instruction" : "Example: keep it to one page"} maxLength={120} value={note} onChange={e => setNote(e.target.value)} /><button type="submit" className="ac-btn" disabled={!add}>Add</button></form>
+        </div>
+      </section>
+    </div>
+    <p>This chat isn't sent, and your current resumes stay as they are.</p>
+    <div className="ac-actions"><Handoff to={paths.resume} state={{ job: answer.job, profile, instructions: notes }}>Open in Resume Studio</Handoff></div>
   </>;
 }
 

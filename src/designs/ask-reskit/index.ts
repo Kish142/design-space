@@ -21,7 +21,7 @@ export const askResKit: DesignModule = {
     page("job-fit", "Job fit", { ask: ["Am I a good fit for the Northstar Labs job?"] }, true),
     page("resume-review", "Resume review", { ask: ["Review my resume", "Use my Full Stack Resume"] }, true),
     page("resume-rewrite", "Resume rewrite", { ask: ["Make my first bullet stronger"] }, true),
-    page("resume-handoff", "Send to Resume Studio", { ask: ["Customize my resume for Northstar Labs. Focus on performance and keep it to one page."] }),
+    page("resume-handoff", "Send to Resume Studio", { ask: ["Customize my resume for Northstar Labs. Focus on performance and keep it to one page."] }, true),
     page("interview-prep", "Interview prep", { ask: ["What should I prepare for my Northstar Labs interview?"] }),
     page("practice-mistake", "Practice mistake", { ask: ["Explain the accessibility question I got wrong"] }),
     page("compare-offers", "Compare offers", { ask: ["Compare my offers from Scale Products and Silverleaf Labs"] }),
