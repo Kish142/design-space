@@ -188,7 +188,7 @@ export function AskResKitPage({ start, look }: { start?: AskStart; look?: AskLoo
 
   return <ApplicationLayout activeItem="ask-reskit">
     <div className="an-page" data-panel={panel ? "open" : "closed"} data-design-id="ask-reskit" data-design-name="Ask ResKit">
-      <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"} data-look={look} data-scrolled={scrolled}>
+      <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"} data-look={look?.split("-")[0]} data-scrolled={scrolled}>
         {look ? <LookFrame look={look} chat={!!chat} /> : <Backdrop />}
         <header className="an-top">
           {chat ? <div className="an-top-chat"><Tip label="Back to home" side="bottom"><button type="button" className="an-icon-btn" aria-label="Back to home" onClick={newChat}><ChevronLeft size={18} /></button></Tip><div><h1>{chat.title}</h1><p>{state.projects.find(p => p.id === chat.projectId)?.name ?? chat.associations?.map(a => a.label).slice(0, 2).join(", ") ?? "General chat"}</p></div></div>

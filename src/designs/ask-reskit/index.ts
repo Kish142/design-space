@@ -18,7 +18,19 @@ export const askResKit: DesignModule = {
     {
       id: "overview",
       title: "Home",
-      defaultVariant: "h",
+      defaultVariant: "h2",
+      variants: [
+        home("h", "H1 · All corners", "wash"),
+        home("h2", "H2 · Thin arcs", "wash-arcs"),
+        home("h3", "H3 · Soft circles", "wash-circles"),
+        home("h4", "H4 · Dots", "wash-dots"),
+        home("h5", "H5 · Sparks", "wash-sparks"),
+        home("h6", "H6 · Leaf", "wash-leaf"),
+      ],
+    },
+    {
+      id: "home-earlier",
+      title: "Home, earlier designs",
       variants: [
         home("a", "Design A · Aurora"),
         home("b", "Design B · Misty valley", "valley"),
@@ -27,7 +39,6 @@ export const askResKit: DesignModule = {
         home("e", "Design E · Paper cut", "paper"),
         home("f", "Design F · Silk lines", "silk"),
         home("g", "Design G · Plain ivory", "ivory"),
-        home("h", "Design H · Soft green", "wash"),
         home("i", "Design I · Letterhead", "letter"),
         home("j", "Design J · Green band", "band"),
       ],

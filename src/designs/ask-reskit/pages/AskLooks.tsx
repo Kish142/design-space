@@ -4,7 +4,7 @@ import "./ask-looks.css";
 
 /* Background and big icon for each Home design. Every drawing is SVG in token colours.
    `Scene` scrolls with the home content; `Frame` stays fixed to the edges and also sits behind chats. */
-export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "letter" | "band";
+export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "letter" | "band";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? "L" : "M"}${n(x)} ${n(y)}`).join("");
@@ -209,6 +209,29 @@ function WashFrame() {
   </>;
 }
 
+/* Lighter corners for the same wash: one motif, two opposite corners. */
+const Nook = ({ at, children }: { at: "tl" | "tr" | "bl" | "br"; children: ReactNode }) => <svg className={`al-nook al-nook-${at}`} viewBox="0 0 150 190">{children}</svg>;
+const ArcsFrame = () => <><i className="al-wash" />
+  <Nook at="tr"><g fill="none" stroke="var(--primary-200)" strokeWidth="1.5"><path d="M46 0A104 104 0 00150 104" /><path d="M22 0A128 128 0 00150 128" strokeOpacity=".5" /></g></Nook>
+  <Nook at="bl"><g fill="none" stroke="var(--primary-200)" strokeWidth="1.5"><path d="M0 104A86 86 0 0186 190" /><path d="M0 80A110 110 0 01110 190" strokeOpacity=".5" /></g></Nook>
+</>;
+const CirclesFrame = () => <><i className="al-wash" />
+  <Nook at="tr"><path d="M30 0A120 120 0 00150 120V0Z" fill="var(--primary-300)" /></Nook>
+  <Nook at="bl"><path d="M0 100A90 90 0 0190 190H0Z" fill="var(--primary-300)" /></Nook>
+</>;
+const DotsFrame = () => <><i className="al-wash" />
+  <Nook at="tr"><Dots x={92} y={76} /></Nook><Nook at="bl"><Dots x={22} y={142} /></Nook>
+</>;
+const SparksFrame = () => <><i className="al-wash" />
+  <Nook at="tr"><g transform="translate(112 98) scale(.24)"><path d={spark} fill="var(--primary-200)" /></g><g transform="translate(82 124) scale(.12)"><path d={spark} fill="var(--warning)" fillOpacity=".7" /></g></Nook>
+  <Nook at="bl"><g transform="translate(40 146) scale(.24)"><path d={spark} fill="var(--primary-200)" /></g><g transform="translate(70 120) scale(.12)"><path d={spark} fill="var(--warning)" fillOpacity=".7" /></g></Nook>
+</>;
+const Sprig = () => <g fill="none" stroke="var(--primary-200)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M0 0C34-6 66-26 92-60" />{([[24, -6, -58], [24, -6, 18], [50, -20, -74], [50, -20, 4], [72, -38, -92], [72, -38, -12], [92, -60, -54]] as const).map(([x, y, turn]) => <path key={`${x}${turn}`} d={leaf(27, 6.5)} transform={`translate(${x} ${y}) rotate(${turn})`} />)}</g>;
+const LeafFrame = () => <><i className="al-wash" />
+  <Nook at="bl"><g transform="translate(-4 176)"><Sprig /></g></Nook>
+  <Nook at="tr"><g transform="translate(154 72) rotate(180)"><Sprig /></g></Nook>
+</>;
+
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
   bloom: { Frame: BloomFrame, Icon: BloomIcon },
@@ -217,6 +240,11 @@ const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode;
   silk: { Scene: SilkScene, Icon: SilkIcon },
   ivory: { Icon: SealIcon },
   wash: { Frame: WashFrame, Icon: RingIcon },
+  "wash-arcs": { Frame: ArcsFrame, Icon: RingIcon },
+  "wash-circles": { Frame: CirclesFrame, Icon: RingIcon },
+  "wash-dots": { Frame: DotsFrame, Icon: RingIcon },
+  "wash-sparks": { Frame: SparksFrame, Icon: RingIcon },
+  "wash-leaf": { Frame: LeafFrame, Icon: RingIcon },
   letter: { Frame: () => <i className="al-rule" />, Icon: LetterIcon },
   band: { Scene: () => <i className="al-band" />, Icon: BandIcon },
 };
