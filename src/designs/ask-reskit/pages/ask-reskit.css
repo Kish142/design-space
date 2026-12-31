@@ -480,15 +480,14 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-page .ac-link { display:inline-flex; align-items:center; gap:4px; color:var(--primary); font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--primary-200); }
 .an-page .ac-link:hover { text-decoration-color:currentColor; }
 .ac-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.ac-note { font-size:13px; line-height:19px; color:var(--text-muted); }
 .ac-choices { display:flex; flex-wrap:wrap; gap:8px; }
 .ac-choices button { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:5px 13px; border-radius:99px; font-size:13.5px; line-height:18px; font-weight:600; text-align:left; }
 .an-page .ac-choices button { border:1px solid var(--border-strong); background:var(--surface-card); padding:5px 13px; }
 .an-page .ac-choices button:hover:not(:disabled) { border-color:var(--primary); }
 .an-page .ac-choices button[aria-pressed=true] { background:var(--primary-300); border-color:var(--primary); color:var(--primary); }
 
-.an-page .an-prose :is(.ac-reqs, .ac-signs, .ac-steps, .ac-topics, .ac-jobs) li { padding-left:0; }
-.an-prose :is(.ac-reqs, .ac-signs, .ac-steps, .ac-topics, .ac-jobs) li::before { content:none; }
+.an-page .an-prose :is(.ac-reqs, .ac-signs, .ac-steps, .ac-jobs) li { padding-left:0; }
+.an-prose :is(.ac-reqs, .ac-signs, .ac-steps, .ac-jobs) li::before { content:none; }
 .ac-verdict { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; background:var(--primary-300); }
 .an-prose .ac-verdict h4, .an-prose .ac-risk h4 { margin:0; font:700 18px/24px var(--font-heading); }
 .ac-verdict p, .ac-risk p { font-size:14px; line-height:20px; color:var(--text-secondary); }
@@ -501,22 +500,17 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-reqs li[data-status=ask] { --c:var(--violet-100); --bg:var(--violet-300); }
 .ac-reqs li[data-status=gap] { --c:var(--warning-100); --bg:var(--warning-300); }
 .ac-req-mark { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--bg); color:var(--c); }
-.ac-reqs strong, .ac-signs strong, .ac-topics strong, .ac-jobs strong { display:block; font-size:14.5px; line-height:20px; font-weight:600; }
-.ac-reqs small, .ac-signs small, .ac-topics small, .ac-jobs small { display:block; font-size:13px; line-height:18px; color:var(--text-secondary); }
-.ac-status { padding:2px 10px; border-radius:99px; background:var(--bg, var(--success-300)); color:var(--c, var(--success-100)); font-size:12.5px; line-height:20px; font-weight:600; white-space:nowrap; }
+.ac-reqs strong, .ac-signs strong, .ac-jobs strong { display:block; font-size:14.5px; line-height:20px; font-weight:600; }
+.ac-reqs small, .ac-signs small, .ac-jobs small { display:block; font-size:13px; line-height:18px; color:var(--text-secondary); }
 .an-prose code { padding:1px 5px; border-radius:6px; background:var(--surface-muted); font:13px/20px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap:anywhere; }
 .an-code pre code { padding:0; background:none; }
 .ac-done { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--success-100); }
 .ac-done[data-quiet] { color:var(--text-secondary); font-weight:500; }
 .ac-steps { counter-reset:s; }
-.an-page .an-prose :is(.ac-steps, .ac-topics, .ac-jobs, .ac-signs) { list-style:none; display:flex; flex-direction:column; gap:12px; }
+.an-page .an-prose :is(.ac-steps, .ac-jobs, .ac-signs) { list-style:none; display:flex; flex-direction:column; gap:12px; }
 .ac-steps li { counter-increment:s; display:grid; grid-template-columns:28px minmax(0,1fr); column-gap:12px; }
 .an-prose .ac-steps li::before { content:counter(s); position:static; grid-row:span 2; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--primary-300); color:var(--primary); font-size:13px; font-weight:700; transform:none; }
 .ac-steps strong { font-weight:600; } .ac-steps span { font-size:14px; line-height:21px; color:var(--text-secondary); }
-.ac-topics li, .ac-jobs li { display:flex; align-items:center; gap:14px; }
-.ac-topics li > div, .ac-jobs li > div { flex:1; min-width:0; }
-.ac-score { position:relative; display:flex; align-items:center; width:120px; height:22px; border-radius:7px; overflow:hidden; background:var(--surface-muted); }
-.ac-score i { height:100%; background:var(--info-200); } .ac-score b { position:absolute; right:8px; font-size:12.5px; font-weight:600; }
 .ac-risk { display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; background:var(--error-300); color:var(--error-100); }
 .an-prose .ac-risk h4 { color:var(--error-100); } .ac-risk p { color:var(--text-primary); }
 .ac-signs li { display:flex; gap:12px; } .ac-signs svg { flex:none; margin-top:2px; color:var(--text-muted); } .ac-signs [data-serious] svg { color:var(--error-100); }
@@ -673,3 +667,8 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-pass li button { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:9px; color:var(--text-muted); } .ac-pass li button:hover { background:var(--surface-muted); color:var(--text-primary); }
 .ac-pass form { display:flex; gap:8px; }
 .an-page .ac-pass input { flex:1; min-width:0; min-height:38px; padding:0 12px; border:1px solid var(--border-default); border-radius:11px; background:var(--surface-card); font-size:14px; } .an-page .ac-pass input:focus-visible { outline:none; border-color:var(--primary); }
+
+/* Interview topics */
+.ac-topic-state { font-size:13px; line-height:18px; font-weight:600; color:var(--success-100); } .ac-topic-state[data-tone=new] { color:var(--info-100); }
+.ac-score { display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-size:13px; line-height:18px; } .ac-score > span { color:var(--text-secondary); } .ac-score b { font-weight:600; color:var(--text-primary); }
+.ac-score > i { display:block; width:104px; height:5px; border-radius:3px; background:var(--surface-muted); overflow:hidden; } .ac-score > i > i { display:block; height:100%; border-radius:3px; background:var(--primary); }
