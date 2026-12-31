@@ -18,13 +18,13 @@ export const askResKit: DesignModule = {
     {
       id: "overview",
       title: "Home",
-      defaultVariant: "k3",
+      defaultVariant: "k5",
       variants: [
         home("k1", "K1 · Soft folds", "wash-folds"),
         home("k2", "K2 · Window light", "wash-window"),
         home("k3", "K3 · Arch", "wash-arch"),
         home("k4", "K4 · Long curves", "wash-horizon"),
-        home("k5", "K5 · Fine grid", "wash-grid"),
+        home("k5", "K5 · Dotted lines", "wash-dotted"),
       ],
     },
     {

@@ -4,7 +4,7 @@ import "./ask-looks.css";
 
 /* Background and big icon for each Home design. Every drawing is SVG in token colours.
    `Scene` scrolls with the home content; `Frame` stays fixed to the edges and also sits behind chats. */
-export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "wash-plain" | "wash-echo" | "wash-mark" | "wash-resume" | "wash-chat" | "wash-steps" | "wash-folds" | "wash-window" | "wash-arch" | "wash-horizon" | "wash-grid" | "letter" | "band";
+export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "wash-plain" | "wash-echo" | "wash-mark" | "wash-resume" | "wash-chat" | "wash-steps" | "wash-folds" | "wash-window" | "wash-arch" | "wash-horizon" | "wash-dotted" | "letter" | "band";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? "L" : "M"}${n(x)} ${n(y)}`).join("");
@@ -278,8 +278,11 @@ const HorizonFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" pres
   <rect width="1400" height="900" fill="var(--surface-card)" />
   <path d="M0 520C360 640 760 420 1400 150V900H0Z" fill="url(#al-h0)" /><path d="M0 690C420 760 860 610 1400 330V900H0Z" fill="url(#al-h1)" /><path d="M0 840C480 870 960 780 1400 540V900H0Z" fill="url(#al-h2)" />
 </svg>;
-/** Drafting paper: a fine grid that clears behind the content. */
-const GridFrame = () => <i className="al-grid" />;
+/** Drafting paper: dotted lines that clear behind the content. */
+const DottedFrame = () => <><i className="al-wash" /><svg className="al-cover al-dotted">
+  <defs><pattern id="al-dotted" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 24H48M24 0V48" stroke="var(--primary-200)" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="0 6" /></pattern></defs>
+  <rect width="100%" height="100%" fill="url(#al-dotted)" />
+</svg></>;
 
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
@@ -304,7 +307,7 @@ const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode;
   "wash-window": { Frame: WindowFrame, Icon: RingIcon },
   "wash-arch": { Frame: ArchFrame, Icon: RingIcon },
   "wash-horizon": { Frame: HorizonFrame, Icon: RingIcon },
-  "wash-grid": { Frame: GridFrame, Icon: RingIcon },
+  "wash-dotted": { Frame: DottedFrame, Icon: RingIcon },
   letter: { Frame: () => <i className="al-rule" />, Icon: LetterIcon },
   band: { Scene: () => <i className="al-band" />, Icon: BandIcon },
 };
