@@ -3,6 +3,7 @@ import { HubShell } from "../components/HubShell";
 import type { Preview } from "../components/HubShell";
 import { AnswerReplay } from "../components/journey/AnswerReplay";
 import { EditRounds } from "../components/journey/EditRounds";
+import { Explore } from "../components/journey/Explore";
 import { InterviewRoom } from "../components/journey/InterviewRoom";
 import { Intelligence } from "../components/journey/Intelligence";
 import { PlanRoom } from "../components/journey/PlanRoom";
@@ -18,6 +19,8 @@ import { InterviewReport } from "../components/studio/InterviewReport";
 import { LiveInterview } from "../components/studio/LiveInterview";
 import { McqPractice } from "../components/studio/McqPractice";
 import { castFor, characterCast } from "../cast-data";
+import { fieldOf, interviewFor } from "../explore-data";
+import type { ExplorePart, Pick, ReadyPick } from "../explore.types";
 import { InterviewerStyleContext } from "../interviewer-style";
 import { journeyJobs, peopleFor } from "../journey-data";
 import type { FaceStyle, JourneyView, Round, Story } from "../journey.types";
@@ -35,7 +38,7 @@ const parent: Partial<Record<JourneyView, JourneyView>> = { rounds: "route", sce
 
 const startSetup = (job: StudioJob): Setup => ({ ...defaultSetup(job), followUps: true, manner: "neutral", setting: "call" });
 
-function Journey({ startJob, startView, table, plain, characters, preview }: { startJob: StudioJob["id"]; startView: JourneyView; table: boolean; plain: boolean; characters: boolean; preview: Preview }) {
+function Journey({ startJob, startView, table, plain, characters, explore, startPart, preview }: { startJob: StudioJob["id"]; startView: JourneyView; table: boolean; plain: boolean; characters: boolean; explore: boolean; startPart: ExplorePart; preview: Preview }) {
   const [jobId, setJobId] = useState(startJob);
   const [view, setView] = useState(startView);
   const [rounds, setRounds] = useState<Record<string, Round[]>>(() => Object.fromEntries(journeyJobs.map(item => [item.id, item.rounds])));
@@ -47,22 +50,42 @@ function Journey({ startJob, startView, table, plain, characters, preview }: { s
   const people = peopleFor(base, data.extraPeople);
   // The table in Design P can also seat more people and the AI characters.
   const cast = table && !plain ? [...people, ...(characters ? characterCast : castFor)(base.id)] : people;
-  const job: StudioJob = { ...base, seats: cast, moments: base.moments.map(moment => ({ ...moment, followUp: data.followUps[moment.id] })) };
+  const ownJob: StudioJob = { ...base, seats: cast, moments: base.moments.map(moment => ({ ...moment, followUp: data.followUps[moment.id] })) };
+  const [pick, setPick] = useState<Pick>({ company: "", level: "medium" });
+  const [part, setPart] = useState(startPart);
+  /** Set while you practise for a role from Explore instead of your own job. */
+  const [trying, setTrying] = useState<ReadyPick>();
+  const tried = trying && interviewFor(trying, cast);
+  const job = tried?.job ?? ownJob;
   const extra: Partial<Setup> = { ...(table ? { setting: "room" as const } : {}), ...(characters ? { seatIds: ["ai-arjun", "ai-meera", "ai-kofi"] } : {}) };
   const [setup, setSetup] = useState<Setup>(() => ({ ...startSetup(base), ...extra }));
   const patch = (change: Partial<Setup>) => setSetup(current => ({ ...current, ...change }));
   const goRoom = () => setView("room");
 
   function changeJob(id: StudioJob["id"]) {
+    setTrying(undefined);
     setJobId(id);
     setSetup({ ...startSetup(studioJobs.find(item => item.id === id) ?? base), ...extra });
     setAnswers({});
   }
   /** The person you meet in a round leads the interview, and speaks first. */
   function rehearse(round: Round) {
-    patch({ seatIds: [round.seatId] });
+    setSetup(current => ({ ...(trying ? { ...startSetup(ownJob), ...extra } : current), seatIds: [round.seatId] }));
+    setTrying(undefined);
     setView("live");
   }
+
+  function tryRole() {
+    if (!pick.role) return;
+    const ready: ReadyPick = { ...pick, role: pick.role };
+    setTrying(ready);
+    // The character shown on Explore opens the interview.
+    const host = `ai-${fieldOf(ready.role).look}`;
+    setSetup({ ...startSetup(interviewFor(ready, cast).job), ...extra, seatIds: [host, ...["ai-arjun", "ai-meera", "ai-kofi"].filter(id => id !== host)].slice(0, 3), level: pick.level });
+    goRoom();
+  }
+  // A picked role lives in the interview room. The other pages stay about your own job.
+  const onTry = Boolean(trying) && view === "room";
 
   const bare = view === "live" || view === "report" || view === "mcq" || view === "coding";
   const faces = plain ? "monogram" : faceStyle === "cartoon" ? "cartoon" : "professional";
@@ -70,9 +93,9 @@ function Journey({ startJob, startView, table, plain, characters, preview }: { s
   if (bare) return (
     <InterviewerStyleContext.Provider value={{ style: faces, choosable: false, setStyle: () => {} }}>
       {view === "live" && <LiveInterview job={job} setup={setup} onLeave={goRoom} onFinish={() => setView("report")} />}
-      {view === "report" && <InterviewReport job={job} setup={setup} date="29 Oct" onBack={() => setView("route")} onRetry={momentId => { if (momentId) patch({ momentIds: [momentId], minutes: 10 }); setView("live"); }} preview={preview} />}
-      {view === "mcq" && <McqPractice job={job} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onBack={() => setView("practise")} />}
-      {view === "coding" && <CodingPractice job={job} onBack={() => setView("practise")} />}
+      {view === "report" && <InterviewReport job={job} setup={setup} date="29 Oct" onBack={() => setView(trying ? "explore" : "route")} onRetry={momentId => { if (momentId) patch({ momentIds: [momentId], minutes: 10 }); setView("live"); }} preview={preview} />}
+      {view === "mcq" && <McqPractice job={ownJob} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onBack={() => setView("practise")} />}
+      {view === "coding" && <CodingPractice job={ownJob} onBack={() => setView("practise")} />}
     </InterviewerStyleContext.Provider>
   );
 
@@ -80,17 +103,18 @@ function Journey({ startJob, startView, table, plain, characters, preview }: { s
     <div className="st ivj">
       <header className="ivj-top">
         <h1>Interview Hub</h1>
-        <div className="ivj-jobs" role="group" aria-label="Job">{studioJobs.map(item => <button key={item.id} type="button" aria-pressed={item.id === base.id} onClick={() => changeJob(item.id)}><strong>{item.role}</strong>{item.place}</button>)}</div>
+        <div className="ivj-jobs" role="group" aria-label="Job">{studioJobs.map(item => <button key={item.id} type="button" aria-pressed={item.id === base.id && !onTry && view !== "explore"} onClick={() => { changeJob(item.id); if (view === "explore") setView("route"); }}><strong>{item.role}</strong>{item.place}</button>)}{trying && <button type="button" aria-pressed={onTry} onClick={goRoom}><strong>{trying.role.name}</strong>{trying.company || "Any company"}</button>}</div>
       </header>
-      <nav className="ivj-tabs" aria-label="Interview Hub sections">{tabs.map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
+      <nav className="ivj-tabs" aria-label="Interview Hub sections">{(explore ? [{ view: "explore" as const, label: "Explore" }, ...tabs] : tabs).map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
       <div className="ivj-body" key={`${base.id}-${view}`}>
-        {view === "route" && <RouteHome plain={plain} job={job} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
+        {view === "explore" && <Explore part={part} onPart={setPart} pick={pick} onPick={setPick} onTry={tryRole} />}
+        {view === "route" && <RouteHome plain={plain} job={ownJob} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
         {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "room" && table && !plain && <TableRoom characters={characters} job={job} people={cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && table && !plain && <TableRoom characters={characters} general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "practise" && table && <PracticeRooms plain={plain} job={job} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
-        {view === "practise" && !table && <PracticeFloor job={job} data={data} onView={setView} preview={preview} />}
+        {view === "practise" && table && <PracticeRooms plain={plain} job={ownJob} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
+        {view === "practise" && !table && <PracticeFloor job={ownJob} data={data} onView={setView} preview={preview} />}
         {view === "scenario" && <ScenarioSim scenarios={data.scenarios} />}
         {view === "stories" && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}
         {view === "replay" && <AnswerReplay moments={base.moments} />}
@@ -102,6 +126,6 @@ function Journey({ startJob, startView, table, plain, characters, preview }: { s
 }
 
 /** Design L: the hub is built around the journey to one job, with a page for each way to prepare. */
-export function InterviewRoutePage({ job = "developer", view = "route", table = false, plain = false, characters = false }: { job?: StudioJob["id"]; view?: JourneyView; table?: boolean; plain?: boolean; characters?: boolean }) {
-  return <HubShell>{preview => <Journey startJob={job} startView={view} table={table} plain={plain} characters={characters} preview={preview} />}</HubShell>;
+export function InterviewRoutePage({ job = "developer", view = "route", table = false, plain = false, characters = false, explore = false, part = "roles" }: { job?: StudioJob["id"]; view?: JourneyView; table?: boolean; plain?: boolean; characters?: boolean; explore?: boolean; part?: ExplorePart }) {
+  return <HubShell>{preview => <Journey startJob={job} startView={view} table={table} plain={plain} characters={characters} explore={explore} startPart={part} preview={preview} />}</HubShell>;
 }

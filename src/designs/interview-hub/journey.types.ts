@@ -1,6 +1,6 @@
 import type { PortraitLook } from "./studio.types";
 
-export type JourneyView = "route" | "rounds" | "room" | "live" | "report" | "practise" | "scenario" | "stories" | "replay" | "readiness" | "intelligence" | "mcq" | "coding";
+export type JourneyView = "explore" | "route" | "rounds" | "room" | "live" | "report" | "practise" | "scenario" | "stories" | "replay" | "readiness" | "intelligence" | "mcq" | "coding";
 export type FaceStyle = "three" | "professional" | "cartoon" | "initials" | "voice";
 export type Round = { id: string; name: string; date: string; seatId: string; done: boolean; tests: string[] };
 export type Person = { id: string; look: PortraitLook; name: string; job: string; asks: string };

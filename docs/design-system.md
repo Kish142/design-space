@@ -342,10 +342,20 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - Visuals must carry information: time shares, skill levels, code, real questions.
 - Design Q is Design P without drawings. Older variants stay for reference.
 
-### Interview Hub — Design R (3D AI characters, default)
+### Interview Hub — Design R (3D AI characters)
 
 - Design P with six rendered AI characters who ask, talk, listen, nod, think, smile and doubt (`Character.tsx`, frames in `src/designs/interview-hub/characters/`). They stand still when the person prefers reduced motion.
 - **One control** ("3D characters, Professional, Cartoon, Initials, Voice only") sets both the look and who can be picked. Do not add a second people/AI switch.
 - A character's reaction follows the chosen manner. It must never suggest a judgement of the user's face, accent or feelings.
 - "What happens after each answer?" shows follow-ups and tips as steps in order, each with a switch and an example.
 - Say plainly that the characters are AI and not real people.
+- The faces are stylised like an animated film: large eyes, full brows, even skin and a slight turn to one side. Avoid near-real faces, which look stiff.
+- `CharacterCards` shows all six in one line with the whole head in view. Pointing at one makes it ask its question. Do not crop hair or shrink a face to a thumbnail there.
+
+### Interview Hub — Design S (Explore, default)
+
+- Design R with an Explore page first (`Explore.tsx`, `SkillTests.tsx`, data in `explore-data.ts` and `skill-tests.ts`).
+- Explore has three parts: Roles, Companies and Assessments. Each is a card grid on a soft violet page, with rounded filters above. This layout was asked for, so the "no card grid" rule doesn't apply here.
+- A role and a company join in the bar at the bottom, which has the one primary button. Any typed job title or company works.
+- Every role opens a complete interview (`interviewFor`). Companies show their name, never a logo, and the page says that ResKit isn't linked to them.
+- Skill tests explain every answer. Show the true number of questions. Personality questionnaires are explained but never scored.

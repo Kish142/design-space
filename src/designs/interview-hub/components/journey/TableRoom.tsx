@@ -30,7 +30,7 @@ function Sitter({ person, style, action }: { person: Person; style: FaceStyle; a
   return <div className="tbl-orb" data-tone={focusOf[person.id]?.tone}>{style === "voice" ? <VoiceWave /> : letters(person)}</div>;
 }
 
-export function TableRoom({ characters = false, job, people, setup, style, onStyle, onSetup, onStart }: { characters?: boolean; job: StudioJob; people: Person[]; setup: Setup; style: FaceStyle; onStyle: (style: FaceStyle) => void; onSetup: (patch: Partial<Setup>) => void; onStart: () => void }) {
+export function TableRoom({ characters = false, general = false, job, people, setup, style, onStyle, onSetup, onStart }: { characters?: boolean; /** True for a job picked on Explore, which can be any profession. */ general?: boolean; job: StudioJob; people: Person[]; setup: Setup; style: FaceStyle; onStyle: (style: FaceStyle) => void; onSetup: (patch: Partial<Setup>) => void; onStart: () => void }) {
   const [played, setPlayed] = useState<CharacterAction>("speaking");
   const [group, setGroup] = useState<"people" | "ai">("people");
   const groups = { people: people.filter(person => !isAi(person.look)), ai: people.filter(person => isAi(person.look)) };
@@ -102,13 +102,13 @@ export function TableRoom({ characters = false, job, people, setup, style, onSty
             <b aria-hidden="true">{on ? <Check size={14} strokeWidth={3.5} /> : <Plus size={14} strokeWidth={3} />}</b>
           </button></li>; })}
         </ul>}
-        <p className="tbl-small">{characters && style === "three" ? "These characters are AI, not real people. Each one asks in its own way." : !characters && group === "ai" ? "Each character has its own way of asking." : "These people are fictional, and AI plays every one of them."} {characters ? "Up to three can sit at once." : "Mix both, up to three at once."}</p>
+        <p className="tbl-small">{characters && style === "three" ? "These characters are AI, not real people. Point at one to see what it asks." : !characters && group === "ai" ? "Each character has its own way of asking." : "These people are fictional, and AI plays every one of them."} {characters ? "Up to three can sit at once." : "Mix both, up to three at once."}</p>
       </section>
 
       <div className="tbl-options">
         <fieldset className="tbl-card" data-design-id="tbl-manner" data-design-name="Manner"><legend>How should they behave?</legend><div className="tbl-manners">{manners.map(item => <button key={item.id} type="button" data-tone={mannerMood[item.id]} aria-pressed={manner === item.id} onClick={() => onSetup({ manner: item.id })}><strong>{item.label}</strong>{item.note}</button>)}</div></fieldset>
         <fieldset className="tbl-card" data-design-id="tbl-place" data-design-name="Place"><legend>Where are you meeting?</legend><div className="tbl-places">{settings.map(item => <button key={item.id} type="button" data-place={item.id} aria-pressed={setting === item.id} onClick={() => onSetup({ setting: item.id, ...(item.id === "phone" ? { mode: "voice" as const } : {}) })}><i aria-hidden="true" /><strong>{item.label}</strong>{item.note}</button>)}</div></fieldset>
-        {characters ? <AfterAnswer jobId={job.id} name={firstName(lead.name)} followUps={setup.followUps ?? false} tips={setup.tips} onSetup={onSetup} /> : <div className="tbl-card tbl-switches" data-design-id="tbl-extras" data-design-name="Extras">
+        {characters ? <AfterAnswer jobId={general ? "general" : job.id} name={firstName(lead.name)} followUps={setup.followUps ?? false} tips={setup.tips} onSetup={onSetup} /> : <div className="tbl-card tbl-switches" data-design-id="tbl-extras" data-design-name="Extras">
           <label><input type="checkbox" checked={setup.followUps ?? false} onChange={event => onSetup({ followUps: event.target.checked })} /><span><strong>Adaptive follow-ups</strong>They question what you said</span></label>
           <label><input type="checkbox" checked={setup.tips} onChange={event => onSetup({ tips: event.target.checked })} /><span><strong>Tips after each answer</strong>Off feels like the real day</span></label>
         </div>}
@@ -118,7 +118,7 @@ export function TableRoom({ characters = false, job, people, setup, style, onSty
         <ModeChoice value={setup.mode} onChange={mode => onSetup({ mode })} />
         <LevelChoice value={setup.level} onChange={level => onSetup({ level })} />
         <Choice label="Minutes" value={setup.minutes} onChange={minutes => onSetup({ minutes })} options={lengths.map(id => ({ id, label: id }))} />
-        <button type="button" className="st-primary" onClick={onStart}>{active ? <Sparkles size={15} aria-hidden="true" /> : <Play size={15} fill="currentColor" aria-hidden="true" />} Enter the {job.id === "nurse" ? "clinical" : "technical"} interview</button>
+        <button type="button" className="st-primary" onClick={onStart}>{active ? <Sparkles size={15} aria-hidden="true" /> : <Play size={15} fill="currentColor" aria-hidden="true" />} Enter the {general ? "" : job.id === "nurse" ? "clinical " : "technical "}interview</button>
       </div>
     </div>
   );

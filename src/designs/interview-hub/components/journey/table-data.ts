@@ -20,6 +20,7 @@ export const mannerAction: Record<Manner, CharacterAction> = { friendly: "smilin
 /** One worked example per job, to show what follow-ups and tips do. */
 export const afterAnswer: Record<string, { answer: string; follow: string; tip: string }> = {
   developer: { answer: "I made the page 35% faster.", follow: "How did you measure that?", tip: "Say what the time was before and after." },
+  general: { answer: "I solved the problem the same day.", follow: "What did you do first?", tip: "Say what changed because of you." },
   nurse: { answer: "I noticed the patient was getting worse.", follow: "What did you see first?", tip: "Say what you checked and who you told." },
 };
 export const actions: { id: CharacterAction; label: string }[] = [

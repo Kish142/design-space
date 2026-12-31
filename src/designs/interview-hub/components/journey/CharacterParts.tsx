@@ -11,15 +11,15 @@ export function Reactions({ name, value, onChange }: { name: string; value: Char
   return <div className="cst-react" role="group" aria-label={`See ${name} react`} data-design-id="cst-react" data-design-name="Reactions"><h3>See {name} react</h3>{actions.map(item => <button key={item.id} type="button" aria-pressed={item.id === value} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>;
 }
 
-/** One card per AI character: the face, how it asks, and a real example. The face asks when you point at it. */
+/** The six characters stand in one line. The one you point at asks its question. */
 export function CharacterCards({ people, seatIds, onToggle }: { people: Person[]; seatIds: string[]; onToggle: (id: string) => void }) {
   const [near, setNear] = useState<string>();
   return (
-    <ul className="cst-cards">
-      {people.map(person => { const on = seatIds.includes(person.id); return <li key={person.id}><button type="button" data-tone={focusOf[person.id]?.tone} aria-pressed={on} onClick={() => onToggle(person.id)} onPointerEnter={() => setNear(person.id)} onPointerLeave={() => setNear(undefined)} onFocus={() => setNear(person.id)} onBlur={() => setNear(undefined)}>
-        <span className="cst-face"><Portrait look={person.look} bare action={near === person.id ? "speaking" : undefined} /></span>
-        <span className="cst-text"><strong>{person.name}</strong><b>{person.job}</b><q>{person.asks}</q></span>
-        <i aria-hidden="true">{on ? <Check size={14} strokeWidth={3.5} /> : <Plus size={14} strokeWidth={3} />}</i>
+    <ul className="cst-line">
+      {people.map(person => { const place = seatIds.indexOf(person.id); const on = place >= 0; const asking = near === person.id; return <li key={person.id}><button type="button" data-tone={focusOf[person.id]?.tone} aria-pressed={on} onClick={() => onToggle(person.id)} onPointerEnter={() => setNear(person.id)} onPointerLeave={() => setNear(undefined)} onFocus={() => setNear(person.id)} onBlur={() => setNear(undefined)}>
+        <span className="cst-stage"><Portrait look={person.look} bare action={asking ? "speaking" : undefined} /><q data-on={asking}>{person.asks}</q></span>
+        <span className="cst-name"><strong>{person.name}</strong>{person.job}</span>
+        <i>{on ? <><Check size={13} strokeWidth={3.5} aria-hidden="true" /> {place === 0 ? "Asks first" : "At the table"}</> : <><Plus size={13} strokeWidth={3} aria-hidden="true" /> Invite</>}</i>
       </button></li>; })}
     </ul>
   );
