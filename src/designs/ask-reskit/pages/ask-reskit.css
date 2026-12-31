@@ -564,30 +564,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-idwarn { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:10px 14px; border-radius:16px; border:1px solid var(--warning-200); background:var(--warning-300); text-align:left; font-size:13.5px; line-height:19px; }
 .ac-idwarn > svg { flex:none; color:var(--warning-100); } .ac-idwarn p { flex:1; min-width:220px; } .ac-idwarn strong { display:block; font-weight:600; }
 
-.kp-you { display:grid; grid-template-columns:44px minmax(0,1fr); gap:4px 12px; align-items:center; padding:16px; border-radius:18px; background:var(--surface-green-soft); border:1px solid var(--primary-200); }
-.kp-avatar { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--surface-card); color:var(--primary); font-weight:700; }
-.kp-you h3 { font:600 16px/21px var(--font-heading); } .kp-you > div p { font-size:13px; color:var(--text-secondary); }
-.kp-you > :is(ul, .kp-profile, .kp-note) { grid-column:1 / -1; }
-.kp-you ul { margin-top:8px; font-size:13px; line-height:21px; }
-.kp-profile { display:flex; flex-direction:column; gap:5px; margin-top:8px; font-size:13px; font-weight:600; }
-.kp-profile select { min-height:36px; padding:0 10px; border:1px solid var(--border-strong); border-radius:11px; background:var(--surface-card); font-weight:500; }
-.kp-note, .kp-sec > p { font-size:13px; line-height:18px; color:var(--text-secondary); }
-.an-page .kp-note { margin-top:6px; }
-.kp-sec { display:flex; flex-direction:column; gap:4px; padding:4px 2px 0; }
-.kp-sec h3 { font:600 15px/20px var(--font-heading); }
-.kp-sec > .ac-btn { align-self:flex-start; margin-top:8px; }
-.kp-head { display:flex; align-items:center; justify-content:space-between; }
-.kp-list label { display:flex; align-items:center; gap:12px; padding:9px 0; cursor:pointer; }
-.kp-list li + li, .kp-mem li + li { border-top:1px solid var(--divider); }
-.kp-list label > svg { flex:none; color:var(--primary); } .kp-list label > span:nth-child(2) { flex:1; min-width:0; }
-.kp-list strong, .kp-mem strong { display:block; font-size:13.5px; line-height:18px; font-weight:600; } .kp-list small, .kp-mem small { display:block; font-size:12.5px; line-height:17px; color:var(--text-muted); }
-.kp-mem[data-off=true] { opacity:.55; }
-.kp-mem li { display:flex; align-items:center; gap:4px; padding:9px 0; } .kp-mem li > span:first-child { flex:1; min-width:0; }
-.kp-mem button { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; color:var(--text-muted); } .kp-mem button:hover { background:var(--surface-muted); color:var(--text-primary); }
-.kp-mem form { flex:1; display:flex; gap:4px; } .kp-mem input { flex:1; min-width:0; padding:6px 10px; border:1px solid var(--primary-200); border-radius:10px; }
-.kp-empty { padding:10px 0; }
-.kp-facts { display:flex; flex-direction:column; gap:8px; margin-top:4px; font-size:13px; line-height:19px; color:var(--text-secondary); } .kp-facts li { display:flex; gap:9px; } .kp-facts svg { flex:none; margin-top:1px; color:var(--success); }
-.kp-confirm { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; padding:12px; border-radius:14px; background:var(--error-300); font-size:13.5px; } .kp-confirm p { width:100%; }
 
 @container (max-width: 560px) { .an-sugs ul { grid-template-columns:minmax(0,1fr); } }
 @media (max-width: 760px) {
@@ -639,3 +615,26 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-attach { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:10px; border:1px solid transparent; color:var(--text-secondary); }
 .an-attach:hover { border-color:var(--primary-200); color:var(--primary); }
 .an-attach[aria-pressed=true] { border-color:var(--primary); background:var(--surface-card); color:var(--primary); }
+
+/* What ResKit AI knows: the header is what it always has, each card below is one group */
+.kp-who { display:flex; align-items:center; gap:12px; margin-top:8px; }
+.kp-who > span { flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:13px; background:var(--surface-card); color:var(--c); font-weight:700; }
+.kp-who h3 { max-width:none; } .kp-who p { font-size:13px; line-height:18px; color:var(--text-secondary); }
+.kp-about { margin-top:10px; font-size:13px; line-height:21px; color:var(--text-primary); }
+.kp-profile { display:flex; flex-direction:column; gap:5px; margin-top:12px; font-size:13px; font-weight:600; }
+.an-page .kp-profile select { min-height:38px; padding:0 10px; border:1px solid var(--border-default); border-radius:11px; background:var(--surface-card); font-size:13px; font-weight:500; }
+.kp-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 4px; }
+.an-page .kp-head h4 { margin:0; font-size:13px; } .kp-head p { font-size:12px; color:var(--text-secondary); }
+.kp-card { padding:2px 12px; border:1px solid var(--border-default); border-radius:14px; background:var(--surface-page); }
+.kp-card li + li { border-top:1px solid var(--divider); }
+.kp-row { display:flex; align-items:center; gap:11px; padding:9px 0; cursor:pointer; }
+.kp-row > svg { flex:none; color:var(--text-secondary); } .kp-row > span:not(.an-switch), .kp-fact > span:first-child { flex:1; min-width:0; }
+.kp-card strong { display:block; font-size:13px; line-height:18px; font-weight:600; } .kp-card small { display:block; font-size:12px; line-height:17px; color:var(--text-secondary); }
+.kp-fact { display:flex; align-items:center; gap:2px; padding:9px 0; } .kp-card[data-off=true] .kp-fact { opacity:.55; }
+.kp-fact button { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; color:var(--text-secondary); } .kp-fact button:hover { background:var(--surface-card); color:var(--text-primary); }
+.kp-fact form { flex:1; display:flex; gap:4px; } .an-page .kp-fact input { flex:1; min-width:0; padding:6px 10px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-card); font-size:13px; }
+.kp-empty, .kp-undo { padding:10px 0; font-size:12.5px; line-height:18px; color:var(--text-secondary); }
+.kp-undo { display:flex; justify-content:space-between; } .an-page .kp-undo button { color:var(--primary); font-weight:600; text-decoration:underline; }
+.kp-facts li { display:flex; gap:11px; padding:9px 0; font-size:13px; line-height:18px; color:var(--text-primary); } .kp-facts svg { flex:none; margin-top:1px; color:var(--text-secondary); }
+.kp-delete { align-self:flex-start; margin-top:4px; }
+.kp-confirm { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; padding:12px; border-radius:14px; background:var(--error-300); font-size:13px; } .kp-confirm p { width:100%; }
