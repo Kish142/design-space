@@ -19,10 +19,15 @@ export const askResKit: DesignModule = {
     {
       id: "overview",
       title: "Home",
-      defaultVariant: "p2",
+      variants: [
+        home("p2", "Final design", "wash-original", "open"),
+      ],
+    },
+    {
+      id: "home-earlier",
+      title: "Home, earlier designs",
       variants: [
         home("p1", "P1 · Folder tabs", "wash-original", "folder"),
-        home("p2", "P2 · Open pictures", "wash-original", "open"),
         home("p3", "P3 · Side by side", "wash-original", "side"),
         home("n1", "N1 · One section, tabs", "wash-original", "tabs"),
         home("n2", "N2 · One section, topic cards", "wash-original", "art"),
@@ -32,12 +37,6 @@ export const askResKit: DesignModule = {
         home("m3", "M3 · Four cards", "wash-original", "cards"),
         home("m4", "M4 · Short buttons", "wash-original", "pills"),
         home("l1", "L1 · Two by two", "wash-original"),
-      ],
-    },
-    {
-      id: "home-earlier",
-      title: "Home, earlier designs",
-      variants: [
         home("a", "Design A · Aurora"),
         home("b", "Design B · Misty valley", "valley"),
         home("c", "Design C · In bloom", "bloom"),
