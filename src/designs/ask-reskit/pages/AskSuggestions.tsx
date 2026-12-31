@@ -6,7 +6,7 @@ import { Art } from "./AskArt";
 import type { ArtKind } from "./AskArt";
 import "./ask-suggestions.css";
 
-type Topic = { id: ArtKind; label: string; items: string[] };
+type Topic = { id: ArtKind; label: string; tone: string; items: { reason: string; question: string }[] };
 type Props = { personal: string; items: Suggestion[]; topics: Topic[]; onAsk: (question: string) => void };
 
 /** Things to ask: the user's own next steps first, general topics beside them. Pressing one asks its full question. */
@@ -24,7 +24,7 @@ export function AskSuggestions({ personal, items, topics, onAsk }: Props) {
     choose(next.id);
     document.getElementById(`as-tab-${next.id}`)?.focus();
   };
-  const questions = topic ? [0, 1, 2, 3].map(k => topic.items[(page * 4 + k) % topic.items.length]) : [];
+  const cards: (Pick<Suggestion, "reason" | "question" | "job"> & { tone: string })[] = topic ? [0, 1, 2, 3].map(k => ({ ...topic.items[(page * 4 + k) % topic.items.length], tone: topic.tone })) : items;
 
   return <section className="as-merged" aria-label="Things to ask">
     <div className="as-tabs" role="tablist" aria-label="What would you like help with?" onKeyDown={onKey}>
@@ -32,14 +32,13 @@ export function AskSuggestions({ personal, items, topics, onAsk }: Props) {
         <Art kind={t.art} className="as-art" />{t.label}
       </button>)}
     </div>
-    <div className="as-panel" data-cards={!topic && !items.some(s => s.job)} id="as-panel" role="tabpanel" aria-labelledby={`as-tab-${open}`}>
+    <div className="as-panel" id="as-panel" role="tabpanel" aria-labelledby={`as-tab-${open}`}>
       <ul>
-        {topic ? questions.map(question => <li key={question}><button type="button" className="as-cell" onClick={() => onAsk(question)}><span className="as-question">{question}</span><ArrowRight size={16} aria-hidden="true" /></button></li>)
-          : items.map(s => <li key={s.id}><button type="button" className="as-cell" data-tone={s.tone} onClick={() => onAsk(s.question)}>
-            {s.job ? <span className="as-text"><span className="as-head"><strong>{s.job.title}</strong><span className="as-state">{s.job.state}</span></span><span className="as-about">{s.job.about}</span><small>{s.job.detail}</small></span>
-              : <span className="as-text"><span className="as-reason">{s.reason}</span><strong>{s.question}</strong></span>}
-            <ArrowRight size={16} aria-hidden="true" />
-          </button></li>)}
+        {cards.map(s => <li key={s.question}><button type="button" className="as-cell" data-tone={s.tone} onClick={() => onAsk(s.question)}>
+          {s.job ? <span className="as-text"><span className="as-head"><strong>{s.job.title}</strong><span className="as-state">{s.job.state}</span></span><span className="as-about">{s.job.about}</span><small>{s.job.detail}</small></span>
+            : <span className="as-text"><span className="as-reason">{s.reason}</span><strong>{s.question}</strong></span>}
+          <ArrowRight size={16} aria-hidden="true" />
+        </button></li>)}
       </ul>
       {topic && <button type="button" className="as-more" onClick={() => setPage(n => n + 1)}><RefreshCw size={14} aria-hidden="true" />More questions</button>}
     </div>

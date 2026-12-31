@@ -18,14 +18,46 @@ import { AskSuggestions } from "./AskSuggestions";
 import "./ask-reskit.css";
 
 type Panel = "chats" | "projects" | "library" | "knows";
-type Topic = { id: ArtKind; label: string; blurb: string; Icon: typeof Sparkles; items: string[] };
+type Topic = { id: ArtKind; label: string; blurb: string; Icon: typeof Sparkles; tone: string; items: { reason: string; question: string }[] };
+/** Short enough to stay on one line in a card. */
+const ask = (reason: string, question: string) => ({ reason, question });
 const topics: Topic[] = [
-  { id: "explore", label: "Explore", blurb: "Ask anything", Icon: Compass, items: ["Explain how large language models work, like I'm new to the topic", "Plan a relaxed 3-day trip to Goa on a student budget", "Compare the pros and cons of renting and buying a home", "Give me a 20-minute home workout with no equipment", "What's the science behind a good night's sleep?", "Suggest five books that will change how I think", "How do electric cars actually work?", "Help me plan healthy meals for a busy week"] },
-  { id: "write", label: "Write", blurb: "Emails and posts", Icon: PenLine, items: ["Write a polite email asking my manager for a day off", "Turn these rough notes into a clear, friendly announcement", "Draft a short speech for my friend's wedding", "Rewrite this paragraph so it sounds more confident", "Write a LinkedIn post about finishing my first project", "Help me reply kindly to a difficult message", "Write a bedtime story about a curious robot", "Make this text shorter without losing meaning"] },
-  { id: "learn", label: "Learn", blurb: "Step by step", Icon: GraduationCap, items: ["Teach me the basics of personal finance in 10 minutes", "Explain photosynthesis with a simple everyday analogy", "Quiz me on world capitals, one question at a time", "What are the key ideas of stoic philosophy?", "Explain how the stock market works for a beginner", "Help me learn 10 useful Spanish phrases for travel", "What caused the fall of the Roman Empire?", "Explain probability with a simple dice example"] },
-  { id: "code", label: "Code", blurb: "Build and debug", Icon: Code2, items: ["Explain the difference between let, const and var in JavaScript", "Help me debug: my React state doesn't update after setState", "Write a Python script that renames files by date", "Review this SQL query and make it faster", "Explain REST vs GraphQL with a small example", "Write unit tests for a simple login form", "What is Big O notation, with real examples?", "Convert this CSS to a responsive grid layout"] },
-  { id: "ideas", label: "Ideas", blurb: "Brainstorm freely", Icon: Lightbulb, items: ["Give me 10 name ideas for a neighbourhood bakery", "Suggest weekend side projects I can finish in two days", "Ideas for a memorable birthday surprise on a small budget", "Brainstorm topics for a beginner-friendly tech blog", "Fun team activities for a remote team of ten", "Gift ideas for a friend who loves plants", "Ways to make my morning routine more productive", "Creative ways to save money every month"] },
-  { id: "career", label: "Career", blurb: "Grow your career", Icon: BriefcaseBusiness, items: ["Review my resume and suggest the highest-impact improvements", "Help me prepare for a frontend developer interview", "How should I negotiate a better salary offer?", "What skills should I learn next for my target role?", "Write a short, strong summary for my profile", "How do I answer 'Tell me about yourself'?", "Plan my switch from support to product management", "What questions should I ask at the end of an interview?"] },
+  { id: "explore", label: "Explore", blurb: "Ask anything", Icon: Compass, tone: "teal", items: [
+    ask("Understand AI", "How do AI chatbots work?"), ask("Plan a trip", "Plan a 3-day Goa trip on a budget"),
+    ask("Make a choice", "Should I rent or buy a home?"), ask("Stay fit", "Give me a 20-minute home workout"),
+    ask("Sleep better", "What helps me sleep well?"), ask("Read more", "Suggest five books worth reading"),
+    ask("Know how it works", "How do electric cars work?"), ask("Eat well", "Plan healthy meals for a busy week"),
+  ] },
+  { id: "write", label: "Write", blurb: "Emails and posts", Icon: PenLine, tone: "gold", items: [
+    ask("Send an email", "Email my manager for a day off"), ask("Share news", "Turn my notes into an announcement"),
+    ask("Give a speech", "Draft a short wedding speech"), ask("Sound confident", "Make this paragraph more confident"),
+    ask("Post on LinkedIn", "Write about my first project"), ask("Reply kindly", "Help me answer a difficult message"),
+    ask("Tell a story", "Write a story about a curious robot"), ask("Keep it short", "Make this text shorter"),
+  ] },
+  { id: "learn", label: "Learn", blurb: "Step by step", Icon: GraduationCap, tone: "blue", items: [
+    ask("Manage money", "Teach me personal finance basics"), ask("Science", "Explain photosynthesis simply"),
+    ask("Quiz yourself", "Quiz me on world capitals"), ask("Philosophy", "What are the key ideas of stoicism?"),
+    ask("Investing", "How does the stock market work?"), ask("Languages", "Teach me 10 Spanish travel phrases"),
+    ask("History", "Why did the Roman Empire fall?"), ask("Maths", "Explain probability with dice"),
+  ] },
+  { id: "code", label: "Code", blurb: "Build and debug", Icon: Code2, tone: "violet", items: [
+    ask("JavaScript", "Compare let, const and var"), ask("Fix a bug", "Why doesn't my React state update?"),
+    ask("Python", "Write a script to rename files"), ask("SQL", "Help me make this query faster"),
+    ask("APIs", "Explain REST and GraphQL"), ask("Testing", "Write unit tests for a login form"),
+    ask("Algorithms", "What is Big O notation?"), ask("CSS", "Make this layout responsive"),
+  ] },
+  { id: "ideas", label: "Ideas", blurb: "Brainstorm freely", Icon: Lightbulb, tone: "rose", items: [
+    ask("Name something", "Suggest 10 names for a bakery"), ask("Side projects", "What can I build in a weekend?"),
+    ask("Celebrate", "Plan a birthday surprise on a budget"), ask("Start a blog", "Suggest topics for a tech blog"),
+    ask("Team time", "Fun activities for a remote team"), ask("Find a gift", "Gift ideas for a plant lover"),
+    ask("Better mornings", "Improve my morning routine"), ask("Save money", "Simple ways to save every month"),
+  ] },
+  { id: "career", label: "Career", blurb: "Grow your career", Icon: BriefcaseBusiness, tone: "green", items: [
+    ask("Improve your resume", "Review my resume"), ask("Get ready", "Help me prepare for an interview"),
+    ask("Negotiate", "How do I ask for a better salary?"), ask("Grow your skills", "What skills should I learn next?"),
+    ask("Your profile", "Write a short profile summary"), ask("Answer well", "How do I answer 'Tell me about yourself'?"),
+    ask("Switch roles", "Plan my move to product management"), ask("Ask them", "What should I ask the interviewer?"),
+  ] },
 ];
 const now = () => Date.now();
 const idDocument = /aadhaar|aadhar|pan.?card|passport|driving.?licen[cs]e/i;
@@ -219,7 +251,7 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
                   <p><strong>Try asking</strong><small>{activeTopic.label} · {activeTopic.blurb.toLowerCase()}</small></p>
                   <Tip label="Show different ideas"><button type="button" className="an-shuffle" onClick={() => setShuffle(n => n + 1)}><RefreshCw size={13} /> More ideas</button></Tip>
                 </div>
-                <ul key={activeTopic.id + shuffle}>{[0, 1, 2, 3].map(k => activeTopic.items[(shuffle * 4 + k) % activeTopic.items.length]).map((it, k) => <li key={it} style={{ "--d": k } as React.CSSProperties}>
+                <ul key={activeTopic.id + shuffle}>{[0, 1, 2, 3].map(k => activeTopic.items[(shuffle * 4 + k) % activeTopic.items.length].question).map((it, k) => <li key={it} style={{ "--d": k } as React.CSSProperties}>
                   <button type="button" className="an-idea-main" onClick={() => fill(it)}><span className="an-idea-num">{k + 1}</span><span className="an-idea-text">{it}</span></button>
                   <Tip label="Ask now" side="left"><button type="button" className="an-idea-send" aria-label={`Ask: ${it}`} onClick={() => send(it)}><ArrowUp size={14} /></button></Tip>
                 </li>)}</ul>
