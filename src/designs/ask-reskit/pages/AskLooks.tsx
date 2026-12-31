@@ -278,7 +278,7 @@ const HorizonFrame = () => <svg className="al-cover" viewBox="0 0 1400 900" pres
   <rect width="1400" height="900" fill="var(--surface-card)" />
   <path d="M0 520C360 640 760 420 1400 150V900H0Z" fill="url(#al-h0)" /><path d="M0 690C420 760 860 610 1400 330V900H0Z" fill="url(#al-h1)" /><path d="M0 840C480 870 960 780 1400 540V900H0Z" fill="url(#al-h2)" />
 </svg>;
-/** Evenly spaced dots over the soft green, lighter behind the content. */
+/** Evenly spaced dots: none in the top 20%, then slowly appearing down the page. */
 const DottedFrame = () => <><i className="al-wash" /><i className="al-dotted" /></>;
 
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
