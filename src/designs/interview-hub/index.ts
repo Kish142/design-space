@@ -64,6 +64,9 @@ const PlainPractise = () => createElement(InterviewRoutePage, { view: "practise"
 const RoomPage = () => createElement(InterviewRoutePage, { view: "room" });
 const PractisePage = () => createElement(InterviewRoutePage, { view: "practise" });
 const ScenarioPage = () => createElement(InterviewRoutePage, { view: "scenario" });
+const JourneyPlanPage = () => createElement(InterviewRoutePage, { view: "route", table: true, characters: true, explore: true });
+const StoryShelfPage = () => createElement(InterviewRoutePage, { view: "stories", table: true, characters: true, explore: true });
+const ReadyBoardPage = () => createElement(InterviewRoutePage, { view: "readiness", table: true, characters: true, explore: true });
 const StoriesPage = () => createElement(InterviewRoutePage, { view: "stories" });
 const ReplayAgain = () => createElement(InterviewRoutePage, { view: "replay", table: true, characters: true, explore: true });
 const ReplayPage = () => createElement(InterviewRoutePage, { view: "replay" });
@@ -114,6 +117,10 @@ export const interviewHub: DesignModule = {
     { id: "companies", title: "Companies", component: ExploreCompanies },
     { id: "assessments", title: "Skill tests", component: ExploreAssessments },
   ] },
+  { id: "my-journey", title: "My Journey", defaultVariant: "plan", variants: [
+    { id: "plan", title: "Days until your interview", component: JourneyPlanPage },
+    { id: "line", title: "Line of rounds", component: JourneyHome },
+  ] },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
   { id: "interview-room", title: "Interview Room", defaultVariant: "setup", variants: [
     { id: "setup", title: "Set up on one screen", component: SetupRoom },
@@ -129,12 +136,18 @@ export const interviewHub: DesignModule = {
     { id: "columns", title: "Columns", component: PractisePage },
   ] },
   { id: "scenario", title: "Scenario Simulator", component: ScenarioPage },
-  { id: "story-bank", title: "Career Story Bank", component: StoriesPage },
+  { id: "story-bank", title: "Career Story Bank", defaultVariant: "shelf", variants: [
+    { id: "shelf", title: "Question and story", component: StoryShelfPage },
+    { id: "table", title: "Table", component: StoriesPage },
+  ] },
   { id: "answer-replay", title: "Answer Replay", defaultVariant: "review", variants: [
     { id: "review", title: "Listen, fix and try again", component: ReplayAgain },
     { id: "wave", title: "Dark player", component: ReplayPage },
   ] },
-  { id: "readiness", title: "Readiness Map", component: ReadinessPage },
+  { id: "readiness", title: "Readiness Map", defaultVariant: "board", variants: [
+    { id: "board", title: "Skills by level", component: ReadyBoardPage },
+    { id: "bars", title: "Bars", component: ReadinessPage },
+  ] },
   { id: "career-intelligence", title: "Career Intelligence", defaultVariant: "match", variants: [
     { id: "match", title: "Job description and your proof", component: JobMatchPage },
     { id: "list", title: "List", component: IntelligencePage },

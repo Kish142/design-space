@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { BookOpen, BriefcaseBusiness, Check, CircleHelp, Code, FileText, Flag, MessagesSquare, Mic, NotebookPen, Puzzle, RotateCcw, Scale, Target, UsersRound, X } from "lucide-react";
+import { Check, CircleHelp, Code, FileText, Flag, Mic, NotebookPen, RotateCcw, UsersRound, X } from "lucide-react";
 import type { JourneyJob, JourneyView, Round, Scenario, Story } from "../../journey.types";
 import { areasFor, claimsFor, nextRound, whenText } from "../../journey-data";
 import { areaLabels, claimLabels, levelNames } from "../../prep-data";
@@ -8,6 +8,7 @@ import type { AreaId } from "../../prep.types";
 import { aiStatements } from "../../practice-data";
 import type { StudioJob } from "../../studio.types";
 import { Next, SayIt } from "./SayIt";
+import { inSentence, skillIcons } from "./skill-icons";
 import "./explore.css";
 import "./skill-practice.css";
 
@@ -23,15 +24,14 @@ const exercises: Record<ExerciseId, { label: string; minutes: number; icon: type
 };
 const order: ExerciseId[] = ["question", "situation", "say", "ai", "coding", "resume", "story"];
 /** The exercises that train each skill, best one first. */
-const skills: Record<AreaId, { icon: typeof Check; best: ExerciseId[] }> = {
-  knowledge: { icon: BookOpen, best: ["question", "ai"] },
-  problem: { icon: Puzzle, best: ["situation", "coding"] },
-  communication: { icon: MessagesSquare, best: ["say", "situation"] },
-  experience: { icon: BriefcaseBusiness, best: ["say", "resume", "story"] },
-  judgment: { icon: Scale, best: ["situation", "ai"] },
-  role: { icon: Target, best: ["say", "question"] },
+const skills: Record<AreaId, { best: ExerciseId[] }> = {
+  knowledge: { best: ["question", "ai"] },
+  problem: { best: ["situation", "coding"] },
+  communication: { best: ["say", "situation"] },
+  experience: { best: ["say", "resume", "story"] },
+  judgment: { best: ["situation", "ai"] },
+  role: { best: ["say", "question"] },
 };
-const inSentence = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 type OptionState = "right" | "wrong" | "other" | undefined;
 const stateOf = (index: number, answer: number, choice?: number): OptionState => choice === undefined ? undefined : index === answer ? "right" : index === choice ? "wrong" : "other";
@@ -90,12 +90,12 @@ function CatchAi({ set, onDone, onMore }: { set: { lines: string[]; wrong: numbe
 }
 
 /** Practise one skill at a time. Pick a skill, and do a short exercise on the same page. */
-export function SkillPractice({ job, data, rounds, stories, answers, onAnswer, onView }: { job: StudioJob; data: JourneyJob; rounds: Round[]; stories: Story[]; answers: Record<string, number>; onAnswer: (id: string, choice: number) => void; onView: (view: JourneyView) => void }) {
+export function SkillPractice({ startSkill, job, data, rounds, stories, answers, onAnswer, onView }: { /** The skill someone chose on another page. */ startSkill?: AreaId; job: StudioJob; data: JourneyJob; rounds: Round[]; stories: Story[]; answers: Record<string, number>; onAnswer: (id: string, choice: number) => void; onView: (view: JourneyView) => void }) {
   const navigate = useNavigate();
   const areas = areasFor(job.id);
   const upcoming = nextRound(rounds);
   const weakest = areas.filter(area => upcoming?.tests.includes(area.id)).sort((a, b) => a.level - b.level)[0];
-  const [skill, setSkill] = useState<AreaId>(weakest?.id ?? "knowledge");
+  const [skill, setSkill] = useState<AreaId>(startSkill ?? weakest?.id ?? "knowledge");
   const ids = order.filter(id => id !== "coding" || job.coding.length);
   const best = skills[skill].best.filter(id => ids.includes(id));
   const [open, setOpen] = useState<ExerciseId>(best[0]);
@@ -114,7 +114,7 @@ export function SkillPractice({ job, data, rounds, stories, answers, onAnswer, o
     <div className="exp skp">
       <section aria-labelledby="skp-title" data-design-id="skp-skills" data-design-name="Skills">
         <header><h2 id="skp-title">What do you want to get better at?</h2>{weakest && upcoming && <p>Start with {inSentence(areaLabels[weakest.id])}. Your {inSentence(upcoming.name)} checks it {inSentence(whenText(upcoming))}.</p>}</header>
-        <ul className="skp-skills">{areas.map(area => { const SkillIcon = skills[area.id].icon; const on = area.id === skill; return <li key={area.id}><button type="button" aria-pressed={on} onClick={() => { setSkill(area.id); setOpen(skills[area.id].best.filter(id => ids.includes(id))[0]); }}><i aria-hidden="true">{on ? <Check size={19} strokeWidth={3} /> : <SkillIcon size={20} />}</i><span><strong>{areaLabels[area.id]}</strong>{levelNames[area.level]}</span><b aria-hidden="true">{[1, 2, 3].map(step => <em key={step} data-on={area.level >= step} />)}</b></button></li>; })}</ul>
+        <ul className="skp-skills">{areas.map(area => { const SkillIcon = skillIcons[area.id]; const on = area.id === skill; return <li key={area.id}><button type="button" aria-pressed={on} onClick={() => { setSkill(area.id); setOpen(skills[area.id].best.filter(id => ids.includes(id))[0]); }}><i aria-hidden="true">{on ? <Check size={19} strokeWidth={3} /> : <SkillIcon size={20} />}</i><span><strong>{areaLabels[area.id]}</strong>{levelNames[area.level]}</span><b aria-hidden="true">{[1, 2, 3].map(step => <em key={step} data-on={area.level >= step} />)}</b></button></li>; })}</ul>
       </section>
 
       <div className="skp-work">

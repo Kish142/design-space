@@ -8,15 +8,18 @@ import { InterviewSetup } from "../components/journey/InterviewSetup";
 import { InterviewRoom } from "../components/journey/InterviewRoom";
 import { Intelligence } from "../components/journey/Intelligence";
 import { JobMatch } from "../components/journey/JobMatch";
+import { JourneyPlan } from "../components/journey/JourneyPlan";
 import { PlanRoom } from "../components/journey/PlanRoom";
 import { PracticeRooms } from "../components/journey/PracticeRooms";
 import { PracticeFloor } from "../components/journey/PracticeFloor";
 import { Readiness } from "../components/journey/Readiness";
+import { ReadyBoard } from "../components/journey/ReadyBoard";
 import { ReplayReview } from "../components/journey/ReplayReview";
 import { RouteHome } from "../components/journey/RouteHome";
 import { ScenarioSim } from "../components/journey/ScenarioSim";
 import { SkillPractice } from "../components/journey/SkillPractice";
 import { StoryBank } from "../components/journey/StoryBank";
+import { StoryShelf } from "../components/journey/StoryShelf";
 import { TableRoom } from "../components/journey/TableRoom";
 import { CodingPractice } from "../components/studio/CodingPractice";
 import { InterviewReport } from "../components/studio/InterviewReport";
@@ -28,6 +31,7 @@ import type { ExplorePart, Pick, ReadyPick } from "../explore.types";
 import { InterviewerStyleContext } from "../interviewer-style";
 import { journeyJobs, peopleFor } from "../journey-data";
 import type { FaceStyle, JourneyView, Round, Story } from "../journey.types";
+import type { AreaId } from "../prep.types";
 import { defaultSetup, studioJobs } from "../studio-data";
 import type { Setup, StudioJob } from "../studio.types";
 import "../components/boss/boss.css";
@@ -50,6 +54,10 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
   const [faceStyle, setFaceStyle] = useState<FaceStyle>(characters ? "three" : "professional");
   /** Short notes people add as proof for a skill in the job description. */
   const [proof, setProof] = useState<Record<string, Record<string, string>>>({});
+  /** Questions people remember from a finished round, and their own questions for the stories page. */
+  const [asked, setAsked] = useState<Record<string, Record<string, string>>>({});
+  const [ownQuestions, setOwnQuestions] = useState<Record<string, string[]>>({});
+  const [skill, setSkill] = useState<AreaId>();
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const base = studioJobs.find(item => item.id === jobId) ?? studioJobs[0];
   const data = journeyJobs.find(item => item.id === base.id) ?? journeyJobs[0];
@@ -67,9 +75,11 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
   const [setup, setSetup] = useState<Setup>(() => ({ ...startSetup(base), ...extra }));
   const patch = (change: Partial<Setup>) => setSetup(current => ({ ...current, ...change }));
   const goRoom = () => setView("room");
+  const practise = (id: AreaId) => { setSkill(id); setView("practise"); };
 
   function changeJob(id: StudioJob["id"]) {
     setTrying(undefined);
+    setSkill(undefined);
     setJobId(id);
     setSetup({ ...startSetup(studioJobs.find(item => item.id === id) ?? base), ...extra });
     setAnswers({});
@@ -123,20 +133,23 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
       <nav className="ivj-tabs" aria-label="Interview Hub sections">{(explore ? [{ view: "explore" as const, label: "Start here" }, ...tabs.map(tab => tab.view === "practise" ? { ...tab, label: "Skill practice" } : tab)] : tabs).map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
       <div className="ivj-body" key={`${base.id}-${view}`}>
         {view === "explore" && <Explore part={part} onPart={setPart} pick={pick} onPick={setPick} onTry={tryRole} />}
-        {view === "route" && <RouteHome plain={plain} job={ownJob} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
+        {view === "route" && explore && <JourneyPlan data={data} rounds={rounds[base.id]} people={people} stories={stories[base.id]} asked={asked[base.id] ?? {}} onAsked={(id, text) => setAsked(current => ({ ...current, [base.id]: { ...current[base.id], [id]: text } }))} onRound={(id, change) => setRounds(current => ({ ...current, [base.id]: current[base.id].map(item => item.id === id ? { ...item, ...change } : item) }))} onView={setView} onSkill={practise} onRehearse={rehearse} />}
+        {view === "route" && !explore && <RouteHome plain={plain} job={ownJob} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
         {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && explore && <InterviewSetup general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && table && !plain && !explore && <TableRoom characters={characters} general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "practise" && explore && <SkillPractice job={ownJob} data={data} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} />}
+        {view === "practise" && explore && <SkillPractice startSkill={skill} job={ownJob} data={data} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} />}
         {view === "practise" && table && !explore && <PracticeRooms plain={plain} job={ownJob} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
         {view === "practise" && !table && <PracticeFloor job={ownJob} data={data} onView={setView} preview={preview} />}
         {view === "scenario" && <ScenarioSim scenarios={data.scenarios} />}
-        {view === "stories" && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}
+        {view === "stories" && explore && <StoryShelf stories={stories[base.id]} questions={[...data.storyQuestions, ...(ownQuestions[base.id] ?? [])]} onSave={story => setStories(current => { const list = current[base.id]; return { ...current, [base.id]: list.some(item => item.id === story.id) ? list.map(item => item.id === story.id ? story : item) : [...list, story] }; })} onAsk={question => setOwnQuestions(current => ({ ...current, [base.id]: [...(current[base.id] ?? []), question] }))} />}
+        {view === "stories" && !explore && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}
         {view === "replay" && explore && <ReplayReview job={base} onAgain={answerAgain} />}
         {view === "replay" && !explore && <AnswerReplay moments={base.moments} />}
-        {view === "readiness" && <Readiness jobId={base.id} rounds={rounds[base.id]} onView={setView} />}
+        {view === "readiness" && explore && <ReadyBoard job={ownJob} rounds={rounds[base.id]} onSkill={practise} />}
+        {view === "readiness" && !explore && <Readiness jobId={base.id} rounds={rounds[base.id]} onView={setView} />}
         {view === "intelligence" && explore && <JobMatch data={data} stories={stories[base.id]} notes={proof[base.id] ?? {}} onNote={(skill, text) => setProof(current => ({ ...current, [base.id]: { ...current[base.id], [skill]: text } }))} onView={setView} />}
         {view === "intelligence" && !explore && <Intelligence data={data} stories={stories[base.id]} onView={setView} />}
       </div>
