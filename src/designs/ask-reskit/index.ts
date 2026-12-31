@@ -19,8 +19,11 @@ export const askResKit: DesignModule = {
     {
       id: "overview",
       title: "Home",
-      defaultVariant: "m2",
+      defaultVariant: "n1",
       variants: [
+        home("n1", "N1 · One section, tabs", "wash-original", "tabs"),
+        home("n2", "N2 · One section, topic cards", "wash-original", "art"),
+        home("n3", "N3 · Job search only", "wash-original", "only"),
         home("m1", "M1 · Simple list", "wash-original", "list"),
         home("m2", "M2 · Next step first", "wash-original", "lead"),
         home("m3", "M3 · Four cards", "wash-original", "cards"),
