@@ -656,3 +656,10 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-page .ac-req-end .ac-choices button { min-height:30px; padding:3px 12px; font-size:13px; }
 .ac-ring { width:46px; height:46px; stroke:var(--primary); stroke-width:3.2; }
 .ac-ring circle { stroke-width:4.5; } .ac-ring circle[data-on=false] { stroke:var(--primary-200); opacity:.55; }
+.ac-verdict-icon { display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:var(--surface-card); color:var(--primary); }
+.ac-verdict[data-tone=blue] { background:var(--info-300); } .ac-verdict[data-tone=blue] .ac-verdict-icon { color:var(--info-100); }
+.an-page .an-prose .ac-fixes { list-style:none; display:flex; flex-direction:column; }
+.an-page .an-prose .ac-fixes li { --c:var(--text-secondary); --bg:var(--surface-muted); padding:11px 2px; }
+.ac-fixes .ac-req-mark { font-size:13px; font-weight:700; color:var(--text-primary); } .ac-fixes .ac-req-end > span { font-weight:500; }
+.an-page .ac-choices button:disabled:not([aria-pressed=true]) { border-color:var(--border-default); color:var(--text-muted); }
+.an-ai-card:has(> .an-ai-foot:empty) { padding-bottom:18px; }

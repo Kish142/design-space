@@ -8,7 +8,7 @@ import type { JobApplication } from "../../job-applications/application.types";
 import { Tip } from "./AskPanels";
 
 type Ui = Record<string, string>;
-export type CardProps = { answer: Answer; ui: Ui; jobs: JobApplication[]; busy: boolean; onUi: (patch: Ui) => void; onAsk: (text: string) => void; onRetry: () => void; onSources: () => void };
+export type CardProps = { answer: Answer; ui: Ui; jobs: JobApplication[]; busy: boolean; /** What the user said next, once they have answered. */ reply?: string; onUi: (patch: Ui) => void; onAsk: (text: string) => void; onRetry: () => void; onSources: () => void };
 
 function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -96,13 +96,32 @@ function Rewrite({ answer, ui, onUi }: CardProps) {
     <p className="ac-ask"><CircleHelp size={17} aria-hidden="true" /><span>How many people use this dashboard? A real number would make the line stronger. I won't guess one.</span></p>
   </>;
 }
+type Fix = { title: string; why: string; where: string };
+const reviews: Record<string, { keep: string; fixes: Fix[] }> = {
+  [resumes[0]]: { keep: "your accessibility work is clear and easy to find. Leave it as it is.", fixes: [
+    { title: "Add your performance work", why: "It's in your profile, but not in this resume", where: "Experience" },
+    { title: "Say what you built", why: "\"Worked on the company dashboard\" is too general", where: "Experience" },
+    { title: "Move your skills higher", why: "React and TypeScript only appear on page two", where: "Skills" }] },
+  [resumes[1]]: { keep: "your skills are grouped well and easy to scan. Leave them as they are.", fixes: [
+    { title: "Lead with one strength", why: "Frontend, backend and DevOps get equal space", where: "Summary" },
+    { title: "Show what your API work changed", why: "Three bullets say what you did, not the result", where: "Experience" },
+    { title: "Shorten your older roles", why: "Your first job takes a third of page one", where: "Experience" }] },
+};
 function Review({ answer }: CardProps) {
-  const full = answer.resume === resumes[1];
-  const fixes = full ? [["Lead with one strength", "Your summary covers frontend, backend and DevOps equally. Pick the one this job needs."], ["Show API results", "Three API bullets say what you did, but not what changed."], ["Trim older roles", "Your first job takes a third of page one."]]
-    : [["Add your performance work", "It's in your profile, but this resume doesn't mention it."], ["Make bullet one specific", "\"Worked on the company dashboard\" doesn't say what you built."], ["Move skills higher", "React and TypeScript appear only on page two."]];
+  const { keep, fixes } = reviews[answer.resume ?? resumes[0]];
   return <>
-    <p>Here are the three fixes that would help <b>{answer.resume}</b> most{answer.job ? ` for ${answer.job.company}` : ""}, starting with the most important.</p>
-    <ol className="ac-steps">{fixes.map(([t, d]) => <li key={t}><strong>{t}</strong><span>{d}</span></li>)}</ol>
+    <div className="ac-verdict" data-tone="blue">
+      <span className="ac-verdict-icon"><FileText size={22} aria-hidden="true" /></span>
+      <div><h4>{fixes.length} fixes to make</h4><p>{answer.resume}{answer.job ? `, for ${answer.job.company}` : ""}</p></div>
+      <p>Most important first</p>
+    </div>
+    <ol className="ac-reqs ac-fixes">{fixes.map((f, i) => <li key={f.title}>
+      <span className="ac-req-mark" aria-hidden="true">{i + 1}</span>
+      <div><strong>{f.title}</strong><small>{f.why}</small></div>
+      <div className="ac-req-end"><span>{f.where}</span></div>
+    </li>)}</ol>
+    <p><b>What works:</b> {keep}</p>
+    <div className="ac-actions"><Handoff to={paths.resume} state={{ job: answer.job, resume: answer.resume, instructions: fixes.map(f => f.title) }}>Fix in Resume Studio</Handoff></div>
   </>;
 }
 function Tailor({ answer, ui, onUi }: CardProps) {
@@ -202,7 +221,7 @@ export function AnswerCard(p: CardProps) {
     case "fit": return <Fit {...p} />;
     case "rewrite": return <Rewrite {...p} />;
     case "review": return <Review {...p} />;
-    case "which-resume": return <><p>You have two resumes. Which one should I use?</p><Choices label="Choose a resume" disabled={p.busy} options={[...resumes]} onPick={v => p.onAsk(`Use my ${v}`)} /></>;
+    case "which-resume": return <><p>You have two resumes. Which one should I use?</p><Choices label="Choose a resume" disabled={p.busy || !!p.reply} value={resumes.find(r => p.reply?.includes(r))} options={[...resumes]} onPick={v => p.onAsk(`Use my ${v}`)} /></>;
     case "which-job": return <WhichJob {...p} />;
     case "tailor": return <Tailor {...p} />;
     case "prepare": return <Prepare {...p} />;
