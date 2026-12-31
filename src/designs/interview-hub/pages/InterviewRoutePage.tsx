@@ -10,6 +10,7 @@ import { PlanRoom } from "../components/journey/PlanRoom";
 import { PracticeRooms } from "../components/journey/PracticeRooms";
 import { PracticeFloor } from "../components/journey/PracticeFloor";
 import { Readiness } from "../components/journey/Readiness";
+import { ReplayReview } from "../components/journey/ReplayReview";
 import { RouteHome } from "../components/journey/RouteHome";
 import { ScenarioSim } from "../components/journey/ScenarioSim";
 import { SkillPractice } from "../components/journey/SkillPractice";
@@ -76,6 +77,14 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
     setView("live");
   }
 
+  /** Opens the interview room with only one question, to answer it again. */
+  function answerAgain(momentId: string) {
+    setTrying(undefined);
+    const ready = { ...startSetup(ownJob), ...extra };
+    setSetup({ ...ready, seatIds: ready.seatIds.slice(0, 1), momentIds: [momentId], minutes: 10 });
+    setView("live");
+  }
+
   function tryRole() {
     if (!pick.role) return;
     const ready: ReadyPick = { ...pick, role: pick.role };
@@ -119,7 +128,8 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
         {view === "practise" && !table && <PracticeFloor job={ownJob} data={data} onView={setView} preview={preview} />}
         {view === "scenario" && <ScenarioSim scenarios={data.scenarios} />}
         {view === "stories" && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}
-        {view === "replay" && <AnswerReplay moments={base.moments} />}
+        {view === "replay" && explore && <ReplayReview job={base} onAgain={answerAgain} />}
+        {view === "replay" && !explore && <AnswerReplay moments={base.moments} />}
         {view === "readiness" && <Readiness jobId={base.id} rounds={rounds[base.id]} onView={setView} />}
         {view === "intelligence" && <Intelligence data={data} stories={stories[base.id]} onView={setView} />}
       </div>

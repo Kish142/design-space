@@ -64,6 +64,7 @@ const RoomPage = () => createElement(InterviewRoutePage, { view: "room" });
 const PractisePage = () => createElement(InterviewRoutePage, { view: "practise" });
 const ScenarioPage = () => createElement(InterviewRoutePage, { view: "scenario" });
 const StoriesPage = () => createElement(InterviewRoutePage, { view: "stories" });
+const ReplayAgain = () => createElement(InterviewRoutePage, { view: "replay", table: true, characters: true, explore: true });
 const ReplayPage = () => createElement(InterviewRoutePage, { view: "replay" });
 const ReadinessPage = () => createElement(InterviewRoutePage, { view: "readiness" });
 const IntelligencePage = () => createElement(InterviewRoutePage, { view: "intelligence" });
@@ -126,7 +127,10 @@ export const interviewHub: DesignModule = {
   ] },
   { id: "scenario", title: "Scenario Simulator", component: ScenarioPage },
   { id: "story-bank", title: "Career Story Bank", component: StoriesPage },
-  { id: "answer-replay", title: "Answer Replay", component: ReplayPage },
+  { id: "answer-replay", title: "Answer Replay", defaultVariant: "review", variants: [
+    { id: "review", title: "Listen, fix and try again", component: ReplayAgain },
+    { id: "wave", title: "Dark player", component: ReplayPage },
+  ] },
   { id: "readiness", title: "Readiness Map", component: ReadinessPage },
   { id: "career-intelligence", title: "Career Intelligence", component: IntelligencePage },
   { id: "create-interview", title: "Create Interview", component: StudioCustom },

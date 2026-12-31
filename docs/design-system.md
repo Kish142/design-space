@@ -360,6 +360,7 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - Skill practice (`SkillPractice.tsx`) replaces Practise in Design S. People pick one of six skills, and the best exercise for it opens on the same page. The weakest skill for the next round is picked first.
 - Full interviews belong in the Interview room, so Skill practice has no mock interview.
 - The 60-second answer is never recorded or scored. People check their own answer.
+- Replay (`ReplayReview.tsx`): choose an answer, hear it with the words lighting up, jump to each filler or unsure phrase, then write or say a second try. Only words, numbers and pace are counted. Never judge looks, emotion or accent. People can always delete a recording.
 - Use ResKit's own green, tints and wording. Never copy the colours, card layout, list order or text of another product, even when it is the reference.
 - A chosen job or company shows in the bar at the bottom. Any typed job title or company works.
 - Every role opens a complete interview (`interviewFor`). Companies show their name, never a logo, and the page says that ResKit isn't linked to them.
