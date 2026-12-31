@@ -504,21 +504,10 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-reqs strong, .ac-signs strong, .ac-topics strong, .ac-jobs strong { display:block; font-size:14.5px; line-height:20px; font-weight:600; }
 .ac-reqs small, .ac-signs small, .ac-topics small, .ac-jobs small { display:block; font-size:13px; line-height:18px; color:var(--text-secondary); }
 .ac-status { padding:2px 10px; border-radius:99px; background:var(--bg, var(--success-300)); color:var(--c, var(--success-100)); font-size:12.5px; line-height:20px; font-weight:600; white-space:nowrap; }
-.ac-diff { display:grid; border:1px solid var(--border-default); border-radius:16px; overflow:hidden; background:var(--surface-card); }
-.ac-diff > div { display:grid; grid-template-columns:92px minmax(0,1fr); gap:12px; padding:12px 16px; font-size:14.5px; line-height:22px; }
-.ac-diff > div + div { border-top:1px solid var(--divider); }
-.ac-diff small { font-size:13px; line-height:22px; font-weight:600; color:var(--text-muted); }
-.ac-diff > div:first-child p { color:var(--text-secondary); }
-.ac-diff [data-new] { background:var(--surface-green-soft); }
-.ac-diff [data-new] small { color:var(--primary); }
-.ac-diff [data-new] p { font-weight:600; }
-.ac-diff textarea { width:100%; padding:8px 10px; border:1px solid var(--primary-200); border-radius:10px; background:var(--surface-card); resize:vertical; }
 .an-prose code { padding:1px 5px; border-radius:6px; background:var(--surface-muted); font:13px/20px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap:anywhere; }
 .an-code pre code { padding:0; background:none; }
 .ac-done { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--success-100); }
 .ac-done[data-quiet] { color:var(--text-secondary); font-weight:500; }
-.ac-ask { display:flex; gap:9px; padding:12px 14px; border-radius:14px; background:var(--violet-300); font-size:14px; line-height:21px; }
-.ac-ask svg { flex:none; margin-top:2px; color:var(--violet-100); }
 .ac-steps { counter-reset:s; }
 .an-page .an-prose :is(.ac-steps, .ac-topics, .ac-jobs, .ac-signs) { list-style:none; display:flex; flex-direction:column; gap:12px; }
 .ac-steps li { counter-increment:s; display:grid; grid-template-columns:28px minmax(0,1fr); column-gap:12px; }
@@ -663,3 +652,20 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-fixes .ac-req-mark { font-size:13px; font-weight:700; color:var(--text-primary); } .ac-fixes .ac-req-end > span { font-weight:500; }
 .an-page .ac-choices button:disabled:not([aria-pressed=true]) { border-color:var(--border-default); color:var(--text-muted); }
 .an-ai-card:has(> .an-ai-foot:empty) { padding-bottom:18px; }
+.ac-number { display:flex; align-items:center; gap:12px; padding:11px 12px 11px 16px; border:1px solid var(--border-default); border-radius:14px; }
+.ac-number > div { flex:1; min-width:0; } .ac-number strong { display:block; font-size:14px; line-height:20px; font-weight:600; } .ac-number small { display:block; font-size:13px; line-height:18px; color:var(--text-secondary); }
+.ac-number label { display:flex; align-items:center; gap:8px; font-size:13.5px; line-height:20px; white-space:nowrap; color:var(--text-secondary); }
+.an-page .ac-number input { width:76px; min-height:38px; padding:0 11px; border:1px solid var(--border-strong); border-radius:11px; background:var(--surface-card); font-size:14px; color:var(--text-primary); }
+
+/* Before and after: the old bullet is quiet, the new one is outlined with its new words marked */
+.ac-diff { display:flex; flex-direction:column; }
+.ac-diff > div { padding:12px 16px 13px; border:1px solid var(--border-default); border-radius:14px; background:var(--surface-page); }
+.ac-diff small { display:block; margin-bottom:3px; font-size:12.5px; line-height:18px; font-weight:600; color:var(--text-secondary); }
+.ac-diff p { font-size:14.5px; line-height:24px; color:var(--text-secondary); }
+.ac-diff-arrow { z-index:1; align-self:center; display:grid; place-items:center; width:26px; height:26px; margin:-8px 0; border:1px solid var(--primary-200); border-radius:50%; background:var(--surface-card); color:var(--primary); }
+.ac-diff > [data-new] { border:1.5px solid var(--primary); background:var(--surface-card); }
+.ac-diff [data-new] small { color:var(--primary); } .ac-diff [data-new] p { font-weight:500; color:var(--text-primary); }
+.ac-diff mark { padding:1px 3px; margin:0 -1px; border-radius:4px; background:var(--primary-300); color:var(--primary); font-weight:600; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.ac-diff[data-skipped=true] > [data-new] { border:1px dashed var(--border-strong); } .ac-diff[data-skipped=true] [data-new] :is(p, small) { color:var(--text-muted); } .ac-diff[data-skipped=true] .ac-diff-arrow { border-color:var(--border-default); color:var(--text-muted); }
+.an-page .ac-diff textarea { display:block; width:100%; margin-top:6px; padding:8px 11px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-card); font-size:14.5px; line-height:24px; resize:vertical; }
+.an-page .ac-diff textarea:focus-visible, .an-page .ac-number input:focus-visible { outline:none; border-color:var(--primary); }

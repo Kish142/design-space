@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, modulePaths as paths, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -76,24 +76,42 @@ function Fit({ answer, ui, jobs, onUi }: CardProps) {
 }
 
 /* ---------- Resume ---------- */
-const before = "Worked on the company dashboard.";
-const suggested = "Built reusable React and TypeScript components for the company dashboard, with full keyboard support.";
+/* The number is only ever the user's own: `ask` is the question, `add` places their answer in the bullet. */
+const bullets = {
+  first: { before: "Worked on the company dashboard.", after: "Built reusable React and TypeScript components for the company dashboard, with full keyboard support", short: "Built accessible React components for the company dashboard", added: ["reusable React and TypeScript components", "full keyboard support", "accessible React components"], why: "it says what you built and which skills you used. Both are in your profile.", ask: "How many people use this dashboard?", unit: "people", add: (n: string) => `, used by ${n} people` },
+  next: { before: "Fixed slow pages.", after: "Made dashboard pages load faster by splitting the code and loading images only when needed", short: "Made dashboard pages faster with code splitting", added: ["splitting the code and loading images only when needed", "with code splitting"], why: "it says how you fixed the problem. The details come from your profile.", ask: "How much did the load time drop?", unit: "%", add: (n: string) => `, cutting load time by ${n}%` },
+};
+/* Marks the words that are new compared with the old bullet. */
+function Marked({ text, added }: { text: string; added: string[] }) {
+  const parts = added.reduce<string[]>((all, a) => all.flatMap(p => added.includes(p) || !p.includes(a) ? [p] : [p.slice(0, p.indexOf(a)), a, p.slice(p.indexOf(a) + a.length)]), [text]);
+  return <p>{parts.map((p, i) => added.includes(p) ? <mark key={i}>{p}</mark> : p)}</p>;
+}
 function Rewrite({ answer, ui, onUi }: CardProps) {
-  const [draft, setDraft] = useState(ui.text ?? suggested);
-  const text = ui.text ?? suggested;
+  const b = bullets[answer.line ?? "first"];
+  const text = ui.text || (answer.short ? b.short : b.after) + (ui.num ? b.add(ui.num) : "") + ".";
+  const [draft, setDraft] = useState(text);
+  const [num, setNum] = useState("");
   const done = ui.state === "accepted", skipped = ui.state === "skipped", editing = ui.state === "editing";
   return <>
-    <p>Here's a stronger version of your first bullet.</p>
-    <div className="ac-diff" data-done={done}>
-      <div><small>Before</small><p>{before}</p></div>
-      <div data-new><small>After</small>{editing ? <textarea aria-label="Edit the new bullet" autoFocus rows={3} value={draft} onChange={e => setDraft(e.target.value)} /> : <p>{text}</p>}</div>
-      <div data-why><small>Why</small><p>It names what you built and the skills you used. Both are in your profile.</p></div>
+    <p>Here's a {answer.short ? "shorter" : "stronger"} version of your {answer.line === "next" ? "second" : "first"} bullet in <b>{answer.resume}</b>.</p>
+    <div className="ac-diff" data-skipped={skipped}>
+      <div><small>Before</small><p>{b.before}</p></div>
+      <span className="ac-diff-arrow" aria-hidden="true"><ArrowDown size={15} /></span>
+      <div data-new><small>After</small>{editing ? <textarea aria-label="Edit the new bullet" autoFocus rows={3} value={draft} onChange={e => setDraft(e.target.value)} /> : <Marked text={text} added={ui.text || skipped ? [] : ui.num ? [...b.added, b.add(ui.num).slice(2)] : b.added} />}</div>
     </div>
-    {done ? <p className="ac-done" role="status"><Check size={16} /> Updated in {answer.resume}. <button type="button" className="ac-link" onClick={() => onUi({ state: "" })}>Undo</button></p>
+    {!done && !skipped && !editing && <>
+      <p><b>Why it's better:</b> {answer.short ? "it keeps the main point in fewer words." : b.why}</p>
+      {!ui.text && (ui.num ? <p className="ac-done" role="status"><Check size={16} aria-hidden="true" /> Your number is added. <button type="button" className="ac-link" onClick={() => onUi({ num: "" })}>Remove</button></p>
+        : <form className="ac-number" onSubmit={e => { e.preventDefault(); if (Number(num)) { onUi({ num: Number(num).toLocaleString("en-IN") }); setNum(""); } }}>
+          <div><strong>{b.ask}</strong><small>Optional. I won't guess a number.</small></div>
+          <label><input aria-label={b.ask} inputMode="numeric" maxLength={7} value={num} onChange={e => setNum(e.target.value.replace(/\D/g, ""))} />{b.unit}</label>
+          <button type="submit" className="ac-btn" disabled={!Number(num)}>Add</button>
+        </form>)}
+    </>}
+    {done ? <p className="ac-done" role="status"><Check size={16} aria-hidden="true" /> Saved to {answer.resume}. <button type="button" className="ac-link" onClick={() => onUi({ state: "" })}>Undo</button></p>
       : skipped ? <p className="ac-done" data-quiet role="status">Skipped. Your resume didn't change. <button type="button" className="ac-link" onClick={() => onUi({ state: "" })}>Undo</button></p>
-      : editing ? <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={!draft.trim()} onClick={() => onUi({ text: draft.trim(), state: "accepted" })}><Check size={15} /> Save to resume</button><button type="button" className="ac-btn" onClick={() => { setDraft(text); onUi({ state: "" }); }}>Cancel</button></div>
-      : <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" onClick={() => onUi({ state: "accepted" })}><Check size={15} /> Accept</button><button type="button" className="ac-btn" onClick={() => onUi({ state: "editing" })}><Pencil size={14} /> Edit</button><button type="button" className="ac-btn" onClick={() => onUi({ state: "skipped" })}><X size={15} /> Skip</button></div>}
-    <p className="ac-ask"><CircleHelp size={17} aria-hidden="true" /><span>How many people use this dashboard? A real number would make the line stronger. I won't guess one.</span></p>
+      : editing ? <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={!draft.trim()} onClick={() => onUi({ text: draft.trim(), state: "accepted" })}><Check size={15} /> Save to resume</button><button type="button" className="ac-btn" onClick={() => onUi({ state: "" })}>Cancel</button></div>
+      : <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" onClick={() => onUi({ state: "accepted" })}><Check size={15} /> Save to resume</button><button type="button" className="ac-btn" onClick={() => { setDraft(text); onUi({ state: "editing" }); }}><Pencil size={14} /> Edit</button><button type="button" className="ac-btn" onClick={() => onUi({ state: "skipped" })}><X size={15} /> Skip</button></div>}
   </>;
 }
 type Fix = { title: string; why: string; where: string };
