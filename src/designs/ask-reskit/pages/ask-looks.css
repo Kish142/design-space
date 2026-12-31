@@ -63,10 +63,13 @@
 .an-stage:is([data-look=wash], [data-look=letter], [data-look=band]) { background:var(--surface-card); }
 .an-stage[data-look=ivory] { background:var(--surface-light-ivory); }
 .al-wash { position:absolute; inset:0 0 auto; height:460px; background:linear-gradient(180deg, var(--surface-tint), var(--surface-card)); }
-.al-nook { position:absolute; width:150px; height:190px; }
+.al-nook { position:absolute; width:150px; height:190px; overflow:visible; }
 .al-nook-tl { left:0; top:0; } .al-nook-tr { right:0; top:0; } .al-nook-bl { left:0; bottom:0; } .al-nook-br { right:0; bottom:0; }
 /* With a side panel open the content reaches the edges, so only the top corners stay. */
 @container (max-width: 960px) { :is(.al-nook-bl, .al-nook-br) { display:none; } }
+.al-echo { mask-image:linear-gradient(180deg, #000 100px, transparent 176px); }
+.al-mark-large { position:absolute; right:-78px; bottom:-78px; color:var(--primary-300); }
+@container (max-width: 960px) { .al-mark-large { display:none; } }
 .al-rule { position:absolute; inset:8px 8px -20px; border:1px solid var(--border-strong); border-radius:16px; }
 .al-band { position:absolute; inset:0 0 auto; height:116px; background:var(--primary); }
 .an-stage:is([data-look=ivory], [data-look=wash], [data-look=letter], [data-look=band]) .al-icon-wrap { width:88px; height:88px; margin-bottom:16px; }
@@ -78,3 +81,5 @@
 .al-frame[data-chat=true] { opacity:.3; }
 .an-stage[data-look=map] .al-frame[data-chat=true] { opacity:.7; }
 @media (prefers-reduced-motion: reduce) { .an-page [class^="al-"] { animation:none; } }
+/* Drawings belong to Home. A chat keeps only the soft green. */
+.al-frame[data-chat=true] :is(.al-nook, .al-mark-large) { display:none; }

@@ -4,7 +4,7 @@ import "./ask-looks.css";
 
 /* Background and big icon for each Home design. Every drawing is SVG in token colours.
    `Scene` scrolls with the home content; `Frame` stays fixed to the edges and also sits behind chats. */
-export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "letter" | "band";
+export type AskLook = "valley" | "bloom" | "map" | "paper" | "silk" | "ivory" | "wash" | "wash-arcs" | "wash-circles" | "wash-dots" | "wash-sparks" | "wash-leaf" | "wash-plain" | "wash-echo" | "wash-mark" | "wash-resume" | "wash-chat" | "wash-steps" | "letter" | "band";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 const line = (points: [number, number][]) => points.map(([x, y], i) => `${i ? "L" : "M"}${n(x)} ${n(y)}`).join("");
@@ -232,6 +232,25 @@ const LeafFrame = () => <><i className="al-wash" />
   <Nook at="tr"><g transform="translate(154 72) rotate(180)"><Sprig /></g></Nook>
 </>;
 
+/* Shapes with a reason: the ResKit AI mark, a resume, a question and its answer, career steps. */
+const PlainFrame = () => <i className="al-wash" />;
+/** Rings spreading from the big icon itself, faded out before the greeting. */
+const EchoScene = () => <svg className="al-scene al-echo" viewBox="0 0 2000 230" width="2000" height="230"><g fill="none" stroke="var(--primary-200)" strokeWidth="1.5">{[76, 112, 154, 202, 256].map((r, i) => <circle key={r} cx="1000" cy="116" r={r} strokeOpacity={n(.85 - i * .15)} />)}</g></svg>;
+const MarkFrame = () => <><i className="al-wash" /><AiIcon className="al-mark-large" size={225} /></>;
+const Sheet = () => <g strokeWidth="1.5" strokeLinecap="round"><rect width="92" height="122" rx="8" fill="var(--surface-card)" stroke="var(--primary-200)" /><circle cx="21" cy="22" r="8" fill="var(--primary-300)" /><g stroke="var(--primary-200)"><path d="M37 18H72M37 27H60" /><g strokeOpacity=".55"><path d="M13 46H79M13 57H79M13 68H62M13 86H79M13 97H79M13 108H54" /></g></g></g>;
+const ResumeFrame = () => <><i className="al-wash" />
+  <Nook at="bl"><g transform="translate(-22 92) rotate(-10)"><Sheet /></g><g transform="translate(26 88) rotate(9)"><Sheet /></g></Nook>
+  <Nook at="tr"><g transform="translate(92 66) rotate(12)"><Sheet /></g></Nook>
+</>;
+const bubble = "M12 0H92A12 12 0 01104 12V46A12 12 0 0192 58H34L20 72V58H12A12 12 0 010 46V12A12 12 0 0112 0Z";
+const ChatFrame = () => <><i className="al-wash" />
+  <Nook at="tr"><g transform="translate(130 74) scale(-1 1)" strokeWidth="1.5" strokeLinecap="round"><path d={bubble} fill="var(--surface-card)" stroke="var(--primary-200)" /><path d="M22 23H82M44 36H82" stroke="var(--primary-200)" /></g></Nook>
+  <Nook at="bl"><g transform="translate(22 92)" strokeWidth="1.5" strokeLinecap="round"><path d={bubble} fill="var(--primary-300)" stroke="var(--primary-200)" /><g transform="translate(24 29) scale(.2)"><path d={spark} fill="var(--primary)" /></g><path d="M44 23H86M44 36H72" stroke="var(--primary-200)" /></g></Nook>
+</>;
+const StepsFrame = () => <><i className="al-wash" />
+  <Nook at="br"><path d="M10 190V166H45V138H80V110H115V82H150V190Z" fill="var(--primary-300)" /><path d="M10 190V166H45V138H80V110H115V82H150" fill="none" stroke="var(--primary-200)" strokeWidth="1.5" strokeLinejoin="round" /><g transform="translate(132 58) scale(.24)"><path d={spark} fill="var(--primary)" /></g></Nook>
+</>;
+
 const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode; Icon: () => ReactNode }> = {
   valley: { Scene: ValleyScene, Icon: ValleyIcon },
   bloom: { Frame: BloomFrame, Icon: BloomIcon },
@@ -245,6 +264,12 @@ const looks: Record<AskLook, { Scene?: () => ReactNode; Frame?: () => ReactNode;
   "wash-dots": { Frame: DotsFrame, Icon: RingIcon },
   "wash-sparks": { Frame: SparksFrame, Icon: RingIcon },
   "wash-leaf": { Frame: LeafFrame, Icon: RingIcon },
+  "wash-plain": { Frame: PlainFrame, Icon: RingIcon },
+  "wash-echo": { Frame: PlainFrame, Scene: EchoScene, Icon: RingIcon },
+  "wash-mark": { Frame: MarkFrame, Icon: RingIcon },
+  "wash-resume": { Frame: ResumeFrame, Icon: RingIcon },
+  "wash-chat": { Frame: ChatFrame, Icon: RingIcon },
+  "wash-steps": { Frame: StepsFrame, Icon: RingIcon },
   letter: { Frame: () => <i className="al-rule" />, Icon: LetterIcon },
   band: { Scene: () => <i className="al-band" />, Icon: BandIcon },
 };
