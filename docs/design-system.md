@@ -357,6 +357,9 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - Design R with a Start here page first (the page people see is called "Start here"; the code still says `explore`: `Explore.tsx`, `SkillTests.tsx`, data in `explore-data.ts` and `skill-tests.ts`).
 - Start here has three parts: Roles, Companies and Skill tests. All three use plain white cards with a thin border and grey icon tiles. Do not use a colour for each field, industry or test group. Green marks only the choice you made.
 - Do not put the 3D characters on Start here. They belong in the interview room.
+- Skill practice (`SkillPractice.tsx`) replaces Practise in Design S. People pick one of six skills, and the best exercise for it opens on the same page. The weakest skill for the next round is picked first.
+- Full interviews belong in the Interview room, so Skill practice has no mock interview.
+- The 60-second answer is never recorded or scored. People check their own answer.
 - Use ResKit's own green, tints and wording. Never copy the colours, card layout, list order or text of another product, even when it is the reference.
 - A chosen job or company shows in the bar at the bottom. Any typed job title or company works.
 - Every role opens a complete interview (`interviewFor`). Companies show their name, never a logo, and the page says that ResKit isn't linked to them.

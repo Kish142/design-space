@@ -12,6 +12,7 @@ import { PracticeFloor } from "../components/journey/PracticeFloor";
 import { Readiness } from "../components/journey/Readiness";
 import { RouteHome } from "../components/journey/RouteHome";
 import { ScenarioSim } from "../components/journey/ScenarioSim";
+import { SkillPractice } from "../components/journey/SkillPractice";
 import { StoryBank } from "../components/journey/StoryBank";
 import { TableRoom } from "../components/journey/TableRoom";
 import { CodingPractice } from "../components/studio/CodingPractice";
@@ -105,7 +106,7 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
         <h1>Interview Hub</h1>
         <div className="ivj-jobs" role="group" aria-label="Job">{studioJobs.map(item => <button key={item.id} type="button" aria-pressed={item.id === base.id && !onTry && view !== "explore"} onClick={() => { changeJob(item.id); if (view === "explore") setView("route"); }}><strong>{item.role}</strong>{item.place}</button>)}{trying && <button type="button" aria-pressed={onTry} onClick={goRoom}><strong>{trying.role.name}</strong>{trying.company || "Any company"}</button>}</div>
       </header>
-      <nav className="ivj-tabs" aria-label="Interview Hub sections">{(explore ? [{ view: "explore" as const, label: "Start here" }, ...tabs] : tabs).map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
+      <nav className="ivj-tabs" aria-label="Interview Hub sections">{(explore ? [{ view: "explore" as const, label: "Start here" }, ...tabs.map(tab => tab.view === "practise" ? { ...tab, label: "Skill practice" } : tab)] : tabs).map(tab => <button key={tab.view} type="button" aria-current={tab.view === (parent[view] ?? view) ? "page" : undefined} onClick={() => setView(tab.view)}>{tab.label}</button>)}</nav>
       <div className="ivj-body" key={`${base.id}-${view}`}>
         {view === "explore" && <Explore part={part} onPart={setPart} pick={pick} onPick={setPick} onTry={tryRole} />}
         {view === "route" && <RouteHome plain={plain} job={ownJob} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
@@ -113,7 +114,8 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
         {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && table && !plain && <TableRoom characters={characters} general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "practise" && table && <PracticeRooms plain={plain} job={ownJob} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
+        {view === "practise" && explore && <SkillPractice job={ownJob} data={data} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} />}
+        {view === "practise" && table && !explore && <PracticeRooms plain={plain} job={ownJob} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}
         {view === "practise" && !table && <PracticeFloor job={ownJob} data={data} onView={setView} preview={preview} />}
         {view === "scenario" && <ScenarioSim scenarios={data.scenarios} />}
         {view === "stories" && <StoryBank stories={stories[base.id]} questions={data.storyQuestions} onAdd={story => setStories(current => ({ ...current, [base.id]: [...current[base.id], story] }))} />}

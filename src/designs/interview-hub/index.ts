@@ -58,6 +58,7 @@ const CharacterRoom = () => createElement(InterviewRoutePage, { view: "room", ta
 const PlainHome = () => createElement(InterviewRoutePage, { table: true, plain: true });
 const PlainHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", table: true, plain: true });
 const PlainRoom = () => createElement(InterviewRoutePage, { view: "room", table: true, plain: true });
+const SkillPractise = () => createElement(InterviewRoutePage, { view: "practise", table: true, characters: true, explore: true });
 const PlainPractise = () => createElement(InterviewRoutePage, { view: "practise", table: true, plain: true });
 const RoomPage = () => createElement(InterviewRoutePage, { view: "room" });
 const PractisePage = () => createElement(InterviewRoutePage, { view: "practise" });
@@ -117,7 +118,8 @@ export const interviewHub: DesignModule = {
     { id: "table", title: "Interview table", component: TableDeveloper },
     { id: "cards", title: "Cards", component: RoomPage },
   ] },
-  { id: "practise", title: "Practice Formats", defaultVariant: "plain", variants: [
+  { id: "practise", title: "Skill Practice", defaultVariant: "skills", variants: [
+    { id: "skills", title: "Practise by skill", component: SkillPractise },
     { id: "plain", title: "No illustrations", component: PlainPractise },
     { id: "rooms", title: "Try it on the card", component: RoomsDeveloper },
     { id: "columns", title: "Columns", component: PractisePage },
