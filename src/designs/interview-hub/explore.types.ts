@@ -1,6 +1,7 @@
 import type { CharacterLook, Level } from "./studio.types";
 
-export type Tone = "violet" | "teal" | "info" | "warning" | "green" | "error" | "slate" | "sand";
+/** The eight job colours, from the --field-* tokens. */
+export type Tone = "navy" | "petrol" | "forest" | "coral" | "rose" | "honey" | "olive" | "copper";
 export type RoleField = { id: string; label: string; tone: Tone; look: CharacterLook; host: string };
 export type ExploreRole = { name: string; field: string; tests: [string, string, string]; question: string; sample: string };
 /** What the person chose on the Explore page. An empty company means any company. */

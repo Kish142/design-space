@@ -12,7 +12,7 @@ const stages: { id: Level; label: string }[] = [{ id: "easy", label: "First job"
 const has = (text: string, query: string) => text.toLowerCase().includes(query.trim().toLowerCase());
 const PAGE = 12;
 const fieldIcons: Record<string, typeof UserRound> = { tech: Code, data: ChartNoAxesColumn, business: UsersRound, sales: Megaphone, care: HeartPulse, service: ConciergeBell, teach: GraduationCap, trade: HardHat, own: Sparkles };
-const ownIndustry = { id: "own", label: "Your own company", tone: "teal" as const };
+const ownIndustry = { id: "own", label: "Your own company", tone: "forest" as const };
 
 /** Browse roles, companies and assessments as cards. A role and a company together make one interview. */
 export function Explore({ part, onPart, pick, onPick, onTry }: { part: ExplorePart; onPart: (part: ExplorePart) => void; pick: Pick; onPick: (pick: Pick) => void; onTry: () => void }) {
