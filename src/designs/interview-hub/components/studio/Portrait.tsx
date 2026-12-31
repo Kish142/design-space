@@ -1,7 +1,8 @@
 import { useId } from "react";
-import type { HumanLook, PortraitLook } from "../../studio.types";
-import { isAi } from "../journey/face-data";
+import type { CharacterAction, HumanLook, PortraitLook } from "../../studio.types";
+import { isAi, isCharacter } from "../journey/face-data";
 import { AiPortrait } from "./AiPortrait";
+import { Character } from "./Character";
 
 type Pair = [light: string, dark: string];
 const glasses: HumanLook[] = ["sand", "navy", "clay"];
@@ -29,7 +30,8 @@ const fringe = {
 };
 
 /** The interviewer for a look: a fictional person, or an AI character. */
-export function Portrait({ look, bare = false }: { look: PortraitLook; bare?: boolean }) {
+export function Portrait({ look, bare = false, action }: { look: PortraitLook; bare?: boolean; action?: CharacterAction }) {
+  if (isCharacter(look)) return <Character look={look} bare={bare} action={action} />;
   return isAi(look) ? <AiPortrait look={look} bare={bare} /> : <PersonPortrait look={look} bare={bare} />;
 }
 
