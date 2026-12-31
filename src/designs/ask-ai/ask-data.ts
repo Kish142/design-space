@@ -1,3 +1,4 @@
+import type { Answer } from "./ask-answers";
 export const documentCategories=["Documents","Images","Spreadsheets","Presentations","Text & code","Other"] as const;
 export type DocumentCategory=typeof documentCategories[number];
 export type Attachment = { id: string; name: string; size: number; type: string; category?:DocumentCategory; favorite?:boolean; addedAt?:number; folderId?:string };
@@ -11,7 +12,7 @@ export type PromptCategory=typeof promptCategories[number];
 export type Prompt = {id:string;text:string;title?:string;category?:PromptCategory;favorite?:boolean;projectId?:string};
 export type Project = {id:string;name:string;description?:string;instructions:string;files:Attachment[];pinned?:boolean;archived?:boolean};
 export type ResponseBlock = {kind:"paragraph";text:string}|{kind:"heading";text:string}|{kind:"table";headers:string[];rows:string[][]}|{kind:"list";items:string[]}|{kind:"code";language:string;text:string}|{kind:"action";text:string;prompt:string};
-export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean};
+export type ChatMessage = {id:string;role:"user"|"assistant";text:string;blocks?:ResponseBlock[];versions?:ResponseBlock[][];versionIndex?:number;state?:"done"|"generating"|"error"|"stopped";files?:Attachment[];context?:ContextSelection;projectName?:string;mode?:ToolMode;web?:boolean;answer?:Answer;ui?:Record<string,string>};
 export type AssociationKind = "company"|"job"|"role";
 export type ChatAssociation = {kind:AssociationKind;id:string;label:string;detail?:string};
 export type HistoryGrouping = "date"|"company"|"job"|"role";

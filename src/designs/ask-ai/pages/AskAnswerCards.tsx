@@ -1,0 +1,215 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { AlertTriangle, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Mail, MapPin, Pencil, Plus, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
+import { useNavigate } from "react-router";
+import { careerProfiles, modulePaths as paths, resumes, sourceInfo } from "../ask-answers";
+import type { Answer, SourceId, UsedItem } from "../ask-answers";
+import type { JobApplication } from "../../job-applications/application.types";
+import { Tip } from "./AskAuroraPanels";
+
+type Ui = Record<string, string>;
+export type CardProps = { answer: Answer; ui: Ui; jobs: JobApplication[]; busy: boolean; onUi: (patch: Ui) => void; onAsk: (text: string) => void; onRetry: () => void; onSources: () => void };
+
+function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return <button type="button" className="ac-btn" onClick={() => { void navigator.clipboard?.writeText(text).catch(() => undefined); setDone(true); window.setTimeout(() => setDone(false), 1500); }}>{done ? <Check size={15} /> : <Copy size={15} />}{done ? "Copied" : label}</button>;
+}
+
+/* Opens the module that owns the job, with the details already filled in. */
+function Handoff({ to, state, children, quiet }: { to: string; state?: unknown; children: ReactNode; quiet?: boolean }) {
+  const navigate = useNavigate();
+  return <button type="button" className="ac-btn" data-kind={quiet ? undefined : "main"} onClick={() => navigate(to, { state })}>{children}<ArrowRight size={15} aria-hidden="true" /></button>;
+}
+
+function Choices({ label, options, value, onPick, disabled }: { label: string; options: string[]; value?: string; onPick: (v: string) => void; disabled?: boolean }) {
+  return <div className="ac-choices" role="group" aria-label={label}>{options.map(o => <button key={o} type="button" aria-pressed={value === o} disabled={disabled} onClick={() => onPick(o)}>{value === o && <Check size={14} />}{o}</button>)}</div>;
+}
+
+/* ---------- Job fit ---------- */
+type Status = "met" | "resume" | "ask" | "gap";
+const fitRows: { id: string; name: string; status: Status; note: string }[] = [
+  { id: "react", name: "React and reusable components", status: "met", note: "Used in 4 projects" },
+  { id: "a11y", name: "Accessible interfaces", status: "met", note: "In your profile and resume" },
+  { id: "perf", name: "App performance", status: "resume", note: "In your profile, missing from your resume" },
+  { id: "cypress", name: "Testing with Cypress", status: "ask", note: "Not in your profile. Have you used it?" },
+  { id: "graphql", name: "GraphQL", status: "gap", note: "Not found. This is your biggest gap" },
+];
+const statusLabel: Record<Status, string> = { met: "Matched", resume: "Resume gap", ask: "Not sure", gap: "Skill gap" };
+function Fit({ answer, ui, onUi }: CardProps) {
+  const rows = fitRows.map(r => r.id === "cypress" && ui.cypress ? ui.cypress === "no" ? { ...r, status: "gap" as Status, note: "You haven't used it yet" } : { ...r, status: "resume" as Status, note: ui.cypress === "added" ? "Added to your profile, missing from your resume" : "You've used it, missing from your profile" } : r);
+  const met = rows.filter(r => r.status === "met" || r.status === "resume").length;
+  return <>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon"><Target size={22} /></span>
+      <div><h4>Good fit</h4><p>You meet <b>{met} of {rows.length}</b> key requirements for {answer.job?.title} at {answer.job?.company}.</p></div>
+      <span className="ac-pips" aria-hidden="true">{rows.map((_, i) => <i key={i} data-on={i < met} />)}</span>
+    </div>
+    <ul className="ac-reqs">{rows.map(r => <li key={r.id} data-status={r.status}>
+      <span className="ac-req-mark" aria-hidden="true">{r.status === "met" ? <Check size={14} strokeWidth={3} /> : r.status === "resume" ? <FileText size={14} /> : r.status === "ask" ? <CircleHelp size={15} /> : <Plus size={15} />}</span>
+      <div><strong>{r.name}</strong><small>{r.note}</small>
+        {r.id === "cypress" && !ui.cypress && <Choices label="Have you used Cypress?" options={["Yes, I have", "Not yet"]} onPick={v => onUi({ cypress: v === "Not yet" ? "no" : "yes" })} />}
+        {r.id === "cypress" && ui.cypress === "yes" && <button type="button" className="ac-btn ac-small" onClick={() => onUi({ cypress: "added" })}><Plus size={14} /> Add Cypress to my profile</button>}
+        {r.id === "cypress" && (ui.cypress === "added" || ui.cypress === "no") && <button type="button" className="ac-link" onClick={() => onUi({ cypress: "" })}>Undo</button>}
+      </div>
+      <span className="ac-status">{statusLabel[r.status]}</span>
+    </li>)}</ul>
+    <p><b>My advice:</b> apply, but add your performance work to your resume first. It takes a few minutes and this job asks for it.</p>
+    <div className="ac-actions"><Handoff to={paths.resume} state={{ job: answer.job, instructions: ["Add performance work"] }}>Fix my resume</Handoff><Handoff quiet to={paths.practice} state={{ job: answer.job, topic: "GraphQL" }}>Practise GraphQL</Handoff></div>
+  </>;
+}
+
+/* ---------- Resume ---------- */
+const before = "Worked on the company dashboard.";
+const suggested = "Built reusable React and TypeScript components for the company dashboard, with full keyboard support.";
+function Rewrite({ answer, ui, onUi }: CardProps) {
+  const [draft, setDraft] = useState(ui.text ?? suggested);
+  const text = ui.text ?? suggested;
+  const done = ui.state === "accepted", skipped = ui.state === "skipped", editing = ui.state === "editing";
+  return <>
+    <p>Here's a stronger version of your first bullet.</p>
+    <div className="ac-diff" data-done={done}>
+      <div><small>Before</small><p>{before}</p></div>
+      <div data-new><small>After</small>{editing ? <textarea aria-label="Edit the new bullet" autoFocus rows={3} value={draft} onChange={e => setDraft(e.target.value)} /> : <p>{text}</p>}</div>
+      <div data-why><small>Why</small><p>It names what you built and the skills you used. Both are in your profile.</p></div>
+    </div>
+    {done ? <p className="ac-done" role="status"><Check size={16} /> Updated in {answer.resume}. <button type="button" className="ac-link" onClick={() => onUi({ state: "" })}>Undo</button></p>
+      : skipped ? <p className="ac-done" data-quiet role="status">Skipped. Your resume didn't change. <button type="button" className="ac-link" onClick={() => onUi({ state: "" })}>Undo</button></p>
+      : editing ? <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={!draft.trim()} onClick={() => onUi({ text: draft.trim(), state: "accepted" })}><Check size={15} /> Save to resume</button><button type="button" className="ac-btn" onClick={() => { setDraft(text); onUi({ state: "" }); }}>Cancel</button></div>
+      : <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" onClick={() => onUi({ state: "accepted" })}><Check size={15} /> Accept</button><button type="button" className="ac-btn" onClick={() => onUi({ state: "editing" })}><Pencil size={14} /> Edit</button><button type="button" className="ac-btn" onClick={() => onUi({ state: "skipped" })}><X size={15} /> Skip</button></div>}
+    <p className="ac-ask"><CircleHelp size={17} aria-hidden="true" /><span>How many people use this dashboard? A real number would make the line stronger. I won't guess one.</span></p>
+  </>;
+}
+function Review({ answer }: CardProps) {
+  const full = answer.resume === resumes[1];
+  const fixes = full ? [["Lead with one strength", "Your summary covers frontend, backend and DevOps equally. Pick the one this job needs."], ["Show API results", "Three API bullets say what you did, but not what changed."], ["Trim older roles", "Your first job takes a third of page one."]]
+    : [["Add your performance work", "It's in your profile, but this resume doesn't mention it."], ["Make bullet one specific", "\"Worked on the company dashboard\" doesn't say what you built."], ["Move skills higher", "React and TypeScript appear only on page two."]];
+  return <>
+    <p>Here are the three fixes that would help <b>{answer.resume}</b> most{answer.job ? ` for ${answer.job.company}` : ""}, starting with the most important.</p>
+    <ol className="ac-steps">{fixes.map(([t, d]) => <li key={t}><strong>{t}</strong><span>{d}</span></li>)}</ol>
+  </>;
+}
+function Tailor({ answer, ui, onUi }: CardProps) {
+  const profile = ui.profile ?? careerProfiles[0];
+  return <>
+    <p>I'll set this up in Resume Studio. Check the details, then create it there with the page in view.</p>
+    <dl className="ac-pass">
+      <div><dt><BriefcaseBusiness size={16} /> Job</dt><dd>{answer.job?.title}, {answer.job?.company}</dd></div>
+      <div><dt><UserRound size={16} /> Career profile</dt><dd><Choices label="Career profile" options={[...careerProfiles]} value={profile} onPick={v => onUi({ profile: v })} /></dd></div>
+      <div><dt><Pencil size={16} /> Your instructions</dt><dd>{answer.instructions?.length ? answer.instructions.join(". ") : "None yet. Add them here in the chat, such as \"keep it to one page\"."}</dd></div>
+    </dl>
+    <div className="ac-actions"><Handoff to={paths.resume} state={{ job: answer.job, profile, instructions: answer.instructions }}>Open in Resume Studio</Handoff></div>
+    <p className="ac-note">Your main resume stays as it is. This creates "Resume – {answer.job?.company}".</p>
+  </>;
+}
+
+/* ---------- Interview ---------- */
+function Prepare({ answer }: CardProps) {
+  const topics: [string, string, number | null][] = [["Accessibility", answer.job ? "The job asks for it, and it's your lowest score" : "Your lowest score", 45], ["App performance", answer.job ? "Named in the job description" : "Worth a refresh", 68], ["Reusable components", "A strength, so prepare one good story", null]];
+  return <>
+    <p>{answer.job ? <>For <b>{answer.job.company}</b>, start with accessibility, then performance.</> : "Start with accessibility, your lowest practice score."}</p>
+    <ol className="ac-topics">{topics.map(([t, why, score]) => <li key={t}><div><strong>{t}</strong><small>{why}</small></div>{score === null ? <span className="ac-status" data-good>Strong</span> : <span className="ac-score" aria-label={`Practice score ${score} percent`}><i style={{ inlineSize: score + "%" }} /><b>{score}%</b></span>}</li>)}</ol>
+    <div className="ac-actions"><Handoff to={paths.practice} state={{ job: answer.job, topic: "Accessibility" }}>Practise accessibility{answer.job ? " for this job" : ""}</Handoff></div>
+    <p className="ac-note">Practice opens in Interview Hub, so your scores stay in one place.</p>
+  </>;
+}
+function Mistake() {
+  return <>
+    <p>The question asked for a control that opens a menu. You used a clickable <code>div</code>, which looks right but fails for people who use a keyboard or a screen reader.</p>
+    <div className="ac-diff"><div><small>Your answer</small><p><code>{"<div onClick={open}>Menu</div>"}</code></p></div><div data-new><small>Better</small><p><code>{"<button aria-expanded={isOpen} onClick={open}>Menu</button>"}</code></p></div><div data-why><small>Why</small><p>A button can be reached with Tab and pressed with Enter. <code>aria-expanded</code> tells screen readers if the menu is open.</p></div></div>
+    <div className="ac-actions"><Handoff to={paths.practice} state={{ topic: "Accessibility" }}>Try a similar question</Handoff></div>
+  </>;
+}
+
+/* ---------- Scam check ---------- */
+function Scam() {
+  return <>
+    <div className="ac-risk"><ShieldAlert size={24} aria-hidden="true" /><div><h4>High risk</h4><p>Don't pay or share documents yet.</p></div></div>
+    <ul className="ac-signs">
+      <li data-serious><AlertTriangle size={16} /><span><strong>It asks for money before joining</strong><small>Serious sign. This alone makes it high risk.</small></span></li>
+      <li><Mail size={16} /><span><strong>It uses a Gmail address</strong><small>Weaker sign. Some small companies do this too.</small></span></li>
+      <li><CircleHelp size={16} /><span><strong>You were selected without an interview</strong><small>Tell me if you did speak to someone.</small></span></li>
+      <li data-unknown><Globe size={16} /><span><strong>I couldn't verify the opening</strong><small>No matching job on the company's careers page.</small></span></li>
+    </ul>
+    <p><b>What to do:</b> find the company's official website yourself and ask them about this offer. Don't use the contact details in the message, and don't send Aadhaar, PAN or bank details.</p>
+  </>;
+}
+
+/* ---------- Career direction ---------- */
+function Career({ ui, onUi, onAsk, busy }: CardProps) {
+  const ready = ui.lead && ui.time;
+  const lead = ui.lead !== "Stay hands-on";
+  const options = lead ? [["Frontend Lead", "Closest to your work now, with some people leadership", "Mentoring, planning, code review"], ["UI Platform Engineer", "Uses your component and accessibility strengths", "Design systems, build tools"], ["Engineering Manager", "More people work, less code", "Hiring, feedback, delivery"]]
+    : [["UI Platform Engineer", "Uses your component and accessibility strengths", "Design systems, build tools"], ["Full Stack Engineer", "Builds on your API work", "Node.js, databases"], ["Accessibility Specialist", "Few people have this skill in depth", "WCAG audits, testing"]];
+  return <>
+    <p>Two quick questions first, so I don't give you a generic plan.</p>
+    <div className="ac-q"><strong>Would you like to lead people?</strong><Choices label="Would you like to lead people?" options={["Yes, a small team", "Stay hands-on"]} value={ui.lead} onPick={v => onUi({ lead: v })} /></div>
+    <div className="ac-q"><strong>When do you want to move?</strong><Choices label="When do you want to move?" options={["Within 6 months", "I can take longer"]} value={ui.time} onPick={v => onUi({ time: v })} /></div>
+    {ready && <div className="ac-reveal">
+      <div className="an-table"><table><thead><tr><th scope="col">Option</th><th scope="col">Why it fits you</th><th scope="col">What you'd need to learn</th></tr></thead><tbody>{options.map((o, i) => <tr key={o[0]} data-pick={i === 0}><td><b>{o[0]}</b></td><td>{o[1]}</td><td>{o[2]}</td></tr>)}</tbody></table></div>
+      <p><b>My pick: {options[0][0]}.</b> {lead ? "You want to lead, and it builds on what you already do every day." : "You want to stay hands-on, and it uses your strongest skills."} {ui.time === "Within 6 months" ? "It's also realistic in six months." : "With more time, you can go for a senior role."}</p>
+      <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={busy} onClick={() => onAsk(`Make a simple weekly plan to become a ${options[0][0]}`)}>Plan my first steps<ArrowRight size={15} /></button></div>
+    </div>}
+  </>;
+}
+
+/* ---------- Jobs ---------- */
+function Compare({ answer, jobs }: CardProps) {
+  const offers = answer.used.some(u => u.label.includes("offers"));
+  const local = answer.used.some(u => u.source === "memory");
+  const open = jobs.filter(j => offers ? j.status === "offer" : ["applied", "shortlisted", "interviewing"].includes(j.status));
+  const suits = (j: JobApplication) => /remote/i.test(j.workMode) || /chennai/i.test(j.location);
+  const shown = [...open].sort((a, b) => local ? Number(suits(b)) - Number(suits(a)) : 0).slice(0, 3);
+  const top = shown[0];
+  if (!top) return <p>You don't have any {offers ? "offers" : "open applications"} to compare yet.</p>;
+  return <>
+    <p>{local ? <>I'd put <b>{top.company}</b> first, because it works without relocating.</> : <>I'd put <b>{top.company}</b> first. It's the closest match to your experience.</>}</p>
+    <ol className="ac-jobs">{shown.map((j, i) => <li key={j.id} data-top={i === 0}><span className="ac-rank">{i + 1}</span><div><strong>{j.title}</strong><small>{j.company}</small></div><span className="ac-place"><MapPin size={14} /> {j.workMode || "Not stated"}{j.location ? ", " + j.location : ""}</span></li>)}</ol>
+    <p>{local && shown.some(j => !suits(j)) ? "The lower ones need you to move, or don't say." : offers ? "Before you decide, check the notice period, the full pay package and who you'd report to." : "Spend your time on these first, then come back to the rest."}</p>
+  </>;
+}
+function FollowUp({ answer }: CardProps) {
+  const text = `Hello,\n\nI applied for the ${answer.job?.title ?? "role"} position ${answer.days} days ago and I'm still very interested. Is there any update you can share, or anything else you need from me?\n\nThank you,\nAlex Morgan`;
+  return <>
+    <p>Yes. It's been {answer.days} days with no update, so a short, polite message is reasonable. Here's one you can send:</p>
+    <blockquote className="ac-letter">{text}</blockquote>
+    <div className="ac-actions"><CopyButton text={text} label="Copy message" /><Handoff quiet to={paths.applications} state={{ job: answer.job, reminder: true }}><Bell size={15} /> Set a reminder</Handoff></div>
+  </>;
+}
+function WhichJob({ answer, jobs, onAsk, busy }: CardProps) {
+  return <><p>Which job do you mean?</p><Choices label="Choose a job" disabled={busy} options={jobs.filter(j => ["interviewing", "shortlisted", "applied"].includes(j.status)).slice(0, 4).map(j => `${j.company}, ${j.title}`)} onPick={v => onAsk(answer.about === "tailor" ? `Customize my resume for ${v}` : `Am I a good fit for ${v}?`)} /></>;
+}
+
+/* ---------- Which card for which answer ---------- */
+export function AnswerCard(p: CardProps) {
+  switch (p.answer.kind) {
+    case "fit": return <Fit {...p} />;
+    case "rewrite": return <Rewrite {...p} />;
+    case "review": return <Review {...p} />;
+    case "which-resume": return <><p>You have two resumes. Which one should I use?</p><Choices label="Choose a resume" disabled={p.busy} options={[...resumes]} onPick={v => p.onAsk(`Use my ${v}`)} /></>;
+    case "which-job": return <WhichJob {...p} />;
+    case "tailor": return <Tailor {...p} />;
+    case "prepare": return <Prepare {...p} />;
+    case "mistake": return <Mistake />;
+    case "scam": return <Scam />;
+    case "career": return <Career {...p} />;
+    case "compare": return <Compare {...p} />;
+    case "follow-up": return <FollowUp {...p} />;
+    case "off": return <><p>{sourceInfo[p.answer.off ?? "profile"].label} is turned off, so I can't use it to answer this.</p><div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" onClick={p.onSources}><Settings2 size={15} /> Review what ResKit AI can use</button></div></>;
+    case "error": return <div className="ac-error" role="alert"><AlertTriangle size={18} /><div><strong>That answer didn't come through</strong><p>Your message is safe. Check your connection and try again.</p></div><button type="button" className="ac-btn" onClick={p.onRetry}><RefreshCw size={15} /> Try again</button></div>;
+    default: return null;
+  }
+}
+
+/* ---------- Used line, web sources and memory line ---------- */
+const usedIcons: Record<SourceId | "memory" | "file", typeof FileText> = { profile: UserRound, resumes: FileText, applications: BriefcaseBusiness, practice: Target, mail: Mail, memory: Bookmark, file: BookOpenText };
+export function UsedLine({ items }: { items: UsedItem[] }) {
+  if (!items.length) return null;
+  return <div className="ac-used"><span>Used:</span><ul>{items.map(u => { const I = usedIcons[u.source]; return <li key={u.source + u.label}><I size={14} aria-hidden="true" />{u.label}</li>; })}</ul><Tip label={items.some(u => u.source === "resumes") ? "Wrong one? Type \"use my Full Stack Resume\"" : "Wrong one? Tell me which to use"}><button type="button" aria-label="How to correct what was used"><CircleHelp size={15} /></button></Tip></div>;
+}
+export function WebLine({ answer }: { answer: Answer }) {
+  if (!answer.web?.length) return null;
+  return <div className="ac-web"><span><Globe size={14} aria-hidden="true" /> Searched the web</span><ol>{answer.web.map(w => <li key={w.site}>{w.title}<small>{w.site}</small></li>)}</ol></div>;
+}
+export function MemoryLine({ text, saved, onUndo, onOpen }: { text: string; saved: boolean; onUndo: () => void; onOpen: () => void }) {
+  return <p className="ac-memory" role="status"><Bookmark size={15} aria-hidden="true" /><span>{saved ? <>Saved to memory: <b>{text}</b></> : "Removed from memory"}</span>{saved && <><button type="button" className="ac-link" onClick={onUndo}><RotateCcw size={13} /> Undo</button><button type="button" className="ac-link" onClick={onOpen}>See memory</button></>}</p>;
+}
