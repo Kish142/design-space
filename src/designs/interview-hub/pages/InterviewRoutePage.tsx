@@ -6,6 +6,7 @@ import { EditRounds } from "../components/journey/EditRounds";
 import { Explore } from "../components/journey/Explore";
 import { InterviewRoom } from "../components/journey/InterviewRoom";
 import { Intelligence } from "../components/journey/Intelligence";
+import { JobMatch } from "../components/journey/JobMatch";
 import { PlanRoom } from "../components/journey/PlanRoom";
 import { PracticeRooms } from "../components/journey/PracticeRooms";
 import { PracticeFloor } from "../components/journey/PracticeFloor";
@@ -46,6 +47,8 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
   const [rounds, setRounds] = useState<Record<string, Round[]>>(() => Object.fromEntries(journeyJobs.map(item => [item.id, item.rounds])));
   const [stories, setStories] = useState<Record<string, Story[]>>(() => Object.fromEntries(journeyJobs.map(item => [item.id, item.stories])));
   const [faceStyle, setFaceStyle] = useState<FaceStyle>(characters ? "three" : "professional");
+  /** Short notes people add as proof for a skill in the job description. */
+  const [proof, setProof] = useState<Record<string, Record<string, string>>>({});
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const base = studioJobs.find(item => item.id === jobId) ?? studioJobs[0];
   const data = journeyJobs.find(item => item.id === base.id) ?? journeyJobs[0];
@@ -131,7 +134,8 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
         {view === "replay" && explore && <ReplayReview job={base} onAgain={answerAgain} />}
         {view === "replay" && !explore && <AnswerReplay moments={base.moments} />}
         {view === "readiness" && <Readiness jobId={base.id} rounds={rounds[base.id]} onView={setView} />}
-        {view === "intelligence" && <Intelligence data={data} stories={stories[base.id]} onView={setView} />}
+        {view === "intelligence" && explore && <JobMatch data={data} stories={stories[base.id]} notes={proof[base.id] ?? {}} onNote={(skill, text) => setProof(current => ({ ...current, [base.id]: { ...current[base.id], [skill]: text } }))} onView={setView} />}
+        {view === "intelligence" && !explore && <Intelligence data={data} stories={stories[base.id]} onView={setView} />}
       </div>
     </div>
   );

@@ -67,6 +67,7 @@ const StoriesPage = () => createElement(InterviewRoutePage, { view: "stories" })
 const ReplayAgain = () => createElement(InterviewRoutePage, { view: "replay", table: true, characters: true, explore: true });
 const ReplayPage = () => createElement(InterviewRoutePage, { view: "replay" });
 const ReadinessPage = () => createElement(InterviewRoutePage, { view: "readiness" });
+const JobMatchPage = () => createElement(InterviewRoutePage, { view: "intelligence", table: true, characters: true, explore: true });
 const IntelligencePage = () => createElement(InterviewRoutePage, { view: "intelligence" });
 
 export const interviewHub: DesignModule = {
@@ -132,7 +133,10 @@ export const interviewHub: DesignModule = {
     { id: "wave", title: "Dark player", component: ReplayPage },
   ] },
   { id: "readiness", title: "Readiness Map", component: ReadinessPage },
-  { id: "career-intelligence", title: "Career Intelligence", component: IntelligencePage },
+  { id: "career-intelligence", title: "Career Intelligence", defaultVariant: "match", variants: [
+    { id: "match", title: "Job description and your proof", component: JobMatchPage },
+    { id: "list", title: "List", component: IntelligencePage },
+  ] },
   { id: "create-interview", title: "Create Interview", component: StudioCustom },
   { id: "live-interview", title: "Live Interview", component: StudioLive },
   { id: "interview-report", title: "Interview Report", component: StudioReport },

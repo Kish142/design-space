@@ -1,0 +1,56 @@
+/* Design S · Career Intelligence: read the job description, match it to your proof, and practise the question. */
+.cin { gap:16px; }
+.cin > section > header h2 { font-size:26px !important; line-height:34px !important; letter-spacing:-.6px; }
+.cin > section > header > p { margin-top:2px; font-size:14px; color:var(--text-secondary); }
+.cin-skills { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0 8px; }
+.ih-page .cin-skills button { display:flex; align-items:center; gap:13px; width:100%; height:100%; min-height:76px; padding:13px 14px; border:1px solid var(--line); border-radius:18px; font-size:12.5px; line-height:18px; text-align:left; color:var(--text-secondary); background:var(--surface-card); transition:border-color 150ms; }
+.cin-skills i { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:13px; color:var(--text-primary); background:var(--surface-muted); }
+.cin-skills strong { display:block; font-size:15px; line-height:21px; color:var(--text-primary); }
+.ih-page .cin-skills button:hover { border-color:var(--text-muted); }
+.ih-page .cin-skills button[aria-pressed=true] { border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
+.cin-skills [aria-pressed=true] i { color:#fff; background:var(--primary); }
+
+.cin-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:16px; }
+.cin-card { min-width:0; padding:22px 26px; border:1px solid var(--line); border-radius:18px; background:var(--surface-card); }
+.cin-card > header { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:32px; }
+.exp .cin-card h3 { font-size:18px; line-height:26px; letter-spacing:-.3px; }
+.ih-page .cin-card > header button { display:inline-flex; align-items:center; gap:7px; min-height:32px; padding:4px 6px; border:0; font-size:13px; font-weight:600; color:var(--primary); background:none; }
+.ih-page .cin-card > header button:hover { text-decoration:underline; text-underline-offset:3px; }
+
+.cin-ad { display:flex; flex-direction:column; }
+.cin-text { margin:14px 0 22px; font-size:19px; line-height:35px; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text-primary); }
+.ih-page .cin-text button { display:inline; min-height:0; padding:3px 7px; border:1.5px solid transparent; border-radius:8px; font:inherit; font-weight:600; line-height:1.3; color:var(--text-primary); background:var(--primary-300); }
+.ih-page .cin-text button[data-ready=false] { border:1.5px dashed var(--text-muted); background:none; }
+.ih-page .cin-text button:hover { border-color:var(--primary); }
+.ih-page .cin-text button[aria-pressed=true] { border-color:var(--primary); color:#fff; background:var(--primary); }
+.cin-ad footer { display:flex; flex-wrap:wrap; gap:6px 20px; margin-top:auto; font-size:13px; color:var(--text-secondary); }
+.cin-ad footer span { display:inline-flex; align-items:center; gap:8px; }
+.cin-ad footer span::before { content:""; width:20px; height:14px; border:1.5px solid transparent; border-radius:5px; background:var(--primary-300); }
+.cin-ad footer span[data-ready=false]::before { border:1.5px dashed var(--text-muted); background:none; }
+.cin-ad small { display:block; margin-top:10px; font-size:12.5px; line-height:18px; color:var(--text-secondary); }
+.ih-page .cin textarea { display:block; width:100%; margin:8px 0 12px; padding:12px 14px; border:1px solid var(--border-strong); border-radius:12px; font-size:15px; line-height:23px; resize:vertical; color:var(--text-primary); background:var(--surface-card); }
+.ih-page .cin textarea:is(:focus,:focus-visible) { border-color:var(--primary); outline:0; box-shadow:0 0 0 3px var(--primary-300); }
+.cin-ad form { margin-top:4px; }
+.cin-ad form > div { display:flex; flex-wrap:wrap; gap:10px; }
+
+.cin-detail { display:flex; flex-direction:column; }
+.cin-detail > p { margin-top:6px; font-size:14px; color:var(--text-secondary); }
+.cin-part { padding:14px 0 20px; }
+.cin-part + .cin-part { margin-top:auto; padding:18px 0 0; border-top:1px solid var(--line); }
+.exp .cin-part h4 { font:600 13px/20px var(--font-heading); letter-spacing:0; color:var(--text-secondary); }
+.cin-proof { display:flex; gap:12px; margin:8px 0 8px; font-size:16px; font-weight:600; line-height:24px; color:var(--text-primary); }
+.cin-proof svg { flex:none; margin-top:3px; }
+.cin-proof small { display:block; font-size:13.5px; font-weight:400; line-height:20px; color:var(--text-secondary); }
+.cin-part .ih-text-link { margin-left:30px; }
+.cin-part label { display:block; margin-top:4px; font-size:14.5px; line-height:21px; }
+.cin-ask { margin:6px 0 16px; font:600 20px/29px var(--font-heading); letter-spacing:-.3px; }
+.cin-say { display:flex; flex:1; flex-direction:column; margin-top:12px; }
+.exp .cin-say h3 { font-size:20px; line-height:29px; }
+.ih-page .cin .st-secondary:disabled { opacity:.55; }
+
+.cin-missing ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 26px; margin-top:12px; }
+.cin-missing li { padding-top:12px; border-top:2px solid var(--border-strong); font-size:14px; line-height:21px; color:var(--text-secondary); }
+.cin-missing strong { display:block; font-size:14.5px; color:var(--text-primary); }
+
+@container (max-width:900px) { .cin-main { grid-template-columns:minmax(0,1fr); } .cin-missing ul { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (max-width:680px) { .cin-skills { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .cin-card { padding:18px; } .cin-text { font-size:17px; line-height:32px; } }
