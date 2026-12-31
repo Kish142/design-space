@@ -1,4 +1,4 @@
-import type { ExploreRole, ReadyPick, RoleField } from "./explore.types";
+import type { ExploreRole, ReadyPick, RoleField, Tone } from "./explore.types";
 import type { Person } from "./journey.types";
 import { studioJobs } from "./studio-data";
 import type { StudioJob } from "./studio.types";
@@ -10,8 +10,8 @@ export const roleFields: RoleField[] = [
   { id: "sales", label: "Sales and marketing", tone: "error", look: "kenji", host: "Kenji" },
   { id: "care", label: "Healthcare", tone: "green", look: "zara", host: "Zara" },
   { id: "service", label: "Service and hospitality", tone: "warning", look: "kofi", host: "Kofi" },
-  { id: "teach", label: "Education", tone: "info", look: "elena", host: "Elena" },
-  { id: "trade", label: "Engineering and trades", tone: "teal", look: "kofi", host: "Kofi" },
+  { id: "teach", label: "Education", tone: "slate", look: "elena", host: "Elena" },
+  { id: "trade", label: "Engineering and trades", tone: "sand", look: "kofi", host: "Kofi" },
 ];
 
 const everyRole: ExploreRole[] = [
@@ -55,9 +55,17 @@ const everyRole: ExploreRole[] = [
   { name: "Marketing Intern", field: "sales", tests: ["Writing clearly", "Curiosity", "Organisation"], question: "Which advert did you notice this month, and why did it work?", sample: "A bus advert for a bank had only five words. I could read it before the bus moved, and it answered a question I really had." },
   { name: "Finance Intern", field: "data", tests: ["Accuracy", "Spreadsheets", "Willing to learn"], question: "How do you make sure a spreadsheet has no mistakes?", sample: "I add the total in two ways and compare. Then I check the largest and smallest numbers, because a typing mistake often shows there." },
   { name: "HR Intern", field: "business", tests: ["Keeping things private", "Organisation", "Kind communication"], question: "A colleague asks you what someone else earns. What do you say?", sample: "I tell them politely that I can't share it, because it is private. If they have a question about their own pay, I tell them who can help." },
+  { name: "Lab Technician", field: "care", tests: ["Accuracy", "Following a process", "Safety"], question: "A test result looks wrong. What do you do before you send it?", sample: "I check the label and the machine first, then run the sample again. If it still looks unusual, I ask a senior colleague before I send anything." },
+  { name: "Care Assistant", field: "care", tests: ["Kindness", "Respect", "Noticing changes"], question: "Someone you care for refuses a meal. What do you do?", sample: "I ask why, offer something else, and try again a little later. I write it down and tell the nurse, because it may be a sign that they are unwell." },
+  { name: "Event Coordinator", field: "service", tests: ["Planning", "Working with suppliers", "Staying calm"], question: "The sound system fails ten minutes before the event. What do you do?", sample: "I call the technician, ask the host to welcome people while we fix it, and bring in the small spare speaker in case we need it." },
+  { name: "Teaching Assistant", field: "teach", tests: ["Patience", "Supporting a teacher", "Encouraging children"], question: "A child says, 'I can't do this.' How do you help?", sample: "I ask them to show me the part they can do. Then we do one small step together, and they try the next one alone." },
+  { name: "Corporate Trainer", field: "teach", tests: ["Explaining clearly", "Holding attention", "Checking learning"], question: "Half the room is looking at their phones. What do you change?", sample: "I stop talking and give them a short task in pairs, using a problem from their own work. Then we compare answers." },
+  { name: "School Counsellor", field: "teach", tests: ["Listening", "Keeping children safe", "Working with families"], question: "A student tells you something worrying and asks you to keep it secret. What do you say?", sample: "I thank them for telling me, and explain that I must share it if someone could be hurt. Then I follow the school's safety steps the same day." },
+  { name: "Maintenance Technician", field: "trade", tests: ["Finding faults", "Safe working", "Preventing problems"], question: "A machine stops for the third time this week. What do you do differently?", sample: "I stop fixing only the symptom. I check the repair notes for a pattern, find the worn part, and add it to the regular checks." },
+  { name: "Delivery Driver", field: "trade", tests: ["Road safety", "Planning a route", "Customer care"], question: "You are running late with ten deliveries left. What do you do?", sample: "I don't drive faster. I tell the office, change the order to save time, and make sure the urgent parcels arrive first." },
 ];
 /** A mix of professions comes first. */
-const first = ["Software Engineer", "Product Manager", "Data Analyst", "Customer Service Representative", "Business Analyst", "Marketing Manager", "Account Manager", "Sales Executive", "Financial Analyst", "Staff Nurse", "Cybersecurity Analyst", "Web Designer", "Primary School Teacher", "Project Manager", "Full Stack Developer"];
+const first = ["Staff Nurse", "Software Engineer", "Chef", "Marketing Manager", "Primary School Teacher", "Data Analyst", "Civil Engineer", "Customer Service Representative", "Accountant", "Web Designer", "Pharmacist", "Product Manager"];
 const rank = (role: ExploreRole) => { const place = first.indexOf(role.name); return place < 0 ? first.length : place; };
 export const roles = [...everyRole].sort((a, b) => rank(a) - rank(b));
 
@@ -69,22 +77,24 @@ export const ownRole = (name: string): ExploreRole => ({
 });
 export const fieldOf = (role: ExploreRole): RoleField => roleFields.find(field => field.id === role.field) ?? { id: "own", label: "Your own role", tone: "violet", look: "zara", host: "Zara" };
 
-const has = (pattern: RegExp) => (role: ExploreRole) => pattern.test(role.name);
-const inField = (...ids: string[]) => (role: ExploreRole) => ids.includes(role.field);
-export const roleFilters: { id: string; label: string; test: (role: ExploreRole) => boolean }[] = [
+/** Filters are the fields, plus two that cut across them. */
+export const roleFilters: { id: string; label: string; tone?: Tone; test: (role: ExploreRole) => boolean }[] = [
   { id: "all", label: "All", test: () => true },
-  { id: "tech", label: "Tech", test: role => role.field === "tech" || role.name === "Data Scientist" },
-  { id: "management", label: "Management", test: has(/Manager|Supervisor|HR Executive/) },
-  { id: "intern", label: "Intern", test: has(/Intern$/) },
-  { id: "engineering", label: "Engineering", test: has(/Engineer|Developer|Electrician/) },
-  { id: "finance", label: "Finance", test: has(/Financ|Accountant/) },
-  { id: "analyst", label: "Analyst", test: has(/Analyst/) },
-  { id: "sales", label: "Sales and marketing", test: inField("sales") },
-  { id: "healthcare", label: "Healthcare", test: inField("care") },
-  { id: "service", label: "Service", test: inField("service") },
-  { id: "education", label: "Education", test: inField("teach") },
+  ...roleFields.map(field => ({ id: field.id, label: field.label, tone: field.tone, test: (role: ExploreRole) => role.field === field.id })),
+  { id: "first", label: "First jobs", test: role => role.name.endsWith("Intern") },
 ];
-export const companies = ["Google", "Accenture", "Aditya Birla Group", "Adobe", "Airbnb", "Amazon", "Ather Energy", "Capgemini", "Cognizant", "CRED", "Dabur", "Delhivery", "HCLTech", "Johnson & Johnson", "JPMorgan Chase", "LinkedIn", "Netflix", "NVIDIA", "Nykaa", "Ola", "Pinterest", "Reliance Industries", "Swiggy", "Walmart", "Wipro", "Max Healthcare", "X", "Sonata Software", "Hexaware", "Zendesk", "CarDekho", "Meesho"];
+export const industries: { id: string; label: string; companies: string[] }[] = [
+  { id: "tech", label: "Software", companies: ["Adobe", "Google", "LinkedIn", "Microsoft", "NVIDIA", "Zendesk", "Zoho"] },
+  { id: "services", label: "IT services", companies: ["Accenture", "Capgemini", "Cognizant", "HCLTech", "Infosys", "TCS", "Wipro"] },
+  { id: "shop", label: "Shopping and food", companies: ["Amazon", "Flipkart", "Meesho", "Nykaa", "Swiggy", "Walmart"] },
+  { id: "travel", label: "Travel and hotels", companies: ["Airbnb", "IndiGo", "Marriott", "Ola"] },
+  { id: "money", label: "Banks and money", companies: ["CRED", "HDFC Bank", "JPMorgan Chase"] },
+  { id: "health", label: "Healthcare", companies: ["Apollo Hospitals", "Johnson & Johnson", "Max Healthcare"] },
+  { id: "build", label: "Engineering", companies: ["Ather Energy", "Larsen & Toubro", "Tata Steel"] },
+  { id: "media", label: "Media", companies: ["Netflix", "Pinterest"] },
+];
+export const companies = industries.flatMap(({ companies: names, ...industry }) => names.map(name => ({ name, industry }))).sort((a, b) => a.name.localeCompare(b.name));
+export const monogram = (name: string) => { const words = name.split(/[\s&]+/).filter(Boolean); return words.length > 1 ? `${words[0][0]}${words[1][0]}` : name.slice(0, 2); };
 
 /** Job titles and opening questions that fit any profession. */
 const anyJob: Record<string, [string, string?]> = {

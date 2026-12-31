@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ClipboardCheck, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calculator, Check, Handshake, Laptop, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
 import { clock } from "../../boss-data";
 import { agreement, assessmentGroups } from "../../skill-tests";
 import type { Assessment, Questionnaire, SkillTest } from "../../explore.types";
@@ -69,37 +69,32 @@ function Statements({ test }: { test: Questionnaire }) {
 
 const sizeOf = (test: Assessment) => "questions" in test ? test.questions.length : test.statements.length;
 
-export function Assessments() {
-  const [filter, setFilter] = useState<string>();
-  const [openId, setOpenId] = useState<string>();
-  const test = assessmentGroups.flatMap(group => group.tests).find(item => item.id === openId);
+const groupIcons = { aptitude: Calculator, workplace: Handshake, psychometric: MessageCircleQuestion, digital: Laptop };
 
-  if (test) return (
-    <section className="exp-panel" aria-labelledby="exp-title" data-design-id="exp-test" data-design-name="Assessment">
-      <button type="button" className="exp-back" onClick={() => setOpenId(undefined)}><ArrowLeft size={16} aria-hidden="true" /> All assessments</button>
+/** Four sheets, one for each kind of test. Every line opens a test. */
+export function Assessments() {
+  const [openId, setOpenId] = useState<string>();
+  const group = assessmentGroups.find(item => item.tests.some(test => test.id === openId));
+  const test = group?.tests.find(item => item.id === openId);
+
+  if (group && test) return (
+    <section data-tone={group.tone} aria-labelledby="exp-title" data-design-id="exp-test" data-design-name="Skill test">
+      <button type="button" className="exp-back" onClick={() => setOpenId(undefined)}><ArrowLeft size={16} aria-hidden="true" /> All skill tests</button>
       <h2 id="exp-title" className="exp-testname">{test.label}</h2>
       {"questions" in test ? <Runner key={test.id} test={test} /> : <Statements key={test.id} test={test} />}
     </section>
   );
 
   return (
-    <section className="exp-panel" aria-labelledby="exp-title" data-design-id="exp-assessments" data-design-name="Assessments">
-      <header className="exp-head"><h2 id="exp-title"><ClipboardCheck size={30} aria-hidden="true" />Assessments</h2></header>
-      <div className="exp-filters" role="group" aria-label="Filter assessments">
-        <button type="button" aria-pressed={!filter} onClick={() => setFilter(undefined)}>All</button>
-        {assessmentGroups.map(group => <button key={group.id} type="button" aria-pressed={filter === group.id} onClick={() => setFilter(group.id)}>{group.label}</button>)}
-      </div>
-      {assessmentGroups.filter(group => !filter || group.id === filter).map(group => (
-        <section key={group.id} className="exp-group" aria-labelledby={`exp-${group.id}`}>
-          <header><div><h3 id={`exp-${group.id}`}>{group.label}</h3><p>{group.note}</p></div><span>{group.tests.length} tests</span></header>
-          <ul>{group.tests.map(item => <li key={item.id}>
-            <p><b>Free</b><span>{item.topic}</span></p>
-            <h4>{item.label}</h4>
-            <dl><div><dt>{"questions" in item ? "Questions" : "Statements"}</dt><dd>{sizeOf(item)}</dd></div><div><dt>Duration</dt><dd>{item.minutes} min</dd></div>{"statements" in item && <div><dt>Score</dt><dd>None</dd></div>}</dl>
-            <button type="button" aria-label={`Start ${item.label}`} onClick={() => setOpenId(item.id)}>{"questions" in item ? "Start test" : "See example"}</button>
-          </li>)}</ul>
-        </section>
-      ))}
+    <section aria-labelledby="exp-title" data-design-id="exp-assessments" data-design-name="Skill tests">
+      <header className="exp-head"><h2 id="exp-title">Warm up for the tests employers send</h2></header>
+      <div className="exp-sheets">{assessmentGroups.map(item => {
+        const Icon = groupIcons[item.id as keyof typeof groupIcons];
+        return <section key={item.id} data-tone={item.tone} aria-labelledby={`exp-${item.id}`}>
+          <header><i aria-hidden="true"><Icon size={26} /></i><div><h3 id={`exp-${item.id}`}>{item.label}</h3><p>{item.note}</p></div></header>
+          <ul>{item.tests.map(entry => <li key={entry.id}><button type="button" onClick={() => setOpenId(entry.id)}><strong>{entry.label}</strong><span>{sizeOf(entry)} {"questions" in entry ? "questions" : "statements"}, {entry.minutes} min</span><ArrowRight size={18} aria-hidden="true" /></button></li>)}</ul>
+        </section>;
+      })}</div>
     </section>
   );
 }
