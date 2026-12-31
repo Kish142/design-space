@@ -41,22 +41,22 @@ export const daysSince = (date: string) => Math.max(0, Math.round((Date.now() - 
 export const jobRef = (j: JobApplication): JobRef => ({ id: j.id, title: j.title, company: j.company });
 
 /* ---------- Home suggestions: simple rules over existing data, no AI call ---------- */
-export type Suggestion = { id: string; tone: "gold" | "blue" | "teal" | "green" | "violet"; reason: string; question: string; /** Shorter wording: what to do, then about what and where it stands, when there is something to say. */ title: string; about?: string; state?: string; /** What the answer will give, in a few words. */ detail: string; /** The job, when there is one. */ role?: string };
+export type Suggestion = { id: string; tone: "gold" | "blue" | "teal" | "green" | "violet"; reason: string; question: string; /** Job search items only: what to do, about which job, where it stands and what the answer gives. */ job?: { title: string; about: string; state: string; detail: string } };
 export function suggestions(jobs: JobApplication[]): Suggestion[] {
   if (!jobs.length) return [
-    { id: "s1", tone: "green", reason: "Start here", question: "What can you help me with?", title: "See what I can help with", state: "Start here", detail: "Take a quick tour" },
-    { id: "s2", tone: "blue", reason: "Improve your resume", question: "Review my resume", title: "Get your resume reviewed", detail: "Get your top three fixes" },
-    { id: "s3", tone: "teal", reason: "Find a direction", question: "What should I do next in my career?", title: "Plan your next career step", detail: "Answer two questions and see roles that fit" },
-    { id: "s4", tone: "gold", reason: "Stay safe", question: "Is this job message a scam?", title: "Check a job message", detail: "Look for warning signs before you reply" },
+    { id: "s1", tone: "green", reason: "Start here", question: "What can you help me with?" },
+    { id: "s2", tone: "blue", reason: "Improve your resume", question: "Review my resume" },
+    { id: "s3", tone: "teal", reason: "Find a direction", question: "What should I do next in my career?" },
+    { id: "s4", tone: "gold", reason: "Stay safe", question: "Is this job message a scam?" },
   ];
   const out: Suggestion[] = [];
   const interview = jobs.find(j => j.status === "interviewing");
   const offers = jobs.filter(j => j.status === "offer");
   const quiet = jobs.find(j => j.status === "applied" && daysSince(j.appliedDate) >= 10);
-  if (interview) out.push({ id: "interview", tone: "gold", reason: `Interviewing at ${interview.company}`, question: `What should I prepare for my ${interview.company} interview?`, title: "Prepare for your interview", about: interview.company, state: "Interviewing", role: interview.title, detail: "See which topics to study first" });
-  if (offers.length > 1) out.push({ id: "offers", tone: "green", reason: `${offers.length} offers waiting`, question: `Compare my offers from ${offers[0].company} and ${offers[1].company}`, title: "Compare your offers", about: `${offers[0].company}, ${offers[1].company}`, state: `${offers.length} offers`, detail: "See which one suits you better" });
-  out.push({ id: "practice", tone: "blue", reason: "45% in accessibility practice", question: "Explain the accessibility question I got wrong", title: "Review your wrong answer", about: "Accessibility practice", state: "45% score", detail: "See a better answer and why" });
-  if (quiet) out.push({ id: "quiet", tone: "teal", reason: `No update for ${daysSince(quiet.appliedDate)} days`, question: `Should I follow up with ${quiet.company}?`, title: "Follow up or wait?", about: quiet.company, state: `${daysSince(quiet.appliedDate)} days, no reply`, role: quiet.title, detail: "Get a polite message to send" });
+  if (interview) out.push({ id: "interview", tone: "gold", reason: `Interviewing at ${interview.company}`, question: `What should I prepare for my ${interview.company} interview?`, job: { title: "Prepare for your interview", about: `${interview.title}, ${interview.company}`, state: "Interviewing", detail: "See which topics to study first" } });
+  if (offers.length > 1) out.push({ id: "offers", tone: "green", reason: `${offers.length} offers waiting`, question: `Compare my offers from ${offers[0].company} and ${offers[1].company}`, job: { title: "Compare your offers", about: `${offers[0].company}, ${offers[1].company}`, state: `${offers.length} offers`, detail: "See which one suits you better" } });
+  out.push({ id: "practice", tone: "blue", reason: "45% in accessibility practice", question: "Explain the accessibility question I got wrong", job: { title: "Review your wrong answer", about: "Accessibility practice", state: "45% score", detail: "See a better answer and why" } });
+  if (quiet) out.push({ id: "quiet", tone: "teal", reason: `No update for ${daysSince(quiet.appliedDate)} days`, question: `Should I follow up with ${quiet.company}?`, job: { title: "Follow up or wait?", about: `${quiet.title}, ${quiet.company}`, state: `${daysSince(quiet.appliedDate)} days, no reply`, detail: "Get a polite message to send" } });
   return out.slice(0, 4);
 }
 
