@@ -4,6 +4,7 @@ import type { Preview } from "../components/HubShell";
 import { AnswerReplay } from "../components/journey/AnswerReplay";
 import { EditRounds } from "../components/journey/EditRounds";
 import { Explore } from "../components/journey/Explore";
+import { InterviewSetup } from "../components/journey/InterviewSetup";
 import { InterviewRoom } from "../components/journey/InterviewRoom";
 import { Intelligence } from "../components/journey/Intelligence";
 import { JobMatch } from "../components/journey/JobMatch";
@@ -101,11 +102,12 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
   const onTry = Boolean(trying) && view === "room";
 
   const bare = view === "live" || view === "report" || view === "mcq" || view === "coding";
-  const faces = plain ? "monogram" : faceStyle === "cartoon" ? "cartoon" : "professional";
+  const hidden = explore && (setup.setting === "phone" || faceStyle === "initials" || faceStyle === "voice");
+  const faces = plain || hidden ? "monogram" : faceStyle === "cartoon" ? "cartoon" : "professional";
 
   if (bare) return (
     <InterviewerStyleContext.Provider value={{ style: faces, choosable: false, setStyle: () => {} }}>
-      {view === "live" && <LiveInterview job={job} setup={setup} onLeave={goRoom} onFinish={() => setView("report")} />}
+      {view === "live" && <LiveInterview plain={explore} job={job} setup={setup} onLeave={goRoom} onFinish={() => setView("report")} />}
       {view === "report" && <InterviewReport job={job} setup={setup} date="29 Oct" onBack={() => setView(trying ? "explore" : "route")} onRetry={momentId => { if (momentId) patch({ momentIds: [momentId], minutes: 10 }); setView("live"); }} preview={preview} />}
       {view === "mcq" && <McqPractice job={ownJob} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onBack={() => setView("practise")} />}
       {view === "coding" && <CodingPractice job={ownJob} onBack={() => setView("practise")} />}
@@ -124,7 +126,8 @@ function Journey({ startJob, startView, table, plain, characters, explore, start
         {view === "route" && <RouteHome plain={plain} job={ownJob} data={data} rounds={rounds[base.id]} people={people} onView={setView} onRehearse={rehearse} />}
         {view === "rounds" && <EditRounds rounds={rounds[base.id]} people={people} onChange={next => setRounds(current => ({ ...current, [base.id]: next }))} onDone={() => setView("route")} />}
         {view === "room" && plain && <PlanRoom job={job} people={people} setup={setup} onSetup={patch} onStart={() => setView("live")} />}
-        {view === "room" && table && !plain && <TableRoom characters={characters} general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && explore && <InterviewSetup general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
+        {view === "room" && table && !plain && !explore && <TableRoom characters={characters} general={Boolean(trying)} job={job} people={tried?.people ?? cast} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "room" && !table && <InterviewRoom job={job} people={people} setup={setup} style={faceStyle} onStyle={setFaceStyle} onSetup={patch} onStart={() => setView("live")} />}
         {view === "practise" && explore && <SkillPractice job={ownJob} data={data} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} />}
         {view === "practise" && table && !explore && <PracticeRooms plain={plain} job={ownJob} data={data} people={people} rounds={rounds[base.id]} stories={stories[base.id]} answers={answers} onAnswer={(id, choice) => setAnswers(current => ({ ...current, [id]: choice }))} onView={setView} preview={preview} />}

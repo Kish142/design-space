@@ -54,6 +54,7 @@ const ExploreHome = () => createElement(InterviewRoutePage, { view: "explore", t
 const ExploreHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", view: "explore", table: true, characters: true, explore: true });
 const ExploreCompanies = () => createElement(InterviewRoutePage, { view: "explore", part: "companies", table: true, characters: true, explore: true });
 const ExploreAssessments = () => createElement(InterviewRoutePage, { view: "explore", part: "assessments", table: true, characters: true, explore: true });
+const SetupRoom = () => createElement(InterviewRoutePage, { view: "room", table: true, characters: true, explore: true });
 const CharacterRoom = () => createElement(InterviewRoutePage, { view: "room", table: true, characters: true });
 const PlainHome = () => createElement(InterviewRoutePage, { table: true, plain: true });
 const PlainHomeNurse = () => createElement(InterviewRoutePage, { job: "nurse", table: true, plain: true });
@@ -114,7 +115,8 @@ export const interviewHub: DesignModule = {
     { id: "assessments", title: "Skill tests", component: ExploreAssessments },
   ] },
   { id: "edit-rounds", title: "Edit Rounds", component: EditRoundsPage },
-  { id: "interview-room", title: "Interview Room", defaultVariant: "characters", variants: [
+  { id: "interview-room", title: "Interview Room", defaultVariant: "setup", variants: [
+    { id: "setup", title: "Set up on one screen", component: SetupRoom },
     { id: "characters", title: "3D AI characters", component: CharacterRoom },
     { id: "plan", title: "Interview plan", component: PlainRoom },
     { id: "table", title: "Interview table", component: TableDeveloper },

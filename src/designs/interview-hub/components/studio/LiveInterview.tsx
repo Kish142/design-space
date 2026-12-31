@@ -12,7 +12,7 @@ type Phase = "asked" | "speaking" | "answered";
 const reaction: Record<string, CharacterAction> = { friendly: "smiling", neutral: "nodding", tough: "doubting", quiet: "thinking" };
 const mannerLead = { friendly: "Thank you. ", neutral: "", tough: "I'm not convinced yet. ", quiet: "Go on. " };
 
-export function LiveInterview({ job, setup, onLeave, onFinish }: { job: StudioJob; setup: Setup; onLeave: () => void; onFinish: () => void }) {
+export function LiveInterview({ plain = false, job, setup, onLeave, onFinish }: { /** White room with the question on top (Design S). */ plain?: boolean; job: StudioJob; setup: Setup; onLeave: () => void; onFinish: () => void }) {
   const moments = job.moments.filter(moment => setup.momentIds.includes(moment.id));
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("asked");
@@ -59,8 +59,8 @@ export function LiveInterview({ job, setup, onLeave, onFinish }: { job: StudioJo
 
   const caption = phase === "speaking" ? words.slice(0, shownWords).join(" ") : phase === "answered" ? (written ? typed : sample) : "";
   return (
-    <div className="st st-live">
-      <header className="st-live-top"><h1>{setup.role || job.role}</h1><p>{levelLabels[setup.level]} · {setup.minutes} min</p><strong role="timer">{clock(start + seconds)}</strong></header>
+    <div className="st st-live" data-plain={plain}>
+      <header className="st-live-top"><h1>{setup.role || job.role}</h1><p>{levelLabels[setup.level]} · {setup.minutes} min{plain && !written && (setup.record ? " · Recording is on" : " · Recording is off")}</p><strong role="timer">{clock(start + seconds)}</strong></header>
       <MomentRibbon moments={moments} minutes={setup.minutes} current={moment.id} />
       <div className="st-live-grid">
         <section className="st-stage" data-setting={setup.setting ?? "call"} aria-label="Interview" data-design-id="st-stage" data-design-name="Interview stage">
