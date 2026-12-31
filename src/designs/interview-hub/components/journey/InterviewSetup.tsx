@@ -1,20 +1,26 @@
 import { useState } from "react";
-import { Check, Flame, Play, Plus, Sun, Target, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { Annoyed, Armchair, Check, Ear, Flame, Meh, Mic, Monitor, PenLine, Phone, Play, Plus, Smile, Sun, Target, Video, X } from "lucide-react";
 import type { FaceStyle, Person } from "../../journey.types";
 import { manners, settings } from "../../journey-data";
-import type { CharacterAction, Manner, Setup, StudioJob } from "../../studio.types";
-import { clock } from "../../boss-data";
-import { lengths, schedule } from "../../studio-data";
+import type { CharacterAction, Manner, Setting, Setup, StudioJob } from "../../studio.types";
+import type { AnswerMode } from "../../boss.types";
+import { clock, modeLabels } from "../../boss-data";
+import { lengths, levelLabels, levels, schedule } from "../../studio-data";
 import { VoiceWave } from "../boss/BossArt";
 import { InterviewerArt } from "../home/InterviewerArt";
 import { Portrait } from "../studio/Portrait";
-import { Choice, LevelChoice, ModeChoice } from "../studio/StudioParts";
+import { Choice } from "../studio/StudioParts";
 import { cartoons, isAi } from "./face-data";
 import { afterAnswer, mannerAction, presets } from "./table-data";
 import "./interview-setup.css";
 
 const styles: { id: FaceStyle; label: string }[] = [{ id: "three", label: "3D characters" }, { id: "professional", label: "Professional" }, { id: "cartoon", label: "Cartoon" }, { id: "initials", label: "Initials" }, { id: "voice", label: "Voice only" }];
 const presetIcons = { warm: Sun, real: Target, stress: Flame };
+const modeIcons = { video: Video, voice: Mic, written: PenLine };
+const placeIcons = { call: Monitor, room: Armchair, phone: Phone };
+const placeLabels: Record<Setting, string> = { call: "Video call", room: "In a room", phone: "Phone" };
+const mannerIcons = { friendly: Smile, neutral: Meh, tough: Annoyed, quiet: Ear };
 /** How the first question sounds in each manner. */
 const opening: Record<Manner, string> = { friendly: "Take your time. ", neutral: "", tough: "Be exact, please. ", quiet: "" };
 const seatNames = ["Asks first", "Second", "Third"];
@@ -26,6 +32,11 @@ function Face({ person, style, action }: { person: Person; style: FaceStyle; act
   if (style === "initials") return <span className="rom-orb">{letters(person.name)}</span>;
   if (style === "cartoon" && !isAi(person.look)) return <InterviewerArt look={cartoons[person.look]} />;
   return <Portrait look={person.look} bare action={action} />;
+}
+
+/** One setting. The note says more about the choice when its label is not enough. */
+function Row({ label, note, kind, children }: { label: string; note?: string; kind: "tiles" | "bars" | "line"; children: ReactNode }) {
+  return <fieldset className="rom-row"><legend><span>{label}</span>{note && <strong>{note}</strong>}</legend><div data-kind={kind}>{children}</div></fieldset>;
 }
 
 /** Set up the whole interview on one screen: the room on the left changes with every choice. */
@@ -84,6 +95,7 @@ export function InterviewSetup({ general, job, people, setup, style, onStyle, on
 
       <div className="rom-main">
         <section className="rom-card rom-stage" data-setting={setting} aria-label="Your interview room" data-design-id="rom-stage" data-design-name="Interview room">
+          <div className="rom-scene">
           <div className="rom-ask"><p>How {firstName(lead.name)} asks</p><q>{opening[manner]}{lead.asks}</q></div>
           <ul className="rom-seats">
             {[1, 0, 2].map(index => { const person = panel[index]; const open = seat === index || (!person && seat >= panel.length && index === panel.length); return (person || index === panel.length || index === 2) && <li key={index} data-lead={index === 0}>
@@ -94,6 +106,7 @@ export function InterviewSetup({ general, job, people, setup, style, onStyle, on
               {person && panel.length > 1 && <button type="button" className="rom-remove" aria-label={`Remove ${person.name}`} onClick={() => leave(person.id)}><X size={14} strokeWidth={3} aria-hidden="true" /></button>}
             </li>; })}
           </ul>
+          </div>
           <div className="rom-pick" data-design-id="rom-pick" data-design-name="Choose an interviewer">
             <header><h3>{seat >= panel.length ? "Who joins?" : `Who sits ${["in the middle", "on the left", "on the right"][seat]}?`}</h3><Choice<FaceStyle> label="How interviewers look" value={style} onChange={changeStyle} options={styles} /></header>
             <ul>{group.map(person => { const at = panel.findIndex(item => item.id === person.id); return <li key={person.id}><button type="button" aria-pressed={at === seat} data-seated={at >= 0} onClick={() => sit(person.id)}>
@@ -105,11 +118,11 @@ export function InterviewSetup({ general, job, people, setup, style, onStyle, on
         </section>
 
         <section className="rom-card rom-panel" aria-label="Interview settings" data-design-id="rom-panel" data-design-name="Settings">
-          <ModeChoice value={setup.mode} onChange={mode => onSetup({ mode, ...(mode === "video" && setting === "phone" ? { setting: "call" as const } : {}) })} />
-          <Choice label="Where" value={setting} onChange={id => onSetup({ setting: id, ...(id === "phone" ? { mode: "voice" as const } : {}) })} options={settings.map(item => ({ id: item.id, label: item.label.replace("Meeting room", "In a room").replace("Phone call", "Phone") }))} />
-          <LevelChoice value={setup.level} onChange={level => onSetup({ level })} />
-          <Choice label="Minutes" value={setup.minutes} onChange={minutes => onSetup({ minutes })} options={lengths.map(id => ({ id, label: id }))} />
-          <div><Choice<Manner> label="Interviewers are" value={manner} onChange={id => onSetup({ manner: id })} options={manners.map(({ id, label }) => ({ id, label }))} /><p className="rom-note">{manners.find(item => item.id === manner)?.note}</p></div>
+          <Row label="Answer by" kind="tiles">{(Object.keys(modeIcons) as AnswerMode[]).map(id => { const Icon = modeIcons[id]; return <button key={id} type="button" aria-pressed={setup.mode === id} onClick={() => onSetup({ mode: id, ...(id === "video" && setting === "phone" ? { setting: "call" as const } : {}) })}><Icon size={20} aria-hidden="true" />{modeLabels[id]}</button>; })}</Row>
+          <Row label="Where" kind="tiles">{settings.map(({ id }) => { const Icon = placeIcons[id]; return <button key={id} type="button" aria-pressed={setting === id} onClick={() => onSetup({ setting: id, ...(id === "phone" ? { mode: "voice" as const } : {}) })}><Icon size={20} aria-hidden="true" />{placeLabels[id]}</button>; })}</Row>
+          <Row label="They are" note={manners.find(item => item.id === manner)?.note} kind="tiles">{manners.map(({ id, label }) => { const Icon = mannerIcons[id]; return <button key={id} type="button" aria-pressed={manner === id} onClick={() => onSetup({ manner: id })}><Icon size={20} aria-hidden="true" />{label}</button>; })}</Row>
+          <Row label="Difficulty" kind="bars">{levels.map((id, index) => <button key={id} type="button" data-on={index <= levels.indexOf(setup.level)} aria-pressed={setup.level === id} onClick={() => onSetup({ level: id })}><i aria-hidden="true" />{levelLabels[id]}</button>)}</Row>
+          <Row label="Length" note={`${setup.minutes} minutes`} kind="line">{lengths.map((id, index) => <button key={id} type="button" data-on={index <= lengths.indexOf(setup.minutes)} aria-pressed={setup.minutes === id} aria-label={`${id} minutes`} onClick={() => onSetup({ minutes: id })}><i aria-hidden="true" />{id}</button>)}</Row>
           <div className="rom-switches">
             <label><span><strong>Follow-up questions</strong>Such as “{example.follow}”</span><input type="checkbox" role="switch" checked={setup.followUps ?? false} onChange={event => onSetup({ followUps: event.target.checked })} /></label>
             <label><span><strong>Tip after each answer</strong>Off feels like the real day</span><input type="checkbox" role="switch" checked={setup.tips} onChange={event => onSetup({ tips: event.target.checked })} /></label>

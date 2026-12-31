@@ -1,4 +1,4 @@
-/* Design S · Interview room: one screen to set up the interview. The interviewers are the only colour. */
+/* Design S · Interview room: one screen to set up the interview. The room is the one highlighted area. */
 .rom { gap:16px; }
 .rom-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; }
 .exp .rom-head h2 { font-size:26px; line-height:34px; letter-spacing:-.6px; }
@@ -10,50 +10,55 @@
 .exp .rom-card h3 { font-size:15px; line-height:22px; }
 .rom-main { display:grid; grid-template-columns:minmax(0,1fr) 316px; gap:16px; }
 
-/* The room */
+/* The room: a deep green stage, with each interviewer in a light doorway. */
 .rom-stage { display:flex; flex-direction:column; overflow:hidden; }
-.rom-ask { min-height:112px; padding:20px 26px 14px; text-align:center; }
-.rom-ask p { font-size:13px; font-weight:600; color:var(--text-secondary); }
-.rom-ask q { display:block; max-width:560px; margin:4px auto 0; font:600 20px/28px var(--font-heading); letter-spacing:-.3px; color:var(--text-primary); text-wrap:balance; }
-.rom-seats { position:relative; display:grid; grid-template-columns:1fr 1.2fr 1fr; align-items:end; gap:12px; flex:1; width:100%; max-width:860px; margin:0 auto; padding:0 22px 18px; }
+.rom-scene { flex:1; display:flex; flex-direction:column; padding:22px 22px 0; background:var(--primary); }
+.rom-ask { position:relative; align-self:center; max-width:560px; margin-bottom:26px; padding:14px 28px 17px; border-radius:18px; text-align:center; background:#fff; }
+.rom-ask::after { content:""; position:absolute; bottom:-9px; left:50%; width:20px; height:20px; margin-left:-10px; border-radius:4px; background:#fff; transform:rotate(45deg); }
+.rom-ask p { font-size:12.5px; font-weight:600; color:var(--text-secondary); }
+.rom-ask q { position:relative; z-index:1; display:block; margin-top:2px; font:600 20px/28px var(--font-heading); letter-spacing:-.3px; color:var(--text-primary); text-wrap:balance; }
+.rom-seats { position:relative; display:grid; grid-template-columns:1fr 1.22fr 1fr; align-items:end; gap:16px; width:100%; max-width:800px; margin:auto auto 0; }
 .rom-seats li { position:relative; min-width:0; }
 .rom-seats li[data-lead=true] { grid-column:2; }
 .rom-seats li:last-child { grid-column:3; }
-.ih-page .rom-seats li > button:first-child { display:flex; flex-direction:column; width:100%; padding:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; font-size:12.5px; line-height:18px; text-align:center; color:var(--text-secondary); background:var(--surface-card); transition:border-color 150ms; }
-.ih-page .rom-seats li > button:first-child:hover { border-color:var(--text-muted); }
-.ih-page .rom-seats li > button[aria-pressed=true]:first-child { border-color:var(--primary); box-shadow:0 0 0 1px var(--primary); }
-.ih-page .rom-seats li > button[data-empty=true]:first-child { border-style:dashed; border-color:var(--border-strong); box-shadow:none; }
-.ih-page .rom-seats li > button[data-empty=true][aria-pressed=true]:first-child { border-color:var(--primary); }
-.rom-face { position:relative; display:grid; place-items:end center; width:100%; height:188px; overflow:hidden; color:var(--text-secondary); background:var(--surface-muted); }
-.rom-seats li[data-lead=true] .rom-face { height:248px; }
-.rom-seats [data-empty=true] .rom-face { place-items:center; background:none; }
-.rom-face :is(.chr,.st-portrait) { width:100%; height:96%; background:none !important; }
-.rom-stage[data-setting=call] .rom-face .chr { transform:scale(1.16); transform-origin:center bottom; }
-.rom-face > svg:not(.st-portrait):not(.lucide) { width:100%; height:92%; }
-.rom-name { display:block; padding:9px 10px 11px; }
-.rom-name strong { display:block; overflow:hidden; font-size:14.5px; line-height:20px; color:var(--text-primary); text-overflow:ellipsis; white-space:nowrap; }
-.ih-page .rom-remove { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:28px; height:28px; min-height:0; padding:0; border:1px solid var(--line); border-radius:50%; color:var(--text-secondary); background:var(--surface-card); }
-.ih-page .rom-remove:hover { border-color:var(--text-primary); color:var(--text-primary); }
-.rom-orb { display:grid; place-items:center; align-self:center; width:92px; height:92px; overflow:hidden; border:1px solid var(--line); border-radius:50%; font:600 28px var(--font-heading); color:var(--text-primary); background:var(--surface-card); }
-.rom-orb .boss-wave { gap:3px; height:32px; }
-.rom-orb .boss-wave i { width:3px; opacity:1; background:var(--text-primary); }
+.ih-page .rom-seats li > button:first-child { display:flex; flex-direction:column; width:100%; padding:0; border:0; font-size:12.5px; line-height:18px; text-align:center; color:#FFFFFFC7; background:none; }
+.rom-face { position:relative; display:grid; place-items:end center; width:100%; height:214px; overflow:hidden; border-radius:999px 999px 0 0; color:#fff; background:var(--primary-200); transition:background-color 150ms; }
+.rom-seats li[data-lead=true] .rom-face { height:282px; background:var(--primary-300); }
+.ih-page .rom-seats li > button:first-child:hover .rom-face { background:#fff; }
+.ih-page .rom-seats [aria-pressed=true] .rom-face { background:#fff; box-shadow:0 0 0 4px var(--primary),0 0 0 7px #fff; }
+.ih-page .rom-seats [data-empty=true] .rom-face { place-items:center; border:2px dashed #FFFFFF80; border-bottom:0; background:none !important; box-shadow:none; }
+.ih-page .rom-seats [data-empty=true]:is(:hover,[aria-pressed=true]) .rom-face { border-color:#fff; }
+.rom-face :is(.chr,.st-portrait) { width:100%; height:94%; background:none !important; }
+.rom-face .chr { transform:scale(1.04); transform-origin:center bottom; }
+.rom-face > svg:not(.st-portrait):not(.lucide) { width:100%; height:86%; }
+.rom-name { position:relative; display:block; padding:11px 8px 18px; }
+.rom-name strong { display:block; overflow:hidden; font-size:15px; line-height:21px; color:#fff; text-overflow:ellipsis; white-space:nowrap; }
+.ih-page .rom-remove { position:absolute; top:0; right:0; display:grid; place-items:center; width:30px; height:30px; min-height:0; padding:0; border:0; border-radius:50%; color:#fff; background:#FFFFFF2B; }
+.ih-page .rom-remove:hover { color:var(--primary); background:#fff; }
+.rom-orb { display:grid; place-items:center; align-self:center; width:96px; height:96px; overflow:hidden; border-radius:50%; font:600 30px var(--font-heading); color:#fff; background:var(--primary); }
+.rom-orb .boss-wave { gap:3px; height:34px; }
+.rom-orb .boss-wave i { width:3px; opacity:1; background:currentColor; }
 .rom-orb .boss-wave i:nth-child(n+11) { display:none; }
 
-/* In a room: they sit behind one long table. */
-.rom-stage[data-setting=room] .rom-seats { gap:0; padding-bottom:18px; }
-.rom-stage[data-setting=room] .rom-seats::after { content:""; position:absolute; right:22px; bottom:74px; left:22px; height:12px; border-radius:6px; background:#D5DDD9; pointer-events:none; }
-.ih-page .rom-stage[data-setting=room] .rom-seats li > button:first-child { border-color:transparent; border-radius:14px; box-shadow:none; background:none; }
-.rom-stage[data-setting=room] .rom-face { background:none; }
-.rom-stage[data-setting=room] .rom-name { margin:16px 8px 0; padding:5px 8px 7px; border:1px solid transparent; border-radius:10px; }
-.rom-stage[data-setting=room] .rom-seats button:hover .rom-name { background:var(--surface-muted); }
-.rom-stage[data-setting=room] .rom-seats [aria-pressed=true] .rom-name { border-color:var(--primary); }
+/* In a room: one long white table in front of them, with their name plates on it. */
+.rom-stage[data-setting=room] .rom-scene { padding-bottom:20px; }
+.rom-stage[data-setting=room] .rom-seats::before { content:""; position:absolute; z-index:1; right:0; bottom:0; left:0; height:62px; border-radius:12px; background:#fff; pointer-events:none; }
+.rom-stage[data-setting=room] .rom-name { z-index:2; height:62px; padding:10px 8px 0; color:var(--text-secondary); }
+.rom-stage[data-setting=room] .rom-name strong { color:var(--text-primary); }
+.rom-stage[data-setting=room] [aria-pressed=true] .rom-name::after { content:""; position:absolute; right:30%; bottom:0; left:30%; height:4px; border-radius:4px 4px 0 0; background:var(--primary); }
+/* On a call: each person is on a screen. */
+.rom-stage[data-setting=call] .rom-face { border-radius:16px; }
+.ih-page .rom-stage[data-setting=call] [data-empty=true] .rom-face { border-bottom:2px dashed #FFFFFF80; }
+.ih-page .rom-stage[data-setting=call] .rom-remove { top:8px; right:8px; background:#033D2EB3; }
+.ih-page .rom-stage[data-setting=call] .rom-remove:hover { color:#fff; background:var(--primary-100); }
 /* On the phone: no faces, only voices. */
 .rom-stage[data-setting=phone] .rom-seats { align-items:center; }
-.rom-stage[data-setting=phone] .rom-face,.rom-stage[data-setting=phone] .rom-seats li[data-lead=true] .rom-face { height:150px; background:none; }
-.rom-stage[data-setting=phone] .rom-seats li[data-lead=true] .rom-orb { width:112px; height:112px; }
+.ih-page .rom-stage[data-setting=phone] .rom-face { width:148px; height:148px; margin:7px auto 0; border-radius:50%; place-items:center; }
+.ih-page .rom-stage[data-setting=phone] .rom-seats li[data-lead=true] .rom-face { width:180px; height:180px; }
+.ih-page .rom-stage[data-setting=phone] [data-empty=true] .rom-face { border-bottom:2px dashed #FFFFFF80; }
 
 /* Choose a person for the open seat */
-.rom-pick { padding:16px 22px 18px; border-top:1px solid var(--line); }
+.rom-pick { padding:16px 22px 18px; }
 .rom-pick header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin-bottom:12px; }
 .rom-pick .st-choice legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .rom-pick .st-choice > div { margin:0; background:var(--surface-muted); }
@@ -68,16 +73,38 @@
 .rom-thumb > :is(.chr,svg) { position:absolute; inset:0; width:46px; height:46px; border-radius:11px; }
 /* Closer in on a drawn person, so the face can be seen this small. */
 .rom-thumb > svg.st-portrait { inset:0 auto auto -25px; width:96px; height:66px; max-width:none; border-radius:0; clip-path:inset(0 25px 20px 25px round 11px); }
-.rom-thumb .rom-orb { position:absolute; inset:0; width:46px; height:46px; border:0; border-radius:11px; font-size:15px; background:none; }
+.rom-thumb .rom-orb { color:var(--text-primary); position:absolute; inset:0; width:46px; height:46px; border:0; border-radius:11px; font-size:15px; background:none; }
 .rom-thumb .rom-orb .boss-wave { gap:2px; height:20px; }
 .rom-thumb i { position:absolute; right:-4px; bottom:-4px; display:grid; place-items:center; width:19px; height:19px; border:2px solid #fff; border-radius:50%; color:#fff; background:var(--primary); }
 .rom-pick small { display:block; margin-top:11px; font-size:12px; color:var(--text-secondary); }
 
 /* Settings */
-.rom-panel { display:flex; flex-direction:column; gap:15px; padding:20px; }
-.rom-panel .st-choice > div { display:flex; background:var(--surface-muted); }
-.ih-page .rom-panel .st-choice button { flex:1 1 auto; justify-content:center; min-height:36px; padding:5px 6px; font-size:13px; }
-.rom-note { margin-top:6px; font-size:12.5px; line-height:18px; color:var(--text-secondary); }
+.rom-panel { display:flex; flex-direction:column; gap:18px; padding:20px; }
+.rom-row { min-width:0; margin:0; padding:0; border:0; }
+.rom-row legend { display:flex; align-items:baseline; justify-content:space-between; gap:12px; width:100%; margin-bottom:8px; padding:0; font-size:13.5px; line-height:20px; }
+.rom-row legend span { flex:none; font-weight:600; color:var(--text-primary); }
+.rom-row legend strong { font-size:12.5px; font-weight:500; text-align:right; color:var(--text-secondary); }
+.rom-row > div { display:flex; gap:8px; }
+.ih-page .rom-row button { flex:1 1 0; min-width:0; min-height:0; padding:0; border:0; font-size:12.5px; font-weight:600; line-height:18px; color:var(--text-secondary); background:none; }
+/* Tiles */
+.ih-page .rom-row [data-kind=tiles] button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:11px 2px 9px; border:1px solid var(--line); border-radius:13px; background:var(--surface-card); transition:border-color 150ms,background-color 150ms; }
+.ih-page .rom-row [data-kind=tiles] button:hover { border-color:var(--text-muted); }
+.ih-page .rom-row [data-kind=tiles] button[aria-pressed=true] { border-color:var(--primary); color:var(--primary); background:var(--primary-300); box-shadow:inset 0 0 0 1px var(--primary); }
+/* Bars that grow with the difficulty */
+.rom-row [data-kind=bars] { align-items:flex-end; }
+.rom-row [data-kind=bars] i { display:block; height:12px; margin-bottom:6px; border-radius:5px; background:#DDE5E1; transition:background-color 150ms; }
+.rom-row [data-kind=bars] button:nth-child(2) i { height:20px; } .rom-row [data-kind=bars] button:nth-child(3) i { height:28px; }
+.rom-row [data-kind=bars] [data-on=true] i { background:var(--primary); }
+/* A line that fills up to the length */
+.rom-row > [data-kind=line] { gap:0; }
+.rom-row [data-kind=line] button { position:relative; }
+.rom-row [data-kind=line] i { position:relative; z-index:1; display:block; width:16px; height:16px; margin:4px auto 7px; border:3px solid #DDE5E1; border-radius:50%; background:#fff; }
+.rom-row [data-kind=line] button + button::before { content:""; position:absolute; top:10px; right:50%; width:100%; height:4px; background:#DDE5E1; }
+.rom-row [data-kind=line] button[data-on=true]::before { background:var(--primary); }
+.rom-row [data-kind=line] [data-on=true] i { border-color:var(--primary); background:var(--primary); }
+.rom-row [data-kind=line] [aria-pressed=true] i { box-shadow:0 0 0 4px var(--primary-200); }
+.ih-page .rom-row :is([data-kind=bars],[data-kind=line]) button:is(:hover,[aria-pressed=true]) { color:var(--primary); }
+.ih-page .rom-row button:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
 .rom-switches { display:flex; flex-direction:column; border-top:1px solid var(--line); }
 .rom-switches label { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:12.5px; line-height:18px; color:var(--text-secondary); cursor:pointer; }
 .rom-switches strong { display:block; font-size:13.5px; line-height:20px; color:var(--text-primary); }
@@ -122,10 +149,10 @@
 @container (max-width:680px) {
   .rom-panel { grid-template-columns:minmax(0,1fr); }
   .rom-pick ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .rom-seats { gap:8px; padding-inline:14px; }
-  .rom-face { height:112px; } .rom-seats li[data-lead=true] .rom-face { height:146px; }
-  .rom-stage[data-setting=room] .rom-name { min-height:70px; }
-  .rom-stage[data-setting=room] .rom-seats::after { right:14px; bottom:92px; left:14px; }
+  .rom-scene { padding-inline:14px; } .rom-seats { gap:8px; }
+  .rom-face { height:112px; } .rom-seats li[data-lead=true] .rom-face { height:150px; }
+  .rom-stage[data-setting=room] .rom-name { height:80px; } .rom-stage[data-setting=room] .rom-seats::before { height:80px; }
+  .ih-page .rom-stage[data-setting=phone] .rom-seats li .rom-face { width:112px !important; height:112px !important; } .rom-orb { width:76px; height:76px; }
   .rom-pick .st-choice > div,.rom-parts ol { flex-wrap:wrap; }
 }
-@media (prefers-reduced-motion:reduce) { .rom-parts li,.rom-switches input::after { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .rom-parts li,.rom-switches input::after,.rom-face,.rom-row button,.rom-row i { transition:none; } }

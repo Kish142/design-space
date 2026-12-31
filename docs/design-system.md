@@ -361,7 +361,7 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - Full interviews belong in the Interview room, so Skill practice has no mock interview.
 - The 60-second answer is never recorded or scored. People check their own answer.
 - Replay (`ReplayReview.tsx`): choose an answer, hear it with the words lighting up, jump to each filler or unsure phrase, then write or say a second try. Only words, numbers and pace are counted. Never judge looks, emotion or accent. People can always delete a recording.
-- Interview room (`InterviewSetup.tsx`): one screen. Press a seat, then a person, to change who sits there. Every setting changes the room in front of you. The interviewers are the only colour. Saving a recording is a switch that starts off. In the live interview the question comes first.
+- Interview room (`InterviewSetup.tsx`): one screen. Press a seat, then a person, to change who sits there. Every setting changes the room in front of you. The room is a deep green stage and is the one highlighted area; settings are white tiles, bars and a line, where green marks the choice. Saving a recording is a switch that starts off. In the live interview the question comes first.
 - Career Intelligence (`JobMatch.tsx`): the job description is the main control. Skills in the text can be pressed: a filled word has proof, a dashed word has none. People add a true example, practise the question, and see what the text leaves out. Never invent proof or claim to know the real questions.
 - Use ResKit's own green, tints and wording. Never copy the colours, card layout, list order or text of another product, even when it is the reference.
 - A chosen job or company shows in the bar at the bottom. Any typed job title or company works.
