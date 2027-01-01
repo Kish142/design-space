@@ -7,7 +7,7 @@ export type UsedItem = { source: SourceId | "memory" | "file"; label: string };
 export type WebSource = { title: string; site: string };
 export type JobRef = { id: string; title: string; company: string };
 export type AnswerKind = "general" | "fit" | "which-resume" | "review" | "rewrite" | "which-job" | "tailor" | "prepare" | "mistake" | "scam" | "memory" | "career" | "compare" | "follow-up" | "web" | "off" | "error";
-export type Answer = { kind: AnswerKind; job?: JobRef; resume?: string; used: UsedItem[]; web?: WebSource[]; memoryId?: string; off?: SourceId; about?: "fit" | "tailor" | "offers" | "time"; instructions?: string[]; next?: string[]; days?: number; /** Resume rewrite only: which bullet, and whether the short version was asked for. */ line?: "first" | "next"; short?: boolean; /** The career profile chosen for new chats. */ profile?: string };
+export type Answer = { kind: AnswerKind; job?: JobRef; resume?: string; used: UsedItem[]; web?: WebSource[]; memoryId?: string; off?: SourceId; about?: "fit" | "tailor" | "offers" | "time" | "follow-up"; instructions?: string[]; next?: string[]; days?: number; /** Resume rewrite only: which bullet, and whether the short version was asked for. */ line?: "first" | "next"; short?: boolean; /** The career profile chosen for new chats. */ profile?: string };
 export type MemoryItem = { id: string; text: string; from: string };
 export type AskKnowledge = { sources: Record<SourceId, boolean>; memoryOn: boolean; memory: MemoryItem[]; profile: string };
 
@@ -38,6 +38,11 @@ export function saveKnowledge(k: AskKnowledge) { try { localStorage.setItem(key,
 
 const day = 86400000;
 export const daysSince = (date: string) => Math.max(0, Math.round((Date.now() - new Date(date).getTime()) / day));
+/* Applications that can still move, the furthest along first. */
+export const openStages: string[] = ["interviewing", "shortlisted", "applied"];
+/* Days since anything happened on a job, and how long to wait before a follow-up. */
+export const quietDays = (j: JobApplication) => daysSince((j.history.at(-1)?.at ?? j.appliedDate).slice(0, 10));
+export const followUpAfter = 7;
 export const jobRef = (j: JobApplication): JobRef => ({ id: j.id, title: j.title, company: j.company });
 
 /* ---------- Home suggestions: simple rules over existing data, no AI call ---------- */
@@ -102,7 +107,14 @@ export function resolveAnswer(prompt: string, env: Env): Resolved {
     const local = k.memoryOn && k.memory.some(m => /relocate/i.test(m.text));
     return { answer: { kind: "compare", about: offers ? "offers" : undefined, used: allowed([{ source: "applications", label: offers ? `${count} offer${count === 1 ? "" : "s"}` : `${env.jobs.length} applications` }, { source: "profile", label: "Full profile" }, ...(local ? [{ source: "memory" as const, label: "Can't relocate" }] : [])]), next: offers ? ["Help me ask for time to decide", "What should I check before accepting?"] : env.jobs.some(j => j.status === "interviewing") ? ["Should I follow up on any of these?"] : [] }, blocks: [P("Here's how they compare for you.")] };
   });
-  if (/follow up|follow-up/.test(q)) return needs("applications", () => ({ answer: { kind: "follow-up", job: job && jobRef(job), days: job ? daysSince(job.appliedDate) : 10, used: allowed(jobUsed(job)), next: ["Make the message shorter", "What if they don't reply?"] }, blocks: [P("Yes, a short follow-up is reasonable now.")] }));
+  const shorterNote = env.lastKind === "follow-up" && /shorter/.test(q);
+  if (/don'?t reply|no reply/.test(q)) return { answer: { kind: "general", used: [], next: ["Which application should I focus on?"] }, blocks: [P("If you still hear nothing a week after your message:"), { kind: "list", items: ["Send one last short message, or try another person in the company.", "After that, stop. More messages won't help.", "Mark the application as on hold, and give your time to other jobs."] }, P("No reply is common, and it isn't always about you. Some companies pause hiring or never send updates.")] };
+  if (shorterNote || /follow up|follow-up/.test(q)) return needs("applications", () => {
+    const about = /any of (these|them|my)/.test(q) ? undefined : job;
+    if (!about) return { answer: { kind: "which-job", about: "follow-up", used: [] }, blocks: [P("Which application do you want to follow up on?")] };
+    const days = quietDays(about), ready = openStages.includes(about.status) && days >= followUpAfter;
+    return { answer: { kind: "follow-up", job: jobRef(about), days, short: shorterNote, used: allowed(jobUsed(about)), next: ready ? [...(shorterNote ? [] : ["Make the message shorter"]), "What if they don't reply?"] : [] }, blocks: [P(ready ? "Yes, a short follow-up is reasonable now." : "You don't need to follow up yet.")] };
+  });
   const another = env.lastKind === "mistake" && /another example/.test(q);
   if (another || /got wrong|was my answer/.test(q)) return needs("practice", () => ({ answer: { kind: "mistake", line: another ? "next" : "first", used: allowed([{ source: "practice", label: "Accessibility practice" }]), next: [...(another ? [] : ["Give me another example"]), "When should I use aria-label?"] }, blocks: [P(another ? "An image you can click has the same problem. Put it inside a button and give it a name." : "Your answer used a clickable div. A real button works with the keyboard and screen readers.")] }));
   if (/aria-label/.test(q)) return { answer: { kind: "general", used: [], next: ["What should I practise next?"] }, blocks: [P("Use aria-label when a control has no text that people can read, such as a close button with only an icon."), { kind: "code", language: "html", text: '<button aria-label="Close menu">\n  <svg aria-hidden="true">...</svg>\n</button>' }, { kind: "list", items: ["Use it for icon buttons, and for a search box with no visible label.", "Don't use it when the button already has clear text. The text is enough.", "Don't use it on a plain div or span. Most screen readers ignore it there."] }, P("In an interview, say you use visible text first, and aria-label only when there is none.")] };

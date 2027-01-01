@@ -518,7 +518,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-reveal { display:flex; flex-direction:column; gap:12px; animation:an-rise .3s ease-out; }
 .ac-reveal tr[data-pick=true] td { background:var(--surface-green-soft); }
 .ac-reveal td b { color:var(--text-primary); }
-.ac-letter { margin:0; padding:14px 16px; border-radius:14px; border:1px solid var(--border-default); background:var(--surface-light-ivory); font-size:14px; line-height:22px; white-space:pre-line; }
 .ac-error { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:var(--error-300); font-size:14px; line-height:20px; }
 .ac-error > svg { flex:none; color:var(--error-100); } .ac-error > div { flex:1; } .ac-error strong { font-weight:600; }
 .ac-used { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; color:var(--text-secondary); }
@@ -682,3 +681,11 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-versus thead [data-pick=true] strong { color:var(--primary); }
 .ac-unknown { color:var(--text-muted); }
 .ac-pay label { white-space:nowrap; }
+
+/* A message to send: subject, then the text */
+.ac-letter { border:1px solid var(--border-default); border-radius:14px; overflow:hidden; }
+.ac-letter > p { display:flex; gap:12px; padding:10px 16px; border-bottom:1px solid var(--divider); background:var(--surface-page); font-size:14px; line-height:20px; }
+.ac-letter > p span { color:var(--text-secondary); }
+.ac-letter blockquote { margin:0; padding:14px 16px; font-size:14.5px; line-height:23px; white-space:pre-line; }
+.an-page .ac-letter textarea { display:block; width:100%; padding:14px 16px; border:0; background:var(--surface-card); font-size:14.5px; line-height:23px; resize:vertical; }
+.an-page .ac-letter textarea:focus-visible { outline:none; } .ac-letter:focus-within { border-color:var(--primary); }

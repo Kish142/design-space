@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Lightbulb, Mail, Pencil, RefreshCw, RotateCcw, Scale, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Clock, Copy, FileText, Globe, Lightbulb, Mail, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
-import { careerProfiles, modulePaths as paths, resumes, sourceInfo } from "../ask-answers";
+import { careerProfiles, daysSince, followUpAfter, modulePaths as paths, openStages, quietDays, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
 import type { JobApplication } from "../../job-applications/application.types";
 import { Tip } from "./AskPanels";
@@ -10,9 +10,9 @@ import { Tip } from "./AskPanels";
 type Ui = Record<string, string>;
 export type CardProps = { answer: Answer; ui: Ui; jobs: JobApplication[]; busy: boolean; /** What the user said next, once they have answered. */ reply?: string; onUi: (patch: Ui) => void; onAsk: (text: string) => void; onRetry: () => void; onSources: () => void };
 
-function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+function CopyButton({ text, label = "Copy", main }: { text: string; label?: string; main?: boolean }) {
   const [done, setDone] = useState(false);
-  return <button type="button" className="ac-btn" onClick={() => { void navigator.clipboard?.writeText(text).catch(() => undefined); setDone(true); window.setTimeout(() => setDone(false), 1500); }}>{done ? <Check size={15} /> : <Copy size={15} />}{done ? "Copied" : label}</button>;
+  return <button type="button" className="ac-btn" data-kind={main ? "main" : undefined} onClick={() => { void navigator.clipboard?.writeText(text).catch(() => undefined); setDone(true); window.setTimeout(() => setDone(false), 1500); }}>{done ? <Check size={15} /> : <Copy size={15} />}{done ? "Copied" : label}</button>;
 }
 
 /* Opens the module that owns the job, with the details already filled in. */
@@ -268,7 +268,6 @@ function Career({ ui, onUi, onAsk, busy }: CardProps) {
 const suits = (j: JobApplication) => /remote/i.test(j.workMode) || /chennai/i.test(j.location);
 const place = (j: JobApplication) => [j.workMode, j.location].filter(Boolean).join(", ") || "Not stated";
 const teamwork = (j: JobApplication) => /cross-functional|lead|mentor/i.test(j.description);
-const stages = ["interviewing", "shortlisted", "applied"];
 const stageText: Record<string, string> = { interviewing: "Interviewing", shortlisted: "Shortlisted", applied: "Applied" };
 
 function Compare(props: CardProps) {
@@ -319,7 +318,7 @@ function Offers({ answer, jobs, ui, onUi }: CardProps) {
 }
 function Focus({ answer, jobs }: CardProps) {
   const local = answer.used.some(u => u.source === "memory");
-  const shown = jobs.filter(j => stages.includes(j.status)).sort((a, b) => (local ? Number(suits(b)) - Number(suits(a)) : 0) || stages.indexOf(a.status) - stages.indexOf(b.status)).slice(0, 3);
+  const shown = jobs.filter(j => openStages.includes(j.status)).sort((a, b) => (local ? Number(suits(b)) - Number(suits(a)) : 0) || openStages.indexOf(a.status) - openStages.indexOf(b.status)).slice(0, 3);
   const top = shown[0];
   if (!top) return <p>You don't have any open applications yet.</p>;
   return <>
@@ -332,26 +331,56 @@ function Focus({ answer, jobs }: CardProps) {
     <p><b>My advice:</b> {local && shown.some(j => !suits(j)) ? "start at the top. The lower ones need you to move, or don't say." : "spend your time on these first, then come back to the rest."}</p>
   </>;
 }
-const timeText = "Hello,\n\nThank you for the offer. I'm happy to receive it, and I'd like to read everything carefully before I reply.\n\nCould I give you my answer by [date]?\n\nThank you,\nAlex Morgan";
-function TimeToDecide() {
+/* ---------- Messages the user sends themselves ---------- */
+/* One message with its subject. It can be edited here, and the user copies it into their own email. */
+function Letter({ subject, text, ui, onUi, children }: { subject: string; text: string; ui: Ui; onUi: CardProps["onUi"]; children?: ReactNode }) {
+  const shown = ui.text || text, editing = ui.state === "editing";
+  const [draft, setDraft] = useState(shown);
   return <>
-    <p>Asking for time is normal. Two to five days is a fair ask. Add your date, then send this:</p>
-    <blockquote className="ac-letter">{timeText}</blockquote>
-    <p><b>Tip:</b> send it the same day you get the offer, so they know you're interested.</p>
-    <div className="ac-actions"><CopyButton text={timeText} label="Copy message" /></div>
+    <div className="ac-letter">
+      <p><span>Subject</span><b>{subject}</b></p>
+      {editing ? <textarea aria-label="Edit the message" autoFocus rows={10} value={draft} onChange={e => setDraft(e.target.value)} /> : <blockquote>{shown}</blockquote>}
+    </div>
+    {children}
+    {editing ? <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={!draft.trim()} onClick={() => onUi({ text: draft.trim(), state: "" })}><Check size={15} /> Save</button><button type="button" className="ac-btn" onClick={() => onUi({ state: "" })}>Cancel</button></div>
+      : <div className="ac-actions"><CopyButton main text={shown} label="Copy message" /><button type="button" className="ac-btn" onClick={() => { setDraft(shown); onUi({ state: "editing" }); }}><Pencil size={14} /> Edit</button></div>}
   </>;
 }
-function FollowUp({ answer }: CardProps) {
-  if (answer.about === "time") return <TimeToDecide />;
-  const text = `Hello,\n\nI applied for the ${answer.job?.title ?? "role"} position ${answer.days} days ago and I'm still very interested. Is there any update you can share, or anything else you need from me?\n\nThank you,\nAlex Morgan`;
+const timeText = "Hello,\n\nThank you for the offer. I'm happy to receive it, and I'd like to read everything carefully before I reply.\n\nCould I give you my answer by [date]?\n\nThank you,\nAlex Morgan";
+
+function FollowUp({ answer, jobs, ui, onUi }: CardProps) {
+  if (answer.about === "time") return <>
+    <p>Asking for time is normal. Two to five days is a fair ask. Add your date, then send this:</p>
+    <Letter subject="Thank you for the offer" text={timeText} ui={ui} onUi={onUi}><p><b>Tip:</b> send it the same day you get the offer, so they know you're interested.</p></Letter>
+  </>;
+  const job = jobs.find(j => j.id === answer.job?.id);
+  if (!job) return <p>I can't find this job in your applications any more.</p>;
+  const days = answer.days ?? 0, met = job.status === "interviewing", ago = `${days} ${days === 1 ? "day" : "days"}`;
+  if (!openStages.includes(job.status)) return <p>You don't need to follow up with <b>{job.company}</b>. {job.status === "offer" ? "They have already sent you an offer." : "This application is already closed."}</p>;
+  const wait = days < followUpAfter;
+  const text = answer.short ? `Hello,\n\nIs there any update on my ${job.title} ${met ? "interview" : "application"}? I'm still very interested.\n\nThank you,\nAlex Morgan`
+    : met ? `Hello,\n\nThank you for speaking with me about the ${job.title} role. I'm still very interested. Is there any update on the next step?\n\nIf you need anything else from me, please tell me.\n\nThank you,\nAlex Morgan`
+    : `Hello,\n\nI applied for the ${job.title} role ${daysSince(job.appliedDate)} days ago, and I'm still very interested. Is there any update you can share?\n\nIf you need anything else from me, please tell me.\n\nThank you,\nAlex Morgan`;
   return <>
-    <p>Yes. It's been {answer.days} days with no update, so a short, polite message is reasonable. Here's one you can send:</p>
-    <blockquote className="ac-letter">{text}</blockquote>
-    <div className="ac-actions"><CopyButton text={text} label="Copy message" /><Handoff quiet to={paths.applications} state={{ job: answer.job, reminder: true }}><Bell size={15} /> Set a reminder</Handoff></div>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon">{wait ? <Clock size={22} aria-hidden="true" /> : <Send size={21} aria-hidden="true" />}</span>
+      <div><h4>{wait ? "Wait a few more days" : answer.short ? "Here's a shorter message" : "Yes, send a short message"}</h4><p>{job.title}, {job.company}</p></div>
+      <p>{days ? wait ? `Only ${ago}` : `${ago}, no reply` : "Today"}</p>
+    </div>
+    {wait ? <>
+      <p>Most companies need about a week to reply. If you still hear nothing in {followUpAfter - days} {followUpAfter - days === 1 ? "day" : "days"}, ask me again and I'll write the message.</p>
+      <div className="ac-actions"><Handoff to={paths.applications} state={{ job: answer.job, reminder: true }}>Set a reminder</Handoff></div>
+    </> : <Letter subject={`${job.title} ${met ? "interview" : "application"}`} text={text} ui={ui} onUi={onUi}>
+      <p><b>Send it to:</b> {job.contactEmail || (job.contact ? `${job.contact}. You haven't saved an email for them yet.` : "the recruiter, or reply to the email that confirmed your application. You haven't saved a contact for this job.")}</p>
+      <p><b>My advice:</b> send it once, then wait a week.</p>
+    </Letter>}
   </>;
 }
 function WhichJob({ answer, jobs, onAsk, busy }: CardProps) {
-  return <><p>Which job do you mean?</p><Choices label="Choose a job" disabled={busy} options={jobs.filter(j => ["interviewing", "shortlisted", "applied"].includes(j.status)).slice(0, 4).map(j => `${j.company}, ${j.title}`)} onPick={v => onAsk(answer.about === "tailor" ? `Customize my resume for ${v}` : `Am I a good fit for ${v}?`)} /></>;
+  const quiet = answer.about === "follow-up";
+  const list = jobs.filter(j => openStages.includes(j.status) && (!quiet || quietDays(j) >= followUpAfter)).sort((a, b) => quiet ? quietDays(b) - quietDays(a) : 0).slice(0, 4);
+  if (quiet && !list.length) return <p>None of your applications need a follow-up yet. They are all less than a week old.</p>;
+  return <><p>{quiet ? "These have been quiet the longest. Which one do you want to follow up on?" : "Which job do you mean?"}</p><Choices label="Choose a job" disabled={busy} options={list.map(j => `${j.company}, ${j.title}`)} onPick={v => onAsk(quiet ? `Should I follow up with ${v}?` : answer.about === "tailor" ? `Customize my resume for ${v}` : `Am I a good fit for ${v}?`)} /></>;
 }
 
 /* ---------- Which card for which answer ---------- */
