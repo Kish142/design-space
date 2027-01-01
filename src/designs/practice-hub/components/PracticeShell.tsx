@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 
-const tabs = ["Home", "My plan", "Skills", "Mock interviews"];
+const tabs = ["Home", "Practice plan", "Skills", "Mock interviews"];
 
 /** The Practice Hub frame: application sidebar, page title and the four tabs. */
 export function PracticeShell({ tab, onTab, children }: { tab: string; onTab: (tab: string) => void; children: ReactNode }) {

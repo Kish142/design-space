@@ -8,24 +8,20 @@ import { NewUserHome, NoInterviewHome } from "../components/PracticeHome";
 import { PracticeShell } from "../components/PracticeShell";
 import { startHome } from "../data/home-state";
 import type { Handover, HomeCase } from "../data/home-state";
+import { startPlan } from "../data/schedule";
 import { refit } from "../data/topic-sets";
+import { homeRoutes, planRoutes } from "./routes";
 import "./practice-home.css";
-
-const routes: Record<HomeCase, string> = {
-  new: "home-new-user",
-  none: "home-no-interview",
-  soon: "home-interview-soon",
-  today: "home-interview-today",
-  after: "home-after-interview",
-};
 
 type Notice = { id: number; title: string; description?: string };
 
 /** Practice Hub home for one kind of user. Everything is sample data, and nothing is recorded, sent or saved. */
-export function PracticeHomePage({ page }: { page: HomeCase }) {
+export function PracticeHomePage({ page }: { page: HomeCase | "ready" }) {
   const navigate = useNavigate();
   const handover = useLocation().state as Handover | null;
-  const [state, setState] = useState(() => startHome(page, handover ?? {}));
+  const [state, setState] = useState(() => startHome(page === "ready" ? "new" : page, handover ?? {}))
+  /* On the "ready" page a new user has answered the questions of the Practice plan. */
+  const [plan] = useState(() => (page === "ready" ? handover?.plan ?? startPlan("ready") : undefined));;
   const [notice, setNotice] = useState<Notice | undefined>(() => (handover?.message ? { id: 0, title: handover.message } : undefined));
   const show = (title: string, description?: string) => setNotice(current => ({ id: (current?.id ?? 0) + 1, title, description }));
 
@@ -40,13 +36,15 @@ export function PracticeHomePage({ page }: { page: HomeCase }) {
     selectJob: index => update(draft => { draft.current = index; draft.waiting = false; refit(draft); }),
     preview: screen => show(screen, "This screen is not designed yet."),
     notify: message => show(message),
-    openCase: (next, details) => navigate(`/designs/practice-hub/${routes[next]}`, { state: details }),
+    openCase: (next, details) => navigate(homeRoutes[next], { state: details }),
   };
+
+  const openPlan = () => navigate(planRoutes[page], { state: plan ? { plan } satisfies Handover : undefined });
 
   return (
     <HomeContext value={home}>
-      <PracticeShell tab="Home" onTab={home.preview}>
-        {page === "new" ? <NewUserHome /> : page === "none" ? <NoInterviewHome /> : <InterviewHome />}
+      <PracticeShell tab="Home" onTab={tab => (tab === "Practice plan" ? openPlan() : home.preview(tab))}>
+        {page === "new" || page === "ready" ? <NewUserHome plan={plan} openPlan={openPlan} /> : page === "none" ? <NoInterviewHome /> : <InterviewHome />}
       </PracticeShell>
       {notice && <div className="phh-toast"><AuroraToast key={notice.id} tone="info" label="Preview" title={notice.title} description={notice.description} duration={4000} onClose={() => setNotice(undefined)} /></div>}
     </HomeContext>

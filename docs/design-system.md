@@ -375,9 +375,9 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 
 ### Practice Hub: Home
 
-Practice Hub is the new name of Interview Hub. Its tabs are Home, My plan, Skills and Mock interviews. The module is `src/designs/practice-hub`, and the older Interview Hub designs stay in their own module for reference.
+Practice Hub is the new name of Interview Hub. Its tabs are Home, Practice plan, Skills and Mock interviews. The module is `src/designs/practice-hub`, and the older Interview Hub designs stay in their own module for reference.
 
-- **Each Home case is its own page, not a variant:** new user, no interview yet, interview in 4 days, interview today, after the interview. "I've finished my interview" and the answers after an interview open the matching page.
+- **Each Home case is its own page, not a variant:** new user, new user with a plan, no interview yet, interview in 4 days, interview today, after the interview. "I've finished my interview" and the answers after an interview open the matching page.
 - **Everything is made from all profiles and all skills.** Choosing an application or an interview makes the whole page fit that job.
 - **One card for every interview case.** The chosen interview is on the left with the other ones below it, and the right side shows one next step. Do not add a second header card for another case.
 - **"2 of 4 done" counts finished plan steps.** It is not a score, and no percentage of readiness is shown.
@@ -385,3 +385,17 @@ Practice Hub is the new name of Interview Hub. Its tabs are Home, My plan, Skill
 - **Levels:** Starting is below 50% of the topics the job needs, Developing is 50% or more, and Ready is 80% or more plus a good mock interview answer.
 - No characters on Home for now. Results are samples until the check screens are designed. The topic library is sample content.
 - Class prefix is `phh-`. The page follows its own width with a container query. No new product tokens; the sky colours of the top card are local to this page.
+- A new user starts with "Make my plan". The plan cards and "Start" appear on Home after the four questions are answered.
+
+### Practice Hub: Practice plan
+
+The tab is called Practice plan, not My plan, because "My plan" can be read as the paid plan next to the "Free Plan" label in the top bar.
+
+- **Each case is its own page:** first questions, the plan is ready, no interview yet, a new interview is found, interview in 4 days, interview today, after the interview.
+- **Four first questions, one at a time:** role, interview, time and days, and what feels hardest. The profile fills in what it can, and the user can skip them. Each answer can be changed later under "Made for", one question at a time.
+- **One big Start.** The top card shows today, and "Coming up" lists the other days. "Move" shows the days under the step, and "Remove" takes it out.
+- **Interviews lead the plan.** Interview steps come first and end on the day before. Other steps leave the last 7 days before an interview free. With 4 or more days left there are 4 steps, with 2 or 3 days there are 3, with 1 day there are 2, and on the day itself only a short warm-up.
+- **A new interview is never added without asking.** ResKit shows what it found, and the user adds it. After every change the page says what changed and offers Undo.
+- Two interviews: the nearest one comes first, and a step that both need is done once.
+- The day never goes over the chosen minutes unless an interview is near, and then the page says so.
+- The rules are in `data/schedule.ts` and the steps in `data/plan.ts`. Styles are in `pages/my-plan.css`, with the Home classes as the base.

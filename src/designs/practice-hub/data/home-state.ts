@@ -2,6 +2,7 @@ import type { ArtName } from "../components/Art";
 import { today, yesterday } from "./dates";
 import { allProfiles } from "./jobs";
 import type { Job } from "./jobs";
+import type { PlanState } from "./schedule";
 import { act, emptyWheel, refit, startWheel } from "./topic-sets";
 import type { WheelState } from "./topic-sets";
 
@@ -22,7 +23,6 @@ export type HomeState = {
   unfinished: Unfinished[];
   minutes: number;
   week: boolean[];
-  minutesPerDay: 5 | 10 | 15;
   choice: number;
   after: AfterStep[];
   checklist: boolean[];
@@ -32,7 +32,7 @@ export type HomeState = {
 };
 
 /** What one page passes to the next, for example after "I've finished my interview". */
-export type Handover = { finishedToday?: boolean; nextRound?: boolean; waiting?: boolean; message?: string };
+export type Handover = { finishedToday?: boolean; nextRound?: boolean; waiting?: boolean; message?: string; /** The plan a new user just made. */ plan?: PlanState };
 
 const job = (role: string, company: string, rest: Partial<Job> = {}): Job =>
   ({ role, company, stage: "", round: "", date: "", time: "", done: [], practisedToday: false, finished: false, ...rest });
@@ -82,7 +82,7 @@ export function startHome(page: HomeCase, handover: Handover = {}): HomeState {
   const { practised = [], ...sample } = samples[page]();
   const state: HomeState = {
     page, current: 0, past: [checked, mocked, wrote], unfinished: [], minutes: 25, week: [true, false, true, false, false, false, false],
-    minutesPerDay: 5, choice: 0, after: [], checklist: [false, false, false, false], opened: [false, false, false], waiting: false,
+    choice: 0, after: [], checklist: [false, false, false, false], opened: [false, false, false], waiting: false,
     wheel: emptyWheel(), ...sample,
   };
   startWheel(state);

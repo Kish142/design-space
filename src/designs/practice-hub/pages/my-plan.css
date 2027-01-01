@@ -1,0 +1,781 @@
+/* My plan. It uses the Practice Hub classes from practice-home.css. */
+.phh-header {
+  scroll-margin-top: 40px;
+}
+
+/* Today */
+.phh .phh-now {
+  display: block;
+  min-height: 0;
+  padding: 26px 28px 20px;
+}
+.phh .phh-now h2 {
+  margin: 0;
+}
+.phh-now-step {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 16px 20px 16px 16px;
+  border-radius: 18px;
+  background: var(--surface-card);
+  box-shadow:
+    0 0 0 1px var(--hb),
+    0 18px 30px -26px #17292399;
+}
+.phh .phh-now-step .phh-art {
+  width: 72px;
+  height: 72px;
+  filter: none;
+}
+.phh-now-step > div {
+  flex: 1;
+  min-width: 0;
+}
+.phh .phh-now-step h3 {
+  font-size: 21px;
+  line-height: 28px;
+}
+.phh .phh-now-step p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.phh .phh-now-step .phh-btn-main {
+  min-height: 46px;
+  padding: 0 24px;
+}
+.phh-now ul {
+  margin-top: 10px;
+}
+.phh-now li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+.phh-now li span,
+.phh-now li em {
+  font-style: normal;
+  color: var(--text-secondary);
+}
+.phh .phh-now li em {
+  flex: 1;
+  font-size: 13.5px;
+}
+
+/* Coming up */
+.phh .phh-list {
+  padding-bottom: 10px;
+}
+.phh .phh-list > header {
+  margin-bottom: 8px;
+}
+.phh .phh-list-more,
+.phh .phh-finished > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.phh .phh-finished > button:hover {
+  color: var(--primary);
+}
+.phh [aria-expanded="true"] > .phh-icon:last-child {
+  transform: rotate(180deg);
+}
+.phh-days > li {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  border-top: 1px solid var(--divider);
+}
+.phh-days > li:first-child {
+  border: 0;
+}
+.phh-day {
+  padding: 21px 0;
+}
+.phh .phh-day b {
+  display: block;
+  font-size: 15px;
+  line-height: 21px;
+}
+.phh-day span {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.phh-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 80px;
+  padding: 12px 0;
+}
+.phh-row + .phh-row {
+  border-top: 1px solid var(--divider);
+}
+.phh .phh-row .phh-art {
+  width: 48px;
+  height: 48px;
+}
+.phh-row > div:not(.phh-row-days) {
+  flex: 1;
+  min-width: 0;
+}
+.phh .phh-row b {
+  font-size: 15.5px;
+  line-height: 22px;
+}
+.phh .phh-row p {
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.phh-row > span {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+.phh .phh-row > .phh-link {
+  justify-content: flex-end;
+  min-width: 58px;
+}
+.phh .phh-row.phh-is-interview {
+  margin: 10px 0;
+  padding: 10px 18px 10px 12px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--info-300);
+}
+.phh-row.phh-is-interview > span {
+  color: var(--info-100);
+}
+.phh-row-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 8px 0 4px 62px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.phh .phh-row-days button:not(.phh-link) {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface-card);
+  font-size: 13.5px;
+}
+.phh .phh-row-days button:not(.phh-link):hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.phh .phh-row-days .phh-link {
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+.phh .phh-over {
+  padding-bottom: 12px;
+  font-size: 13.5px;
+  color: var(--warning-100);
+}
+.phh .phh-list-more {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border-top: 1px solid var(--divider);
+  color: var(--primary);
+}
+.phh-finished {
+  border-top: 1px solid var(--divider);
+}
+.phh .phh-finished > button {
+  width: 100%;
+  min-height: 52px;
+}
+.phh .phh-finished > button > .phh-icon:last-child {
+  margin-left: auto;
+}
+.phh-finished i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--text-inverse);
+}
+.phh-finished li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 42px;
+  padding-left: 30px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.phh .phh-finished li b {
+  flex: 1;
+  font-weight: 600 !important;
+}
+.phh-finished em {
+  width: 96px;
+  font-style: normal;
+  text-align: right;
+}
+
+/* The answers the plan is made from */
+.phh-made {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.phh .phh-made button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-card);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.phh .phh-made button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.phh-made .phh-icon {
+  color: var(--text-secondary);
+}
+.phh .phh-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.phh .phh-list-end {
+  padding: 14px 0;
+  border-top: 1px solid var(--divider);
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+/* Interview fields */
+.phh-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  align-items: start;
+  text-align: left;
+}
+.phh .phh-row > .phh-edit,
+.phh-edit {
+  flex: 1 0 100%;
+  padding: 12px 0 8px;
+}
+.phh-edit.phh-is-new {
+  margin-bottom: 12px;
+  padding: 18px;
+  border-radius: 15px;
+  background: var(--info-300);
+}
+.phh-edit footer {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+/* A new interview, and what changed */
+.phh-found,
+.phh-changed {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 18px;
+  background: var(--surface-card);
+}
+.phh-found {
+  padding: 16px 22px 16px 18px;
+  border: 1.5px solid var(--info);
+}
+.phh .phh-found .phh-art {
+  width: 60px;
+  height: 60px;
+}
+.phh-found > div,
+.phh-changed p {
+  flex: 1;
+  min-width: 0;
+}
+.phh .phh-found p,
+.phh .phh-changed p {
+  font-size: 14px;
+  line-height: 21px;
+}
+.phh-changed {
+  padding: 10px 20px;
+  background: var(--success-300, #e8f5ee);
+}
+.phh-changed > .phh-icon {
+  color: var(--primary);
+}
+
+/* First questions */
+.phh .phh-setup {
+  overflow: hidden;
+  padding: 0;
+}
+.phh-setup > header {
+  padding: 22px 32px 20px;
+  background:
+    radial-gradient(520px 260px at 0 0, #d3e6f8, transparent 75%),
+    radial-gradient(520px 260px at 100% 100%, #d8efe6, transparent 75%), #edf4fb;
+}
+.phh-setup-title {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.phh-setup-title > div {
+  flex: 1;
+  min-width: 0;
+}
+.phh .phh-setup-title .phh-art {
+  flex: none;
+  width: 92px;
+  height: 92px;
+}
+.phh-setup-body {
+  padding: 26px 32px 28px;
+}
+.phh-setup-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.phh-setup-top > div {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  max-width: 260px;
+}
+.phh-setup-top i {
+  flex: 1;
+  height: 6px;
+  border-radius: 6px;
+  background: #17292324;
+}
+.phh-setup-top i.phh-is-on {
+  background: var(--primary);
+}
+.phh .phh-setup-top .phh-link {
+  margin-left: auto;
+}
+.phh .phh-setup h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 38px;
+}
+.phh .phh-setup h2 + p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+.phh-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.phh-picks.phh-is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.phh-picks.phh-is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.phh .phh-pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface-card);
+  text-align: left;
+}
+.phh .phh-pick .phh-art {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+.phh-pick > span:not(.phh-icon) {
+  flex: 1;
+  min-width: 0;
+}
+.phh .phh-pick b {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+}
+.phh .phh-pick small {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--text-secondary);
+}
+.phh-pick > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--text-inverse);
+}
+.phh .phh-pick:hover {
+  border-color: var(--primary);
+}
+.phh .phh-pick[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: #f1f8f5;
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.phh-pick[aria-pressed="true"] > i {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.phh-setup .phh-form {
+  margin-top: 18px;
+}
+.phh .phh-when > h3,
+.phh .phh-when-head h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+.phh-paces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 30px;
+}
+.phh .phh-paces button {
+  display: block;
+  padding: 16px 12px 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface-card);
+  text-align: center;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.phh .phh-paces button:hover {
+  border-color: var(--primary);
+}
+.phh .phh-paces strong {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 42px;
+  letter-spacing: -0.02em;
+}
+.phh .phh-paces em {
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.phh .phh-paces small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--text-secondary);
+}
+.phh .phh-paces [aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--text-inverse);
+  box-shadow: 0 14px 24px -18px #004734;
+}
+.phh .phh-paces [aria-pressed="true"] small {
+  color: #cfe5db;
+}
+.phh-when-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.phh-when-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.phh .phh-when-days button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface-card);
+}
+.phh .phh-when-days button:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.phh .phh-when-days b {
+  font-size: 14px;
+  line-height: 20px;
+}
+.phh-when-days i {
+  display: flex;
+  align-items: flex-end;
+  width: 34px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e9efed;
+}
+.phh-when-days u {
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(#2c9a76, var(--primary));
+  transition: height 0.3s ease;
+}
+.phh-when-days span {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.phh .phh-when-days [aria-pressed="false"] {
+  border-style: dashed;
+  background: transparent;
+}
+.phh .phh-when-days [aria-pressed="false"] b {
+  color: var(--text-secondary);
+}
+.phh .phh-when-sum {
+  margin-top: 14px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: #f1f8f5;
+  font-size: 14.5px;
+  line-height: 21px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phh .phh-paces button,
+  .phh-when-days u {
+    transition: none;
+  }
+}
+.phh-setup > footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 32px;
+  border-top: 1px solid var(--divider);
+}
+.phh .phh-setup > footer .phh-btn-main {
+  min-height: 46px;
+  margin-left: auto;
+  padding: 0 26px;
+}
+
+@container phh (max-width: 640px) {
+  .phh-setup > header,
+  .phh-setup-body {
+    padding: 16px;
+  }
+  .phh-setup > footer {
+    padding: 14px 16px;
+  }
+  .phh .phh-setup-title .phh-art {
+    width: 56px;
+    height: 56px;
+  }
+  .phh-paces {
+    gap: 7px;
+    margin-bottom: 22px;
+  }
+  .phh .phh-paces button {
+    padding: 11px 2px;
+  }
+  .phh .phh-paces strong {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    font-size: 27px;
+    line-height: 30px;
+  }
+  .phh .phh-paces em {
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .phh .phh-paces small {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .phh-when-head {
+    flex-wrap: wrap;
+  }
+  .phh-when-days {
+    gap: 5px;
+  }
+  .phh .phh-when-days button {
+    padding: 9px 0;
+  }
+  .phh .phh-when-days b {
+    font-size: 13px;
+  }
+  .phh-when-days i {
+    width: 24px;
+    height: 56px;
+  }
+  .phh-when-days span {
+    font-size: 11.5px;
+  }
+  .phh-setup-top {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .phh-setup-top > div {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .phh .phh-setup h2 {
+    font-size: 24px;
+    line-height: 31px;
+  }
+  .phh .phh-picks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .phh .phh-pick {
+    min-height: 66px;
+    padding: 8px 14px;
+  }
+  .phh .phh-pick .phh-art {
+    width: 42px;
+    height: 42px;
+  }
+  .phh-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phh-found {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+  .phh .phh-found .phh-btn-main {
+    flex: 1;
+  }
+  .phh-found > div {
+    flex: 1 0 calc(100% - 90px);
+  }
+  .phh-changed {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 12px 14px;
+  }
+  .phh .phh-now {
+    padding: 18px 14px 12px;
+  }
+  .phh-now-step {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+  }
+  .phh .phh-now-step .phh-art {
+    width: 54px;
+    height: 54px;
+  }
+  .phh .phh-now-step .phh-btn-main {
+    width: 100%;
+  }
+  .phh-now li {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding: 6px 4px;
+  }
+  .phh .phh-now li em {
+    display: none;
+  }
+  .phh-now li b {
+    flex: 1;
+  }
+  .phh .phh-list > header {
+    gap: 0;
+  }
+  .phh-days > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phh-day {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 14px 0 0;
+  }
+  .phh-row {
+    gap: 4px 11px;
+  }
+  .phh .phh-row > .phh-link {
+    min-width: 0;
+  }
+  .phh .phh-is-interview > span:not(.phh-art) {
+    flex: 1 0 100%;
+    order: 1;
+    padding-left: 59px;
+  }
+  .phh .phh-is-interview > .phh-edit {
+    order: 2;
+  }
+  .phh .phh-row-days {
+    padding-left: 0;
+  }
+  .phh-finished li {
+    padding-left: 0;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding-block: 6px;
+  }
+  .phh .phh-finished li b {
+    flex: 1 0 100%;
+  }
+  .phh-finished em {
+    width: auto;
+  }
+}

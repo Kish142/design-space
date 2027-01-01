@@ -1,7 +1,9 @@
-import { Check, ChevronLeft, History, MessagesSquare, RotateCcw } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, History, MessagesSquare, RotateCcw } from "lucide-react";
 import { lower } from "../data/dates";
-import { profiles, profileSkillCount, currentJob, fitFor, isJob } from "../data/jobs";
-import { firstPlan, planFor, stepScreen } from "../data/plan";
+import { allProfiles, profiles, currentJob, fitFor, isJob } from "../data/jobs";
+import { planFor, stepScreen } from "../data/plan";
+import { nextCards } from "../data/schedule";
+import type { PlanState } from "../data/schedule";
 import { Art } from "./Art";
 import { Applications, ContinueSection, RecentPractice } from "./HomeSections";
 import { useHome } from "./home-context";
@@ -15,21 +17,26 @@ function BackToProfiles() {
   return <button type="button" className="phh-link" onClick={() => selectJob(0)}><Icon as={ChevronLeft} size={14} /> Back to all profiles</button>;
 }
 
-/** A user with no practice yet. */
-export function NewUserHome() {
-  const { state, update, preview } = useHome();
+/** A user with no practice yet. The first thing to do is make a plan, and after that start its first step. */
+export function NewUserHome({ plan, openPlan }: { plan?: PlanState; openPlan: () => void }) {
+  const { state, preview } = useHome();
   const job = currentJob(state);
   const chosen = isJob(state);
   const [first] = fitFor(job.role).skills;
+  const step = plan && nextCards(plan)[0];
+  const roles = !plan || plan.answers.role === allProfiles ? profiles : [plan.answers.role];
   return (
     <div className="phh-home">
       <div className="phh-hero phh-is-large phh-hero-split" {...heroProps}>
         <div className="phh-hero-copy">
-          <span className="phh-chip">{chosen ? `For ${job.company}` : "Made from all your profiles"}</span>
-          <h2>{chosen ? `Your ${job.role} practice is ready` : "Your interview practice is ready"}</h2>
-          <p>{chosen ? "We matched this job with your skills." : `We put together both your profiles and all ${profileSkillCount} skills.`} Start with {first}. It takes 5 minutes.</p>
-          <div className="phh-actions"><button type="button" className="phh-btn-main" onClick={() => preview("The check")}>Start with {first}</button></div>
-          <div className="phh-hero-foot">{chosen ? <BackToProfiles /> : <><span>Includes</span>{profiles.map(name => <span key={name} className="phh-included">{name}</span>)}</>}</div>
+          <span className="phh-chip">{chosen ? `For ${job.company}` : plan ? "Your plan is ready" : "Takes one minute"}</span>
+          <h2>{plan ? "Start your first step" : "Let’s make your practice plan"}</h2>
+          <p>{step ? `${step.name}. ${step.why}.` : "Answer four short questions: your role, your interview, your time and what feels hardest. We plan every day for you."}</p>
+          <div className="phh-actions">
+            {step ? <button type="button" className="phh-btn-main" onClick={() => preview(stepScreen[step.kind])}>Start, {step.minutes} min</button> : <button type="button" className="phh-btn-main" onClick={openPlan}>Make my plan</button>}
+            {step ? <button type="button" className="phh-link" onClick={openPlan}>See my plan</button> : <button type="button" className="phh-link" onClick={() => preview("The check")}>Or start with {first}</button>}
+          </div>
+          <div className="phh-hero-foot">{chosen ? <BackToProfiles /> : <><span>{plan ? "Made for" : "Includes"}</span>{roles.map(name => <span key={name} className="phh-included">{name}</span>)}</>}</div>
         </div>
         <div className="phh-panel">
           <header><Art name="resume" /><div><h3>From your resume</h3><p>An interviewer may ask about this line</p></div></header>
@@ -39,18 +46,12 @@ export function NewUserHome() {
         </div>
       </div>
       <Applications />
-      <Section id="plan" title="Your first practice plan" note={chosen ? `For ${job.role} at ${job.company}` : "For all your profiles"}
-        aside={(
-          <div className="phh-pace">
-            <span>Time a day</span>
-            <div className="phh-segment" role="group" aria-label="Time a day">
-              {([5, 10, 15] as const).map(minutes => <button key={minutes} type="button" aria-pressed={state.minutesPerDay === minutes} onClick={() => update(draft => { draft.minutesPerDay = minutes; })}>{minutes} min</button>)}
-            </div>
-          </div>
-        )}>
-        <PlanCards steps={firstPlan(state)} />
-        <p className="phh-plan-note"><Icon as={RotateCcw} /> After each step, the next ones change to fit your result.</p>
-      </Section>
+      {plan && (
+        <Section id="plan" title="Your practice plan" note="The next steps, made from your answers" aside={<button type="button" className="phh-link" onClick={openPlan}>See my plan <Icon as={ChevronRight} size={14} /></button>}>
+          <PlanCards steps={nextCards(plan)} />
+          <p className="phh-plan-note"><Icon as={RotateCcw} /> After each step, the next ones change to fit your result.</p>
+        </Section>
+      )}
       <TopicWheel />
     </div>
   );
