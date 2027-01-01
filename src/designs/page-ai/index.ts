@@ -25,6 +25,12 @@ export const pageAI: DesignModule = {
       look("b", "Look 2 · Chat beside the preview", "beside"),
       look("c", "Look 3 · Ask bar", "bar"),
     ] },
+    { id: "resume-studio-round", title: "Round button chat, redesigns", defaultVariant: "a", variants: [
+      look("a", "Design A · Green", "green"),
+      look("b", "Design B · Clean", "clean"),
+      look("c", "Design C · Soft colour", "wash"),
+      look("d", "Design D · Compact", "compact"),
+    ] },
     { id: "ask-ai-handoff", title: "Ask ResKit to page chat", variants: [variant("a", "A · Answer, then offer the page", "ask")] },
   ],
 };

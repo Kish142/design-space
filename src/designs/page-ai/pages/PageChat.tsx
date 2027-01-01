@@ -10,7 +10,10 @@ import "./page-chat-looks.css";
 export type ChatStart = "button" | "open" | "thinking" | "answer" | "continued";
 
 /** first: the first version. round: floating chat. beside: takes the editor column, so the preview stays visible. bar: one field that grows. */
-export type ChatLook = "first" | "round" | "beside" | "bar";
+export type ChatLook = "first" | "round" | "beside" | "bar" | CornerLook;
+/** Redesigns of the round button. The button sits in the empty strip beside the resume page, so it covers no text. */
+type CornerLook = "green" | "clean" | "wash" | "compact";
+const cornerLooks: ChatLook[] = ["green", "clean", "wash", "compact"];
 
 function Logo({ size, thinking = false }: { size: number; thinking?: boolean }) {
   return <span className="pc-logo" data-thinking={thinking} aria-hidden="true"><AiIcon size={size} strokeWidth={1.2} /></span>;
@@ -52,6 +55,7 @@ export function PageChat({ doc, replaceText, look = "first", start, onAskResKit 
   useEffect(() => { if (messages.length > 1) list.current?.scrollTo({ top: list.current.scrollHeight }); }, [messages]);
 
   const fresh = look !== "first";
+  const corner = cornerLooks.includes(look);
   const close = () => { setOpen(false); window.setTimeout(() => button.current?.focus()); };
   const show = () => { setOpen(true); window.setTimeout(() => input.current?.focus()); };
   const send = (text: string) => {
@@ -64,7 +68,7 @@ export function PageChat({ doc, replaceText, look = "first", start, onAskResKit 
     timer.current = window.setTimeout(() => setMessages(all => all.map(m => m.id === id ? { ...m, reply: replyTo(question, doc) } : m)), 1800);
   };
 
-  return <div className="pc" data-look={look} data-open={open} onKeyDown={e => { if (e.key === "Escape" && open) close(); }}>
+  return <div className="pc" data-look={look} data-corner={corner || undefined} data-empty={!messages.length} data-open={open} onKeyDown={e => { if (e.key === "Escape" && open) close(); }}>
     {open && <section className="pc-window" id="page-chat" aria-label="AI chat about this resume">
       <header>
         {fresh ? <Ring size={36} thinking={thinking} /> : <Logo size={20} thinking={thinking} />}
@@ -91,9 +95,11 @@ export function PageChat({ doc, replaceText, look = "first", start, onAskResKit 
       <form onSubmit={e => { e.preventDefault(); send(draft); }}>
         <input ref={input} aria-label="Ask about this resume" placeholder="Ask about this resume" value={draft} onChange={e => setDraft(e.target.value)} />
         <button type="submit" aria-label="Send" disabled={!draft.trim() || thinking}><ArrowUp size={17} /></button>
+        {look === "clean" && <small>Using {doc.title}</small>}
       </form>
     </section>}
     {look === "first" ? <button ref={button} type="button" className="pc-button" aria-expanded={open} aria-controls={open ? "page-chat" : undefined} onClick={() => open ? close() : show()}><Logo size={22} thinking={thinking} /> AI chat</button>
+      : corner ? <button ref={button} type="button" className="pc-corner" aria-label={open ? "Close AI chat" : "Open AI chat"} aria-expanded={open} aria-controls={open ? "page-chat" : undefined} onClick={() => open ? close() : show()}>{open ? <X size={22} aria-hidden="true" /> : <><Logo size={look === "compact" ? 24 : 27} thinking={thinking} />{look === "compact" && <span>Ask AI</span>}</>}</button>
       : look === "round" ? <button ref={button} type="button" className="pc-round" aria-label={open ? "Close AI chat" : "Open AI chat"} aria-expanded={open} aria-controls={open ? "page-chat" : undefined} onClick={() => open ? close() : show()}>{open ? <ChevronDown size={24} aria-hidden="true" /> : <><span>Ask AI</span><Ring size={52} thinking={thinking} /></>}</button>
       : !open && <button ref={button} type="button" className="pc-pill" aria-expanded={false} onClick={show}><Ring size={34} thinking={thinking} /><span>{look === "bar" ? "Ask about this resume" : "Work on this with AI"}</span>{look === "bar" && <i aria-hidden="true"><ArrowUp size={16} /></i>}</button>}
   </div>;
