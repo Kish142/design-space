@@ -25,7 +25,7 @@ const optional: [SectionKind, string][] = [
 
 export function replyTo(question: string, doc: ResumeDocument): Reply {
   const q = question.toLowerCase();
-  if (/bullet|stronger/.test(q)) return { text: "Here's a stronger version of your first bullet at Northstar Labs.", edit: bullet };
+  if (/bullet|stronger/.test(q)) return { text: "Here's a stronger first bullet for Northstar Labs.", edit: bullet };
   if (/summary|shorte/.test(q)) return { text: "Here's a shorter summary.", edit: summary };
   if (/missing|add/.test(q)) {
     const points = optional.filter(([kind]) => !doc.sections.some(s => s.kind === kind && s.visible)).map(([, label]) => label);

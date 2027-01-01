@@ -135,3 +135,9 @@
 .pc[data-look=compact] .pc-start li { border:0; }
 .pc[data-look=compact] .pc-start li button { padding:7px 12px; border-radius:10px; }
 @media (prefers-reduced-motion:reduce) { .pc-corner::before { animation:none !important; } .pc-corner { transition:none; } }
+/* Tighter answers, so the Apply button shows without scrolling */
+.pc[data-look=wash] .pc-window header { padding:12px 12px 6px 16px; }
+.pc[data-corner][data-empty=false] .pc-list { padding-block:6px 10px; }
+.pc[data-corner] :is(.pc-turn, .pc-reply, .pc-edit) { gap:8px; }
+.pc[data-corner] .pc-edit dl { gap:6px 12px; padding:10px 12px; }
+.pc[data-corner] .pc-edit dd { line-height:19px; }
