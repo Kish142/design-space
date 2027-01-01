@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Clock, Copy, FileText, Globe, Lightbulb, Mail, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Clock, Copy, FileText, Globe, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, daysSince, followUpAfter, modulePaths as paths, openStages, quietDays, scamLevel, scamSigns, scamText, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -338,6 +338,19 @@ function Focus({ answer, jobs }: CardProps) {
   const shown = jobs.filter(j => openStages.includes(j.status)).sort((a, b) => (local ? Number(suits(b)) - Number(suits(a)) : 0) || openStages.indexOf(a.status) - openStages.indexOf(b.status)).slice(0, 3);
   const top = shown[0];
   if (!top) return <p>You don't have any open applications yet.</p>;
+  if (answer.about === "local") {
+    const fit = jobs.filter(j => openStages.includes(j.status) && suits(j)).sort((a, b) => openStages.indexOf(a.status) - openStages.indexOf(b.status));
+    if (!fit.length) return <p>All your open applications need a move, or don't say where the job is.</p>;
+    return <>
+      <div className="ac-verdict">
+        <span className="ac-verdict-icon"><MapPin size={22} aria-hidden="true" /></span>
+        <div><h4>{fit.length} {fit.length === 1 ? "job doesn't" : "jobs don't"} need a move</h4><p>They are remote or in Chennai</p></div>
+        {fit.length > 5 && <p>Showing 5</p>}
+      </div>
+      <ol className="ac-reqs ac-fixes">{fit.slice(0, 5).map((j, i) => <li key={j.id}><span className="ac-req-mark" aria-hidden="true">{i + 1}</span><div><strong>{j.company}</strong><small>{j.title}, {place(j)}</small></div><span className="ac-topic-state" data-tone={j.status === "applied" ? "plain" : "good"}>{stageText[j.status]}</span></li>)}</ol>
+      <div className="ac-actions"><Handoff to={paths.applications}>Open my applications</Handoff></div>
+    </>;
+  }
   return <>
     <div className="ac-verdict">
       <span className="ac-verdict-icon"><Target size={22} aria-hidden="true" /></span>
@@ -367,6 +380,7 @@ const timeText = "Hello,\n\nThank you for the offer. I'm happy to receive it, an
 
 const verifyText = "Hello,\n\nOn [date] I got a message that offers me a job at your company. I want to make sure it's really from you.\n\nCould you please tell me if this job is open, and if the sender works for you? I've attached the message.\n\nThank you,\nAlex Morgan";
 const proofText = "Hello,\n\nThank you for your message. Before we continue, could you please send me:\n\n1. The link to this job on your company website\n2. Your name, role and company email address\n3. The job details in writing\n\nThank you,\nAlex Morgan";
+const moveText = "Hello,\n\nThank you for telling me about this role. I'm interested, but I can't relocate from Chennai.\n\nIs it possible to do this job remotely, or from a Chennai office?\n\nThank you,\nAlex Morgan";
 function FollowUp({ answer, jobs, ui, onUi }: CardProps) {
   if (answer.about === "time") return <>
     <p>Asking for time is normal. Two to five days is a fair ask. Add your date, then send this:</p>
@@ -375,6 +389,10 @@ function FollowUp({ answer, jobs, ui, onUi }: CardProps) {
   if (answer.about === "verify") return <>
     <p>Send this to the email or contact form on the company's own website. Add the date you got the message:</p>
     <Letter subject="Is this job offer from you?" text={verifyText} ui={ui} onUi={onUi}><p><b>Tip:</b> attach a screenshot of the message. Wait for their answer before you do anything else.</p></Letter>
+  </>;
+  if (answer.about === "move") return <>
+    <p>Say it early and keep it short. You don't need to explain your family reasons:</p>
+    <Letter subject="Re: Job location" text={moveText} ui={ui} onUi={onUi}><p><b>Tip:</b> if they say no, thank them and ask them to tell you about remote jobs later.</p></Letter>
   </>;
   if (answer.about === "proof") return <>
     <p>A real recruiter won't mind this. Here's a polite reply:</p>
@@ -441,6 +459,19 @@ export function WebLine({ answer }: { answer: Answer }) {
   if (!answer.web?.length) return null;
   return <p className="ac-web"><Globe size={15} aria-hidden="true" /><span>Searched the web:</span>{answer.web.map(w => <b key={w.site} title={w.title}>{w.site}</b>)}</p>;
 }
-export function MemoryLine({ text, saved, onUndo, onOpen }: { text: string; saved: boolean; onUndo: () => void; onOpen: () => void }) {
-  return <p className="ac-memory" role="status"><Bookmark size={15} aria-hidden="true" /><span>{saved ? <>Saved to memory: <b>{text}</b></> : "Removed from memory"}</span>{saved && <><button type="button" className="ac-link" onClick={onUndo}><RotateCcw size={13} /> Undo</button><button type="button" className="ac-link" onClick={onOpen}>See memory</button></>}</p>;
+/* ---------- Memory: what was saved, and what it changes ---------- */
+export function MemoryCard({ text, saved, busy, onUndo, onSave, onOpen, onAsk }: { text: string; saved: boolean; busy: boolean; onUndo: () => void; onSave: () => void; onOpen: () => void; onAsk: (text: string) => void }) {
+  const move = /relocate/i.test(text);
+  const changes = move ? [["Jobs you can do without moving come first", "When I compare your offers or applications"], ["I'll tell you when a job needs a move", "Before you spend time on it"]] : [["I'll use this in every new chat", "You don't need to tell me again"]];
+  return <>
+    <div className="ac-verdict" data-tone={saved ? undefined : "grey"} role="status">
+      <span className="ac-verdict-icon"><Bookmark size={21} aria-hidden="true" /></span>
+      <div><h4>{saved ? "I'll remember this" : "I won't remember this"}</h4><p>{text}</p></div>
+      <button type="button" className="ac-btn" onClick={saved ? onUndo : onSave}>{saved ? <><RotateCcw size={14} aria-hidden="true" /> Undo</> : "Save again"}</button>
+    </div>
+    {saved ? <>
+      <div><p><b>What changes:</b></p><ul className="ac-reqs">{changes.map(([name, why]) => <li key={name}><span className="ac-req-mark" aria-hidden="true"><Check size={15} /></span><div><strong>{name}</strong><small>{why}</small></div></li>)}</ul></div>
+      <div className="ac-actions">{move && <button type="button" className="ac-btn" data-kind="main" disabled={busy} onClick={() => onAsk("Which of my applications don't need a move?")}>Show jobs that suit me<ArrowRight size={15} aria-hidden="true" /></button>}<button type="button" className="ac-btn" onClick={onOpen}>See everything I remember</button></div>
+    </> : <p>It's removed from memory, and I won't use it in other chats.</p>}
+  </>;
 }

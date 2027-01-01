@@ -27,7 +27,7 @@ export const askResKit: DesignModule = {
     page("compare-offers", "Compare offers", { ask: ["Compare my offers from Scale Products and Silverleaf Labs"] }, true),
     page("follow-up", "Follow-up message", { ask: ["Should I follow up with Cobalt Studio?"] }, true),
     page("scam-check", "Scam check", { ask: ["Is this real? \"Congratulations! You are selected at Northwind Tech. Pay ₹2,500 for laptop registration. Contact northwind.hr2026@gmail.com.\""] }, true),
-    page("memory", "Memory", { ask: ["I can't relocate, my parents are in Chennai."] }),
+    page("memory", "Memory", { ask: ["I can't relocate, my parents are in Chennai."] }, true),
     page("career-direction", "Career direction", { ask: ["What should I do next in my career?"] }),
     page("learning", "Learning a topic", { ask: ["Teach me closures step by step"] }),
     page("id-warning", "ID document warning", { file: "Aadhaar card.jpg" }),

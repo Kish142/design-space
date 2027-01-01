@@ -8,7 +8,7 @@ import { attachDocument, companyAssociation, completeResponse, formatSize, initi
 import type { Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../../ask-ai/ask-data";
 import { initialKnowledge, readKnowledge, resolveAnswer, saveKnowledge, suggestions } from "../ask-answers";
 import type { Suggestion } from "../ask-answers";
-import { AnswerCard, MemoryLine, UsedLine, WebLine } from "./AskAnswerCards";
+import { AnswerCard, MemoryCard, UsedLine, WebLine } from "./AskAnswerCards";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { Art, Backdrop } from "./AskArt";
 import type { ArtKind } from "./AskArt";
@@ -287,8 +287,10 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
                   <p className="an-ai-meta"><strong>ResKit AI</strong>{m.mode === "deeper" && <span className="an-mode-chip"><Brain size={12} /> Thought deeper</span>}</p>
                   {m.state === "generating" ? <div className="an-thinking" role="status"><span className="an-shimmer">{m.mode === "deeper" ? "Thinking it through" : "Finding what I need"}</span><i /><i /><i /></div>
                     : m.state === "stopped" && !blocks.length ? <p className="an-muted">You stopped this response.</p>
-                    : <div className="an-prose">{card ? <AnswerCard answer={a} reply={chat.messages[i + 1]?.text} ui={m.ui ?? {}} jobs={jobs} busy={busy} onUi={patch => patchMsg(chat.id, m.id, { ui: { ...m.ui, ...patch } })} onAsk={send} onRetry={() => { patchMsg(chat.id, m.id, { state: "generating" }); finish(chat.id, m.id, "Teach me closures", "standard", ""); }} onSources={() => { setPanel("knows"); setLastPanel("knows"); }} /> : blocks.map((b, j) => <BlockView key={j} b={b} onAction={send} />)}</div>}
-                  {m.state === "done" && a?.kind === "memory" && <MemoryLine text={m.text} saved={saved} onUndo={() => setKnowledge(k => ({ ...k, memory: k.memory.filter(x => x.id !== a.memoryId) }))} onOpen={() => { setPanel("knows"); setLastPanel("knows"); }} />}
+                    : <div className="an-prose">{card ? <AnswerCard answer={a} reply={chat.messages[i + 1]?.text} ui={m.ui ?? {}} jobs={jobs} busy={busy} onUi={patch => patchMsg(chat.id, m.id, { ui: { ...m.ui, ...patch } })} onAsk={send} onRetry={() => { patchMsg(chat.id, m.id, { state: "generating" }); finish(chat.id, m.id, "Teach me closures", "standard", ""); }} onSources={() => { setPanel("knows"); setLastPanel("knows"); }} />
+                      : a?.kind === "memory" && m.state === "done" ? <MemoryCard text={m.text} saved={saved} busy={busy} onAsk={send} onOpen={() => { setPanel("knows"); setLastPanel("knows"); }}
+                        onUndo={() => setKnowledge(k => ({ ...k, memory: k.memory.filter(x => x.id !== a.memoryId) }))} onSave={() => setKnowledge(k => ({ ...k, memory: [{ id: a.memoryId ?? m.id, text: m.text, from: chat.title }, ...k.memory] }))} />
+                      : blocks.map((b, j) => <BlockView key={j} b={b} onAction={send} />)}</div>}
                   {m.state === "done" && a && <WebLine answer={a} />}
                   <div className="an-ai-foot">{m.state === "done" && a && <UsedLine items={a.used} />}
                   {m.state !== "generating" && !!blocks.length && a?.kind !== "error" && a?.kind !== "which-resume" && a?.kind !== "which-job" && <div className="an-tools" role="group" aria-label="Reply actions">
