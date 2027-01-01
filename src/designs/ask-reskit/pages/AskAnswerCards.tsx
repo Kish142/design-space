@@ -558,7 +558,7 @@ export function AnswerCard(p: CardProps) {
     case "error": {
       const again = (p.answer.tries ?? 1) > 1;
       return <>
-        <div className="ac-verdict" data-tone="blue" role="alert">
+        <div className="ac-verdict" data-tone="red" role="alert">
           <span className="ac-verdict-icon"><WifiOff size={21} aria-hidden="true" /></span>
           <div><h4>{again ? "It's still not working" : "The answer didn't arrive"}</h4><p>{again ? "The problem may be on our side" : "Your internet may have dropped"}</p></div>
         </div>
