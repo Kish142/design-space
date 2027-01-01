@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Clock, Copy, FileText, Globe, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Clock, Compass, Copy, FileText, Globe, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, daysSince, followUpAfter, modulePaths as paths, openStages, quietDays, scamLevel, scamSigns, scamText, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -264,20 +264,66 @@ function Scam({ answer, ui, onUi, onAsk, busy }: CardProps) {
 }
 
 /* ---------- Career direction ---------- */
-function Career({ ui, onUi, onAsk, busy }: CardProps) {
-  const ready = ui.lead && ui.time;
-  const lead = ui.lead !== "Stay hands-on";
-  const options = lead ? [["Frontend Lead", "Closest to your work now, with some people leadership", "Mentoring, planning, code review"], ["UI Platform Engineer", "Uses your component and accessibility strengths", "Design systems, build tools"], ["Engineering Manager", "More people work, less code", "Hiring, feedback, delivery"]]
-    : [["UI Platform Engineer", "Uses your component and accessibility strengths", "Design systems, build tools"], ["Full Stack Engineer", "Builds on your API work", "Node.js, databases"], ["Accessibility Specialist", "Few people have this skill in depth", "WCAG audits, testing"]];
+type Role = { name: string; why: string; learn: string; change: string; jobs: string };
+const leadRoles: Role[] = [
+  { name: "Frontend Lead", why: "Closest to your work now", learn: "Mentoring and planning", change: "Small", jobs: "Many" },
+  { name: "UI Platform Engineer", why: "Uses your component skills", learn: "Design systems, build tools", change: "Medium", jobs: "Some" },
+  { name: "Engineering Manager", why: "You would lead people full time", learn: "Hiring and feedback", change: "Big", jobs: "Some" },
+];
+const makerRoles: Role[] = [
+  { name: "UI Platform Engineer", why: "Uses your component skills", learn: "Design systems, build tools", change: "Small", jobs: "Some" },
+  { name: "Full Stack Engineer", why: "Builds on your API work", learn: "Node.js and databases", change: "Medium", jobs: "Many" },
+  { name: "Accessibility Specialist", why: "Few people know this well", learn: "Accessibility audits", change: "Medium", jobs: "Few" },
+];
+const firstSteps: Record<string, string[][]> = {
+  "Frontend Lead": [["Lead one small thing", "Ask to run one feature, from plan to release"], ["Help another developer", "Review their code and explain your reasons"], ["Learn to plan", "Split one big task into small parts with dates"], ["Update your resume", "Write what you led and what changed"]],
+  "UI Platform Engineer": [["Choose one shared component", "Make it easy for other teams to use"], ["Write its guide", "Show how to use it, with examples"], ["Add checks", "Test it, including with a keyboard"], ["Update your resume", "Write which teams use it"]],
+};
+const anyRole = [["Read five job posts", "Note the skills that come up again and again"], ["Learn one missing skill", "Start with the one most jobs ask for"], ["Build something small", "Use the skill in a real example"], ["Update your resume", "Write what you built and what changed"]];
+
+function Career({ answer, ui, onUi, onAsk, busy }: CardProps) {
+  if (answer.role) {
+    const steps = firstSteps[answer.role] ?? anyRole;
+    return <>
+      <div className="ac-verdict">
+        <span className="ac-verdict-icon"><CalendarDays size={22} aria-hidden="true" /></span>
+        <div><h4>Your first 4 weeks</h4><p>Towards {answer.role}</p></div>
+        <p>2 to 3 hours a week</p>
+      </div>
+      <ol className="ac-reqs ac-fixes">{steps.map(([name, how], i) => <li key={name}><span className="ac-req-mark" aria-hidden="true">{i + 1}</span><div><strong>{name}</strong><small>{how}</small></div><span className="ac-topic-state" data-tone="plain">Week {i + 1}</span></li>)}</ol>
+      <p><b>My advice:</b> do one step at a time. If a week gets busy, move the step to the next week.</p>
+      <div className="ac-actions"><CopyButton main text={steps.map(([name, how], i) => `Week ${i + 1}: ${name}. ${how}.`).join("\n")} label="Copy plan" /></div>
+    </>;
+  }
+  const questions = [
+    { id: "lead", text: "Would you like to lead people?", why: "It changes which roles I suggest", options: ["Yes, a small team", "No, stay hands-on"] },
+    { id: "time", text: "When do you want to change roles?", why: "It changes how big the step can be", options: ["Within 6 months", "I can take longer"] },
+  ];
+  const done = questions.filter(q => ui[q.id]).length;
+  if (done < 2) return <>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon"><Compass size={22} aria-hidden="true" /></span>
+      <div><h4>Two quick questions first</h4><p>So my answer fits you</p></div>
+      <p>{done} of 2 answered</p>
+    </div>
+    <ul className="ac-reqs ac-fixes">{questions.map((q, i) => <li key={q.id}><span className="ac-req-mark" aria-hidden="true">{i + 1}</span><div><strong>{q.text}</strong><small>{q.why}</small></div><div className="ac-req-end"><Choices label={q.text} options={q.options} value={ui[q.id]} onPick={v => onUi({ [q.id]: v })} /></div></li>)}</ul>
+  </>;
+  const lead = ui.lead.startsWith("Yes"), soon = ui.time === "Within 6 months";
+  const roles = lead ? leadRoles : makerRoles, top = roles[0];
+  const rows: [string, keyof Role][] = [["Why it fits", "why"], ["To learn", "learn"], ["Step size", "change"], ["Open jobs", "jobs"]];
   return <>
-    <p>Two quick questions first, so I don't give you a generic plan.</p>
-    <div className="ac-q"><strong>Would you like to lead people?</strong><Choices label="Would you like to lead people?" options={["Yes, a small team", "Stay hands-on"]} value={ui.lead} onPick={v => onUi({ lead: v })} /></div>
-    <div className="ac-q"><strong>When do you want to move?</strong><Choices label="When do you want to move?" options={["Within 6 months", "I can take longer"]} value={ui.time} onPick={v => onUi({ time: v })} /></div>
-    {ready && <div className="ac-reveal">
-      <div className="an-table"><table><thead><tr><th scope="col">Option</th><th scope="col">Why it fits you</th><th scope="col">What you'd need to learn</th></tr></thead><tbody>{options.map((o, i) => <tr key={o[0]} data-pick={i === 0}><td><b>{o[0]}</b></td><td>{o[1]}</td><td>{o[2]}</td></tr>)}</tbody></table></div>
-      <p><b>My pick: {options[0][0]}.</b> {lead ? "You want to lead, and it builds on what you already do every day." : "You want to stay hands-on, and it uses your strongest skills."} {ui.time === "Within 6 months" ? "It's also realistic in six months." : "With more time, you can go for a senior role."}</p>
-      <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={busy} onClick={() => onAsk(`Make a simple weekly plan to become a ${options[0][0]}`)}>Plan my first steps<ArrowRight size={15} /></button></div>
-    </div>}
+    <div className="ac-verdict" role="status">
+      <span className="ac-verdict-icon"><Compass size={22} aria-hidden="true" /></span>
+      <div><h4>{top.name} fits you best</h4><p>{lead ? "You want to lead, and it's close to your work now" : "You want to stay hands-on, and it uses your strengths"}</p></div>
+      <p>3 options</p>
+    </div>
+    <p className="ac-answers"><span>You said:</span> {ui.lead}. {ui.time}. <button type="button" className="ac-link" onClick={() => onUi({ lead: "", time: "" })}>Change</button></p>
+    <div className="ac-versus" data-cols="3"><table>
+      <thead><tr><td />{roles.map(o => <th key={o.name} scope="col" data-pick={o === top}><strong>{o.name}</strong></th>)}</tr></thead>
+      <tbody>{rows.map(([name, key]) => <tr key={key}><th scope="row">{name}</th>{roles.map(o => <td key={o.name} data-pick={o === top}>{o[key]}</td>)}</tr>)}</tbody>
+    </table></div>
+    <p><b>My advice:</b> {lead ? soon ? "ask to lead one project in your current job now. It gives you a real example for interviews." : "lead a few projects first, then apply for a lead role with real examples." : soon ? "make one of your shared components ready for other teams. It's the best proof for this role." : "start with one shared component, then grow it into a small design system."}</p>
+    <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={busy} onClick={() => onAsk(`Plan my first steps to become a ${top.name}`)}>Plan my first steps<ArrowRight size={15} aria-hidden="true" /></button></div>
   </>;
 }
 
@@ -381,6 +427,7 @@ const timeText = "Hello,\n\nThank you for the offer. I'm happy to receive it, an
 const verifyText = "Hello,\n\nOn [date] I got a message that offers me a job at your company. I want to make sure it's really from you.\n\nCould you please tell me if this job is open, and if the sender works for you? I've attached the message.\n\nThank you,\nAlex Morgan";
 const proofText = "Hello,\n\nThank you for your message. Before we continue, could you please send me:\n\n1. The link to this job on your company website\n2. Your name, role and company email address\n3. The job details in writing\n\nThank you,\nAlex Morgan";
 const moveText = "Hello,\n\nThank you for telling me about this role. I'm interested, but I can't relocate from Chennai.\n\nIs it possible to do this job remotely, or from a Chennai office?\n\nThank you,\nAlex Morgan";
+const managerText = "Hi [name],\n\nI'd like to talk about my next step here. I enjoy my work, and I want to take on more responsibility.\n\nCould we take 20 minutes this week? I'd like to know which skills you want to see from me, and if there is a project I could own.\n\nThank you,\nAlex";
 function FollowUp({ answer, jobs, ui, onUi }: CardProps) {
   if (answer.about === "time") return <>
     <p>Asking for time is normal. Two to five days is a fair ask. Add your date, then send this:</p>
@@ -393,6 +440,10 @@ function FollowUp({ answer, jobs, ui, onUi }: CardProps) {
   if (answer.about === "move") return <>
     <p>Say it early and keep it short. You don't need to explain your family reasons:</p>
     <Letter subject="Re: Job location" text={moveText} ui={ui} onUi={onUi}><p><b>Tip:</b> if they say no, thank them and ask them to tell you about remote jobs later.</p></Letter>
+  </>;
+  if (answer.about === "manager") return <>
+    <p>Ask for a short talk first, and share the details there:</p>
+    <Letter subject="Can we talk about my next step?" text={managerText} ui={ui} onUi={onUi}><p><b>Tip:</b> bring one example of work you're proud of, and one thing you'd like to own next.</p></Letter>
   </>;
   if (answer.about === "proof") return <>
     <p>A real recruiter won't mind this. Here's a polite reply:</p>

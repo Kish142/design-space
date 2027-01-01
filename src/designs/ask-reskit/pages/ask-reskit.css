@@ -486,8 +486,8 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-page .ac-choices button:hover:not(:disabled) { border-color:var(--primary); }
 .an-page .ac-choices button[aria-pressed=true] { background:var(--primary-300); border-color:var(--primary); color:var(--primary); }
 
-.an-page .an-prose :is(.ac-reqs, .ac-steps) li { padding-left:0; }
-.an-prose :is(.ac-reqs, .ac-steps) li::before { content:none; }
+.an-page .an-prose .ac-reqs li { padding-left:0; }
+.an-prose .ac-reqs li::before { content:none; }
 .ac-verdict { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; background:var(--primary-300); }
 .an-prose .ac-verdict h4 { margin:0; font:700 18px/24px var(--font-heading); }
 .ac-verdict p { font-size:14px; line-height:20px; color:var(--text-secondary); }
@@ -506,15 +506,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-code pre code { padding:0; background:none; }
 .ac-done { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--success-100); }
 .ac-done[data-quiet] { color:var(--text-secondary); font-weight:500; }
-.ac-steps { counter-reset:s; }
-.an-page .an-prose .ac-steps { list-style:none; display:flex; flex-direction:column; gap:12px; }
-.ac-steps li { counter-increment:s; display:grid; grid-template-columns:28px minmax(0,1fr); column-gap:12px; }
-.an-prose .ac-steps li::before { content:counter(s); position:static; grid-row:span 2; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--primary-300); color:var(--primary); font-size:13px; font-weight:700; transform:none; }
-.ac-steps strong { font-weight:600; } .ac-steps span { font-size:14px; line-height:21px; color:var(--text-secondary); }
-.ac-q { display:flex; flex-direction:column; gap:8px; } .ac-q strong { font-weight:600; }
-.ac-reveal { display:flex; flex-direction:column; gap:12px; animation:an-rise .3s ease-out; }
-.ac-reveal tr[data-pick=true] td { background:var(--surface-green-soft); }
-.ac-reveal td b { color:var(--text-primary); }
 .ac-error { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:var(--error-300); font-size:14px; line-height:20px; }
 .ac-error > svg { flex:none; color:var(--error-100); } .ac-error > div { flex:1; } .ac-error strong { font-weight:600; }
 .ac-used { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; color:var(--text-secondary); }
@@ -690,3 +681,7 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-page .ac-web { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; margin-top:14px; font-size:13px; line-height:20px; color:var(--text-secondary); }
 .ac-web b { font-weight:600; color:var(--text-primary); }
 .ac-verdict[data-tone=grey] { background:var(--surface-muted); } .ac-verdict[data-tone=grey] .ac-verdict-icon { color:var(--text-secondary); }
+
+/* Career direction */
+.ac-answers { font-size:14px; line-height:20px; } .ac-answers span { color:var(--text-secondary); }
+.ac-versus[data-cols="3"] :is(th, td) { padding-inline:13px; } .ac-versus[data-cols="3"] :is(th, td):first-child { width:118px; }
