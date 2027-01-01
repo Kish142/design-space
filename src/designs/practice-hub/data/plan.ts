@@ -18,7 +18,7 @@ function draftSteps(state: HomeState): Draft[] {
   const job = currentJob(state);
   const { skills: [first, second], why } = fitFor(job.role);
 
-  if (state.page === "after") {
+  if (job.date && jobState(job) === "after") {
     /* Custom hooks came up in the sample interview. */
     const asked = 12;
     const next = todoFor(state, "JavaScript");
