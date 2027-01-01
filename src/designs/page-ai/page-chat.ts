@@ -34,4 +34,12 @@ export function replyTo(question: string, doc: ResumeDocument): Reply {
   return { text: "This is a design preview, so I can only answer the suggested questions for now." };
 }
 
+/** The line under each suggestion: what it would work on. */
+export function suggestionNote(question: string, doc: ResumeDocument) {
+  const first = (kind: SectionKind) => doc.sections.find(s => s.kind === kind)?.records[0]?.values;
+  if (question === suggestions[0]) { const job = first("experience"); return [job?.title, job?.organization].filter(Boolean).join(", "); }
+  if (question === suggestions[1]) return `${(first("summary")?.description ?? "").split(/\s+/).filter(Boolean).length} words now`;
+  return "Checked against your career profile";
+}
+
 export const resumeHas = (doc: ResumeDocument, text: string) => doc.sections.some(s => s.records.some(r => r.values.description?.includes(text)));

@@ -3,9 +3,8 @@
 .pc button { cursor:pointer; }
 .pc button:disabled { cursor:default; opacity:.5; }
 .pc :is(button,input):focus-visible { outline:2px solid var(--secondary); outline-offset:2px; }
-.app-shell-content:has(> .pc) { position:relative; }
 /* Keeps the preview note clear of the button */
-.app-shell-content:has(> .pc) .rs-preview-footer { padding-right:150px; }
+.rs-workspace:has(> .pc:is([data-look=first],[data-look=round],[data-look=beside])) .rs-preview-footer { padding-right:150px; }
 
 .pc-button { flex:none; display:flex; align-items:center; gap:9px; height:48px; padding:0 20px 0 16px; border:1px solid var(--primary-200); border-radius:999px; background:var(--primary); color:var(--text-inverse); font:600 14px/20px var(--font-body); box-shadow:0 6px 18px #04463540; transition:transform 160ms ease-out; }
 .pc-button:hover { background:var(--primary-100); transform:translateY(-1px); }
