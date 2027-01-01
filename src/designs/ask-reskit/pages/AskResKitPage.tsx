@@ -7,7 +7,7 @@ import { readApplications } from "../../job-applications/application-store";
 import { attachDocument, companyAssociation, completeResponse, formatSize, initialAskState, makeId, previewFile, readAskState, responseVersionIndex, responseVersions, saveAskState, saveLibraryDocument } from "../../ask-ai/ask-data";
 import type { Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../../ask-ai/ask-data";
 import { initialKnowledge, readKnowledge, resolveAnswer, saveKnowledge, suggestions } from "../ask-answers";
-import type { Suggestion } from "../ask-answers";
+import type { Resolved, Suggestion } from "../ask-answers";
 import { AnswerCard, CodeBlock, MemoryCard, UsedLine, WebLine } from "./AskAnswerCards";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { Art, Backdrop } from "./AskArt";
@@ -78,7 +78,7 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
   }
 }
 
-export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean };
+export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean; /** How many times the answer fails before it works. */ fail?: number };
 
 export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean }) {
   const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
@@ -103,6 +103,7 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
   const scrollRef = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const fails = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const jobs = useMemo(() => start?.newUser ? [] : readApplications(), [start?.newUser]);
@@ -121,7 +122,8 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
   const patchChat = (id: string, fn: (c: Chat) => Chat) => setState(s => ({ ...s, chats: s.chats.map(c => c.id === id ? fn(c) : c) }));
   const patchMsg = (cid: string, mid: string, patch: Partial<ChatMessage>) => patchChat(cid, c => ({ ...c, messages: c.messages.map(m => m.id === mid ? { ...m, ...patch } : m) }));
   function finish(cid: string, mid: string, prompt: string, useMode: ToolMode, earlier: string, lastKind?: string) {
-    const { answer, blocks, remember } = resolveAnswer(prompt, { jobs, knowledge, earlier, lastKind: lastKind as never });
+    const failed = fails.current < (start?.fail ?? 0) ? ++fails.current : 0;
+    const { answer, blocks, remember }: Resolved = failed ? { answer: { kind: "error", used: [], tries: failed }, blocks: [{ kind: "paragraph", text: "The answer didn't arrive." }] } : resolveAnswer(prompt, { jobs, knowledge, earlier, lastKind: lastKind as never });
     window.clearTimeout(timers.current[mid]);
     timers.current[mid] = window.setTimeout(() => {
       if (remember) {
@@ -287,7 +289,7 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
                   <p className="an-ai-meta"><strong>ResKit AI</strong>{m.mode === "deeper" && <span className="an-mode-chip"><Brain size={12} /> Thought deeper</span>}</p>
                   {m.state === "generating" ? <div className="an-thinking" role="status"><span className="an-shimmer">{m.mode === "deeper" ? "Thinking it through" : "Finding what I need"}</span><i /><i /><i /></div>
                     : m.state === "stopped" && !blocks.length ? <p className="an-muted">You stopped this response.</p>
-                    : <div className="an-prose">{card ? <AnswerCard answer={a} reply={chat.messages[i + 1]?.text} ui={m.ui ?? {}} jobs={jobs} busy={busy} onUi={patch => patchMsg(chat.id, m.id, { ui: { ...m.ui, ...patch } })} onAsk={send} onRetry={() => { patchMsg(chat.id, m.id, { state: "generating" }); finish(chat.id, m.id, "Teach me closures", "standard", ""); }} onSources={() => { setPanel("knows"); setLastPanel("knows"); }} />
+                    : <div className="an-prose">{card ? <AnswerCard answer={a} reply={chat.messages[i + 1]?.text} ui={m.ui ?? {}} jobs={jobs} busy={busy} onUi={patch => patchMsg(chat.id, m.id, { ui: { ...m.ui, ...patch } })} onAsk={send} onRetry={() => regenerate(m, prompt)} onEdit={() => { const mine = chat.messages[i - 1]; if (mine) { setEditId(mine.id); setEditText(mine.text); } }} onSources={() => { setPanel("knows"); setLastPanel("knows"); }} />
                       : a?.kind === "memory" && m.state === "done" ? <MemoryCard text={m.text} saved={saved} busy={busy} onAsk={send} onOpen={() => { setPanel("knows"); setLastPanel("knows"); }}
                         onUndo={() => setKnowledge(k => ({ ...k, memory: k.memory.filter(x => x.id !== a.memoryId) }))} onSave={() => setKnowledge(k => ({ ...k, memory: [{ id: a.memoryId ?? m.id, text: m.text, from: chat.title }, ...k.memory] }))} />
                       : blocks.map((b, j) => <BlockView key={j} b={b} onAction={send} />)}</div>}

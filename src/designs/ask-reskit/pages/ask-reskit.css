@@ -497,8 +497,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-prose code { padding:1px 5px; border-radius:6px; background:var(--surface-muted); font:13px/20px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap:anywhere; }
 .ac-done { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--success-100); }
 .ac-done[data-quiet] { color:var(--text-secondary); font-weight:500; }
-.ac-error { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:var(--error-300); font-size:14px; line-height:20px; }
-.ac-error > svg { flex:none; color:var(--error-100); } .ac-error > div { flex:1; } .ac-error strong { font-weight:600; }
 .ac-used { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; color:var(--text-secondary); }
 .ac-used > span:first-child { font-weight:600; }
 .ac-used ul { display:flex; flex-wrap:wrap; gap:4px 14px; } .ac-used li { display:inline-flex; align-items:center; gap:5px; } .ac-used li svg { color:var(--primary); }

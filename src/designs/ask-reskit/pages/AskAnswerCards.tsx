@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Clock, Compass, Copy, FileText, Globe, GraduationCap, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Clock, Compass, Copy, FileText, Globe, GraduationCap, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, WifiOff, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, daysSince, followUpAfter, modulePaths as paths, openStages, quietDays, scamLevel, scamSigns, scamText, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -8,7 +8,7 @@ import type { JobApplication } from "../../job-applications/application.types";
 import { Tip } from "./AskPanels";
 
 type Ui = Record<string, string>;
-export type CardProps = { answer: Answer; ui: Ui; jobs: JobApplication[]; busy: boolean; /** What the user said next, once they have answered. */ reply?: string; onUi: (patch: Ui) => void; onAsk: (text: string) => void; onRetry: () => void; onSources: () => void };
+export type CardProps = { answer: Answer; ui: Ui; jobs: JobApplication[]; busy: boolean; /** What the user said next, once they have answered. */ reply?: string; onUi: (patch: Ui) => void; onAsk: (text: string) => void; onRetry: () => void; onEdit: () => void; onSources: () => void };
 
 function CopyButton({ text, label = "Copy", main }: { text: string; label?: string; main?: boolean }) {
   const [done, setDone] = useState(false);
@@ -534,7 +534,17 @@ export function AnswerCard(p: CardProps) {
     case "compare": return <Compare {...p} />;
     case "follow-up": return <FollowUp {...p} />;
     case "off": return <><p>{sourceInfo[p.answer.off ?? "profile"].label} is turned off, so I can't use it to answer this.</p><div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" onClick={p.onSources}><Settings2 size={15} /> Review what ResKit AI can use</button></div></>;
-    case "error": return <div className="ac-error" role="alert"><AlertTriangle size={18} /><div><strong>That answer didn't come through</strong><p>Your message is safe. Check your connection and try again.</p></div><button type="button" className="ac-btn" onClick={p.onRetry}><RefreshCw size={15} /> Try again</button></div>;
+    case "error": {
+      const again = (p.answer.tries ?? 1) > 1;
+      return <>
+        <div className="ac-verdict" data-tone="blue" role="alert">
+          <span className="ac-verdict-icon"><WifiOff size={21} aria-hidden="true" /></span>
+          <div><h4>{again ? "It's still not working" : "The answer didn't arrive"}</h4><p>{again ? "The problem may be on our side" : "Your internet may have dropped"}</p></div>
+        </div>
+        <p>{again ? "Your message is saved in this chat. Try again now, or come back in a few minutes." : "Your message is saved. Check your internet, then try again."}</p>
+        <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" onClick={p.onRetry}><RefreshCw size={15} aria-hidden="true" /> Try again</button><button type="button" className="ac-btn" onClick={p.onEdit}><Pencil size={14} aria-hidden="true" /> Edit my message</button></div>
+      </>;
+    }
     default: return null;
   }
 }

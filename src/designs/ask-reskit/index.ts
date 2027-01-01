@@ -31,6 +31,6 @@ export const askResKit: DesignModule = {
     page("career-direction", "Career direction", { ask: ["What should I do next in my career?"] }, true),
     page("learning", "Learning a topic", { ask: ["Teach me closures step by step"] }, true),
     page("id-warning", "ID document warning", { file: "Aadhaar card.jpg" }),
-    page("error", "Error and retry", { ask: ["Teach me closures when the connection drops"] }),
+    page("error", "Error and retry", { ask: ["Teach me closures step by step"], fail: 2 }, true),
   ],
 };
