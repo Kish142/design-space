@@ -681,6 +681,7 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-code figcaption button { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:8px; font-weight:600; color:var(--text-primary); }
 .an-code figcaption button:hover { background:var(--surface-muted); }
 .an-code pre { margin:0; padding:13px 16px; overflow-x:auto; font:13.5px/22px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--text-primary); }
+.an-page [data-code=word] { color:var(--violet-100); font-weight:600; } .an-page [data-code=call] { color:var(--info-100); } .an-page [data-code=number] { color:var(--warning-100); } .an-page [data-code=text] { color:var(--success-100); } .an-page [data-code=comment] { color:var(--text-secondary); }
 .an-prose .an-code pre code { padding:0; background:none; font:inherit; }
 .an-page .ac-turn { display:flex; flex-direction:column; gap:10px; }
 .ac-turn-result { font-size:14.5px; line-height:22px; } .ac-turn-result b { color:var(--warning-100); } .ac-turn-result[data-right=true] b { color:var(--success-100); }

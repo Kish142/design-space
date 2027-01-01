@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Clock, Compass, Copy, FileText, Globe, GraduationCap, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, WifiOff, X } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -82,9 +82,10 @@ const bullets = {
   next: { before: "Fixed slow pages.", after: "Made dashboard pages load faster by splitting the code and loading images only when needed", short: "Made dashboard pages faster with code splitting", added: ["splitting the code and loading images only when needed", "with code splitting"], why: "it says how you fixed the problem. The details come from your profile.", ask: "How much did the load time drop?", unit: "%", add: (n: string) => `, cutting load time by ${n}%` },
 };
 /* Marks the words that are new compared with the old bullet. */
-function Marked({ text, added }: { text: string; added: string[] }) {
+function Marked({ text, added, code }: { text: string; added: string[]; code?: boolean }) {
+  const show = (p: string) => code ? colourCode("HTML", p) : p;
   const parts = added.reduce<string[]>((all, a) => all.flatMap(p => added.includes(p) || !p.includes(a) ? [p] : [p.slice(0, p.indexOf(a)), a, p.slice(p.indexOf(a) + a.length)]), [text]);
-  return <p>{parts.map((p, i) => added.includes(p) ? <mark key={i}>{p}</mark> : p)}</p>;
+  return <p>{parts.map((p, i) => added.includes(p) ? <mark key={i}>{show(p)}</mark> : <Fragment key={i}>{show(p)}</Fragment>)}</p>;
 }
 function Rewrite({ answer, ui, onUi }: CardProps) {
   const b = bullets[answer.line ?? "first"];
@@ -219,9 +220,9 @@ function Mistake({ answer }: CardProps) {
     </div>
     <p><b>The question:</b> {m.question}</p>
     <div className="ac-diff" data-code>
-      <div><small>{m.label}</small><p>{m.before}</p></div>
+      <div><small>{m.label}</small><p>{colourCode("HTML", m.before)}</p></div>
       <span className="ac-diff-arrow" aria-hidden="true"><ArrowDown size={15} /></span>
-      <div data-new><small>Better</small><Marked text={m.after} added={m.added} /></div>
+      <div data-new><small>Better</small><Marked text={m.after} added={m.added} code /></div>
     </div>
     <div>
       <p><b>Why it's better:</b></p>
@@ -233,9 +234,29 @@ function Mistake({ answer }: CardProps) {
 }
 
 /* ---------- Learning a topic: one idea, one example and one question at a time ---------- */
+/* A small colour pass for short examples. The first rule that matches a piece of code wins. */
+const codeRules: Record<string, [string, RegExp][]> = {
+  JavaScript: [["comment", /\/\/.*/y], ["text", /"[^"]*"|'[^']*'|`[^`]*`/y], ["word", /\b(?:function|return|const|let|if|else|new|for|while|true|false|null|undefined)\b/y], ["number", /\b\d+(?:\.\d+)?\b/y], ["call", /[A-Za-z_$][\w$]*(?=\()/y], ["plain", /[A-Za-z_$][\w$]*|\s+|[^]/y]],
+  HTML: [["comment", /<!--[^]*?-->/y], ["text", /"[^"]*"/y], ["word", /<\/?[a-z][\w-]*|\/?>/y], ["call", /[A-Za-z][\w-]*(?==)/y], ["plain", /[\w-]+|\s+|[^]/y]],
+};
+function colourCode(language: string, text: string) {
+  const rules = codeRules[language] ?? [["plain", /[^]+/y]], out: { kind: string; text: string }[] = [];
+  for (let at = 0; at < text.length;) {
+    for (const [kind, rule] of rules) {
+      rule.lastIndex = at;
+      const found = rule.exec(text)?.[0];
+      if (!found) continue;
+      const before = out.at(-1);
+      if (before?.kind === kind) before.text += found; else out.push({ kind, text: found });
+      at += found.length;
+      break;
+    }
+  }
+  return out.map((t, i) => t.kind === "plain" ? t.text : <span key={i} data-code={t.kind}>{t.text}</span>);
+}
 export function CodeBlock({ language, text }: { language: string; text: string }) {
   const [copied, setCopied] = useState(false);
-  return <figure className="an-code"><figcaption><span>{language}</span><button type="button" onClick={() => { void navigator.clipboard?.writeText(text).catch(() => undefined); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? "Copied" : "Copy"}</button></figcaption><pre><code>{text}</code></pre></figure>;
+  return <figure className="an-code"><figcaption><span>{language}</span><button type="button" onClick={() => { void navigator.clipboard?.writeText(text).catch(() => undefined); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? "Copied" : "Copy"}</button></figcaption><pre><code>{colourCode(language, text)}</code></pre></figure>;
 }
 type Step = { idea: string; about: string; code: string; ask: string; options: string[]; right: string; yes: string; no: string };
 const closureSteps: Step[] = [
