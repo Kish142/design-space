@@ -80,7 +80,7 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
 
 export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean; /** How many times the answer fails before it works. */ fail?: number };
 
-export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean }) {
+export function AskResKitPage({ start, wash, header }: { start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean; /** Colour of the answer header. Green when not set. */ header?: "purple" }) {
   const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -220,7 +220,7 @@ export function AskResKitPage({ start, wash }: { start?: AskStart; /** The chose
   const panelTitle: Record<Panel, string> = { chats: "Chats", projects: "Projects", library: "Library", knows: "What ResKit AI knows" };
 
   return <ApplicationLayout activeItem="ask-reskit">
-    <div className="an-page" data-panel={panel ? "open" : "closed"} data-design-id="ask-reskit" data-design-name="Ask ResKit">
+    <div className="an-page" data-header={header} data-panel={panel ? "open" : "closed"} data-design-id="ask-reskit" data-design-name="Ask ResKit">
       <section className="an-stage" aria-label="Ask ResKit" data-mode={chat ? "chat" : "home"} data-look={wash ? "wash" : undefined} data-scrolled={scrolled}>
         {wash ? <LookFrame chat={!!chat} /> : <Backdrop />}
         <header className="an-top">

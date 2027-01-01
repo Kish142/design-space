@@ -663,6 +663,10 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-page .ac-letter textarea:focus-visible { outline:none; } .ac-letter:focus-within { border-color:var(--primary); }
 
 /* Scam check */
+/* Design B: purple answer headers. Warnings, errors and undone notes keep their own colour. */
+.an-page[data-header=purple] .ac-verdict:not([data-tone=red], [data-tone=gold], [data-tone=grey], [role=alert]) { background:color-mix(in srgb, var(--violet-200) 50%, var(--violet-300)); }
+.an-page[data-header=purple] .ac-verdict:not([data-tone=red], [data-tone=gold], [data-tone=grey], [role=alert]) .ac-verdict-icon { color:var(--violet-100); }
+.an-page[data-header=purple] .ac-ring { stroke:var(--violet-100); } .an-page[data-header=purple] .ac-ring circle[data-on=false] { stroke:var(--violet-200); opacity:1; }
 .ac-verdict[data-tone=red] { background:var(--error-300); } .ac-verdict[data-tone=red] .ac-verdict-icon, .an-prose .ac-verdict[data-tone=red] h4 { color:var(--error-100); }
 .ac-verdict[data-tone=gold] { background:var(--warning-300); } .ac-verdict[data-tone=gold] .ac-verdict-icon, .an-prose .ac-verdict[data-tone=gold] h4 { color:var(--warning-100); }
 .ac-reqs li[data-sign=serious] { --c:var(--error-100); --bg:var(--error-300); } .ac-reqs li[data-sign=weak] { --c:var(--warning-100); --bg:var(--warning-300); } .ac-reqs li[data-sign=unknown] { --c:var(--text-secondary); --bg:var(--surface-muted); }
