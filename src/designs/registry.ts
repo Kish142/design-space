@@ -6,6 +6,7 @@ import { askResKit } from "./ask-reskit";
 import { resumeStudio } from "./resume-studio";
 import { jobApplications } from "./job-applications";
 import { browserExtension } from "./browser-extension";
+import { practiceHub } from "./practice-hub";
 import { interviewHub } from "./interview-hub";
 import { notifications } from "./notifications";
 import { emailSync } from "./email-sync";
@@ -22,6 +23,7 @@ export const modules: DesignModule[] = [
   askResKit,
   resumeStudio,
   jobApplications,
+  practiceHub,
   interviewHub,
   browserExtension,
   emailSync,

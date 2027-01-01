@@ -372,3 +372,16 @@ Both keep text short and lead with pictures. H follows the Ask ResKit Aurora lay
 - A chosen job or company shows in the bar at the bottom. Any typed job title or company works.
 - Every role opens a complete interview (`interviewFor`). Companies show their name, never a logo, and the page says that ResKit isn't linked to them.
 - Skill tests explain every answer. Show the true number of questions. Personality questionnaires are explained but never scored.
+
+### Practice Hub: Home
+
+Practice Hub is the new name of Interview Hub. Its tabs are Home, My plan, Skills and Mock interviews. The module is `src/designs/practice-hub`, and the older Interview Hub designs stay in their own module for reference.
+
+- **Each Home case is its own page, not a variant:** new user, no interview yet, interview in 4 days, interview today, after the interview. "I've finished my interview" and the answers after an interview open the matching page.
+- **Everything is made from all profiles and all skills.** Choosing an application or an interview makes the whole page fit that job.
+- **One card for every interview case.** The chosen interview is on the left with the other ones below it, and the right side shows one next step. Do not add a second header card for another case.
+- **"2 of 4 done" counts finished plan steps.** It is not a score, and no percentage of readiness is shown.
+- **Topic wheel:** one set of up to 8 topics. The next set comes from the topic library by fixed rules in `data/topic-sets.ts`, in this order: asked in a real interview, asked by the job, to fix, from a mock interview, basics, from a project, next level.
+- **Levels:** Starting is below 50% of the topics the job needs, Developing is 50% or more, and Ready is 80% or more plus a good mock interview answer.
+- No characters on Home for now. Results are samples until the check screens are designed. The topic library is sample content.
+- Class prefix is `phh-`. The page follows its own width with a container query. No new product tokens; the sky colours of the top card are local to this page.

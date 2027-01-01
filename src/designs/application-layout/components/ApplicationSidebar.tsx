@@ -31,7 +31,7 @@ const groups = [
   ] },
   { id: "career-development", title: "Career Development", items: [
     { id: "ask-reskit", label: "Ask ResKit", Icon: AiIcon },
-    { id: "interview-hub", label: "Interview Hub", Icon: MessagesSquare },
+    { id: "interview-hub", label: "Practice Hub", Icon: MessagesSquare },
     { id: "career-opportunities", label: "Career Opportunities", Icon: Route },
   ] },
   { id: "setup-support", title: "Setup & Support", items: [
@@ -95,7 +95,7 @@ export function ApplicationSidebar({ activeItem, pinned, onPinnedChange }: { act
               {group.items.map(({ id, label, Icon }) => {
                 const props = {className:`app-shell-nav-item${activeItem === id ? " is-active" : ""}`, "aria-current":activeItem === id ? "page" as const : undefined,title:!expanded ? `${label} · ${group.title}` : undefined,"data-design-id":`app-nav-${id}`,"data-design-name":label,"data-design-tokens":"--text-inverse --text-inverse-secondary --primary-200 --success-200"};
                 const content=<><span className="app-shell-nav-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span><span className="app-shell-nav-label">{label}</span></>;
-                return <li key={id}>{(id==="resume-studio"||id==="job-applications"||id==="career-inbox"||id==="ask-reskit"||id==="interview-hub")?<Link {...props} to={`/designs/${id}/overview`}>{content}</Link>:<span {...props}>{content}</span>}</li>;
+                return <li key={id}>{(id==="resume-studio"||id==="job-applications"||id==="career-inbox"||id==="ask-reskit"||id==="interview-hub")?<Link {...props} to={id==="interview-hub"?"/designs/practice-hub/home-interview-soon":`/designs/${id}/overview`}>{content}</Link>:<span {...props}>{content}</span>}</li>;
               })}
             </ul>
           </section>
