@@ -44,6 +44,6 @@ export type StudioJob = {
   coding: CodeTask[];
 };
 
-export type Setup = { role: string; mode: AnswerMode; level: Level; minutes: number; seatIds: string[]; momentIds: string[]; tips: boolean; jobAd: string; manner?: Manner; followUps?: boolean; setting?: Setting };
+export type Setup = { role: string; mode: AnswerMode; level: Level; minutes: number; seatIds: string[]; momentIds: string[]; tips: boolean; jobAd: string; manner?: Manner; followUps?: boolean; /** Saving a recording is always a choice, and starts off. */ record?: boolean; setting?: Setting };
 export type Manner = "friendly" | "neutral" | "tough" | "quiet";
 export type Setting = "call" | "room" | "phone";

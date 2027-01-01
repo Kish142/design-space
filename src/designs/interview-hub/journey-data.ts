@@ -89,7 +89,7 @@ export const journeyJobs: JourneyJob[] = [
       { skill: "Performance", words: ["performance", "speed"], storyId: "speed", question: "How did you measure the speed gain?" },
       { skill: "Accessibility", words: ["accessib"], question: "How do you check a page works with a screen reader?" },
       { skill: "Mentoring", words: ["mentor"], question: "Tell me how you helped a junior developer grow." },
-      { skill: "Working with design", words: ["design"], question: "When did you push back on a design?" },
+      { skill: "Working with design", words: ["design"], claimId: "worked", question: "When did you push back on a design?" },
     ],
   },
   {
@@ -136,7 +136,7 @@ export const journeyJobs: JourneyJob[] = [
       { skill: "Surgical ward care", words: ["surgical"], claimId: "ward", question: "How many patients do you care for each shift?" },
       { skill: "Priorities under pressure", words: ["priorit"], storyId: "allergy", question: "Two patients need you. What do you do?" },
       { skill: "Talking with families", words: ["famil"], question: "How do you explain a delay to a family?" },
-      { skill: "Infection control", words: ["infection"], question: "When do you clean your hands?" },
+      { skill: "Infection control", words: ["infection"], claimId: "training", question: "When do you clean your hands?" },
       { skill: "Leading a shift", words: ["lead"], question: "Tell me about a shift you led." },
       { skill: "Supporting junior nurses", words: ["junior"], storyId: "train", question: "How do you support junior staff?" },
     ],

@@ -4,6 +4,7 @@ import { Check, Flag, Play, Shuffle, X } from "lucide-react";
 import type { JourneyJob, JourneyView, Person, Round, Story } from "../../journey.types";
 import { areasFor, claimsFor, nextRound, whenText } from "../../journey-data";
 import { areaLabels, claimLabels } from "../../prep-data";
+import { aiStatements } from "../../practice-data";
 import type { StudioJob } from "../../studio.types";
 import type { Preview } from "../HubShell";
 import { Portrait } from "../studio/Portrait";
@@ -12,12 +13,6 @@ import "./practice-rooms.css";
 
 type RoomId = "mock" | "mcq" | "scenario" | "coding" | "resume" | "ai" | "stories";
 const minutes: Record<RoomId, number> = { mock: 20, mcq: 5, scenario: 10, coding: 20, resume: 10, ai: 5, stories: 5 };
-
-/** Spot the mistake: one of each job's three statements is wrong. */
-const claimsByAi = {
-  developer: { lines: ["A list item in React needs a stable key.", "Promise.all waits for every promise, even if one rejects.", "A label element gives a form field its name."], wrong: 1, why: "Promise.all stops at the first rejection. Promise.allSettled waits for all of them." },
-  nurse: { lines: ["Clean your hands before touching a patient.", "In SBAR, the S means Situation.", "Alcohol handrub needs about 5 seconds."], wrong: 2, why: "The WHO guidance is 20 to 30 seconds." },
-};
 
 export function PracticeRooms({ job, data, people, rounds, stories, answers, onAnswer, onView, preview, plain = false }: { plain?: boolean; job: StudioJob; data: JourneyJob; people: Person[]; rounds: Round[]; stories: Story[]; answers: Record<string, number>; onAnswer: (id: string, choice: number) => void; onView: (view: JourneyView) => void; preview: Preview }) {
   const navigate = useNavigate();
@@ -32,7 +27,7 @@ export function PracticeRooms({ job, data, people, rounds, stories, answers, onA
   const task = job.coding[0];
   const claims = claimsFor(job.id);
   const claim = claims.find(item => item.status !== "defended") ?? claims[0];
-  const ai = claimsByAi[job.id];
+  const ai = aiStatements[job.id];
   const upcoming = nextRound(rounds);
   const weakest = areasFor(job.id).filter(area => upcoming?.tests.includes(area.id)).sort((a, b) => a.level - b.level)[0];
   const gaps = data.storyQuestions.filter(question => !stories.some(story => story.answers.includes(question)));
