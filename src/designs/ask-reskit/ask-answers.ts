@@ -7,7 +7,7 @@ export type UsedItem = { source: SourceId | "memory" | "file"; label: string };
 export type WebSource = { title: string; site: string };
 export type JobRef = { id: string; title: string; company: string };
 export type AnswerKind = "general" | "fit" | "which-resume" | "review" | "rewrite" | "which-job" | "tailor" | "prepare" | "mistake" | "scam" | "memory" | "career" | "compare" | "follow-up" | "web" | "off" | "error";
-export type Answer = { kind: AnswerKind; job?: JobRef; resume?: string; used: UsedItem[]; web?: WebSource[]; memoryId?: string; off?: SourceId; about?: "fit" | "tailor" | "offers" | "time" | "follow-up"; instructions?: string[]; next?: string[]; days?: number; /** Resume rewrite only: which bullet, and whether the short version was asked for. */ line?: "first" | "next"; short?: boolean; /** The career profile chosen for new chats. */ profile?: string };
+export type Answer = { kind: AnswerKind; job?: JobRef; resume?: string; used: UsedItem[]; web?: WebSource[]; memoryId?: string; off?: SourceId; about?: "fit" | "tailor" | "offers" | "time" | "follow-up" | "verify" | "proof"; /** Scam check only: the message that was checked. */ message?: string; instructions?: string[]; next?: string[]; days?: number; /** Resume rewrite only: which bullet, and whether the short version was asked for. */ line?: "first" | "next"; short?: boolean; /** The career profile chosen for new chats. */ profile?: string };
 export type MemoryItem = { id: string; text: string; from: string };
 export type AskKnowledge = { sources: Record<SourceId, boolean>; memoryOn: boolean; memory: MemoryItem[]; profile: string };
 
@@ -65,6 +65,22 @@ export function suggestions(jobs: JobApplication[]): Suggestion[] {
   return out.slice(0, 4);
 }
 
+/* ---------- Scam check: one serious sign is high risk, weaker signs alone mean be careful ---------- */
+export type ScamSign = { id: string; weight: "serious" | "weak"; title: string; why: string };
+const signRules: (ScamSign & { test: RegExp })[] = [
+  { id: "money", weight: "serious", test: /(?<!we |we'll |will )\bpay (₹|rs|inr|a |the )|registration (fee|charge)|(security|refundable) deposit|processing fee|training fee/i, title: "It asks for money", why: "Real companies don't charge you to join" },
+  { id: "secret", weight: "serious", test: /\botp\b|password|card number|\bcvv\b|upi pin/i, title: "It asks for a code or bank secret", why: "Nobody needs your OTP or PIN to hire you" },
+  { id: "selected", weight: "weak", test: /you (are|have been|'re) selected|offer letter is ready|job is confirmed/i, title: "You were selected without an interview", why: "" },
+  { id: "email", weight: "weak", test: /@(gmail|yahoo|outlook|hotmail|rediffmail)\./i, title: "It uses a personal email address", why: "Some small companies do this too" },
+  { id: "papers", weight: "weak", test: /aadhaar|\bpan\b|bank details/i, title: "It asks for ID or bank details early", why: "Share these only after a signed offer" },
+  { id: "chat", weight: "weak", test: /telegram|whatsapp/i, title: "It moves you to a chat app", why: "Ask for a company email too" },
+  { id: "rush", weight: "weak", test: /urgent|immediately|within \d+ hours|today only|last chance/i, title: "It rushes you", why: "A real offer gives you time to check" },
+  { id: "link", weight: "weak", test: /https?:\/\/|www\./i, title: "It has a link", why: "I didn't open it. Don't open it until you've checked" },
+];
+export const scamSigns = (message: string): ScamSign[] => signRules.filter(r => r.test.test(message)).map(({ id, weight, title, why }) => ({ id, weight, title, why }));
+export const scamLevel = (signs: ScamSign[]) => signs.some(s => s.weight === "serious") ? "high" : signs.length ? "careful" : "none";
+export const scamText = { high: { title: "High risk", line: "Don't pay or share anything" }, careful: { title: "Be careful", line: "Check with the company first" }, none: { title: "No warning signs found", line: "This doesn't prove that it's real" } };
+
 /* ---------- Answers ---------- */
 type Env = { jobs: JobApplication[]; knowledge: AskKnowledge; earlier: string; lastKind?: AnswerKind };
 const P = (text: string): ResponseBlock => ({ kind: "paragraph", text });
@@ -83,8 +99,15 @@ export function resolveAnswer(prompt: string, env: Env): Resolved {
   const allowed = (items: UsedItem[]) => items.filter(u => u.source === "memory" ? k.memoryOn : u.source === "file" || k.sources[u.source]);
 
   if (/connection drops/.test(q)) return { answer: { kind: "error", used: [] }, blocks: [P("Something went wrong.")] };
-  if (/scam|is this (job|message) real/.test(q) && !/@|₹|\brs\b|selected|https?:/.test(q)) return { answer: { kind: "general", used: [] }, blocks: [P("I can check it for you. Paste the full message here, or attach a screenshot. Include the sender's email or phone number if you have it."), P("Until then, don't pay anything or share your Aadhaar, PAN or bank details.")] };
-  if (/scam|registration fee|you are selected|you have been selected|pay (₹|rs)/.test(q)) return { answer: { kind: "scam", used: [], web: [{ title: "Company careers page", site: "careers.example.com" }, { title: "Reports of similar messages", site: "reports.example.org" }], next: ["How do I report this message?", "Write a polite reply that asks for proof"] }, blocks: [P("High risk. Don't pay or share documents yet.")] };
+  if (/already paid|i paid\b/.test(q)) return { answer: { kind: "general", used: [], next: ["How do I report this message?"] }, blocks: [P("Act now. The sooner you report it, the better the chance to stop the payment."), { kind: "list", items: ["Call your bank or UPI app and tell them it was fraud. Ask them to block the payment.", "Call 1930, the national cyber crime helpline.", "File a complaint at cybercrime.gov.in. Keep the complaint number.", "Save everything: the messages, the phone number, the email and the payment receipt.", "Don't pay again, even if they promise a refund."] }, P("This happens to many people, and it isn't your fault.")] };
+  if (/report (this|the|a) (message|scam|job|email)/.test(q)) return { answer: { kind: "general", used: [], next: ["I already paid. What should I do?"] }, blocks: [P("It takes a few minutes, and it helps protect other people:"), { kind: "list", items: ["If you lost money, call 1930 first, then file a complaint at cybercrime.gov.in.", "If you didn't pay, report the call, SMS or WhatsApp message at sancharsaathi.gov.in.", "Report the sender in your email or chat app too, then block them.", "Take screenshots before you block or delete anything."] }] };
+  if (/message to the real company/.test(q)) return { answer: { kind: "follow-up", about: "verify", used: [], next: ["How do I report this message?"] }, blocks: [P("Send this to the contact on the company's own website.")] };
+  if (/asks? for proof/.test(q)) return { answer: { kind: "follow-up", about: "proof", used: [], next: ["How do I report this message?"] }, blocks: [P("Here's a polite reply that asks for proof.")] };
+  if (/scam|is this\b.{0,20}\b(real|genuine|fake)|registration fee|you (are|have been) selected|pay (₹|rs)/.test(q)) {
+    if (prompt.length < 60 && !/@|₹|https?:/.test(q)) return { answer: { kind: "general", used: [] }, blocks: [P("I can check it for you. Paste the full message here, or attach a screenshot. Include the sender's email or phone number if you have it."), P("Until then, don't pay anything or share your Aadhaar, PAN or bank details.")] };
+    const level = scamLevel(scamSigns(prompt));
+    return { answer: { kind: "scam", message: prompt, used: [], web: [{ title: "Company careers page", site: "careers.example.com" }, { title: "Reports of similar messages", site: "reports.example.org" }], next: ["How do I report this message?", ...(level === "high" ? ["I already paid. What should I do?"] : [])].slice(level === "none" ? 1 : 0) }, blocks: [P(`${scamText[level].title}. ${scamText[level].line}.`)] };
+  }
   if (/can'?t relocate|cannot relocate|remember that|keep answers|i prefer/.test(q) && k.memoryOn) {
     const relocate = /relocate/.test(q);
     const text = relocate ? (/chennai/.test(q) ? "Can't relocate: only Chennai or remote jobs" : "Can't relocate") : prompt.replace(/^(please )?remember that /i, "").replace(/^./, c => c.toUpperCase());

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Clock, Copy, FileText, Globe, Lightbulb, Mail, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Clock, Copy, FileText, Globe, Lightbulb, Mail, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
-import { careerProfiles, daysSince, followUpAfter, modulePaths as paths, openStages, quietDays, resumes, sourceInfo } from "../ask-answers";
+import { careerProfiles, daysSince, followUpAfter, modulePaths as paths, openStages, quietDays, scamLevel, scamSigns, scamText, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
 import type { JobApplication } from "../../job-applications/application.types";
 import { Tip } from "./AskPanels";
@@ -233,16 +233,33 @@ function Mistake({ answer }: CardProps) {
 }
 
 /* ---------- Scam check ---------- */
-function Scam() {
+const signTone = { serious: ["Serious", "bad"], weak: ["Weaker sign", "warn"] } as const;
+function Scam({ answer, ui, onUi, onAsk, busy }: CardProps) {
+  const found = scamSigns(answer.message ?? "");
+  const spoke = ui.spoke === "Yes";
+  const signs = found.filter(s => !(s.id === "selected" && spoke));
+  const level = scamLevel(signs);
   return <>
-    <div className="ac-risk"><ShieldAlert size={24} aria-hidden="true" /><div><h4>High risk</h4><p>Don't pay or share documents yet.</p></div></div>
-    <ul className="ac-signs">
-      <li data-serious><AlertTriangle size={16} /><span><strong>It asks for money before joining</strong><small>Serious sign. This alone makes it high risk.</small></span></li>
-      <li><Mail size={16} /><span><strong>It uses a Gmail address</strong><small>Weaker sign. Some small companies do this too.</small></span></li>
-      <li><CircleHelp size={16} /><span><strong>You were selected without an interview</strong><small>Tell me if you did speak to someone.</small></span></li>
-      <li data-unknown><Globe size={16} /><span><strong>I couldn't verify the opening</strong><small>No matching job on the company's careers page.</small></span></li>
+    <div className="ac-verdict" data-tone={level === "high" ? "red" : level === "careful" ? "gold" : undefined}>
+      <span className="ac-verdict-icon">{level === "none" ? <ShieldCheck size={22} aria-hidden="true" /> : <ShieldAlert size={22} aria-hidden="true" />}</span>
+      <div><h4>{scamText[level].title}</h4><p>{scamText[level].line}</p></div>
+      {!!signs.length && <p>{signs.length} warning {signs.length === 1 ? "sign" : "signs"}</p>}
+    </div>
+    <ul className="ac-reqs">
+      {found.map(s => {
+        const cleared = s.id === "selected" && spoke, [label, tone] = signTone[s.weight];
+        return <li key={s.id} data-sign={cleared ? "clear" : s.weight}>
+          <span className="ac-req-mark" aria-hidden="true">{cleared ? <Check size={15} /> : <AlertTriangle size={14} />}</span>
+          <div><strong>{cleared ? "You spoke to the company" : s.title}</strong><small>{s.id === "selected" ? cleared ? "So being selected isn't a warning sign" : "Did you speak to anyone from the company?" : s.why}</small></div>
+          {s.id === "selected" ? <div className="ac-req-end"><Choices label="Did you speak to anyone from the company?" options={["Yes", "No"]} value={ui.spoke} onPick={v => onUi({ spoke: v })} /></div> : <span className="ac-topic-state" data-tone={tone}>{label}</span>}
+        </li>;
+      })}
+      <li data-sign="unknown"><span className="ac-req-mark" aria-hidden="true"><Globe size={14} /></span><div><strong>I couldn't verify this job</strong><small>It isn't on the company's careers page</small></div><span className="ac-topic-state" data-tone="plain">Not found</span></li>
     </ul>
-    <p><b>What to do:</b> find the company's official website yourself and ask them about this offer. Don't use the contact details in the message, and don't send Aadhaar, PAN or bank details.</p>
+    <p><b>What to do:</b> {level === "high" ? "stop replying for now. Find the company's website yourself and ask them about this offer. Don't use the contact details in this message."
+      : level === "careful" ? "don't share Aadhaar, PAN or bank details yet. Ask for proof, or contact the company through its own website."
+      : "reply if you're interested, but contact the company through its own website before you share any documents."}</p>
+    <div className="ac-actions"><button type="button" className="ac-btn" data-kind="main" disabled={busy} onClick={() => onAsk(level === "high" ? "Write a message to the real company" : "Write a reply that asks for proof")}>{level === "high" ? "Ask the real company" : "Ask for proof"}<ArrowRight size={15} aria-hidden="true" /></button></div>
   </>;
 }
 
@@ -348,10 +365,20 @@ function Letter({ subject, text, ui, onUi, children }: { subject: string; text: 
 }
 const timeText = "Hello,\n\nThank you for the offer. I'm happy to receive it, and I'd like to read everything carefully before I reply.\n\nCould I give you my answer by [date]?\n\nThank you,\nAlex Morgan";
 
+const verifyText = "Hello,\n\nOn [date] I got a message that offers me a job at your company. I want to make sure it's really from you.\n\nCould you please tell me if this job is open, and if the sender works for you? I've attached the message.\n\nThank you,\nAlex Morgan";
+const proofText = "Hello,\n\nThank you for your message. Before we continue, could you please send me:\n\n1. The link to this job on your company website\n2. Your name, role and company email address\n3. The job details in writing\n\nThank you,\nAlex Morgan";
 function FollowUp({ answer, jobs, ui, onUi }: CardProps) {
   if (answer.about === "time") return <>
     <p>Asking for time is normal. Two to five days is a fair ask. Add your date, then send this:</p>
     <Letter subject="Thank you for the offer" text={timeText} ui={ui} onUi={onUi}><p><b>Tip:</b> send it the same day you get the offer, so they know you're interested.</p></Letter>
+  </>;
+  if (answer.about === "verify") return <>
+    <p>Send this to the email or contact form on the company's own website. Add the date you got the message:</p>
+    <Letter subject="Is this job offer from you?" text={verifyText} ui={ui} onUi={onUi}><p><b>Tip:</b> attach a screenshot of the message. Wait for their answer before you do anything else.</p></Letter>
+  </>;
+  if (answer.about === "proof") return <>
+    <p>A real recruiter won't mind this. Here's a polite reply:</p>
+    <Letter subject="Re: Job opportunity" text={proofText} ui={ui} onUi={onUi}><p><b>Tip:</b> if they push you, ask for money or don't answer the questions, stop replying.</p></Letter>
   </>;
   const job = jobs.find(j => j.id === answer.job?.id);
   if (!job) return <p>I can't find this job in your applications any more.</p>;
@@ -394,7 +421,7 @@ export function AnswerCard(p: CardProps) {
     case "tailor": return <Tailor {...p} />;
     case "prepare": return <Prepare {...p} />;
     case "mistake": return <Mistake {...p} />;
-    case "scam": return <Scam />;
+    case "scam": return <Scam {...p} />;
     case "career": return <Career {...p} />;
     case "compare": return <Compare {...p} />;
     case "follow-up": return <FollowUp {...p} />;
@@ -412,7 +439,7 @@ export function UsedLine({ items }: { items: UsedItem[] }) {
 }
 export function WebLine({ answer }: { answer: Answer }) {
   if (!answer.web?.length) return null;
-  return <div className="ac-web"><span><Globe size={14} aria-hidden="true" /> Searched the web</span><ol>{answer.web.map(w => <li key={w.site}>{w.title}<small>{w.site}</small></li>)}</ol></div>;
+  return <p className="ac-web"><Globe size={15} aria-hidden="true" /><span>Searched the web:</span>{answer.web.map(w => <b key={w.site} title={w.title}>{w.site}</b>)}</p>;
 }
 export function MemoryLine({ text, saved, onUndo, onOpen }: { text: string; saved: boolean; onUndo: () => void; onOpen: () => void }) {
   return <p className="ac-memory" role="status"><Bookmark size={15} aria-hidden="true" /><span>{saved ? <>Saved to memory: <b>{text}</b></> : "Removed from memory"}</span>{saved && <><button type="button" className="ac-link" onClick={onUndo}><RotateCcw size={13} /> Undo</button><button type="button" className="ac-link" onClick={onOpen}>See memory</button></>}</p>;
