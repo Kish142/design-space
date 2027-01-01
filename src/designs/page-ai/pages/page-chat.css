@@ -1,0 +1,63 @@
+.pc { position:absolute; right:28px; bottom:20px; z-index:30; display:flex; flex-direction:column; align-items:flex-end; gap:12px; height:calc(100% - 128px); justify-content:flex-end; pointer-events:none; font:400 14px/21px var(--font-body); color:var(--text-primary); }
+.pc > * { pointer-events:auto; }
+.pc button { cursor:pointer; }
+.pc button:disabled { cursor:default; opacity:.5; }
+.pc :is(button,input):focus-visible { outline:2px solid var(--secondary); outline-offset:2px; }
+.app-shell-content:has(> .pc) { position:relative; }
+/* Keeps the preview note clear of the button */
+.app-shell-content:has(> .pc) .rs-preview-footer { padding-right:150px; }
+
+.pc-button { flex:none; display:flex; align-items:center; gap:9px; height:48px; padding:0 20px 0 16px; border:1px solid var(--primary-200); border-radius:999px; background:var(--primary); color:var(--text-inverse); font:600 14px/20px var(--font-body); box-shadow:0 6px 18px #04463540; transition:transform 160ms ease-out; }
+.pc-button:hover { background:var(--primary-100); transform:translateY(-1px); }
+
+.pc-window { display:flex; flex-direction:column; flex:0 1 540px; min-height:0; width:372px; overflow:hidden; border:1px solid var(--border-strong); border-radius:16px; background:var(--surface-card); box-shadow:0 14px 40px #04463530; transform-origin:bottom right; animation:pc-open 180ms ease-out; }
+.pc-window header { flex:none; display:flex; align-items:center; gap:10px; padding:12px 10px 12px 16px; border-bottom:1px solid var(--border-default); color:var(--primary); }
+.pc-window header div { flex:1; min-width:0; }
+.pc-window h2 { font:650 14px/20px var(--font-heading); color:var(--text-primary); }
+.pc-window header small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; line-height:18px; color:var(--text-secondary); }
+.pc-window header button { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; color:var(--text-secondary); }
+.pc-window header button:not(:disabled):hover { background:var(--surface-muted); color:var(--primary); }
+
+.pc-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:20px; padding:16px; }
+.pc-empty { display:flex; flex-direction:column; align-items:stretch; gap:8px; margin-top:auto; }
+.pc-empty p { margin-bottom:4px; font-weight:600; }
+.pc-empty button { min-height:40px; padding:8px 12px; border:1px solid var(--border-strong); border-radius:8px; text-align:left; font-weight:500; color:var(--primary); }
+.pc-empty button:hover { background:var(--surface-tint); border-color:var(--primary-200); }
+.pc-turn { display:flex; flex-direction:column; gap:12px; }
+.pc-from { font-size:12px; line-height:18px; color:var(--text-secondary); }
+.pc-question { align-self:flex-end; max-width:86%; padding:8px 12px; border-radius:12px 12px 4px 12px; background:var(--primary-300); overflow-wrap:anywhere; }
+.pc-reply { display:flex; flex-direction:column; gap:10px; }
+.pc-reply ul { display:flex; flex-direction:column; gap:6px; padding-left:18px; list-style:disc; }
+.pc-thinking { display:flex; align-items:center; gap:9px; color:var(--text-secondary); }
+.pc-thinking .pc-logo { color:var(--primary); }
+
+.pc-edit { display:flex; flex-direction:column; gap:10px; }
+.pc-edit > p { color:var(--text-secondary); font-size:13px; line-height:19px; }
+.pc-edit dl { display:grid; grid-template-columns:auto 1fr; gap:8px 12px; padding:12px; border:1px solid var(--border-strong); border-radius:12px; }
+.pc-edit dt { font-size:12px; font-weight:600; color:var(--text-secondary); }
+.pc-edit dd { color:var(--text-secondary); font-size:13px; }
+.pc-edit dd[data-new] { color:var(--text-primary); font-weight:600; }
+.pc-apply { align-self:flex-start; min-height:36px; padding:0 14px; border-radius:8px; background:var(--primary); color:var(--text-inverse); font-weight:600; font-size:13px; }
+.pc-apply:hover { background:var(--primary-100); }
+.pc-edit .pc-applied { display:flex; align-items:center; gap:7px; font-weight:600; color:var(--success-100); }
+.pc-applied button { margin-left:4px; text-decoration:underline; text-underline-offset:3px; color:var(--primary); font-weight:600; }
+
+.pc-window form { flex:none; display:flex; gap:8px; padding:12px; border-top:1px solid var(--border-default); }
+.pc-window form input { flex:1; min-width:0; height:40px; padding:0 12px; border:1px solid var(--form-border); border-radius:8px; background:var(--surface-card); font:inherit; color:inherit; }
+.pc-window form input::placeholder { color:var(--text-muted); }
+.pc-window form button { display:grid; place-items:center; width:40px; height:40px; border-radius:8px; background:var(--primary); color:var(--text-inverse); }
+
+/* AI logo: calm when idle, the star turns and the corner lines light up in order while it thinks */
+.pc-logo { flex:none; display:inline-grid; place-items:center; }
+.pc-logo svg { overflow:visible; }
+.pc-logo path { transform-origin:8px 8px; animation:pc-breathe 3.6s ease-in-out infinite; }
+.pc-logo line { animation:pc-glint 3.6s ease-in-out infinite; }
+.pc-logo[data-thinking=true] path { animation:pc-turn 1.6s ease-in-out infinite; }
+.pc-logo[data-thinking=true] line { animation-duration:1.2s; }
+.pc-logo line:nth-child(3) { animation-delay:.15s; } .pc-logo line:nth-child(4) { animation-delay:.3s; } .pc-logo line:nth-child(2) { animation-delay:.45s; }
+@keyframes pc-breathe { 50% { transform:scale(.86); } }
+@keyframes pc-glint { 50% { opacity:.25; } }
+@keyframes pc-turn { 50% { transform:rotate(45deg) scale(.8); } 100% { transform:rotate(90deg); } }
+@keyframes pc-open { from { opacity:0; transform:translateY(8px) scale(.98); } }
+@media (prefers-reduced-motion:reduce) { .pc-window, .pc-logo path, .pc-logo line { animation:none !important; } .pc-button { transition:none; } }
+@media print { .pc { display:none; } }

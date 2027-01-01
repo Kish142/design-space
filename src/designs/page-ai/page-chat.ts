@@ -1,0 +1,37 @@
+import type { ResumeDocument, SectionKind } from "../resume-studio/resume.types";
+
+export type Edit = { before: string; after: string; why: string };
+export type Reply = { text: string; edit?: Edit; points?: string[] };
+export type ChatMessage = { id: number; question: string; reply?: Reply; fromAsk?: boolean };
+
+export const suggestions = ["Make my first bullet stronger", "Shorten my summary", "What is missing from my resume?"];
+
+// Sample rewrites. Each one uses only facts that are already in the sample resume.
+const bullet: Edit = {
+  before: "Built reusable React components for customer-facing products.",
+  after: "Built reusable, accessible React and TypeScript components for customer-facing products.",
+  why: "It names TypeScript and accessibility. Both are in your summary, but not in this job.",
+};
+const summary: Edit = {
+  before: "Frontend developer with 4+ years of experience building scalable web applications. Skilled in React, TypeScript, and creating accessible interfaces with a focus on performance and user experience.",
+  after: "Frontend developer with 4+ years of experience building fast, accessible web applications in React and TypeScript.",
+  why: "It keeps your experience and main skills, in one sentence.",
+};
+const optional: [SectionKind, string][] = [
+  ["projects", "Projects: your Career Dashboard project"],
+  ["certifications", "Certifications: your Frontend Development certificate"],
+  ["links", "Links: your portfolio"],
+];
+
+export function replyTo(question: string, doc: ResumeDocument): Reply {
+  const q = question.toLowerCase();
+  if (/bullet|stronger/.test(q)) return { text: "Here's a stronger version of your first bullet at Northstar Labs.", edit: bullet };
+  if (/summary|shorte/.test(q)) return { text: "Here's a shorter summary.", edit: summary };
+  if (/missing|add/.test(q)) {
+    const points = optional.filter(([kind]) => !doc.sections.some(s => s.kind === kind && s.visible)).map(([, label]) => label);
+    return points.length ? { text: "These are in your career profile, but not in this resume:", points } : { text: "Your projects, certifications and links are all turned on in this resume." };
+  }
+  return { text: "This is a design preview, so I can only answer the suggested questions for now." };
+}
+
+export const resumeHas = (doc: ResumeDocument, text: string) => doc.sections.some(s => s.records.some(r => r.values.description?.includes(text)));

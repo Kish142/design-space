@@ -689,3 +689,8 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .an-prose .an-code pre code { padding:0; background:none; font:inherit; }
 .an-page .ac-turn { display:flex; flex-direction:column; gap:10px; }
 .ac-turn-result { font-size:14.5px; line-height:22px; } .ac-turn-result b { color:var(--warning-100); } .ac-turn-result[data-right=true] b { color:var(--success-100); }
+
+/* Offer to continue a resume answer in the chat on the Resume Builder page */
+.an-page-offer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-default); }
+.an-page-offer strong { display:block; font-size:14px; line-height:20px; color:var(--text-primary); }
+.an-page-offer small { font-size:13px; line-height:18px; color:var(--text-secondary); }

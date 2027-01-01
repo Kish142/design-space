@@ -80,7 +80,7 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
 
 export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean; /** How many times the answer fails before it works. */ fail?: number };
 
-export function AskResKitPage({ start, wash, header }: { start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean; /** Colour of the answer header. Green when not set. */ header?: "purple" }) {
+export function AskResKitPage({ start, wash, header, onResumePage }: { /** Offers to continue resume answers in the chat on the Resume Builder page. */ onResumePage?: () => void; start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean; /** Colour of the answer header. Green when not set. */ header?: "purple" }) {
   const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -293,6 +293,7 @@ export function AskResKitPage({ start, wash, header }: { start?: AskStart; /** T
                       : a?.kind === "memory" && m.state === "done" ? <MemoryCard text={m.text} saved={saved} busy={busy} onAsk={send} onOpen={() => { setPanel("knows"); setLastPanel("knows"); }}
                         onUndo={() => setKnowledge(k => ({ ...k, memory: k.memory.filter(x => x.id !== a.memoryId) }))} onSave={() => setKnowledge(k => ({ ...k, memory: [{ id: a.memoryId ?? m.id, text: m.text, from: chat.title }, ...k.memory] }))} />
                       : blocks.map((b, j) => <BlockView key={j} b={b} onAction={send} />)}</div>}
+                  {onResumePage && m.state === "done" && (a?.kind === "rewrite" || a?.kind === "review") && <div className="an-page-offer"><div><strong>Keep going next to your resume</strong><small>This chat opens there with you.</small></div><button type="button" className="ac-btn" onClick={onResumePage}>Continue in Resume Studio <ArrowRight size={15} /></button></div>}
                   {m.state === "done" && a && !asking && <WebLine answer={a} />}
                   <div className="an-ai-foot">{m.state === "done" && a && <UsedLine items={a.used} />}
                   {m.state !== "generating" && !!blocks.length && a?.kind !== "error" && a?.kind !== "which-resume" && a?.kind !== "which-job" && <div className="an-tools" role="group" aria-label="Reply actions">
