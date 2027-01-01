@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, Check, ChevronDown, ExternalLink, X } from "lucide-react";
+import { ArrowRight, ArrowUp, Check, ChevronDown, ExternalLink, FileText, X } from "lucide-react";
 import { AiIcon } from "../../../design-system/icons/AiIcon";
 import type { ResumeAssistantApi } from "../../resume-studio/pages/ResumeStudioPage";
 import { replyTo, resumeHas, suggestionNote, suggestions } from "../page-chat";
@@ -72,7 +72,7 @@ export function PageChat({ doc, replaceText, look = "first", start, onAskResKit 
     {open && <section className="pc-window" id="page-chat" aria-label="AI chat about this resume">
       <header>
         {fresh ? <Ring size={36} thinking={thinking} /> : <Logo size={20} thinking={thinking} />}
-        <div><h2>ResKit AI</h2><small>Using {doc.title}</small></div>
+        <div><h2>ResKit AI</h2><small>{look === "final" ? <><FileText size={13} aria-hidden="true" />{doc.title}</> : <>Using {doc.title}</>}</small></div>
         <button type="button" title="Open in Ask ResKit" aria-label="Open in Ask ResKit" disabled={thinking} onClick={() => onAskResKit(messages.map(m => m.question))}><ExternalLink size={16} /></button>
         <button type="button" title="Close" aria-label="Close chat" onClick={close}><X size={17} /></button>
       </header>

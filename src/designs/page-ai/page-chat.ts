@@ -10,7 +10,7 @@ export const suggestions = ["Make my first bullet stronger", "Shorten my summary
 const bullet: Edit = {
   before: "Built reusable React components for customer-facing products.",
   after: "Built reusable, accessible React and TypeScript components for customer-facing products.",
-  why: "It names TypeScript and accessibility. Both are in your summary, but not in this job.",
+  why: "It adds two skills that are already in your summary.",
 };
 const summary: Edit = {
   before: "Frontend developer with 4+ years of experience building scalable web applications. Skilled in React, TypeScript, and creating accessible interfaces with a focus on performance and user experience.",

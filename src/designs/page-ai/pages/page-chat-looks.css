@@ -141,3 +141,14 @@
 .pc[data-corner] :is(.pc-turn, .pc-reply, .pc-edit) { gap:8px; }
 .pc[data-corner] .pc-edit dl { gap:6px 12px; padding:10px 12px; }
 .pc[data-corner] .pc-edit dd { line-height:19px; }
+
+/* Chosen design, header. The logo moves up here once a chat starts, and a line keeps messages apart from it. */
+.pc[data-look=wash][data-button=green] .pc-window header { padding:10px 12px 10px 14px; border-bottom:1px solid transparent; }
+.pc[data-look=wash][data-button=green][data-empty=false] .pc-window header { background:var(--pc-wash); border-color:var(--primary-200); }
+.pc[data-look=wash][data-button=green][data-empty=false] .pc-window header .pc-ring { display:inline-grid; }
+.pc[data-look=wash][data-button=green][data-empty=false] .pc-list { padding-top:12px; }
+.pc[data-look=wash][data-button=green][data-empty=false] .pc-window { background:var(--surface-card); }
+.pc[data-button=green][data-look=wash] .pc-window header small { display:flex; align-items:center; gap:5px; color:var(--primary); font-weight:500; }
+.pc[data-button=green][data-look=wash] .pc-window header button { width:34px; height:34px; border:1px solid var(--primary-200); border-radius:50%; background:var(--surface-card); color:var(--primary); }
+.pc[data-button=green][data-look=wash] .pc-window header { gap:8px; }
+.pc[data-button=green][data-look=wash] .pc-window header button:not(:disabled):hover { background:var(--primary); color:var(--text-inverse); }
