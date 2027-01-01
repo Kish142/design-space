@@ -148,14 +148,6 @@
 .an-table table { width:100%; border-collapse:collapse; font-size:14px; line-height:20px; }
 .an-table th { padding:10px 12px; text-align:left; background:linear-gradient(90deg, var(--primary-300), var(--violet-300)); font-weight:700; }
 .an-table td { padding:10px 12px; border-top:1px solid var(--divider); color:var(--text-secondary); }
-.an-code { overflow:hidden; border-radius:14px; background:#13221D; color:#E6EFEA; box-shadow:0 12px 24px -16px #000A; }
-.an-code figcaption { display:flex; align-items:center; justify-content:space-between; padding:7px 8px 7px 12px; background:#0D1814; font-size:12px; color:#A9BDB3; }
-.an-code figcaption > span { display:flex; align-items:center; gap:5px; }
-.an-code figcaption i { width:9px; height:9px; border-radius:50%; background:#E26D6D; }
-.an-code figcaption i:nth-child(2) { background:#E5B456; } .an-code figcaption i:nth-child(3) { background:#5BB98B; margin-right:6px; }
-.an-code figcaption button { display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:7px; color:#D5E8DE; }
-.an-code figcaption button:hover { background:#FFFFFF14; }
-.an-code pre { margin:0; padding:14px 16px; overflow-x:auto; font:13px/21px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .an-action { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:14px; background:linear-gradient(120deg, var(--primary-300), var(--violet-300)); color:var(--primary); font-weight:700; border:1px solid var(--primary-200); transition:transform .15s; }
 .an-action:hover { transform:translateX(2px); }
 .an-tools { display:flex; flex-wrap:wrap; align-items:center; gap:2px; margin:10px -6px 0; padding-top:8px; border-top:1px dashed var(--border-default); }
@@ -503,7 +495,6 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 .ac-reqs strong { display:block; font-size:14.5px; line-height:20px; font-weight:600; }
 .ac-reqs small { display:block; font-size:13px; line-height:18px; color:var(--text-secondary); }
 .an-prose code { padding:1px 5px; border-radius:6px; background:var(--surface-muted); font:13px/20px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap:anywhere; }
-.an-code pre code { padding:0; background:none; }
 .ac-done { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--success-100); }
 .ac-done[data-quiet] { color:var(--text-secondary); font-weight:500; }
 .ac-error { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:var(--error-300); font-size:14px; line-height:20px; }
@@ -685,3 +676,13 @@ button.an-safe:hover { background:var(--surface-card); border-color:var(--primar
 /* Career direction */
 .ac-answers { font-size:14px; line-height:20px; } .ac-answers span { color:var(--text-secondary); }
 .ac-versus[data-cols="3"] :is(th, td) { padding-inline:13px; } .ac-versus[data-cols="3"] :is(th, td):first-child { width:118px; }
+
+/* Code, and a lesson's question */
+.an-code { overflow:hidden; margin:0; border:1px solid var(--border-default); border-radius:14px; background:var(--surface-page); }
+.an-code figcaption { display:flex; align-items:center; justify-content:space-between; padding:6px 8px 6px 16px; border-bottom:1px solid var(--divider); background:var(--surface-card); font-size:13px; line-height:20px; color:var(--text-secondary); }
+.an-code figcaption button { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:8px; font-weight:600; color:var(--text-primary); }
+.an-code figcaption button:hover { background:var(--surface-muted); }
+.an-code pre { margin:0; padding:13px 16px; overflow-x:auto; font:13.5px/22px ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--text-primary); }
+.an-prose .an-code pre code { padding:0; background:none; font:inherit; }
+.an-page .ac-turn { display:flex; flex-direction:column; gap:10px; }
+.ac-turn-result { font-size:14.5px; line-height:22px; } .ac-turn-result b { color:var(--warning-100); } .ac-turn-result[data-right=true] b { color:var(--success-100); }

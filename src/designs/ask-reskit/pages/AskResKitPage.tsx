@@ -8,7 +8,7 @@ import { attachDocument, companyAssociation, completeResponse, formatSize, initi
 import type { Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../../ask-ai/ask-data";
 import { initialKnowledge, readKnowledge, resolveAnswer, saveKnowledge, suggestions } from "../ask-answers";
 import type { Suggestion } from "../ask-answers";
-import { AnswerCard, MemoryCard, UsedLine, WebLine } from "./AskAnswerCards";
+import { AnswerCard, CodeBlock, MemoryCard, UsedLine, WebLine } from "./AskAnswerCards";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { Art, Backdrop } from "./AskArt";
 import type { ArtKind } from "./AskArt";
@@ -68,13 +68,12 @@ function Orb({ size = "lg", thinking = false }: { size?: "sm" | "md" | "lg"; thi
 }
 
 function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) => void }) {
-  const [copied, setCopied] = useState(false);
   switch (b.kind) {
     case "paragraph": return <p>{b.text}</p>;
     case "heading": return <h4>{b.text}</h4>;
     case "list": return <ul>{b.items.map(i => <li key={i}>{i}</li>)}</ul>;
     case "table": return <div className="an-table"><table><thead><tr>{b.headers.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{b.rows.map(r => <tr key={r[0]}>{r.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody></table></div>;
-    case "code": return <figure className="an-code"><figcaption><span><i /><i /><i /> {b.language}</span><button type="button" onClick={() => { void navigator.clipboard?.writeText(b.text).catch(() => undefined); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }}>{copied ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy code</>}</button></figcaption><pre><code>{b.text}</code></pre></figure>;
+    case "code": return <CodeBlock language={b.language === "html" ? "HTML" : "JavaScript"} text={b.text} />;
     case "action": return <button type="button" className="an-action" onClick={() => onAction(b.prompt)}><Sparkles size={14} /> {b.text}<ArrowRight size={14} /></button>;
   }
 }

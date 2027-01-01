@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Clock, Compass, Copy, FileText, Globe, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, BookOpenText, Bookmark, BriefcaseBusiness, CalendarDays, Check, CircleHelp, Clock, Compass, Copy, FileText, Globe, GraduationCap, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Scale, Send, Settings2, ShieldAlert, ShieldCheck, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, daysSince, followUpAfter, modulePaths as paths, openStages, quietDays, scamLevel, scamSigns, scamText, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -229,6 +229,44 @@ function Mistake({ answer }: CardProps) {
     </div>
     <p><b>Remember:</b> {m.rule}</p>
     <div className="ac-actions"><Handoff to={paths.practice} state={{ topic: "Accessibility" }}>Try a similar question</Handoff></div>
+  </>;
+}
+
+/* ---------- Learning a topic: one idea, one example and one question at a time ---------- */
+export function CodeBlock({ language, text }: { language: string; text: string }) {
+  const [copied, setCopied] = useState(false);
+  return <figure className="an-code"><figcaption><span>{language}</span><button type="button" onClick={() => { void navigator.clipboard?.writeText(text).catch(() => undefined); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? "Copied" : "Copy"}</button></figcaption><pre><code>{text}</code></pre></figure>;
+}
+type Step = { idea: string; about: string; code: string; ask: string; options: string[]; right: string; yes: string; no: string };
+const closureSteps: Step[] = [
+  { idea: "A function that remembers", about: "A closure is a function that remembers the variables around it, even after the outer function has finished.",
+    code: "function counter() {\n  let count = 0;\n  return () => ++count;\n}\n\nconst next = counter();\nnext();\nnext();",
+    ask: "What do the two calls to next() return?", options: ["1, then 1", "1, then 2", "0, then 1"], right: "1, then 2", yes: "next() remembers count, so it keeps going up.", no: "count starts at 0 only once. Each call adds 1 to the same count." },
+  { idea: "Each one has its own memory", about: "When you call the outer function again, you get a new function with its own separate variables.",
+    code: "// counter() is the same as in step 1\nconst a = counter();\nconst b = counter();\n\na();\na();\nb();",
+    ask: "What does b() return?", options: ["1", "2", "3"], right: "1", yes: "b has its own count, and this is its first call.", no: "a and b don't share a count. This is the first call to b." },
+  { idea: "A real use", about: "Here a closure stops a payment from being sent twice, even if the user clicks the button two times.",
+    code: "function once(run) {\n  let used = false;\n  return () => {\n    if (used) return;\n    used = true;\n    run();\n  };\n}\n\nconst pay = once(sendPayment);\npay();\npay();",
+    ask: "How many times does sendPayment run?", options: ["Twice", "Once", "Never"], right: "Once", yes: "The second call sees that used is true, and stops.", no: "The first call runs it and sets used to true. The second call stops early." },
+];
+function Lesson({ answer, ui, onUi, onAsk, busy }: CardProps) {
+  const at = Math.min(Math.max(answer.step ?? 1, 1), closureSteps.length), s = closureSteps[at - 1], last = at === closureSteps.length;
+  const right = ui.guess === s.right;
+  return <>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon"><GraduationCap size={23} aria-hidden="true" /></span>
+      <div><h4>{s.idea}</h4><p>JavaScript closures</p></div>
+      <p>Step {at} of {closureSteps.length}</p>
+    </div>
+    <p>{s.about}</p>
+    <CodeBlock language="JavaScript" text={s.code} />
+    <div className="ac-turn">
+      <p><b>Your turn:</b> {s.ask}</p>
+      <Choices label={s.ask} options={s.options} value={ui.guess} onPick={v => onUi({ guess: v })} />
+      {ui.guess && <p className="ac-turn-result" data-right={right} role="status"><b>{right ? "Correct." : "Not quite."}</b> {right ? s.yes : `${s.no} Try again.`}</p>}
+    </div>
+    {last && right && <p><b>In an interview, say:</b> "A closure is a function that remembers the variables around it. I use it to keep a value private."</p>}
+    {right && <div className="ac-actions">{last ? <Handoff to={paths.practice} state={{ topic: "JavaScript closures" }}>Practise closures</Handoff> : <button type="button" className="ac-btn" data-kind="main" disabled={busy} onClick={() => onAsk(`Closures, step ${at + 1}`)}>Next step<ArrowRight size={15} aria-hidden="true" /></button>}</div>}
   </>;
 }
 
@@ -490,6 +528,7 @@ export function AnswerCard(p: CardProps) {
     case "tailor": return <Tailor {...p} />;
     case "prepare": return <Prepare {...p} />;
     case "mistake": return <Mistake {...p} />;
+    case "lesson": return <Lesson {...p} />;
     case "scam": return <Scam {...p} />;
     case "career": return <Career {...p} />;
     case "compare": return <Compare {...p} />;

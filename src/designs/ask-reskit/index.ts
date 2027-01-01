@@ -29,7 +29,7 @@ export const askResKit: DesignModule = {
     page("scam-check", "Scam check", { ask: ["Is this real? \"Congratulations! You are selected at Northwind Tech. Pay ₹2,500 for laptop registration. Contact northwind.hr2026@gmail.com.\""] }, true),
     page("memory", "Memory", { ask: ["I can't relocate, my parents are in Chennai."] }, true),
     page("career-direction", "Career direction", { ask: ["What should I do next in my career?"] }, true),
-    page("learning", "Learning a topic", { ask: ["Teach me closures step by step"] }),
+    page("learning", "Learning a topic", { ask: ["Teach me closures step by step"] }, true),
     page("id-warning", "ID document warning", { file: "Aadhaar card.jpg" }),
     page("error", "Error and retry", { ask: ["Teach me closures when the connection drops"] }),
   ],
