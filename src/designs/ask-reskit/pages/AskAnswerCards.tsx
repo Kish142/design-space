@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Lightbulb, Mail, MapPin, Pencil, RefreshCw, RotateCcw, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, Bell, BookOpenText, Bookmark, BriefcaseBusiness, Check, CircleHelp, Copy, FileText, Globe, Lightbulb, Mail, Pencil, RefreshCw, RotateCcw, Scale, Settings2, ShieldAlert, Target, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { careerProfiles, modulePaths as paths, resumes, sourceInfo } from "../ask-answers";
 import type { Answer, SourceId, UsedItem } from "../ask-answers";
@@ -264,22 +264,85 @@ function Career({ ui, onUi, onAsk, busy }: CardProps) {
   </>;
 }
 
-/* ---------- Jobs ---------- */
-function Compare({ answer, jobs }: CardProps) {
-  const offers = answer.used.some(u => u.label.includes("offers"));
-  const local = answer.used.some(u => u.source === "memory");
-  const open = jobs.filter(j => offers ? j.status === "offer" : ["applied", "shortlisted", "interviewing"].includes(j.status));
-  const suits = (j: JobApplication) => /remote/i.test(j.workMode) || /chennai/i.test(j.location);
-  const shown = [...open].sort((a, b) => local ? Number(suits(b)) - Number(suits(a)) : 0).slice(0, 3);
-  const top = shown[0];
-  if (!top) return <p>You don't have any {offers ? "offers" : "open applications"} to compare yet.</p>;
+/* ---------- Compare offers, or open applications ---------- */
+const suits = (j: JobApplication) => /remote/i.test(j.workMode) || /chennai/i.test(j.location);
+const place = (j: JobApplication) => [j.workMode, j.location].filter(Boolean).join(", ") || "Not stated";
+const teamwork = (j: JobApplication) => /cross-functional|lead|mentor/i.test(j.description);
+const stages = ["interviewing", "shortlisted", "applied"];
+const stageText: Record<string, string> = { interviewing: "Interviewing", shortlisted: "Shortlisted", applied: "Applied" };
+
+function Compare(props: CardProps) {
+  return props.answer.about === "offers" ? <Offers {...props} /> : <Focus {...props} />;
+}
+function Offers({ answer, jobs, ui, onUi }: CardProps) {
+  const profile = answer.used.some(u => u.source === "profile"), local = answer.used.some(u => u.source === "memory");
+  const [pay, setPay] = useState<Ui>({});
+  const score = (j: JobApplication) => (local && suits(j) ? 2 : 0) + (profile && teamwork(j) ? 1 : 0);
+  const shown = jobs.filter(j => j.status === "offer").sort((a, b) => score(b) - score(a)).slice(0, 3);
+  if (shown.length < 2) return <p>{shown.length ? `You have one offer, from ${shown[0].company}. When you add another one, I can compare them.` : "You don't have any offers to compare yet."}</p>;
+  const good = (j: JobApplication) => local && suits(j) ? "You don't need to move" : profile && teamwork(j) ? "Working with other teams helps you become a lead" : suits(j) ? "You can work from anywhere" : "Some time in the office with your team";
+  const check = (j: JobApplication) => suits(j) ? "Ask who you would work with" : local ? `You would need to move${j.location ? ` to ${j.location}` : ""}` : `Ask how many days you go to the ${j.location || "main"} office`;
+  const amount = (j: JobApplication) => Number(ui[`pay-${j.id}`]) || 0;
+  const added = shown.every(amount);
+  const [high, low] = [...shown].sort((a, b) => amount(b) - amount(a));
+  const gap = Math.round((amount(high) - amount(low)) * 10) / 10;
+  const clear = score(shown[0]) > score(shown[1]);
+  const top = clear ? shown[0] : added && gap ? high : undefined;
+  const rows: [string, (j: JobApplication) => ReactNode][] = [
+    ["Work place", place], ["Good for you", good], ["Check first", check],
+    ["Yearly pay", j => amount(j) ? <b>₹{amount(j)} lakh</b> : j.salary || <span className="ac-unknown">Not added</span>],
+  ];
   return <>
-    <p>{local ? <>I'd put <b>{top.company}</b> first, because it works without relocating.</> : <>I'd put <b>{top.company}</b> first. It's the closest match to your experience.</>}</p>
-    <ol className="ac-jobs">{shown.map((j, i) => <li key={j.id} data-top={i === 0}><span className="ac-rank">{i + 1}</span><div><strong>{j.title}</strong><small>{j.company}</small></div><span className="ac-place"><MapPin size={14} /> {j.workMode || "Not stated"}{j.location ? ", " + j.location : ""}</span></li>)}</ol>
-    <p>{local && shown.some(j => !suits(j)) ? "The lower ones need you to move, or don't say." : offers ? "Before you decide, check the notice period, the full pay package and who you'd report to." : "Spend your time on these first, then come back to the rest."}</p>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon"><Scale size={22} aria-hidden="true" /></span>
+      <div><h4>{top ? `${top.company} suits you better` : "Both offers look equal so far"}</h4><p>{top ? !clear ? "It pays more" : local && suits(top) ? "You can take it without moving" : "It's closer to your goal, a lead role" : "I need a little more to pick one"}</p></div>
+      <p>{shown.length} offers</p>
+    </div>
+    <div className="ac-versus"><table>
+      <thead><tr><td />{shown.map(j => <th key={j.id} scope="col" data-pick={j === top}><strong>{j.company}</strong><small>{j.title}</small></th>)}</tr></thead>
+      <tbody>{rows.map(([name, cell]) => <tr key={name}><th scope="row">{name}</th>{shown.map(j => <td key={j.id} data-pick={j === top}>{cell(j)}</td>)}</tr>)}</tbody>
+    </table></div>
+    {added ? <p className="ac-done" role="status"><Check size={16} aria-hidden="true" /> Pay is added. <button type="button" className="ac-link" onClick={() => onUi(Object.fromEntries(shown.map(j => [`pay-${j.id}`, ""])))}>Remove</button></p>
+      : !shown.every(j => j.salary) && <form className="ac-number ac-pay" onSubmit={e => { e.preventDefault(); if (shown.every(j => Number(pay[j.id]))) { onUi(Object.fromEntries(shown.map(j => [`pay-${j.id}`, String(Number(pay[j.id]))]))); setPay({}); } }}>
+        <div><strong>What does each offer pay?</strong><small>Optional. Yearly pay in lakh.</small></div>
+        {shown.map(j => <label key={j.id}>{j.company}<input aria-label={`Yearly pay at ${j.company} in lakh`} inputMode="decimal" maxLength={5} value={pay[j.id] ?? ""} onChange={e => setPay({ ...pay, [j.id]: e.target.value.replace(/[^\d.]/g, "") })} /></label>)}
+        <button type="submit" className="ac-btn" disabled={!shown.every(j => Number(pay[j.id]))}>Add</button>
+      </form>}
+    <p><b>My advice:</b> {!top ? profile ? "add the pay for each offer, and I'll compare that too." : "add the pay for each offer. If you turn on Full profile, I can also use your career goals."
+      : !added ? `choose ${top.company} if the pay is similar. Get both offers in writing before you decide.`
+      : !gap ? `both pay the same, so choose ${top.company}. Get the offer in writing first.`
+      : !clear ? `${top.company} pays ₹${gap} lakh more a year, and nothing else sets them apart yet. Get the offer in writing first.`
+      : high === top ? `${top.company} also pays ₹${gap} lakh more a year, so it's the stronger choice. Get the offer in writing first.`
+      : `${high.company} pays ₹${gap} lakh more a year. Choose it only if that matters more to you than ${local && suits(top) ? "staying where you are" : "moving towards a lead role"}.`}</p>
+    <div className="ac-actions"><Handoff to={paths.applications} state={{ status: "offer" }}>Open my offers</Handoff></div>
+  </>;
+}
+function Focus({ answer, jobs }: CardProps) {
+  const local = answer.used.some(u => u.source === "memory");
+  const shown = jobs.filter(j => stages.includes(j.status)).sort((a, b) => (local ? Number(suits(b)) - Number(suits(a)) : 0) || stages.indexOf(a.status) - stages.indexOf(b.status)).slice(0, 3);
+  const top = shown[0];
+  if (!top) return <p>You don't have any open applications yet.</p>;
+  return <>
+    <div className="ac-verdict">
+      <span className="ac-verdict-icon"><Target size={22} aria-hidden="true" /></span>
+      <div><h4>Focus on {top.company}</h4><p>{local && suits(top) ? "You can take it without moving" : top.status === "applied" ? "It's your most recent application" : "It's the furthest along"}</p></div>
+      <p>Top {shown.length}</p>
+    </div>
+    <ol className="ac-reqs ac-fixes">{shown.map((j, i) => <li key={j.id}><span className="ac-req-mark" aria-hidden="true">{i + 1}</span><div><strong>{j.company}</strong><small>{j.title}, {place(j)}</small></div><span className="ac-topic-state" data-tone={j.status === "applied" ? "plain" : "good"}>{stageText[j.status]}</span></li>)}</ol>
+    <p><b>My advice:</b> {local && shown.some(j => !suits(j)) ? "start at the top. The lower ones need you to move, or don't say." : "spend your time on these first, then come back to the rest."}</p>
+  </>;
+}
+const timeText = "Hello,\n\nThank you for the offer. I'm happy to receive it, and I'd like to read everything carefully before I reply.\n\nCould I give you my answer by [date]?\n\nThank you,\nAlex Morgan";
+function TimeToDecide() {
+  return <>
+    <p>Asking for time is normal. Two to five days is a fair ask. Add your date, then send this:</p>
+    <blockquote className="ac-letter">{timeText}</blockquote>
+    <p><b>Tip:</b> send it the same day you get the offer, so they know you're interested.</p>
+    <div className="ac-actions"><CopyButton text={timeText} label="Copy message" /></div>
   </>;
 }
 function FollowUp({ answer }: CardProps) {
+  if (answer.about === "time") return <TimeToDecide />;
   const text = `Hello,\n\nI applied for the ${answer.job?.title ?? "role"} position ${answer.days} days ago and I'm still very interested. Is there any update you can share, or anything else you need from me?\n\nThank you,\nAlex Morgan`;
   return <>
     <p>Yes. It's been {answer.days} days with no update, so a short, polite message is reasonable. Here's one you can send:</p>
