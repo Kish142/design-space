@@ -14,7 +14,7 @@ function readSidebarPreference() {
   }
 }
 
-export function ApplicationLayout({ activeItem = "my-profile", children, designVariant }: { activeItem?: string; children?: ReactNode; designVariant?:"a"|"b"|"c" }) {
+export function ApplicationLayout({ activeItem = "my-profile", children, overlay, designVariant }: { activeItem?: string; children?: ReactNode; /** Stays in place while the page scrolls, such as the page chat. */ overlay?: ReactNode; designVariant?:"a"|"b"|"c" }) {
   const [sidebarPinned, setSidebarPinned] = useState(readSidebarPreference);
   useEffect(() => {
     try {
@@ -32,6 +32,7 @@ export function ApplicationLayout({ activeItem = "my-profile", children, designV
         <main className="app-shell-content" aria-label="Page content" data-design-id="app-content" data-design-name="Application content area" data-design-tokens="--surface-page">
           {children}
         </main>
+        {overlay}
       </div>
     </div>
   );

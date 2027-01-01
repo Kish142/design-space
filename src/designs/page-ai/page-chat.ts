@@ -1,10 +1,12 @@
 import type { ResumeDocument, SectionKind } from "../resume-studio/resume.types";
 
 export type Edit = { before: string; after: string; why: string };
-export type Reply = { text: string; edit?: Edit; points?: string[] };
+export type Reply = { text: string; edit?: Edit; points?: string[]; letter?: string; followUp?: { before: string; after: string }; jobs?: { id: string; label: string; note: string }[] };
+/** What a page tells its chat: what it is looking at, what to suggest and how to answer. */
+export type ChatTopic = { title: string; noun: string; heading: string; reading: string; suggestions: { question: string; note: string }[]; replyTo: (question: string) => Reply };
 export type ChatMessage = { id: number; question: string; reply?: Reply; fromAsk?: boolean };
 
-export const suggestions = ["Make my first bullet stronger", "Shorten my summary", "What is missing from my resume?"];
+const suggestions = ["Make my first bullet stronger", "Shorten my summary", "What is missing from my resume?"];
 
 // Sample rewrites. Each one uses only facts that are already in the sample resume.
 const bullet: Edit = {
@@ -23,7 +25,7 @@ const optional: [SectionKind, string][] = [
   ["links", "Links: your portfolio"],
 ];
 
-export function replyTo(question: string, doc: ResumeDocument): Reply {
+function replyTo(question: string, doc: ResumeDocument): Reply {
   const q = question.toLowerCase();
   if (/bullet|stronger/.test(q)) return { text: "Here's a stronger first bullet for Northstar Labs.", edit: bullet };
   if (/summary|shorte/.test(q)) return { text: "Here's a shorter summary.", edit: summary };
@@ -34,8 +36,14 @@ export function replyTo(question: string, doc: ResumeDocument): Reply {
   return { text: "This is a design preview, so I can only answer the suggested questions for now." };
 }
 
+export const resumeTopic = (doc: ResumeDocument): ChatTopic => ({
+  title: doc.title, noun: "resume", heading: "What should we improve?", reading: "Reading your resume",
+  suggestions: suggestions.map(question => ({ question, note: suggestionNote(question, doc) })),
+  replyTo: question => replyTo(question, doc),
+});
+
 /** The line under each suggestion: what it would work on. */
-export function suggestionNote(question: string, doc: ResumeDocument) {
+function suggestionNote(question: string, doc: ResumeDocument) {
   const first = (kind: SectionKind) => doc.sections.find(s => s.kind === kind)?.records[0]?.values;
   if (question === suggestions[0]) { const job = first("experience"); return [job?.title, job?.organization].filter(Boolean).join(", "); }
   if (question === suggestions[1]) return `${(first("summary")?.description ?? "").split(/\s+/).filter(Boolean).length} words now`;

@@ -1,4 +1,5 @@
 import type { DesignModule } from "../types";
+import { JobApplicationsChatPage } from "../page-ai/pages/JobApplicationsChat";
 import { JobApplicationsAgendaPage, JobApplicationsCompactPage, JobApplicationsSkillPage, JobApplicationsInterviewPage, JobApplicationsFocusedPage, JobApplicationsGlowCountPage, JobApplicationsJourneyPage, JobApplicationsNextStepPage, JobApplicationsGlowPage, JobApplicationsPage } from "./pages/JobApplicationsPage";
 
 export const jobApplications: DesignModule = {
@@ -19,6 +20,7 @@ export const jobApplications: DesignModule = {
       { id: "h", title: "Design H · Skill-aware preparation", component: JobApplicationsSkillPage },
       { id: "i", title: "Design I · Compact insights & preparation", component: JobApplicationsCompactPage },
       { id: "j", title: "Design J · Expandable reminders & next action", component: JobApplicationsAgendaPage },
+      { id: "k", title: "Design K · AI chat", component: JobApplicationsChatPage },
     ],
   }],
 };

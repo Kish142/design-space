@@ -2,6 +2,7 @@ import { ReminderPanel, ReminderEditor, NextAction, applicationReminders, type R
 import { CompactDetail } from "./CompactDetail";
 import { ApplicationSkillPanel, preparationSkillText } from "../../skill-workflow/SkillWorkflow";
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, CalendarDays, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clock3, Copy, ExternalLink, FileCheck2, FileText, History, Link2, Mail, MapPin, MoreHorizontal, NotebookPen, Pencil, Phone, Plus, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
@@ -68,7 +69,9 @@ function RowActions({item,onModal,showView=true,showEdit=true,showPrepare=true}:
    <button type="button" className="ja-danger" onClick={()=>onModal({kind:"delete",id:item.id})}><Trash2 size={14}/> Delete application</button>
  </div></details>;
 }
-export function JobApplicationsPage({statsVariant="classic",detailVariant="classic",skillWorkflow=false,agenda=false}:{statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"|"interview"|"compact";skillWorkflow?:boolean;agenda?:boolean}={}){
+/** What a page assistant can read and change. */
+export type JobsAssistantApi={items:JobApplication[];job?:JobApplication;link:(id:string)=>string;setFollowUp:(id:string,date:string)=>void};
+export function JobApplicationsPage({statsVariant="classic",detailVariant="classic",skillWorkflow=false,agenda=false,assistant}:{assistant?:(api:JobsAssistantApi)=>ReactNode;statsVariant?:"classic"|"glow"|"glow-count";detailVariant?:"classic"|"journey"|"next-step"|"focused"|"interview"|"compact";skillWorkflow?:boolean;agenda?:boolean}={}){
  const [params,setParams]=useSearchParams();
  const [items,setItems]=useState(readApplications);
  const [status,setStatus]=useState<ApplicationFilter>("all");
@@ -137,7 +140,7 @@ export function JobApplicationsPage({statsVariant="classic",detailVariant="class
  function saveNotes(){if(modal?.kind!=="notes")return;commit(items.map(item=>item.id===modal.id?{...item,notes:modal.notes.trim()}:item),"Application notes saved.");closeModal();}
  function remove(){if(modal?.kind!=="delete")return;commit(items.filter(a=>a.id!==modal.id),"Application removed.");setSelected(old=>old.filter(id=>id!==modal.id));if(params.get("application")===modal.id){const variant=params.get("variant");setParams(variant?{variant}:{});}closeModal();}
  function copyPreparation(item:JobApplication){const text=`Help me prepare for an interview for ${item.title} at ${item.company}.\nJob description: ${item.description||"Not provided"}\nCreate a focused preparation plan covering core skills, technical topics, and relevant questions.`+(skillWorkflow?preparationSkillText(item.id):"");if(navigator.clipboard?.writeText)void navigator.clipboard.writeText(text).then(()=>setToast("Preparation prompt copied.")).catch(()=>setError("Could not copy. Select the preparation text manually."));else setError("Clipboard is unavailable. Select the preparation text manually.");}
- return <ApplicationLayout activeItem="job-applications" designVariant="c"><div className="ja-page" data-design-id="job-applications" data-detail-variant={detailVariant}>
+ return <ApplicationLayout activeItem="job-applications" designVariant="c" overlay={assistant?.({items,job:detail,link:applicationLink,setFollowUp:(id,date)=>updateJob(id,{followUp:date},date?"Follow-up date saved.":"Follow-up removed.")})}><div className="ja-page" data-design-id="job-applications" data-detail-variant={detailVariant}>
    {detail&&detailVariant==="compact"?<CompactDetail key={detail.id} job={detail} profile={detailProfile} open={openModal} notify={setToast} update={(patch,message)=>commit(items.map(item=>item.id===detail.id?{...item,...patch}:item),message)} back={listLink()} avatar={<Avatar item={detail}/>} status={<StatusChip status={detail.status}/>}/>:detail&&detailVariant==="interview"?<InterviewDetail detail={detail} profile={detailProfile} onModal={openModal} skillWorkflow={skillWorkflow}/>:detail&&detailVariant==="focused"?<FocusedDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="journey"?<JourneyDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail&&detailVariant==="next-step"?<NextStepDetail detail={detail} profile={detailProfile} onModal={openModal}/>:detail?<div className="ja-detail" data-design-id="job-application-detail">
      <Link to={listLink()} className="ja-back"><ArrowLeft size={14}/> All applications</Link>
      <header className="ja-detail-hero" data-design-id="job-detail-hero">
