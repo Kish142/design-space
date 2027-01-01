@@ -12,8 +12,8 @@ export type ChatStart = "button" | "open" | "thinking" | "answer" | "continued";
 /** first: the first version. round: floating chat. beside: takes the editor column, so the preview stays visible. bar: one field that grows. */
 export type ChatLook = "first" | "round" | "beside" | "bar" | CornerLook;
 /** Redesigns of the round button. The button sits in the empty strip beside the resume page, so it covers no text. */
-type CornerLook = "green" | "clean" | "wash" | "compact";
-const cornerLooks: ChatLook[] = ["green", "clean", "wash", "compact"];
+type CornerLook = "green" | "clean" | "wash" | "compact" | "final";
+const cornerLooks: ChatLook[] = ["green", "clean", "wash", "compact", "final"];
 
 function Logo({ size, thinking = false }: { size: number; thinking?: boolean }) {
   return <span className="pc-logo" data-thinking={thinking} aria-hidden="true"><AiIcon size={size} strokeWidth={1.2} /></span>;
@@ -68,7 +68,7 @@ export function PageChat({ doc, replaceText, look = "first", start, onAskResKit 
     timer.current = window.setTimeout(() => setMessages(all => all.map(m => m.id === id ? { ...m, reply: replyTo(question, doc) } : m)), 1800);
   };
 
-  return <div className="pc" data-look={look} data-corner={corner || undefined} data-empty={!messages.length} data-open={open} onKeyDown={e => { if (e.key === "Escape" && open) close(); }}>
+  return <div className="pc" data-look={look === "final" ? "wash" : look} data-button={look === "final" ? "green" : look} data-corner={corner || undefined} data-empty={!messages.length} data-open={open} onKeyDown={e => { if (e.key === "Escape" && open) close(); }}>
     {open && <section className="pc-window" id="page-chat" aria-label="AI chat about this resume">
       <header>
         {fresh ? <Ring size={36} thinking={thinking} /> : <Logo size={20} thinking={thinking} />}
