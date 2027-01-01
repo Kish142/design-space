@@ -1,0 +1,62 @@
+/* Motion for the chosen design. Everything moves with transform, translate and opacity. All of it stops for people who ask for less motion. */
+.pc[data-motion] { --pc-ease:cubic-bezier(.2,.8,.2,1); }
+
+/* Button: a light travels around it, the logo turns on hover, and the logo and the cross swap with a turn */
+.pc[data-motion] .pc-corner { animation:pcm-button 420ms var(--pc-ease) both; }
+.pc[data-motion] .pc-corner > svg, .pc[data-motion] .pc-corner > .pc-logo { animation:pcm-swap 260ms var(--pc-ease); }
+.pc[data-motion] .pc-corner > .pc-logo svg { transition:rotate 500ms var(--pc-ease); }
+.pc[data-motion] .pc-corner:hover > .pc-logo svg { rotate:180deg; }
+.pc[data-motion] .pc-corner > .pc-orbit { position:absolute; inset:3px; border-radius:50%; background:conic-gradient(transparent 55%, var(--primary-200) 88%, var(--surface-card)); mask:radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); animation:pc-orbit 3.4s linear infinite; }
+.pc[data-motion][data-thinking=true] .pc-corner > .pc-orbit { animation-duration:1s; }
+
+/* Chat opens out of the button, then its parts arrive in order */
+.pc[data-motion] .pc-window { position:relative; transform-origin:calc(100% - 26px) calc(100% + 38px); animation:pcm-open 340ms var(--pc-ease); }
+.pc[data-motion] .pc-window header { position:relative; overflow:hidden; z-index:1; }
+.pc[data-motion] .pc-window header > * { position:relative; }
+.pc[data-motion][data-thinking=true] .pc-window header::before { content:""; position:absolute; inset:0; background:linear-gradient(100deg, transparent 30%, #FFFFFFCC 50%, transparent 70%); animation:pcm-sweep 1.3s ease-in-out infinite; }
+.pc[data-motion] .pc-hello > *, .pc[data-motion] .pc-start li { animation:pcm-rise 420ms var(--pc-ease) both; }
+.pc[data-motion] .pc-hello > :first-child { animation-delay:90ms; }
+.pc[data-motion] .pc-hello > :last-child { animation-delay:160ms; }
+.pc[data-motion] .pc-start li:nth-child(1) { animation-delay:240ms; }
+.pc[data-motion] .pc-start li:nth-child(2) { animation-delay:310ms; }
+.pc[data-motion] .pc-start li:nth-child(3) { animation-delay:380ms; }
+.pc[data-motion] .pc-start li button { transition:translate 180ms var(--pc-ease), background 180ms; }
+.pc[data-motion] .pc-start li button:hover { translate:0 -2px; }
+
+/* Welcome: the soft colours drift slowly behind the logo */
+.pc[data-motion][data-empty=true] .pc-window { background:var(--surface-card); isolation:isolate; }
+.pc[data-motion] .pc-sky { position:absolute; inset:0; z-index:-1; overflow:hidden; border-radius:inherit; pointer-events:none; opacity:.75; mask-image:linear-gradient(#000 35%, transparent 72%); }
+.pc[data-motion] .pc-sky i { position:absolute; width:300px; height:300px; border-radius:50%; animation:pcm-drift 11s ease-in-out infinite alternate; }
+.pc[data-motion] .pc-sky i:nth-child(1) { left:-90px; top:-120px; background:radial-gradient(closest-side, var(--success-200), transparent); }
+.pc[data-motion] .pc-sky i:nth-child(2) { right:-100px; top:-90px; background:radial-gradient(closest-side, var(--violet-200), transparent); animation-duration:14s; --x:-80px; --y:50px; }
+.pc[data-motion] .pc-sky i:nth-child(3) { left:70px; top:20px; background:radial-gradient(closest-side, var(--info-200), transparent); animation-duration:9s; --x:-60px; --y:-60px; }
+
+/* Conversation */
+.pc[data-motion] .pc-question { transform-origin:100% 100%; animation:pcm-send 300ms var(--pc-ease) both; }
+.pc[data-motion] .pc-thinking { animation:pcm-rise 300ms var(--pc-ease) 160ms both; }
+.pc[data-motion] .pc-thinking > span:last-child { background:linear-gradient(90deg, var(--text-secondary) 35%, var(--primary-200) 50%, var(--text-secondary) 65%) 100% 0 / 300% 100%; background-clip:text; -webkit-background-clip:text; color:transparent; animation:pcm-shimmer 1.5s linear infinite; }
+.pc[data-motion] .pc-word { display:inline-block; animation:pcm-word 260ms ease-out both; }
+.pc[data-motion] .pc-reply > :not(:first-child) { animation:pcm-rise 380ms var(--pc-ease) var(--pc-wait, 0ms) both; }
+.pc[data-motion] .pc-reply :is(.pc-jobs, ul) li { animation:pcm-rise 320ms var(--pc-ease) both; }
+.pc[data-motion] .pc-reply li:nth-child(1) { animation-delay:calc(var(--pc-wait, 0ms) + 60ms); }
+.pc[data-motion] .pc-reply li:nth-child(2) { animation-delay:calc(var(--pc-wait, 0ms) + 140ms); }
+.pc[data-motion] .pc-reply li:nth-child(3) { animation-delay:calc(var(--pc-wait, 0ms) + 220ms); }
+.pc[data-motion] .pc-reply li:nth-child(4) { animation-delay:calc(var(--pc-wait, 0ms) + 300ms); }
+.pc[data-motion] .pc-jobs a > svg { transition:translate 180ms var(--pc-ease); }
+.pc[data-motion] .pc-jobs a:hover > svg { translate:3px 0; }
+.pc[data-motion] .pc-applied { animation:pcm-rise 260ms var(--pc-ease); }
+.pc[data-motion] .pc-applied > svg { animation:pcm-check 420ms var(--pc-ease); }
+.pc[data-motion] form button:not(:disabled) { animation:pcm-ready 240ms var(--pc-ease); }
+
+@keyframes pcm-button { from { opacity:0; scale:.5; } }
+@keyframes pcm-swap { from { opacity:0; rotate:-90deg; scale:.5; } }
+@keyframes pcm-open { from { opacity:0; transform:scale(.55); } }
+@keyframes pcm-rise { from { opacity:0; translate:0 12px; } }
+@keyframes pcm-send { from { opacity:0; translate:16px 14px; scale:.85; } }
+@keyframes pcm-word { from { opacity:0; translate:0 5px; } }
+@keyframes pcm-drift { to { transform:translate(var(--x, 90px), var(--y, 70px)) scale(1.2); } }
+@keyframes pcm-sweep { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+@keyframes pcm-shimmer { to { background-position:0 0; } }
+@keyframes pcm-check { from { opacity:0; rotate:-60deg; scale:.3; } 60% { scale:1.25; } }
+@keyframes pcm-ready { from { scale:.8; } }
+@media (prefers-reduced-motion:reduce) { .pc[data-motion], .pc[data-motion] :is(*, *::before, *::after) { animation:none !important; transition:none !important; } .pc[data-motion] .pc-thinking > span:last-child { color:var(--text-secondary); } }
