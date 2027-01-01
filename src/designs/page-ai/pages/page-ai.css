@@ -46,3 +46,11 @@
 .pai-offer span{color:#3b5449}
 .pai-offer button{align-self:flex-start;margin-top:6px;font:600 12px Manrope,system-ui,sans-serif;border:0;background:var(--pai-p);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.pai-spark-main,.pai-tick,.pai-halo,.pai-think .pai-spark{animation:none}}
+
+.pai-real{position:relative;width:100%;height:100%;overflow:hidden;--pai-p:#044635;--pai-p100:#033D2E;--pai-p200:#77B69D;--pai-p300:#E0F0E8;--pai-muted:#687C71;--pai-border:#E1E7E3;font-family:Manrope,system-ui,sans-serif}
+.pai-real .pai-fab{z-index:50}
+.pai-spark{display:inline-flex}
+.pai-window{position:absolute;right:24px;bottom:24px;width:380px;height:540px;z-index:50;background:#fff;border:1px solid var(--pai-border);border-radius:16px;box-shadow:0 16px 48px rgba(4,70,53,.22);display:flex;flex-direction:column;overflow:hidden;animation:pai-pop .25s ease-out;color:#172923}
+.pai-window header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--pai-border)}
+.pai-window header strong{font-size:14px;display:block}.pai-window header small{font-size:11px;color:var(--pai-muted)}
+@keyframes pai-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}

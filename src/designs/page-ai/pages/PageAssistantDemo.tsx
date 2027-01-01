@@ -1,21 +1,16 @@
 import { useEffect, useState } from "react";
+import { AiIcon } from "../../../design-system/icons/AiIcon";
+import { ResumeStudioPage } from "../../resume-studio/pages/ResumeStudioPage";
 import "./page-ai.css";
 
 export type Stage = "launcher" | "panel" | "thinking" | "answer" | "handoff";
 
-// Spark with two corner ticks (the shortlisted ResKit AI icon). Animated by CSS.
+// The real ResKit AI icon, animated by CSS.
 export function SparkIcon({ size = 24 }: { size?: number }) {
-  return (
-    <svg className="pai-spark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path className="pai-spark-main" fillRule="evenodd" fill="currentColor" d="M12 3Q13.5 10.5 21 12Q13.5 13.5 12 21Q10.5 13.5 3 12Q10.5 10.5 12 3ZM12 8.5Q12.8 11.2 15.5 12Q12.8 12.8 12 15.5Q11.2 12.8 8.5 12Q11.2 11.2 12 8.5Z" />
-      <path className="pai-tick" d="M17.7 4.3l2 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-      <path className="pai-tick pai-tick-2" d="M6.3 19.7l-2-2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-    </svg>
-  );
+  return <span className="pai-spark"><AiIcon size={size} strokeWidth={1.2} /></span>;
 }
 
 const suggestions = ["Why is my fit score low?", "Make this bullet stronger", "What is missing for this job?"];
-const answerText = "Redesigned checkout flow, cutting load time by 38% and lifting conversion 12%.";
 
 export function PageAssistantDemo({ stage }: { stage: Stage }) {
   const [open, setOpen] = useState(stage !== "launcher" && stage !== "handoff");
@@ -52,50 +47,43 @@ export function PageAssistantDemo({ stage }: { stage: Stage }) {
   }
 
   return (
-    <div className={`pai-app${open ? " is-open" : ""}`}>
-      <Side active="Resume Studio" />
-      <main className="pai-main">
-        <h1>Resume Studio</h1>
-        <div className="pai-doc">
-          <h2>Experience</h2>
-          <p>Led a team of 4 engineers to ship the checkout redesign. <mark>Improved things and made them faster for customers.</mark></p>
-          <h2>Skills</h2>
-          <p>React, TypeScript, Node, SQL</p>
-        </div>
-      </main>
+    <div className="pai-real">
+      <ResumeStudioPage variant="c" />
       {!open && (
-        <button type="button" className="pai-fab" onClick={() => setOpen(true)} aria-label="Ask ResKit AI about this page">
+        <button type="button" className="pai-fab" onClick={() => setOpen(true)} aria-label="Open AI chat">
           <span className="pai-halo" />
-          <SparkIcon size={26} />
-          <span className="pai-fab-label">Ask about this page</span>
+          <SparkIcon size={24} />
+          <span className="pai-fab-label">AI chat</span>
         </button>
       )}
-      <aside className="pai-panel" aria-hidden={!open}>
-        <header>
-          <span className="pai-ic"><SparkIcon size={22} /></span>
-          <div><strong>ResKit AI</strong><small>Resume Studio</small></div>
-          <span className="pai-grow" />
-          <button type="button" className="pai-link" onClick={() => setInAsk(true)}>Continue in Ask AI ↗</button>
-          <button type="button" className="pai-link" onClick={() => setOpen(false)} aria-label="Close">✕</button>
-        </header>
-        <p className="pai-ctx">Reading: Senior Engineer resume · 2 sections</p>
-        <div className="pai-msgs">
-          {!showUser && (<>
-            <div className="pai-m pai-a">Hi! Ask me anything about this resume.</div>
-            <div className="pai-sug">{suggestions.map((s) => <button type="button" key={s} onClick={ask}>{s}</button>)}</div>
-          </>)}
-          {showUser && <div className="pai-m pai-u">Make this bullet stronger</div>}
-          {phase === "thinking" && <div className="pai-think"><SparkIcon size={22} />Reading your resume…</div>}
-          {phase === "answer" && (
-            <div className="pai-m pai-a">
-              Here is a version with a number and a result:
-              <b className="pai-quote">“{answerText}”</b>
-              <div className="pai-apply"><button type="button">Apply to resume</button><button type="button" className="pai-ghost">Try another</button></div>
-            </div>
-          )}
-        </div>
-        <div className="pai-in"><input placeholder="Ask about this resume…" /><button type="button" aria-label="Send">➤</button></div>
-      </aside>
+      {open && (
+        <section className="pai-window" aria-label="AI chat">
+          <header>
+            <span className="pai-ic"><SparkIcon size={20} /></span>
+            <div><strong>ResKit AI</strong><small>Resume Builder</small></div>
+            <span className="pai-grow" />
+            <button type="button" className="pai-link" onClick={() => setInAsk(true)}>Continue in Ask AI ↗</button>
+            <button type="button" className="pai-link" onClick={() => setOpen(false)} aria-label="Close chat">✕</button>
+          </header>
+          <p className="pai-ctx">Reading: Alex Morgan · Frontend Developer resume</p>
+          <div className="pai-msgs">
+            {!showUser && (<>
+              <div className="pai-m pai-a">Hi! Ask me anything about this resume.</div>
+              <div className="pai-sug">{suggestions.map((s) => <button type="button" key={s} onClick={ask}>{s}</button>)}</div>
+            </>)}
+            {showUser && <div className="pai-m pai-u">Make this bullet stronger</div>}
+            {phase === "thinking" && <div className="pai-think"><SparkIcon size={22} />Reading your resume…</div>}
+            {phase === "answer" && (
+              <div className="pai-m pai-a">
+                Here is a version with a number and a result:
+                <b className="pai-quote">“Improved application performance by 30%, cutting page load time from 3.2s to 2.2s.”</b>
+                <div className="pai-apply"><button type="button">Apply to resume</button><button type="button" className="pai-ghost">Try another</button></div>
+              </div>
+            )}
+          </div>
+          <div className="pai-in"><input placeholder="Ask about this resume…" /><button type="button" aria-label="Send">➤</button></div>
+        </section>
+      )}
     </div>
   );
 }
