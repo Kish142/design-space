@@ -3,29 +3,20 @@ import type { DesignModule } from "../types";
 import { PageAssistantDemo } from "./pages/PageAssistantDemo";
 import type { Stage } from "./pages/PageAssistantDemo";
 
-const v = (id: string, title: string, stage: Stage) => ({ id, title, component: () => createElement(PageAssistantDemo, { stage }) });
+const variant = (id: string, title: string, stage: Stage) => ({ id, title, component: () => createElement(PageAssistantDemo, { key: stage, stage }) });
 
-// Page AI: a small assistant on every page that already knows the page. Ask AI stays the overall assistant and hands page questions over.
+// A chat on the page itself, which already knows that page. Ask ResKit stays the overall assistant.
 export const pageAI: DesignModule = {
   id: "page-ai",
-  title: "Page AI assistant",
+  title: "Page AI chat",
   pages: [
-    {
-      id: "resume-studio",
-      title: "Resume Studio assistant",
-      defaultVariant: "a",
-      variants: [
-        v("a", "Variant A · Launcher", "launcher"),
-        v("b", "Variant B · Panel open", "panel"),
-        v("c", "Variant C · Thinking", "thinking"),
-        v("d", "Variant D · Answer with Apply", "answer"),
-      ],
-    },
-    {
-      id: "ask-ai-handoff",
-      title: "Ask AI answer, then offer the page",
-      defaultVariant: "a",
-      variants: [v("a", "Variant A · Continue in Resume Studio", "handoff")],
-    },
+    { id: "resume-studio", title: "Resume Builder chat", defaultVariant: "a", variants: [
+      variant("a", "A · Chat button", "button"),
+      variant("b", "B · Chat open", "open"),
+      variant("c", "C · Thinking", "thinking"),
+      variant("d", "D · Answer", "answer"),
+      variant("e", "E · Continued from Ask ResKit", "continued"),
+    ] },
+    { id: "ask-ai-handoff", title: "Ask ResKit to page chat", variants: [variant("a", "A · Answer, then offer the page", "ask")] },
   ],
 };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import type { ComponentType, DragEvent } from "react";
+import type { ComponentType, DragEvent, ReactNode } from "react";
 import { ArrowDown, ArrowUp, Award, BookOpen, BriefcaseBusiness, Check, CheckCircle2, ChevronDown, ChevronUp, Cloud, Copy, Download, FileCheck2, FileText, FolderInput, FolderKanban, GraduationCap, GripVertical, Layers, Link2, List, Maximize2, Minus, MoreHorizontal, Pencil, Plus, Printer, Redo2, Settings2, Shrink, Target, Trash2, Undo2, UserRound } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { FieldHint } from "../../../design-system/forms/FieldHint";
@@ -39,7 +39,10 @@ function reviewItems(doc:ResumeDocument){const p=doc.sections.find(s=>s.kind==="
 
 type StudioVariant="a"|"b"|"c";
 type ProfileSeed="library"|"blank"|"copy";
-export function ResumeStudioPage({variant="a",skillWorkflow=false}:{variant?:StudioVariant;skillWorkflow?:boolean}){
+/** What a page assistant can read and change. Edits go through the editor history, so Undo works. */
+export type ResumeAssistantApi={doc:ResumeDocument;replaceText:(from:string,to:string)=>void};
+type AssistantSlot=(api:ResumeAssistantApi)=>ReactNode;
+export function ResumeStudioPage({variant="a",skillWorkflow=false,assistant}:{variant?:StudioVariant;skillWorkflow?:boolean;assistant?:AssistantSlot}){
  const [params,setParams]=useSearchParams();
  const [profiles,setProfiles]=useState(readStudioProfiles);
  const profile=profiles.find(p=>p.id===params.get("profile"))??profiles[0];
@@ -51,10 +54,10 @@ export function ResumeStudioPage({variant="a",skillWorkflow=false}:{variant?:Stu
  }
  function renameProfile(name:string){if(!profile)return;renameStudioProfile(profile,name);setProfiles(readStudioProfiles());}
  if(!profile)return <Navigate to={studioOverviewPath} replace/>;
- return <ResumeStudioEditor key={profile.id} skillWorkflow={skillWorkflow} variant={variant} profiles={profiles} profile={profile} onSelectProfile={selectProfile} onCreateProfile={createProfile} onRenameProfile={renameProfile}/>;
+ return <ResumeStudioEditor key={profile.id} assistant={assistant} skillWorkflow={skillWorkflow} variant={variant} profiles={profiles} profile={profile} onSelectProfile={selectProfile} onCreateProfile={createProfile} onRenameProfile={renameProfile}/>;
 }
 
-function ResumeStudioEditor({skillWorkflow=false,variant,profiles,profile,onSelectProfile,onCreateProfile,onRenameProfile}:{skillWorkflow?:boolean;variant:StudioVariant;profiles:CareerProfile[];profile:CareerProfile;onSelectProfile:(id:string)=>void;onCreateProfile:(name:string,seed:ProfileSeed,sourceId?:string,currentDocument?:ResumeDocument)=>void;onRenameProfile:(name:string)=>void}){
+function ResumeStudioEditor({assistant,skillWorkflow=false,variant,profiles,profile,onSelectProfile,onCreateProfile,onRenameProfile}:{assistant?:AssistantSlot;skillWorkflow?:boolean;variant:StudioVariant;profiles:CareerProfile[];profile:CareerProfile;onSelectProfile:(id:string)=>void;onCreateProfile:(name:string,seed:ProfileSeed,sourceId?:string,currentDocument?:ResumeDocument)=>void;onRenameProfile:(name:string)=>void}){
  const refined=variant!=="a";
  const categorized=variant==="c";
  const skillSource=profile.sections.find(s=>s.kind==="skills");
@@ -167,5 +170,5 @@ function ResumeStudioEditor({skillWorkflow=false,variant,profiles,profile,onSele
   {modal?.type==="polish"&&<FormDialog title="Polish with AI" description="Review a suggested rewrite before applying it. This prototype uses local text cleanup." submitLabel="Apply suggestion" onSubmit={()=>{fieldChange(modal.sectionId,modal.recordId,modal.field.key,modal.proposal);setModal(null);setToast("Suggestion applied.");}} onCancel={()=>setModal(null)}><div className="rs-ai-comparison"><section><h3>Original</h3><p>{modal.original}</p></section><section><h3><AiIcon size={14}/>Suggested wording</h3><textarea aria-label="Suggested wording" rows={5} value={modal.proposal} onChange={e=>setModal({...modal,proposal:e.target.value})}/></section></div></FormDialog>}
   {modal?.type==="review"&&<FormDialog title="Resume review" description="Review basic completeness and content checks. This prototype does not send your resume to an AI service." submitLabel="Done" onSubmit={()=>setModal(null)} onCancel={()=>setModal(null)}><div className="rs-review-summary"><FileCheck2 size={24}/><div><strong>{reviewItems(doc).filter(i=>i.ok).length} of {reviewItems(doc).length} checks passed</strong><p>Review these suggestions before exporting.</p></div></div>{reviewItems(doc).map(item=><div className="rs-review-item" key={item.title}><span data-ok={item.ok}>{item.ok?<CheckCircle2 size={19}/>:<FileText size={19}/>}</span><div><strong>{item.title}</strong><p>{item.detail}</p></div></div>)}</FormDialog>}
   {modal?.type==="delete"&&<FormDialog title="Remove resume section?" description="This removes the section from your resume. Details in your career profile are unaffected." submitLabel="Remove section" onSubmit={()=>{change(d=>({...d,sections:d.sections.filter(s=>s.id!==modal.sectionId)}));setModal(null);}} onCancel={()=>setModal(null)}><p>Use Undo if you change your mind.</p></FormDialog>}
- </div></ApplicationLayout>;
+ </div>{assistant?.({doc,replaceText:(from,to)=>change(d=>({...d,sections:d.sections.map(s=>({...s,records:s.records.map(r=>r.values.description?.includes(from)?{...r,values:{...r.values,description:r.values.description.replace(from,to)}}:r)}))}))})}</ApplicationLayout>;
 }
