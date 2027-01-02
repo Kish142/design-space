@@ -42,8 +42,8 @@
 .pc[data-motion] .pc-reply li:nth-child(2) { animation-delay:calc(var(--pc-wait, 0ms) + 140ms); }
 .pc[data-motion] .pc-reply li:nth-child(3) { animation-delay:calc(var(--pc-wait, 0ms) + 220ms); }
 .pc[data-motion] .pc-reply li:nth-child(4) { animation-delay:calc(var(--pc-wait, 0ms) + 300ms); }
-.pc[data-motion] .pc-jobs a > svg { transition:translate 180ms var(--pc-ease); }
-.pc[data-motion] .pc-jobs a:hover > svg { translate:3px 0; }
+.pc[data-motion] .pc-jobs :is(a, button) > svg { transition:translate 180ms var(--pc-ease); }
+.pc[data-motion] .pc-jobs :is(a, button):hover > svg { translate:3px 0; }
 .pc[data-motion] .pc-applied { animation:pcm-rise 260ms var(--pc-ease); }
 .pc[data-motion] .pc-applied > svg { animation:pcm-check 420ms var(--pc-ease); }
 .pc[data-motion] form button:not(:disabled) { animation:pcm-ready 240ms var(--pc-ease); }

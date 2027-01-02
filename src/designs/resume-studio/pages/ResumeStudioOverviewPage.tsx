@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Check, CheckCircle2, ChevronDown, Clock3, Download, FileText, MoreHorizontal, Pencil, Plus, Printer, Search, Trash2, UserRound } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
@@ -38,7 +39,9 @@ function ProfileCard({profile,entry,index,onRename,onRemove,onStatus,onPrint}:{p
  </article>;
 }
 
-export function ResumeStudioOverviewPage(){
+/** What a page assistant can read and change. */
+export type ResumesAssistantApi={entries:{profile:CareerProfile;entry:StudioResume}[];copyProfile:(name:string,sourceId:string)=>void;removeProfile:(id:string)=>void};
+export function ResumeStudioOverviewPage({assistant}:{assistant?:(api:ResumesAssistantApi)=>ReactNode}={}){
  const navigate=useNavigate();
  const [profiles,setProfiles]=useState(readStudioProfiles);
  const [query,setQuery]=useState("");
@@ -54,6 +57,8 @@ export function ResumeStudioOverviewPage(){
  const visible=entries.filter(({profile,entry})=>`${profile.name} ${entry.document.title}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==="name"?a.profile.name.localeCompare(b.profile.name):b.entry.updatedAt-a.entry.updatedAt);
  useEffect(()=>{if(!printDoc)return;const finish=()=>setPrintDoc(null);window.addEventListener("afterprint",finish);const timer=window.setTimeout(()=>window.print(),150);return()=>{clearTimeout(timer);window.removeEventListener("afterprint",finish);};},[printDoc]);
  function refresh(){setProfiles(readStudioProfiles());}
+ function copyProfile(newName:string,sourceId:string){const source=profiles.find(p=>p.id===sourceId);if(!source)return;createStudioProfile(newName,source,readStudioResume(source).document);refresh();}
+ function removeProfile(id:string){const profile=profiles.find(p=>p.id===id);if(!profile)return;removeStudioProfile(profile);refresh();}
  function openNew(){setName("");setSeed(profiles.length?"copy":"blank");setCopySourceId(profiles[0]?.id??"");setError("");setModal({kind:"new"});}
  function showRename(profile:CareerProfile){setName(profile.name);setError("");setModal({kind:"rename",profile});}
  function submitName(){
@@ -63,7 +68,7 @@ export function ResumeStudioOverviewPage(){
    if(modal?.kind==="new"){const source=seed==="copy"?profiles.find(p=>p.id===copySourceId):undefined;if(seed==="copy"&&!source){setError("Select a profile to copy.");return;}const profile=createStudioProfile(trimmed,source,source?readStudioResume(source).document:undefined);setModal(null);navigate(studioBuilderPath(profile.id));}
    if(modal?.kind==="rename"){renameStudioProfile(modal.profile,trimmed);refresh();setModal(null);}
  }
- return <ApplicationLayout activeItem="resume-studio" designVariant="c"><div className="rso-page" data-design-id="resume-studio-overview">
+ return <ApplicationLayout activeItem="resume-studio" designVariant="c" overlay={assistant?.({entries,copyProfile,removeProfile})}><div className="rso-page" data-design-id="resume-studio-overview">
    <header className="rso-page-header"><div><h1>Resume Studio</h1><p>Manage and customize the resume for each career profile.</p></div><button className="rso-button rso-primary" type="button" onClick={openNew}><Plus size={17}/> New career profile</button></header>
    {recent&&<section className="rso-recent" aria-label="Continue editing"><div className="rso-recent-illustration" aria-hidden="true"><div className="rso-recent-sheet"><span/><span/><span/><span/><span/><span/></div><div className="rso-recent-file"><FileText size={21}/></div></div><div className="rso-recent-copy"><span className="rso-recent-label"><Clock3 size={12}/> {recent.entry.updatedAt?"Recently edited":"Continue building"}</span><h2>{recent.entry.document.title}</h2><p>{recent.profile.name} <i/> {templateName(recent.entry.document.settings.template)} template <i/> {updatedLabel(recent.entry.updatedAt)}</p></div><Link to={studioBuilderPath(recent.profile.id)} className="rso-button rso-recent-action">Continue editing <ArrowRight size={15}/></Link></section>}
    <section className="rso-profiles" aria-label="Career profiles"><header className="rso-section-head"><div className="rso-section-title"><h2>Career profiles</h2><span>{profiles.length}</span></div><div className="rso-toolbar"><label className="rso-search"><Search size={15}/><input aria-label="Search career profiles" placeholder="Search profiles" value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="rso-sort"><select aria-label="Sort career profiles" value={sort} onChange={e=>setSort(e.target.value as "recent"|"name")}><option value="recent">Last modified</option><option value="name">Profile name</option></select></label></div></header>

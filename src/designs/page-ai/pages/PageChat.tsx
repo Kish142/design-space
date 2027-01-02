@@ -31,7 +31,7 @@ function Words({ text }: { text: string }) {
   return <p>{text.split(" ").map((word, i) => <span key={i}><span className="pc-word" style={{ animationDelay: `${i * wordMs}ms` }}>{word}</span> </span>)}</p>;
 }
 
-export function PageChat({ topic, renderExtra, Icon = FileText, look = "first", start, onOpenChange, onAskResKit }: { topic: ChatTopic; /** Cards and buttons under an answer. They belong to the page, because they change it. */ renderExtra?: (reply: Reply) => ReactNode; Icon?: ComponentType<{ size?: number }>; look?: ChatLook; start: ChatStart; onOpenChange?: (open: boolean) => void; onAskResKit: (questions: string[]) => void }) {
+export function PageChat({ topic, renderExtra, Icon = FileText, look = "first", start, onOpenChange, onAskResKit }: { topic: ChatTopic; /** Cards and buttons under an answer. They belong to the page, because they change it. */ renderExtra?: (reply: Reply) => ReactNode; Icon?: ComponentType<{ size?: number }>; look?: ChatLook; start: ChatStart; onOpenChange?: (open: boolean) => void; onAskResKit: (questions: string[], messages: ChatMessage[]) => void }) {
   const [open, setOpen] = useState(start !== "button");
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     if (start === "button" || start === "open") return [];
@@ -67,7 +67,7 @@ export function PageChat({ topic, renderExtra, Icon = FileText, look = "first", 
       <header>
         {fresh ? <Ring size={36} thinking={thinking} /> : <Logo size={20} thinking={thinking} />}
         <div><h2>ResKit AI</h2><small>{look === "final" ? <><Icon size={13} /><span>{topic.title}</span></> : <>Using {topic.title}</>}</small></div>
-        <button type="button" title="Open in Ask ResKit" aria-label="Open in Ask ResKit" disabled={thinking} onClick={() => onAskResKit(messages.map(m => m.question))}><ExternalLink size={16} /></button>
+        <button type="button" title="Open in Ask ResKit" aria-label="Open in Ask ResKit" disabled={thinking} onClick={() => onAskResKit(messages.map(m => m.question), messages)}><ExternalLink size={16} /></button>
         <button type="button" title="Close" aria-label="Close chat" onClick={close}><X size={17} /></button>
       </header>
       <div className="pc-list" ref={list} aria-live="polite">
@@ -88,7 +88,7 @@ export function PageChat({ topic, renderExtra, Icon = FileText, look = "first", 
         </div>)}
       </div>
       <form onSubmit={e => { e.preventDefault(); send(draft); }}>
-        <input ref={input} aria-label={`Ask about ${topic.title}`} placeholder={`Ask about ${topic.noun === "resume" || topic.noun === "job" ? "this" : "your"} ${topic.noun}`} value={draft} onChange={e => setDraft(e.target.value)} />
+        <input ref={input} aria-label={`Ask about ${topic.title}`} placeholder={`Ask about ${["resume", "job", "email"].includes(topic.noun) ? "this" : "your"} ${topic.noun}`} value={draft} onChange={e => setDraft(e.target.value)} />
         <button type="submit" aria-label="Send" disabled={!draft.trim() || thinking}><ArrowUp size={17} /></button>
         {look === "clean" && <small>Using {topic.title}</small>}
       </form>

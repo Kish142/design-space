@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router";
+import type { NavigateOptions } from "react-router";
 import type { HomeCase } from "../data/home-state";
 import { homeCase } from "../data/schedule";
 import type { PlanCase } from "../data/schedule";
@@ -19,4 +21,10 @@ export const planRoutes = { ...pages("plan"), new: "/designs/practice-hub/plan-f
 export function tabRoute(tab: string, page: PlanCase) {
   const home = homeCase(page);
   return tab === "Home" ? homeRoutes[home] : tab === "Practice plan" ? planRoutes[home] : tab === "Skills" ? skillRoutes[home] : undefined;
+}
+
+/** Goes to another Practice Hub page. A page with the AI chat leads to the next page with the AI chat. */
+export function useHubNavigate(chat: boolean) {
+  const navigate = useNavigate();
+  return (to: string, options?: NavigateOptions) => navigate(chat ? `${to}?variant=b` : to, options);
 }

@@ -1,6 +1,8 @@
 import { createElement } from "react";
+import type { ComponentType } from "react";
 import type { TestStart } from "./components/SkillTest";
-import type { DesignModule } from "../types";
+import { PlanChatPage, PracticeHomeChatPage, SkillsChatPage } from "../page-ai/pages/PracticeChat";
+import type { DesignModule, DesignPage } from "../types";
 import type { HomeCase } from "./data/home-state";
 import type { PlanCase } from "./data/schedule";
 import { MyPlanPage } from "./pages/MyPlanPage";
@@ -8,9 +10,12 @@ import { PracticeHomePage } from "./pages/PracticeHomePage";
 import { SkillsPage } from "./pages/SkillsPage";
 import type { SkillsView, SpeakStart } from "./pages/SkillsPage";
 
-const home = (id: string, title: string, page: HomeCase | "ready") => ({ id, title, component: () => createElement(PracticeHomePage, { page }) });
-const plan = (id: string, title: string, page: PlanCase) => ({ id, title, component: () => createElement(MyPlanPage, { page }) });
-const skills = (id: string, title: string, page: HomeCase, start?: SkillsView) => ({ id, title, component: () => createElement(SkillsPage, { page, start }) });
+/** A page, and the same page with the AI chat. The routes lead from "b" to "b". */
+const withChat = (id: string, title: string, component: ComponentType, chat: ComponentType): DesignPage =>
+  ({ id, title, defaultVariant: "a", variants: [{ id: "a", title: "Design A", component }, { id: "b", title: "Design B · AI chat", component: chat }] });
+const home = (id: string, title: string, page: HomeCase | "ready") => withChat(id, title, () => createElement(PracticeHomePage, { page }), () => createElement(PracticeHomeChatPage, { page }));
+const plan = (id: string, title: string, page: PlanCase) => withChat(id, title, () => createElement(MyPlanPage, { page }), () => createElement(PlanChatPage, { page }));
+const skills = (id: string, title: string, page: HomeCase, start?: SkillsView) => withChat(id, title, () => createElement(SkillsPage, { page, start }), () => createElement(SkillsChatPage, { page, start }));
 /** Sample answers. The last ones are for the result: state and effects need practice. */
 const level: Record<number, number[]> = { 0: [1], 1: [0], 2: [2], 3: [3], 4: [2], 5: [0], 6: [0, 1], 7: [1, 0, 3, 2], 8: [1], 9: [0] };
 const effects: Record<number, number[]> = { 0: [3], 1: [3], 2: [0], 3: [1], 4: [2] };

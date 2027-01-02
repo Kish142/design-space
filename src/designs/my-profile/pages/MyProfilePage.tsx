@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Award, BriefcaseBusiness, Camera, ChevronRight, FolderKanban, GraduationCap, History, LayoutGrid, Link2, Mail, MapPin, Phone, Plus, Target, Layers, Gauge, ContactRound, Library, FileText, UserRound, IndianRupee, Clock3, Wallet } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { ActionGroup } from "../../../design-system/components/ActionGroup";
@@ -136,7 +137,9 @@ function SnapshotBand({onEdit,preferences,layout,clean=false,tone="forest"}:{onE
   </div></div>}
  </section>;
 }
-export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle="default",skillWorkflow=false}:{variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"refined-metrics"|"pass"|"band-tiles"|"band-ticket"|"band-ticket-clean"|"band-ticket-mineral";profileStyle?:"default"|"forest";skillWorkflow?:boolean}={}){
+/** What a page assistant can read and change. */
+export type ProfileAssistantApi={summary:string;setSummary:(text:string)=>void;sections:{id:string;label:string;count:number}[];modes:string[];locations:string[];/** A form is open in the library, so another section cannot open. */editing:boolean;openSection:(id:string)=>void};
+export function MyProfilePage({assistant,variant="a",snapshotStyle="metrics",profileStyle="default",skillWorkflow=false}:{assistant?:(api:ProfileAssistantApi)=>ReactNode;variant?:"a"|"b"|"c";snapshotStyle?:"metrics"|"refined-metrics"|"pass"|"band-tiles"|"band-ticket"|"band-ticket-clean"|"band-ticket-mineral";profileStyle?:"default"|"forest";skillWorkflow?:boolean}={}){
  const refined=variant==="b"||variant==="c";
  const [profile,setProfile]=useState<Profile>(initialProfile);
  const [photo,setPhoto]=useState("");
@@ -186,7 +189,8 @@ export function MyProfilePage({variant="a",snapshotStyle="metrics",profileStyle=
  function saveRole(){if(!roleDraft)return;const name=roleDraft.name.trim();if(!name){setRoleError("Enter a role name.");return;}if(roles.some(r=>r.id!==roleDraft.id&&r.name.toLowerCase()===name.toLowerCase())){setRoleError("A profile already uses that name.");return;}setRoles(old=>old.some(r=>r.id===roleDraft.id)?old.map(r=>r.id===roleDraft.id?{...roleDraft,name}:r):[...old,{...roleDraft,name}]);if(!roles.length)setDefaultRole(roleDraft.id);setRoleDraft(null);}
  function openLink(link?:Presence){setLinkError("");setLinkDraft(link?{...link}:{id:crypto.randomUUID(),name:"",url:""});}
  function saveLink(){if(!linkDraft)return;let url:URL;try{url=new URL(linkDraft.url);if(!["http:","https:"].includes(url.protocol))throw Error();}catch{setLinkError("Enter a valid HTTP or HTTPS link.");return;}if(!linkDraft.name.trim()){setLinkError("Enter a link label.");return;}const item={...linkDraft,name:linkDraft.name.trim(),url:url.href};setLinks(old=>old.some(l=>l.id===item.id)?old.map(l=>l.id===item.id?item:l):[...old,item]);setLinkDraft(null);}
- return <ApplicationLayout activeItem="my-profile" designVariant={variant}>
+ function openSection(id:string){const next=navigation.find(item=>item.id===id);if(!next)return;choose(next.id);document.querySelector("[data-design-id=career-library]")?.scrollIntoView({block:"end"});}
+ return <ApplicationLayout activeItem="my-profile" designVariant={variant} overlay={assistant?.({summary,setSummary,sections:navigation.flatMap(({id,label})=>id in counts?[{id,label,count:counts[id as keyof typeof counts]}]:[]),modes:snapshot.modes,locations:snapshot.locations,editing,openSection})}>
   <div className="mp-page-scroll" ref={scrollRef} onScroll={updatePinned} data-library-pinned={libraryPinned} data-design-id="my-profile-scroll"><div className="mp-page" data-design-id="my-profile-page" data-design-tokens="--surface-page --text-primary">
    <header className="mp-page-head"><h1>{refined&&<UserRound size={24} aria-hidden="true"/>}My Profile</h1><p>Manage your profile, role profiles and career library.</p></header>
    {profileStyle==="forest"?<section className="mp-panel mp-identity mp-identity-forest" data-design-id="profile-information" data-design-name="Profile card · Forest" data-design-tokens="--primary --primary-100 --primary-200 --text-inverse --text-inverse-secondary">

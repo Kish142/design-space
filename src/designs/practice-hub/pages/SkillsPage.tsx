@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation } from "react-router";
 import { AuroraToast } from "../../../design-system/components/AuroraToast";
 import { HomeContext } from "../components/home-context";
 import type { HomeActions } from "../components/home-context";
@@ -18,13 +19,13 @@ import { today } from "../data/dates";
 import { startHome } from "../data/home-state";
 import type { Handover, HomeCase } from "../data/home-state";
 import { answersFor, partsDone, startAnswerResults, startExamples } from "../data/skills";
-import type { Answer, SpeakResult } from "../data/skills";
+import type { Answer, Example, SpeakResult } from "../data/skills";
 import { saveResult } from "../data/schedule";
 import type { PlanState } from "../data/schedule";
 import { answerForExample, answerForStep, recordingKey, sampleTries } from "../data/speaking";
 import type { Recording } from "../data/speaking";
 import { refit, saveTopics } from "../data/topic-sets";
-import { homeRoutes, planRoutes, tabRoute } from "./routes";
+import { homeRoutes, planRoutes, tabRoute, useHubNavigate } from "./routes";
 import "./practice-home.css";
 import "./skills.css";
 import "./test.css";
@@ -36,9 +37,12 @@ export type SkillsView = "skills" | "skill" | "examples" | "check" | "speak";
 /** Where the speaking practice opens, and the results of the tries before it. */
 export type SpeakStart = { phase: SpeakPhase; tries: SpeakResult[] };
 
+/** What a page assistant can read and open. */
+export type SkillsAssistantApi = { home: HomeActions; examples: Example[]; openSkill: (skill: string) => void; openExample: (index: number) => void };
+
 /** Skills: what the user knows, what to practise next, and the examples they tell. */
-export function SkillsPage({ page, start = "skills", checkId, test, speak }: { page: HomeCase; start?: SkillsView; /** A test that is open, and where it opens. */ checkId?: string; test?: TestStart; speak?: SpeakStart }) {
-  const navigate = useNavigate();
+export function SkillsPage({ page, start = "skills", checkId, test, speak, assistant }: { /** Shown on the lists only. A test and a recording stay free of help. */ assistant?: (api: SkillsAssistantApi) => ReactNode; page: HomeCase; start?: SkillsView; /** A test that is open, and where it opens. */ checkId?: string; test?: TestStart; speak?: SpeakStart }) {
+  const navigate = useHubNavigate(!!assistant);
   const handover = useLocation().state as Handover | null;
   const [started, setStarted] = useState<{ from: "Home" | "Practice plan"; step?: string } | undefined>(handover?.check ?? handover?.speak);
   const [check, setCheck] = useState(() => getCheck(handover?.check?.id ?? checkId ?? ""));
@@ -51,6 +55,7 @@ export function SkillsPage({ page, start = "skills", checkId, test, speak }: { p
   const [round, setRound] = useState(0);
   const [view, setView] = useState<SkillsView>(handover?.check ? "check" : handover?.speak ? "speak" : start);
   const [example, setExample] = useState<number>();
+  const [asked, setAsked] = useState(0);
   const [examples, setExamples] = useState(() => startExamples(page));
   const [recordings, setRecordings] = useState<Record<string, Recording[]>>(() => (speak ? { "example-0": sampleTries(speak.tries) } : Object.fromEntries(Object.entries(startAnswerResults(page)).map(([id, result]) => [id, sampleTries([result])]))));
   const [speaking, setSpeaking] = useState<{ answer: Answer; /** The user chose it from the list, so there is a next question. */ listed?: boolean; phase?: SpeakPhase }>(() => ({ answer: (handover?.speak && answerForStep(state, handover.speak.name)) || answerForExample(examples, 0), phase: speak?.phase }));
@@ -122,7 +127,7 @@ export function SkillsPage({ page, start = "skills", checkId, test, speak }: { p
   }
   return (
     <HomeContext value={actions}>
-      <PracticeShell tab="Skills" onTab={tab => { const route = tabRoute(tab, page); if (route) navigate(route); else actions.preview(tab); }}>
+      <PracticeShell tab="Skills" overlay={assistant?.({ home: actions, examples, openSkill, openExample: index => { setExample(index); setAsked(asked + 1); setView("examples"); } })} onTab={tab => { const route = tabRoute(tab, page); if (route) navigate(route); else actions.preview(tab); }}>
         <div className="phh-home phs" ref={top}>
           {view === "skill" ? (
             <>
@@ -141,7 +146,7 @@ export function SkillsPage({ page, start = "skills", checkId, test, speak }: { p
                 <SkillList open={openSkill} examples={examples} results={results} write={index => { setExample(index); setView("examples"); }}
                   practise={answer => startSpeaking(answer, true)} review={answer => startSpeaking(answer, true, "feedback")} />
               ) : (
-                <MyExamples start={example} examples={examples} speak={() => actions.preview("Speaking your example")}
+                <MyExamples key={asked} start={example} examples={examples} speak={() => actions.preview("Speaking your example")}
                   save={(index, parts) => { setExamples(items => items.map((item, i) => (i === index ? { ...item, ...parts } : item))); show(partsDone(parts) === 3 ? "Your example is ready to use" : "Saved. You can finish it later."); }}
                   tell={index => { setExample(index); startSpeaking(answerForExample(examples, index), false); }} />
               )}

@@ -5,7 +5,7 @@ import { ApplicationLayout } from "../../application-layout/layouts/ApplicationL
 import { AiIcon } from "../../../design-system/icons/AiIcon";
 import { readApplications } from "../../job-applications/application-store";
 import { attachDocument, companyAssociation, completeResponse, formatSize, initialAskState, makeId, previewFile, readAskState, responseVersionIndex, responseVersions, saveAskState, saveLibraryDocument } from "../../ask-ai/ask-data";
-import type { Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../../ask-ai/ask-data";
+import type { AskState, Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../../ask-ai/ask-data";
 import { initialKnowledge, readKnowledge, resolveAnswer, saveKnowledge, suggestions } from "../ask-answers";
 import type { AnswerKind, Resolved, Suggestion } from "../ask-answers";
 import { AnswerCard, CodeBlock, MemoryCard, UsedLine, WebLine } from "./AskAnswerCards";
@@ -78,11 +78,13 @@ function BlockView({ b, onAction }: { b: ResponseBlock; onAction: (p: string) =>
   }
 }
 
-export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean; /** How many times the answer fails before it works. */ fail?: number };
+const withChat = (state: AskState, chat?: Chat): AskState => chat ? { ...state, chats: [chat, ...state.chats] } : state;
+
+export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean; /** How many times the answer fails before it works. */ fail?: number; /** A conversation that began on another page. It opens as it was. */ chat?: Chat };
 
 export function AskResKitPage({ start, wash, header, pageOffer }: { /** Offers to continue these answers in the chat on the page they are about. */ pageOffer?: { kinds: AnswerKind[]; title: string; label: string; onClick: () => void }; start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean; /** Colour of the answer header. Green when not set. */ header?: "purple" }) {
-  const [state, setState] = useState(() => start ? { ...initialAskState(), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [state, setState] = useState(() => start ? { ...withChat(initialAskState(), start.chat), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
+  const [activeId, setActiveId] = useState<string | null>(start?.chat?.id ?? null);
   const [draft, setDraft] = useState("");
   const [mode, setMode] = useState<ToolMode>("standard");
   const [projectId, setProjectId] = useState("");

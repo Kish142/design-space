@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import type { ComponentProps } from "react";
 import type { DesignModule } from "../types";
+import { InboxChatPage } from "../page-ai/pages/InboxChat";
 import { MailPage } from "./pages/MailPage";
 
 const view = (id: string, title: string, props: ComponentProps<typeof MailPage>) =>
@@ -21,6 +22,7 @@ export const careerInbox: DesignModule = {
         view("confirmation", "Confirmation", { open: "cloudline" }),
         view("rejection", "Rejection", { open: "innova" }),
         view("one-inbox", "One inbox", { only: "gmail" }),
+        { id: "ai-chat", title: "AI chat", component: InboxChatPage },
       ],
     },
     {

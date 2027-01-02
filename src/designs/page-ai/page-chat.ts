@@ -1,7 +1,12 @@
+import type { Chat, ResponseBlock } from "../ask-ai/ask-data";
 import type { ResumeDocument, SectionKind } from "../resume-studio/resume.types";
 
 export type Edit = { before: string; after: string; why: string };
-export type Reply = { text: string; edit?: Edit; points?: string[]; letter?: string; followUp?: { before: string; after: string }; jobs?: { id: string; label: string; note: string }[] };
+export type Reply = { text: string; edit?: Edit; points?: string[]; letter?: string; followUp?: { before: string; after: string }; rows?: Row[]; /** Steps that move to other days. */ move?: { before: string; after: string[] }; /** A new resume, copied from another one. */ copy?: { name: string; sourceId: string; source: string } };
+/** A line the user can press: a job, a resume, an email or a step. */
+export type Row = { id: string; label: string; note: string };
+/** The answer to a question that has no sample answer. */
+export const preview: Reply = { text: "This is a design preview, so I can only answer the suggested questions for now." };
 /** What a page tells its chat: what it is looking at, what to suggest and how to answer. */
 export type ChatTopic = { title: string; noun: string; heading: string; reading: string; suggestions: { question: string; note: string }[]; replyTo: (question: string) => Reply };
 export type ChatMessage = { id: number; question: string; reply?: Reply; fromAsk?: boolean };
@@ -33,7 +38,7 @@ function replyTo(question: string, doc: ResumeDocument): Reply {
     const points = optional.filter(([kind]) => !doc.sections.some(s => s.kind === kind && s.visible)).map(([, label]) => label);
     return points.length ? { text: "These are in your career profile, but not in this resume:", points } : { text: "Your projects, certifications and links are all turned on in this resume." };
   }
-  return { text: "This is a design preview, so I can only answer the suggested questions for now." };
+  return preview;
 }
 
 export const resumeTopic = (doc: ResumeDocument): ChatTopic => ({
@@ -51,3 +56,17 @@ function suggestionNote(question: string, doc: ResumeDocument) {
 }
 
 export const resumeHas = (doc: ResumeDocument, text: string) => doc.sections.some(s => s.records.some(r => r.values.description?.includes(text)));
+
+/** The same answer as text, for Ask ResKit. Buttons that change the page stay on the page. */
+function replyBlocks({ text, edit, points, letter, rows, followUp, move, copy }: Reply): ResponseBlock[] {
+  const items = [...(points ?? []), ...(rows ?? []).map(({ label, note }) => `${label}: ${note}`), ...(edit ? [`Now: ${edit.before}`, `New: ${edit.after}`] : []), ...(followUp ? [`Follow-up: ${followUp.after}`] : []), ...(move?.after ?? []), ...(copy ? [`New resume: ${copy.name}`, `Copied from: ${copy.source}`] : [])];
+  return [{ kind: "paragraph", text }, ...(items.length ? [{ kind: "list" as const, items }] : []), ...(letter ? letter.split("\n\n").map(part => ({ kind: "paragraph" as const, text: part })) : [])];
+}
+/** The page conversation as an Ask ResKit chat. */
+export function askChat(messages: ChatMessage[]): Chat {
+  const id = crypto.randomUUID();
+  return { id, title: messages[0].question, updatedAt: Date.now(), messages: messages.flatMap(({ id: at, question, reply }) => [
+    { id: `${id}-${at}-q`, role: "user" as const, text: question },
+    { id: `${id}-${at}-a`, role: "assistant" as const, text: "", state: "done" as const, blocks: reply ? replyBlocks(reply) : [], answer: { kind: "general" as const, used: [] } },
+  ]) };
+}

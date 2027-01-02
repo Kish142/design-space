@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import type { ReactNode } from "react";
+import { useLocation } from "react-router";
 import { AuroraToast } from "../../../design-system/components/AuroraToast";
 import { HomeContext } from "../components/home-context";
 import type { HomeActions } from "../components/home-context";
@@ -10,15 +11,16 @@ import { checkForStep } from "../data/checks";
 import { startHome } from "../data/home-state";
 import type { Handover, HomeCase } from "../data/home-state";
 import { startPlan } from "../data/schedule";
+import type { PlanState } from "../data/schedule";
 import { refit } from "../data/topic-sets";
-import { homeRoutes, planRoutes, skillRoutes } from "./routes";
+import { homeRoutes, planRoutes, skillRoutes, useHubNavigate } from "./routes";
 import "./practice-home.css";
 
 type Notice = { id: number; title: string; description?: string };
 
 /** Practice Hub home for one kind of user. Everything is sample data, and nothing is recorded, sent or saved. */
-export function PracticeHomePage({ page }: { page: HomeCase | "ready" }) {
-  const navigate = useNavigate();
+export function PracticeHomePage({ page, assistant }: { page: HomeCase | "ready"; assistant?: (home: HomeActions, plan?: PlanState) => ReactNode }) {
+  const navigate = useHubNavigate(!!assistant);
   const handover = useLocation().state as Handover | null;
   const [state, setState] = useState(() => startHome(page === "ready" ? "new" : page, handover ?? {}))
   /* On the "ready" page a new user has answered the questions of the Practice plan. */
@@ -51,7 +53,7 @@ export function PracticeHomePage({ page }: { page: HomeCase | "ready" }) {
 
   return (
     <HomeContext value={home}>
-      <PracticeShell tab="Home" onTab={tab => (tab === "Practice plan" ? openPlan() : tab === "Skills" ? openSkills() : home.preview(tab))}>
+      <PracticeShell tab="Home" overlay={assistant?.(home, plan)} onTab={tab => (tab === "Practice plan" ? openPlan() : tab === "Skills" ? openSkills() : home.preview(tab))}>
         {page === "new" || page === "ready" ? <NewUserHome plan={plan} openPlan={openPlan} /> : page === "none" ? <NoInterviewHome /> : <InterviewHome />}
       </PracticeShell>
       {notice && <div className="phh-toast"><AuroraToast key={notice.id} tone="info" label="Preview" title={notice.title} description={notice.description} duration={4000} onClose={() => setNotice(undefined)} /></div>}

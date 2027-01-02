@@ -4,9 +4,9 @@ import { ApplicationLayout } from "../../application-layout/layouts/ApplicationL
 const tabs = ["Home", "Practice plan", "Skills", "Mock interviews"];
 
 /** The Practice Hub frame: application sidebar, page title and the four tabs. */
-export function PracticeShell({ tab, onTab, children }: { tab: string; onTab: (tab: string) => void; children: ReactNode }) {
+export function PracticeShell({ tab, onTab, overlay, children }: { tab: string; onTab: (tab: string) => void; /** Stays in place while the page scrolls, such as the page chat. */ overlay?: ReactNode; children: ReactNode }) {
   return (
-    <ApplicationLayout activeItem="interview-hub">
+    <ApplicationLayout activeItem="interview-hub" overlay={overlay}>
       <div className="phh-page" data-design-id="phh-page" data-design-name="Practice Hub" data-design-tokens="--surface-page">
         <div className="phh">
           <header className="phh-header" data-design-id="phh-header" data-design-name="Title and tabs" data-design-tokens="--text-primary --primary">

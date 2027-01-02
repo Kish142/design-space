@@ -1,12 +1,12 @@
 import { formatDate, localDate, needsFollowUp } from "../job-applications/application-data";
 import type { JobApplication } from "../job-applications/application.types";
-import type { ChatTopic, Reply } from "./page-chat";
+import { preview } from "./page-chat";
+import type { ChatTopic } from "./page-chat";
 
-const preview: Reply = { text: "This is a design preview, so I can only answer the suggested questions for now." };
 const daysSince = (date: string) => Math.floor((Date.parse(localDate() + "T00:00:00") - Date.parse(date + "T00:00:00")) / 86400000);
 const inDays = (days: number) => { const date = new Date(); date.setDate(date.getDate() + days); return localDate(date); };
 const closed = (job: JobApplication) => ["rejected", "withdrawn", "accepted"].includes(job.status);
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const when = (date: string) => { const d = -daysSince(date); return d < 0 ? `${plural(-d, "day", "days")} late` : d === 0 ? "Today" : d === 1 ? "Tomorrow" : formatDate(date); };
 const row = (job: JobApplication, note: string) => ({ id: job.id, label: `${job.title}, ${job.company}`, note });
 
@@ -24,16 +24,16 @@ export function listTopic(items: JobApplication[]): ChatTopic {
     ],
     replyTo: question => {
       const q = question.toLowerCase();
-      if (/quiet|no (update|reply)/.test(q)) return quiet.length ? { text: `${plural(quiet.length, "application has", "applications have")} had no update for a week or more.${quiet.length > 3 ? " These have waited longest:" : ""}`, jobs: quiet.slice(0, 3).map(j => row(j, `Applied ${daysSince(j.appliedDate)} days ago`)) } : { text: "None of your applications have been quiet for a week." };
-      if (/follow/.test(q)) return due.length ? { text: "Start with the first one. These follow-ups are due soon:", jobs: due.slice(0, 3).map(j => row(j, when(j.followUp))) } : { text: "You have no follow-ups due in the next three days." };
-      if (/offer/.test(q)) return offers.length ? { text: `You have ${plural(offers.length, "offer", "offers")}:`, jobs: offers.slice(0, 3).map(j => row(j, [j.location, j.workMode].filter(Boolean).join(", "))) } : { text: "You have no offers saved yet." };
+      if (/quiet|no (update|reply)/.test(q)) return quiet.length ? { text: `${plural(quiet.length, "application has", "applications have")} had no update for a week or more.${quiet.length > 3 ? " These have waited longest:" : ""}`, rows: quiet.slice(0, 3).map(j => row(j, `Applied ${daysSince(j.appliedDate)} days ago`)) } : { text: "None of your applications have been quiet for a week." };
+      if (/follow/.test(q)) return due.length ? { text: "Start with the first one. These follow-ups are due soon:", rows: due.slice(0, 3).map(j => row(j, when(j.followUp))) } : { text: "You have no follow-ups due in the next three days." };
+      if (/offer/.test(q)) return offers.length ? { text: `You have ${plural(offers.length, "offer", "offers")}:`, rows: offers.slice(0, 3).map(j => row(j, [j.location, j.workMode].filter(Boolean).join(", "))) } : { text: "You have no offers saved yet." };
       return preview;
     },
   };
 }
 
 // What to prepare for each skill. Only skills named in the job description are used.
-const skills: [RegExp, string][] = [
+export const jobSkills: [RegExp, string][] = [
   [/react/i, "React: how you split a screen into components"],
   [/next\.?js/i, "Next.js: when to render on the server"],
   [/javascript/i, "JavaScript: async code and closures"],
@@ -65,7 +65,7 @@ export function jobTopic(job: JobApplication): ChatTopic {
           : `${hello}\n\nI applied for the ${job.title} role at ${job.company} on ${formatDate(job.appliedDate)}. I'm still very interested. Is there any update on the next step?\n\nThanks,\nAlex Morgan`,
       };
       if (/prepare|interview|study/.test(q)) {
-        const points = skills.filter(([skill]) => skill.test(job.description)).slice(0, 4).map(([, tip]) => tip);
+        const points = jobSkills.filter(([skill]) => skill.test(job.description)).slice(0, 4).map(([, tip]) => tip);
         return points.length ? { text: "The job description names these, so prepare an example for each:", points } : { text: "The saved job description doesn't name any skills. Paste the full description into this application, then ask me again." };
       }
       return preview;

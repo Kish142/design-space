@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { ConnectMail } from "../components/ConnectMail";
 import { InboxHeader } from "../components/InboxHeader";
@@ -7,17 +8,20 @@ import { JobCard } from "../components/JobCard";
 import { MailSettings } from "../components/MailSettings";
 import { Reader } from "../components/Reader";
 import { conversations } from "../mail-data";
-import type { Outcome, Provider, Slot } from "../mail.types";
+import type { Conversation, Outcome, Provider, Slot } from "../mail.types";
 import "./mail.css";
 import "./career-inbox.css";
 
 type View = "connect" | "mail" | "settings";
 const toggle = (list: string[], id: string) => list.includes(id) ? list.filter(x => x !== id) : [...list, id];
 
-/** Where a flow opens. Everything after that is the same working inbox. */
-type Props = { start?: View; open?: string; outcome?: Outcome; replying?: boolean; asking?: boolean; connecting?: Provider; found?: boolean; only?: Provider };
+/** What a page assistant can read and change. */
+export type MailAssistantApi = { item: Conversation; items: Conversation[]; outcomes: Record<string, Outcome>; slot?: Slot; openEmail: (id: string) => void; openReply: () => void };
 
-export function MailPage({ start = "mail", open = "northstar", outcome, replying: replyOpen = false, asking, connecting, found, only }: Props) {
+/** Where a flow opens. Everything after that is the same working inbox. */
+type Props = { start?: View; open?: string; outcome?: Outcome; replying?: boolean; asking?: boolean; connecting?: Provider; found?: boolean; only?: Provider; assistant?: (api: MailAssistantApi) => ReactNode };
+
+export function MailPage({ start = "mail", open = "northstar", outcome, replying: replyOpen = false, asking, connecting, found, only, assistant }: Props) {
   const [view, setView] = useState<View>(start);
   const [accounts, setAccounts] = useState<Provider[]>(only ? [only] : ["gmail", "outlook"]);
   const [account, setAccount] = useState<Provider | "all">(only ?? "all");
@@ -38,7 +42,7 @@ export function MailPage({ start = "mail", open = "northstar", outcome, replying
   const pick = (next: Slot) => setSlots(all => ({ ...all, [item.id]: next }));
 
   return (
-    <ApplicationLayout activeItem="career-inbox">
+    <ApplicationLayout activeItem="career-inbox" overlay={view === "mail" && assistant?.({ item, items, outcomes, slot, openEmail: show, openReply: () => setReplying(true) })}>
       {view === "connect" && <ConnectMail provider={connecting} found={found} onOpen={provider => { setAccounts([provider]); setAccount(provider); setView("mail"); }} />}
       {view === "settings" && <MailSettings only={accounts.length === 1 ? accounts[0] : undefined} onBack={() => setView("mail")} />}
       {view === "mail" && (

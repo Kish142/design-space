@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import type { ReactNode } from "react";
+import { useLocation } from "react-router";
 import { AuroraToast } from "../../../design-system/components/AuroraToast";
 import { Check } from "lucide-react";
 import { Art } from "../components/Art";
@@ -15,7 +16,7 @@ import type { Handover } from "../data/home-state";
 import { stepScreen } from "../data/plan";
 import { addedText, arrange, cancelInterview, homeCase, interviewsOf, makePlan, minutesOn, openItems, outcomeText, saveInterview, startPlan, whenText } from "../data/schedule";
 import type { PlanCase, PlanItem, PlanState } from "../data/schedule";
-import { homeRoutes, skillRoutes } from "./routes";
+import { homeRoutes, skillRoutes, useHubNavigate } from "./routes";
 import "./practice-home.css";
 import "./my-plan.css";
 
@@ -25,9 +26,12 @@ type Notice = { id: number; title: string; description?: string };
 const found: Interview = { company: "Northstar Labs", role: "Senior Frontend Developer", round: "Technical round", date: "2026-11-02", time: "11:00" };
 const dateText = (date: string) => formatDate(date, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
 
+/** What a page assistant can read and change. */
+export type PlanAssistantApi = { state: PlanState; /** Changes the plan and says so at the top of the page. */ replan: (title: string, text: string, edit: (draft: PlanState) => void) => void; /** The change that Undo takes back now. */ lastChange?: { title: string; undo: () => void }; start: (item: PlanItem) => void };
+
 /** Practice plan: what to do today, and a simple list of what comes after it. */
-export function MyPlanPage({ page }: { page: PlanCase }) {
-  const navigate = useNavigate();
+export function MyPlanPage({ page, assistant }: { page: PlanCase; assistant?: (api: PlanAssistantApi) => ReactNode }) {
+  const navigate = useHubNavigate(!!assistant);
   const made = (useLocation().state as Handover | null)?.plan;
   const [state, setState] = useState(() => made ?? startPlan(page));
   const [needsNotes, setNeedsNotes] = useState(page === "after" && !made);
@@ -77,6 +81,7 @@ export function MyPlanPage({ page }: { page: PlanCase }) {
     else navigate(homeRoutes[homeCase(page)]);
   };
 
+  const undo = lastChange && (() => { setState(lastChange.undo); setChange(undefined); if (page === "found") setSuggested(true); });
   const open = openItems(state);
   const steps = open.filter(item => item.day === today);
   const later = open.find(item => item.day > today);
@@ -94,7 +99,7 @@ export function MyPlanPage({ page }: { page: PlanCase }) {
 
   return (
     <>
-      <PracticeShell tab="Practice plan" onTab={tab => (tab === "Home" ? goHome() : tab === "Skills" ? navigate(skillRoutes[homeCase(page)]) : preview(tab))}>
+      <PracticeShell tab="Practice plan" overlay={!asking && assistant?.({ state, replan, lastChange: lastChange && undo && { title: lastChange.title, undo }, start: finish })} onTab={tab => (tab === "Home" ? goHome() : tab === "Skills" ? navigate(skillRoutes[homeCase(page)]) : preview(tab))}>
         <div className="phh-home">
           {asking ? (
             <PlanSetup answers={state.answers} jobs={state.jobs.filter(job => job.company)} only={asking === "all" ? undefined : asking}
@@ -119,7 +124,7 @@ export function MyPlanPage({ page }: { page: PlanCase }) {
                 <div className="phh-changed" role="status">
                   <Icon as={Check} />
                   <p><b>{lastChange.title}.</b> {lastChange.text}</p>
-                  <button type="button" className="phh-link" onClick={() => { setState(lastChange.undo); setChange(undefined); if (page === "found") setSuggested(true); }}>Undo</button>
+                  <button type="button" className="phh-link" onClick={undo}>Undo</button>
                   <button type="button" className="phh-link" onClick={() => setChange(undefined)}>OK</button>
                 </div>
               )}

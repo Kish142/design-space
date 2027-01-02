@@ -64,14 +64,14 @@
 /* On pages that scroll, the chat sits over the page area instead of inside it */
 .app-shell-main:has(> .pc) { position:relative; }
 .app-shell-main > .pc[data-corner] { right:28px; bottom:22px; height:calc(100% - 196px); }
-.app-shell-main:has(> .pc) .ja-page { padding-bottom:92px; }
+.app-shell-main:has(> .pc) :is(.ja-page, .rso-page, .phh-page) { padding-bottom:92px; }
 .pc-window header small > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .pc-window header small > svg { flex:none; }
 .pc .pc-jobs { gap:0; padding:0; list-style:none; border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; background:var(--surface-card); }
 .pc-jobs li + li { border-top:1px solid var(--border-default); }
-.pc-jobs a { display:flex; align-items:center; gap:10px; padding:9px 12px; color:var(--text-secondary); text-decoration:none; }
-.pc-jobs a:hover { background:var(--surface-tint); color:var(--primary); }
-.pc-jobs a:focus-visible { outline:2px solid var(--secondary); outline-offset:-3px; border-radius:12px; }
+.pc-jobs :is(a, button) { display:flex; width:100%; text-align:left; align-items:center; gap:10px; padding:9px 12px; color:var(--text-secondary); text-decoration:none; }
+.pc-jobs :is(a, button):hover { background:var(--surface-tint); color:var(--primary); }
+.pc-jobs :is(a, button):focus-visible { outline:2px solid var(--secondary); outline-offset:-3px; border-radius:12px; }
 .pc-jobs span { flex:1; min-width:0; }
 .pc-jobs strong { display:block; font-size:13px; line-height:19px; font-weight:600; color:var(--text-primary); }
 .pc-jobs small { display:block; font-size:12px; line-height:17px; }
@@ -79,3 +79,11 @@
 .pc-apply:has(svg) { display:inline-flex; align-items:center; gap:7px; }
 /* Saved messages show beside the chat button, not over it */
 .app-shell-main:has(> .pc) .ja-toast { right:auto; left:50%; transform:translateX(-50%); }
+.pc-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.pc-apply[data-quiet] { border:1px solid var(--border-strong); background:var(--surface-card); color:var(--primary); }
+.pc-apply[data-quiet]:hover { background:var(--surface-tint); }
+.pc-edit dd { white-space:pre-line; }
+/* The same for Practice Hub messages, the end of the Career Library, and the reply bar when the job column is hidden */
+.app-shell:has(.app-shell-main > .pc) ~ .phh-toast { right:auto; left:50%; transform:translateX(-50%); }
+.app-shell-main:has(> .pc) .mp-library-content { padding-bottom:84px; }
+.app-shell-main:has(> .pc) .ci-desk:not([data-panel]) .ml-reply { padding-right:96px; }
