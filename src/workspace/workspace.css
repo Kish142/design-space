@@ -224,6 +224,6 @@
 }
 .ds-exit:hover span { display:flex; }
 .ds-exit kbd { border:1px solid #ffffff66; border-radius:4px; padding:0 4px; font-size:11px; }
-/* A page with the AI chat keeps its round button in this corner, so the exit button moves to the left side */
-.ds-workspace:has(.pc[data-corner]) .ds-exit { right:auto; left:max(16px,env(safe-area-inset-left)); }
+/* A page with the AI chat keeps its round button in this corner, so the exit button moves to the middle of the bottom edge */
+.ds-workspace:has(.pc[data-corner]) .ds-exit { right:auto; left:calc(50% - 20px); }
 .ds-workspace:has(.pc[data-corner]) .ds-exit span { right:auto; left:calc(100% + 8px); }
