@@ -9,6 +9,7 @@ import { PlanSetup } from "../components/PlanSetup";
 import { PracticeShell } from "../components/PracticeShell";
 import { startAnswers } from "../data/answers";
 import type { Interview } from "../data/answers";
+import { checkForStep } from "../data/checks";
 import { clock, daysLeft, formatDate, today } from "../data/dates";
 import type { Handover } from "../data/home-state";
 import { stepScreen } from "../data/plan";
@@ -29,12 +30,12 @@ export function MyPlanPage({ page }: { page: PlanCase }) {
   const navigate = useNavigate();
   const made = (useLocation().state as Handover | null)?.plan;
   const [state, setState] = useState(() => made ?? startPlan(page));
-  const [needsNotes, setNeedsNotes] = useState(page === "after");
+  const [needsNotes, setNeedsNotes] = useState(page === "after" && !made);
   const [notice, setNotice] = useState<Notice>();
   /* A new user answers the questions first. Later, one question can open again. */
   const [asking, setAsking] = useState<"all" | "role" | "time" | "hard" | undefined>(page === "new" ? "all" : undefined);
   const [fresh, setFresh] = useState(page === "ready");
-  const [suggested, setSuggested] = useState(page === "found");
+  const [suggested, setSuggested] = useState(page === "found" && !made);
   const [lastChange, setChange] = useState<{ title: string; text: string; undo: PlanState }>();
   const show = (title: string, description?: string) => setNotice(current => ({ id: (current?.id ?? 0) + 1, title, description }));
   const preview = (screen: string) => show(screen, "This screen is not designed yet.");
@@ -58,9 +59,11 @@ export function MyPlanPage({ page }: { page: PlanCase }) {
   useEffect(() => { document.querySelector(".phh-header")?.scrollIntoView({ block: "start" }); }, [asking, lastChange]);
 
   const finish = (item: PlanItem) => {
+    const check = item.kind === "check" ? checkForStep(item.name) : undefined;
+    if (check) { navigate(skillRoutes[homeCase(page)], { state: { check: { id: check.id, from: "Practice plan", step: item.id }, plan: state } satisfies Handover }); return; }
     setChange(undefined);
     change(item, { done: true, day: today, result: item.kind === "check" ? "8 of 10 right" : "All clear" });
-    show("Sample result added", `${stepScreen[item.kind]} is not designed yet.`);
+    show("Sample result added", item.kind === "check" ? "This topic has no sample questions yet." : `${stepScreen[item.kind]} is not designed yet.`);
   };
   const writeNotes = () => {
     setNeedsNotes(false);

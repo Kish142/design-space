@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import type { TestStart } from "./components/SkillTest";
 import type { DesignModule } from "../types";
 import type { HomeCase } from "./data/home-state";
 import type { PlanCase } from "./data/schedule";
@@ -10,6 +11,13 @@ import type { SkillsView } from "./pages/SkillsPage";
 const home = (id: string, title: string, page: HomeCase | "ready") => ({ id, title, component: () => createElement(PracticeHomePage, { page }) });
 const plan = (id: string, title: string, page: PlanCase) => ({ id, title, component: () => createElement(MyPlanPage, { page }) });
 const skills = (id: string, title: string, page: HomeCase, start?: SkillsView) => ({ id, title, component: () => createElement(SkillsPage, { page, start }) });
+/** Sample answers. The last ones are for the result: state and effects need practice. */
+const level: Record<number, number[]> = { 0: [1], 1: [0], 2: [2], 3: [3], 4: [2], 5: [0], 6: [0, 1], 7: [1, 0, 3, 2], 8: [1], 9: [0] };
+const effects: Record<number, number[]> = { 0: [3], 1: [3], 2: [0], 3: [1], 4: [2] };
+const test = (id: string, title: string, start: Partial<TestStart> = {}, checkId = "react-level", page: HomeCase = "new") =>
+  ({ id, title, component: () => createElement(SkillsPage, { page, start: "check", checkId, test: { phase: "test", at: 0, answers: {}, ...start } }) });
+/** A question in the middle of a test, with the ones before it answered. */
+const question = (id: string, title: string, at: number) => test(id, title, { at, answers: Object.fromEntries(Object.entries(level).filter(([i]) => Number(i) < at)) });
 
 /** Practice Hub is the new name of Interview Hub. Each case is its own page. Mock interviews follows once it is agreed. */
 export const practiceHub: DesignModule = {
@@ -35,6 +43,19 @@ export const practiceHub: DesignModule = {
     skills("skills-interview-today", "Skills: interview today", "today"),
     skills("skills-after-interview", "Skills: after the interview", "after"),
     skills("skills-one-skill", "Skills: one skill", "none", "skill"),
+    test("test-start", "Skill test: start", { phase: "start" }),
+    question("test-pick-one", "Skill test: pick one", 0),
+    question("test-pick-all", "Skill test: pick all that apply", 6),
+    question("test-read-code", "Skill test: read the code", 4),
+    question("test-find-mistake", "Skill test: find the mistake", 2),
+    question("test-fill-gap", "Skill test: fill the gap", 8),
+    question("test-put-in-order", "Skill test: put in order", 7),
+    test("test-before-finish", "Skill test: before you finish", { phase: "finish", at: 9, answers: { ...level, 3: [] }, marked: [5] }),
+    test("test-result-level", "Skill test result: your first level", { phase: "result", answers: level }),
+    test("test-result-strong", "Skill test result: the topic is strong", { phase: "result", answers: effects }, "react-effects", "none"),
+    test("test-result-practice", "Skill test result: needs practice", { phase: "result", answers: { ...effects, 1: [1], 3: [] } }, "react-effects", "none"),
+    test("test-answer-right", "Skill test answers: right", { phase: "review", at: 4, answers: level }),
+    test("test-answer-wrong", "Skill test answers: wrong", { phase: "review", at: 6, answers: level }),
     skills("skills-examples-empty", "My examples: new user", "new", "examples"),
     skills("skills-examples", "My examples", "none", "examples"),
   ],

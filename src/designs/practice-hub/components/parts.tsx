@@ -34,7 +34,7 @@ export function PlanCards({ steps, end }: { steps: PlanStep[]; end?: { day: stri
             <p>{step.why}</p>
             <footer>
               <span><Icon as={Clock} size={14} /> {step.minutes} min</span>
-              {step === next && <button type="button" className="phh-btn-plain" onClick={() => preview(stepScreen[step.kind])}>Start</button>}
+              {step === next && <button type="button" className="phh-btn-plain" onClick={() => preview(stepScreen[step.kind], step.name)}>Start</button>}
               {step.done && <button type="button" className="phh-link" onClick={() => preview("The result screen")}>See result</button>}
             </footer>
           </article>

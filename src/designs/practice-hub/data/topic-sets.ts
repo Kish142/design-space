@@ -170,6 +170,12 @@ export function practiseTopic(state: HomeState, skill: string, topic: number) {
     .forEach(i => { results[i] = i % 5 === 2 ? "weak" : "strong"; });
 }
 
+/** Saves the result of a real check on the wheel. */
+export function saveTopics(state: HomeState, skill: string, topics: { place: number; strong: boolean }[]) {
+  topics.forEach(({ place, strong }) => { state.wheel.results[skill][place] = strong ? "strong" : "weak"; });
+  Object.assign(state.wheel, { skill, picked: null, reasonFilter: null });
+}
+
 /** Do the next step of a skill. */
 export function act(state: HomeState, skill: string) {
   const todo = todoFor(state, skill);

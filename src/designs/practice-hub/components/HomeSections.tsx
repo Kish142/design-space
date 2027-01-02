@@ -107,7 +107,7 @@ export function RoundReadiness() {
         <ul style={{ "--n": checks.length } as CSSProperties}>
           {checks.map(({ name, note, ready: done, level, kind }) => (
             <li key={name} className={done ? "phh-is-met" : level === 1 ? "phh-is-starting" : level === 2 ? "phh-is-developing" : undefined}>
-              <button type="button" onClick={() => preview(stepScreen[kind])}><i>{done && <Icon as={Check} size={15} />}</i><b>{name}</b><em>{note}</em></button>
+              <button type="button" onClick={() => preview(stepScreen[kind], `Check your ${name} level`)}><i>{done && <Icon as={Check} size={15} />}</i><b>{name}</b><em>{note}</em></button>
             </li>
           ))}
         </ul>

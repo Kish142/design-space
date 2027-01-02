@@ -6,6 +6,7 @@ import type { HomeActions } from "../components/home-context";
 import { InterviewHome } from "../components/InterviewHome";
 import { NewUserHome, NoInterviewHome } from "../components/PracticeHome";
 import { PracticeShell } from "../components/PracticeShell";
+import { checkForStep } from "../data/checks";
 import { startHome } from "../data/home-state";
 import type { Handover, HomeCase } from "../data/home-state";
 import { startPlan } from "../data/schedule";
@@ -35,7 +36,12 @@ export function PracticeHomePage({ page }: { page: HomeCase | "ready" }) {
     state,
     update,
     selectJob: index => update(draft => { draft.current = index; draft.waiting = false; refit(draft); }),
-    preview: screen => (screen === "The Skills tab" ? openSkills() : show(screen, "This screen is not designed yet.")),
+    preview: (screen, step) => {
+      const check = screen === "The check" && step ? checkForStep(step) : undefined;
+      if (check) navigate(skillRoutes[state.page], { state: { check: { id: check.id, from: "Home" }, plan } satisfies Handover });
+      else if (screen === "The Skills tab") openSkills();
+      else show(screen, "This screen is not designed yet.");
+    },
     notify: message => show(message),
     openCase: (next, details) => navigate(homeRoutes[next], { state: details }),
   };

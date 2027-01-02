@@ -33,8 +33,8 @@ export function NewUserHome({ plan, openPlan }: { plan?: PlanState; openPlan: ()
           <h2>{plan ? "Start your first step" : "Let’s make your practice plan"}</h2>
           <p>{step ? `${step.name}. ${step.why}.` : "Answer four short questions: your role, your interview, your time and what feels hardest. We plan every day for you."}</p>
           <div className="phh-actions">
-            {step ? <button type="button" className="phh-btn-main" onClick={() => preview(stepScreen[step.kind])}>Start, {step.minutes} min</button> : <button type="button" className="phh-btn-main" onClick={openPlan}>Make my plan</button>}
-            {step ? <button type="button" className="phh-link" onClick={openPlan}>See my plan</button> : <button type="button" className="phh-link" onClick={() => preview("The check")}>Or start with {first}</button>}
+            {step ? <button type="button" className="phh-btn-main" onClick={() => preview(stepScreen[step.kind], step.name)}>Start, {step.minutes} min</button> : <button type="button" className="phh-btn-main" onClick={openPlan}>Make my plan</button>}
+            {step ? <button type="button" className="phh-link" onClick={openPlan}>See my plan</button> : <button type="button" className="phh-link" onClick={() => preview("The check", `Check your ${first} level`)}>Or start with {first}</button>}
           </div>
           <div className="phh-hero-foot">{chosen ? <BackToProfiles /> : <><span>{plan ? "Made for" : "Includes"}</span>{roles.map(name => <span key={name} className="phh-included">{name}</span>)}</>}</div>
         </div>
@@ -97,7 +97,7 @@ export function NoInterviewHome() {
             {choices.map(({ step: { id }, art, name }, i) => <button key={id} type="button" aria-pressed={i === state.choice} onClick={() => update(draft => { draft.choice = i; })}><Art name={art} /><b>{name}</b></button>)}
           </div>
           <div className="phh-actions">
-            <button type="button" className="phh-btn-main" onClick={() => preview(stepScreen[step.kind])}>Start, {step.minutes} min</button>
+            <button type="button" className="phh-btn-main" onClick={() => preview(stepScreen[step.kind], step.name)}>Start, {step.minutes} min</button>
             <span className="phh-hint">{step.why}</span>
           </div>
           {chosen && <div className="phh-hero-foot">{waiting ? <button type="button" className="phh-link" onClick={() => openCase("soon", { nextRound: true, message: "Sample date added for the next round" })}>They invited me again</button> : <BackToProfiles />}</div>}

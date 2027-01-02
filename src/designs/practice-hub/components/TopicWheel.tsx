@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { BriefcaseBusiness, Check, Clock, Layers, MessagesSquare, RotateCcw, Route, UserRound } from "lucide-react";
+import { checkForStep } from "../data/checks";
 import { lower } from "../data/dates";
 import { currentJob, isJob, profileSkillCount } from "../data/jobs";
 import { skillLibrary } from "../data/topic-library";
@@ -98,12 +99,15 @@ function NextCard({ skill, old }: { skill: string; old: boolean }) {
 
   /** Runs the next step with a sample result. */
   const run = (topic?: number) => {
+    const place = topic ?? ("topic" in todo ? todo.topic : undefined);
+    const step = place === undefined ? "" : !level ? `Check your ${skill} level` : `Check ${lower(topicName(skill, place))} in ${skill}`;
+    if (checkForStep(step)?.skill === skill) { preview("The check", step); return; }
     update(draft => {
       if (topic === undefined) act(draft, skill); else practiseTopic(draft, skill, topic);
       draft.wheel.picked = null;
       draft.wheel.reasonFilter = null;
     });
-    if (topic !== undefined || todo.kind !== "open") notify("This is a sample result. The check screen comes later.");
+    if (topic !== undefined || todo.kind !== "open") notify("This is a sample result. This topic has no sample questions yet.");
   };
   const openSkill = (name: string) => update(draft => { Object.assign(draft.wheel, { skill: name, picked: null, reasonFilter: null }); });
   const main = (text: string, onClick: () => void) => <button type="button" className="phh-btn-main" onClick={onClick}>{text}</button>;
@@ -127,7 +131,7 @@ function NextCard({ skill, old }: { skill: string; old: boolean }) {
   if (wheel.picked !== null) {
     const topic = wheel.picked;
     const result = resultOf(state, skill, topic);
-    if (result === "strong") return card(label.strong, topicName(skill, topic), <>{why(topic)}<button type="button" className="phh-btn-plain" onClick={() => preview("The check")}>Check again</button></>);
+    if (result === "strong") return card(label.strong, topicName(skill, topic), <>{why(topic)}<button type="button" className="phh-btn-plain" onClick={() => preview("The check", `Check ${lower(topicName(skill, topic))} in ${skill}`)}>Check again</button></>);
     return card(label[result ?? "unchecked"], topicName(skill, topic), <>{why(topic)}{!old && main(result ? "Practise this" : "Check this", () => run(topic))}</>, "5 min");
   }
   if (old) return card(`Set ${wheel.shownSet[skill] + 1}`, "You finished this set", <><p>These topics stay strong when you change the job.</p><button type="button" className="phh-btn-plain" onClick={() => update(draft => { draft.wheel.shownSet[skill] = draft.wheel.sets[skill].length - 1; })}>Back to your set</button></>);

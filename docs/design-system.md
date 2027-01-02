@@ -411,3 +411,17 @@ Skills answers two questions: what am I good at, and what should I practise next
 - **Practise your answers** follows the chosen job, its next round and the resume. Each question says why it is there. Results are Clear, Nearly there or Needs work, never a score.
 - **My examples** are five real moments in three parts: what happened, what I did, the result. ResKit asks a question to help, and the user always writes the facts. A question that needs an unwritten example shows "Write example" first.
 - The rules are in `data/skills.ts`, and styles are in `pages/skills.css` with the prefix `phs-`.
+
+### Practice Hub: Skill test
+
+The skill test checks what the user really knows. It uses the full page under the application header, without the Practice Hub title and tabs, so it feels like a real test.
+
+- **Each case is its own page:** start, one page for each of the six question types, before you finish, three results, and a right and a wrong answer.
+- **Side by side.** The question and its code are on the left, on a soft grey gradient. Everything the user can press is on the right, on white. On a phone the question comes first.
+- **Six question types:** pick one, pick all that apply, read the code, find the mistake (press the line), fill the gap, and put in order. Skills without code use only pick one, pick all and put in order. Speaking is part of Practise your answers, and writing code comes with the code editor in the next phase.
+- **Answers show only at the end.** During the test nothing says what is right. The user can go back, skip, mark a question for later and change an answer. There is no time limit, only the time used.
+- **Before finishing**, one screen lists the questions with no answer and the marked ones. A question with no answer counts as not right.
+- **The result has no percentage.** It shows the level or Strong / Needs practice, "2 of 2 right" for each topic, and one next step. A test that started in Home or the Practice plan leads back there.
+- **After the test**, every question shows the user's answer, the right answer, the reason and its source. A topic that needs practice comes back in the plan after two days, with new questions.
+- Code always uses the Ask ResKit code colours (`CodeLine`).
+- Sample questions are in `data/checks.ts`. People must check every real question before it is used. Styles are in `pages/test.css` with the prefix `pht-`.

@@ -160,6 +160,20 @@ export function cancelInterview(state: PlanState, index: number) {
   makePlan(state);
 }
 
+/** Saves the result of a check in the plan. A topic that still needs practice comes back in two days. */
+export function saveCheck(state: PlanState, id: string, result: string, strong: boolean) {
+  const plan = structuredClone(state);
+  const item = plan.items.find(step => step.id === id);
+  if (!item) return plan;
+  if (!strong) {
+    const day = addDays(today, 2);
+    plan.items.push({ ...item, id: `${id}-again`, why: "Some answers were not right yet", day, planned: day, moved: false });
+  }
+  Object.assign(item, { done: true, day: today, result });
+  arrange(plan);
+  return plan;
+}
+
 /** The next open steps as cards for Home. */
 export const nextCards = (state: PlanState): PlanStep[] =>
   openItems(state).slice(0, 4).map(({ id, kind, art, name, why, minutes, day }) => ({ id, kind, art, name, why, minutes, done: false, when: dayName(day), date: day }));

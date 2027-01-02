@@ -89,7 +89,7 @@ function BeforeInterview() {
       <NextStep art={next.art} label={`Next step, ${lower(next.when)}`} name={next.name} why={next.why} />
       <Progress label="Your plan" done={steps.filter(step => step.done).length} of={4} />
       <ToFix />
-      <footer><button type="button" className="phh-btn-main" onClick={() => preview(stepScreen[next.kind])}>Start, {next.minutes} min</button></footer>
+      <footer><button type="button" className="phh-btn-main" onClick={() => preview(stepScreen[next.kind], next.name)}>Start, {next.minutes} min</button></footer>
     </>
   );
 }
