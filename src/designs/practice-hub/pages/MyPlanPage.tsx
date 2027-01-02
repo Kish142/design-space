@@ -61,6 +61,7 @@ export function MyPlanPage({ page }: { page: PlanCase }) {
   const finish = (item: PlanItem) => {
     const check = item.kind === "check" ? checkForStep(item.name) : undefined;
     if (check) { navigate(skillRoutes[homeCase(page)], { state: { check: { id: check.id, from: "Practice plan", step: item.id }, plan: state } satisfies Handover }); return; }
+    if (item.kind === "speak") { navigate(skillRoutes[homeCase(page)], { state: { speak: { name: item.name, from: "Practice plan", step: item.id }, plan: state } satisfies Handover }); return; }
     setChange(undefined);
     change(item, { done: true, day: today, result: item.kind === "check" ? "8 of 10 right" : "All clear" });
     show("Sample result added", item.kind === "check" ? "This topic has no sample questions yet." : `${stepScreen[item.kind]} is not designed yet.`);

@@ -6,7 +6,7 @@ import type { PlanCase } from "./data/schedule";
 import { MyPlanPage } from "./pages/MyPlanPage";
 import { PracticeHomePage } from "./pages/PracticeHomePage";
 import { SkillsPage } from "./pages/SkillsPage";
-import type { SkillsView } from "./pages/SkillsPage";
+import type { SkillsView, SpeakStart } from "./pages/SkillsPage";
 
 const home = (id: string, title: string, page: HomeCase | "ready") => ({ id, title, component: () => createElement(PracticeHomePage, { page }) });
 const plan = (id: string, title: string, page: PlanCase) => ({ id, title, component: () => createElement(MyPlanPage, { page }) });
@@ -18,6 +18,8 @@ const test = (id: string, title: string, start: Partial<TestStart> = {}, checkId
   ({ id, title, component: () => createElement(SkillsPage, { page, start: "check", checkId, test: { phase: "test", at: 0, answers: {}, ...start } }) });
 /** A question in the middle of a test, with the ones before it answered. */
 const question = (id: string, title: string, at: number) => test(id, title, { at, answers: Object.fromEntries(Object.entries(level).filter(([i]) => Number(i) < at)) });
+
+const speak = (id: string, title: string, phase: SpeakStart["phase"], tries: SpeakStart["tries"] = []) => ({ id, title, component: () => createElement(SkillsPage, { page: "none", start: "speak", speak: { phase, tries } }) });
 
 /** Practice Hub is the new name of Interview Hub. Each case is its own page. Mock interviews follows once it is agreed. */
 export const practiceHub: DesignModule = {
@@ -56,6 +58,14 @@ export const practiceHub: DesignModule = {
     test("test-result-practice", "Skill test result: needs practice", { phase: "result", answers: { ...effects, 1: [1], 3: [] } }, "react-effects", "none"),
     test("test-answer-right", "Skill test answers: right", { phase: "review", at: 4, answers: level }),
     test("test-answer-wrong", "Skill test answers: wrong", { phase: "review", at: 6, answers: level }),
+    speak("speak-get-ready", "Speaking practice: get ready", "ready"),
+    speak("speak-recording", "Speaking practice: the user speaks", "speaking"),
+    speak("speak-microphone-off", "Speaking practice: microphone is off", "blocked"),
+    speak("speak-type-instead", "Speaking practice: type instead", "typing"),
+    speak("speak-needs-work", "Speaking feedback: needs work", "feedback", ["Needs work"]),
+    speak("speak-nearly-there", "Speaking feedback: nearly there", "feedback", ["Nearly there"]),
+    speak("speak-clear", "Speaking feedback: clear", "feedback", ["Nearly there", "Clear"]),
+    speak("speak-saved-recordings", "Speaking practice: saved recordings", "ready", ["Needs work", "Nearly there", "Clear"]),
     skills("skills-examples-empty", "My examples: new user", "new", "examples"),
     skills("skills-examples", "My examples", "none", "examples"),
   ],

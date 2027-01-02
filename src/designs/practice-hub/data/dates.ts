@@ -39,3 +39,6 @@ export function clock(time: string) {
 export const lower = (text: string) => (/^[A-Z]{2}/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1));
 
 export const initials = (text: string) => text.split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+
+/** Seconds as on a stopwatch, such as "1:05". */
+export const stopwatch = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;

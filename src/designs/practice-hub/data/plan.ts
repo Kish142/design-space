@@ -10,7 +10,7 @@ import { explain, levelOf, levels, topicName, todoFor, topicStep, resultOf } fro
 export type StepKind = "check" | "speak" | "mock" | "write";
 export type PlanStep = { id: string; kind: StepKind; art: ArtName; name: string; why: string; minutes: number; done: boolean; when: string; date: string };
 
-/** The screen behind each kind of step. None of them is designed yet. */
+/** The screen behind each kind of step. The mock interview and some writing steps are not designed yet. */
 export const stepScreen: Record<StepKind, string> = { check: "The check", speak: "The speaking practice", mock: "The mock interview", write: "This step" };
 
 export const stepArt: Record<StepKind, ArtName> = { check: "test", speak: "mic", mock: "chat", write: "note" };

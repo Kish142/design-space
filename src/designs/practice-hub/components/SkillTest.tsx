@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, Check as Tick, ChevronRight, Clock, X } from "lucide-react";
 import { ApplicationLayout } from "../../application-layout/layouts/ApplicationLayout";
 import { checkForStep, isAnswered, isRight, scoreTopics } from "../data/checks";
 import type { Check, TopicScore } from "../data/checks";
-import { lower } from "../data/dates";
+import { lower, stopwatch } from "../data/dates";
 import { levelOf, levels, progress, todoFor, topicStep } from "../data/topic-sets";
 import { useHome } from "./home-context";
 import { Icon } from "./parts";
+import { Split } from "./Split";
 import { TestAnswers, TestAsk } from "./TestQuestion";
 
 export type Answers = Record<number, number[]>;
@@ -25,17 +25,8 @@ type Props = {
   openCheck: (id: string) => void;
 };
 
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 /* Short names such as JSX keep their capitals. */
 const small = (name: string) => (name === name.toUpperCase() ? name : lower(name));
-
-/** The question side is on the left, and the answer side is on the right. */
-const Split = ({ question, answers }: { question: ReactNode; answers: ReactNode }) => (
-  <div className="pht-split">
-    <section className="pht-question" data-design-id="pht-question" data-design-name="Question side" data-design-tokens="--text-primary">{question}</section>
-    <section className="pht-answers" data-design-id="pht-answers" data-design-name="Answer side" data-design-tokens="--surface-card --primary">{answers}</section>
-  </div>
-);
 
 /** A skill test on the full page. The answers show only after the test is finished. */
 export function SkillTest({ check, start, planned, back, finish, openCheck }: Props) {
@@ -92,7 +83,7 @@ export function SkillTest({ check, start, planned, back, finish, openCheck }: Pr
           {showsQuestion && <ol>{questions.map(({ ask }, i) => (
             <li key={ask}><button type="button" aria-label={`Question ${i + 1}${review ? (right[i] ? ", right" : ", not right") : answered[i] ? ", answered" : ""}${!review && marked.includes(i) ? ", marked" : ""}`} aria-current={i === at ? "step" : undefined} data-look={review ? (right[i] ? "right" : "wrong") : answered[i] ? "done" : undefined} data-marked={!review && marked.includes(i) ? "" : undefined} onClick={() => open(phase, i)}>{i + 1}</button></li>
           ))}</ol>}
-          {phase === "test" && <><span className="pht-time" aria-label={`Time used ${clock(time)}`}><Icon as={Clock} />{clock(time)}</span><button type="button" className="pht-line" onClick={() => open("finish")}>Finish test</button></>}
+          {phase === "test" && <><span className="pht-time" aria-label={`Time used ${stopwatch(time)}`}><Icon as={Clock} />{stopwatch(time)}</span><button type="button" className="pht-line" onClick={() => open("finish")}>Finish test</button></>}
         </header>
         {leaving && <div className="pht-stop" role="alertdialog" aria-label="Leave the test?"><p><b>Leave the test?</b> Your answers will not be saved.</p><button type="button" className="pht-line" onClick={() => setLeaving(false)}>Keep going</button><button type="button" className="pht-plain" onClick={back.open}>Leave</button></div>}
 

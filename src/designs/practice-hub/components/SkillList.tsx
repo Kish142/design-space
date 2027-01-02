@@ -97,10 +97,10 @@ function Skills({ open }: { open: (skill: string) => void }) {
 
 const tone: Record<SpeakResult, string> = { Clear: "phh-is-green", "Nearly there": "phh-is-blue", "Needs work": "phh-is-amber" };
 
-type AnswerProps = { examples: Example[]; results: Record<string, SpeakResult>; practise: (answer: Answer) => void; write: (example: number) => void };
+type AnswerProps = { examples: Example[]; results: Record<string, SpeakResult>; practise: (answer: Answer) => void; /** Opens the last recording. */ review: (answer: Answer) => void; write: (example: number) => void };
 
 /** One question at a time, out loud. A question that needs an example asks for the example first. */
-function PractiseAnswers({ examples, results, practise, write }: AnswerProps) {
+function PractiseAnswers({ examples, results, practise, review, write }: AnswerProps) {
   const { state } = useHome();
   const { note, answers } = answersFor(state);
   return (
@@ -114,7 +114,7 @@ function PractiseAnswers({ examples, results, practise, write }: AnswerProps) {
             <li key={id}>
               <Art name={art} />
               <div><b>{question}</b><p>{why}</p></div>
-              {result ? <em className={`phh-tag ${tone[result]}`}>{result}</em> : <em className="phs-none">{missing ? "Needs an example" : example !== undefined ? "Example ready" : "Not tried yet"}</em>}
+              {result ? <><button type="button" className="phh-link" aria-label={`See the recording: ${question}`} onClick={() => review(answer)}>See recording</button><em className={`phh-tag ${tone[result]}`}>{result}</em></> : <em className="phs-none">{missing ? "Needs an example" : example !== undefined ? "Example ready" : "Not tried yet"}</em>}
               {missing ? <button type="button" className="phh-btn-plain" aria-label={`Write the example for: ${question}`} onClick={() => write(example)}>Write example</button>
                 : <button type="button" className="phh-btn-plain" aria-label={`${result ? "Try again" : "Start"}: ${question}`} onClick={() => practise(answer)}>{result ? "Try again" : "Start"}, {minutes} min</button>}
             </li>

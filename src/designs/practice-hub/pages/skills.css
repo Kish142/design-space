@@ -539,3 +539,6 @@
     width: 100%;
   }
 }
+.phs-speak .phh-link {
+  flex: none;
+}

@@ -38,7 +38,8 @@ export function PracticeHomePage({ page }: { page: HomeCase | "ready" }) {
     selectJob: index => update(draft => { draft.current = index; draft.waiting = false; refit(draft); }),
     preview: (screen, step) => {
       const check = screen === "The check" && step ? checkForStep(step) : undefined;
-      if (check) navigate(skillRoutes[state.page], { state: { check: { id: check.id, from: "Home" }, plan } satisfies Handover });
+      if (screen === "The speaking practice" && step) navigate(skillRoutes[state.page], { state: { speak: { name: step, from: "Home" }, plan } satisfies Handover });
+      else if (check) navigate(skillRoutes[state.page], { state: { check: { id: check.id, from: "Home" }, plan } satisfies Handover });
       else if (screen === "The Skills tab") openSkills();
       else show(screen, "This screen is not designed yet.");
     },

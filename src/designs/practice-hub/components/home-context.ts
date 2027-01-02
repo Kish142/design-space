@@ -7,7 +7,7 @@ export type HomeActions = {
   update: (change: (state: HomeState) => void) => void;
   /** Follow another application or interview. */
   selectJob: (index: number) => void;
-  /** Say that a button leads to a screen that is not designed yet. With the name of a check step, it opens that check when it has sample questions. */
+  /** Say that a button leads to a screen that is not designed yet. With the name of a step, it opens the skill test or the speaking practice when there is a sample for it. */
   preview: (screen: string, step?: string) => void;
   notify: (message: string) => void;
   /** Open another Home page, for example after the interview is finished. */

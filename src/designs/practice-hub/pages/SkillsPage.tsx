@@ -7,30 +7,40 @@ import type { HomeActions } from "../components/home-context";
 import { MyExamples } from "../components/MyExamples";
 import { Icon } from "../components/parts";
 import { PracticeShell } from "../components/PracticeShell";
+import { SpeakingPractice } from "../components/SpeakingPractice";
+import type { SpeakPhase } from "../components/SpeakingPractice";
 import { SkillTest } from "../components/SkillTest";
 import type { TestStart } from "../components/SkillTest";
 import { SkillList, SkillTitle, TopicList } from "../components/SkillList";
 import { TopicWheel } from "../components/TopicWheel";
 import { checkForStep, getCheck, isRight, scoreTopics } from "../data/checks";
+import { today } from "../data/dates";
 import { startHome } from "../data/home-state";
 import type { Handover, HomeCase } from "../data/home-state";
-import { partsDone, startExamples, startAnswerResults } from "../data/skills";
-import { saveCheck } from "../data/schedule";
+import { answersFor, partsDone, startAnswerResults, startExamples } from "../data/skills";
+import type { Answer, SpeakResult } from "../data/skills";
+import { saveResult } from "../data/schedule";
+import type { PlanState } from "../data/schedule";
+import { answerForExample, answerForStep, recordingKey, sampleTries } from "../data/speaking";
+import type { Recording } from "../data/speaking";
 import { refit, saveTopics } from "../data/topic-sets";
 import { homeRoutes, planRoutes, tabRoute } from "./routes";
 import "./practice-home.css";
 import "./skills.css";
 import "./test.css";
+import "./speaking.css";
 
 type Notice = { id: number; title: string; description?: string };
 /** What the page opens with: the list, one skill, or the user's examples. */
-export type SkillsView = "skills" | "skill" | "examples" | "check";
+export type SkillsView = "skills" | "skill" | "examples" | "check" | "speak";
+/** Where the speaking practice opens, and the results of the tries before it. */
+export type SpeakStart = { phase: SpeakPhase; tries: SpeakResult[] };
 
 /** Skills: what the user knows, what to practise next, and the examples they tell. */
-export function SkillsPage({ page, start = "skills", checkId, test }: { page: HomeCase; start?: SkillsView; /** A test that is open, and where it opens. */ checkId?: string; test?: TestStart }) {
+export function SkillsPage({ page, start = "skills", checkId, test, speak }: { page: HomeCase; start?: SkillsView; /** A test that is open, and where it opens. */ checkId?: string; test?: TestStart; speak?: SpeakStart }) {
   const navigate = useNavigate();
   const handover = useLocation().state as Handover | null;
-  const [started, setStarted] = useState(handover?.check);
+  const [started, setStarted] = useState<{ from: "Home" | "Practice plan"; step?: string } | undefined>(handover?.check ?? handover?.speak);
   const [check, setCheck] = useState(() => getCheck(handover?.check?.id ?? checkId ?? ""));
   const [state, setState] = useState(() => {
     const first = startHome(page, page === "after" ? { asked: true } : {});
@@ -39,10 +49,11 @@ export function SkillsPage({ page, start = "skills", checkId, test }: { page: Ho
   });
   const [plan, setPlan] = useState(handover?.plan);
   const [round, setRound] = useState(0);
-  const [view, setView] = useState<SkillsView>(handover?.check ? "check" : start);
-  const [results, setResults] = useState(() => startAnswerResults(page));
+  const [view, setView] = useState<SkillsView>(handover?.check ? "check" : handover?.speak ? "speak" : start);
   const [example, setExample] = useState<number>();
   const [examples, setExamples] = useState(() => startExamples(page));
+  const [recordings, setRecordings] = useState<Record<string, Recording[]>>(() => (speak ? { "example-0": sampleTries(speak.tries) } : Object.fromEntries(Object.entries(startAnswerResults(page)).map(([id, result]) => [id, sampleTries([result])]))));
+  const [speaking, setSpeaking] = useState<{ answer: Answer; /** The user chose it from the list, so there is a next question. */ listed?: boolean; phase?: SpeakPhase }>(() => ({ answer: (handover?.speak && answerForStep(state, handover.speak.name)) || answerForExample(examples, 0), phase: speak?.phase }));
   const [notice, setNotice] = useState<Notice>();
   const top = useRef<HTMLDivElement>(null);
   const opened = useRef(view);
@@ -50,10 +61,9 @@ export function SkillsPage({ page, start = "skills", checkId, test }: { page: Ho
   const show = (title: string, description?: string) => setNotice(current => ({ id: (current?.id ?? 0) + 1, title, description }));
   const update: HomeActions["update"] = change => setState(current => { const next = structuredClone(current); change(next); return next; });
   const openCheck = (id: string) => { setCheck(getCheck(id)); setRound(round + 1); setView("check"); };
-  const goBack = () => {
-    if (!started) { openSkill(check.skill); return; }
+  const goBack = (plan?: PlanState) => {
     const home = page === "new" && plan ? "ready" : page;
-    navigate((started.from === "Home" ? homeRoutes : planRoutes)[home], { state: { plan } satisfies Handover });
+    if (started) navigate((started.from === "Home" ? homeRoutes : planRoutes)[home], { state: { plan } satisfies Handover });
   };
   const actions: HomeActions = {
     state,
@@ -68,19 +78,48 @@ export function SkillsPage({ page, start = "skills", checkId, test }: { page: Ho
     openCase: next => navigate(homeRoutes[next]),
   };
   const openSkill = (skill: string) => { update(draft => { Object.assign(draft.wheel, { skill, picked: null, reasonFilter: null }); }); setView("skill"); };
+  /* The questions of the list that the user can answer now. */
+  const ready = answersFor(state).answers.filter(({ example }) => example === undefined || partsDone(examples[example]) === 3);
+  const results = Object.fromEntries(answersFor(state).answers.flatMap(answer => { const last = recordings[recordingKey(answer)]?.at(-1); return last ? [[answer.id, last.result]] : []; }));
+  const startSpeaking = (answer: Answer, listed: boolean, phase: SpeakPhase = "ready") => { setSpeaking({ answer, listed, phase }); setView("speak"); };
   const toast = notice && <div className="phh-toast"><AuroraToast key={notice.id} tone="info" label="Preview" title={notice.title} description={notice.description} duration={4000} onClose={() => setNotice(undefined)} /></div>;
   if (view === "check") return (
     <HomeContext value={actions}>
       <SkillTest key={`${check.id}-${round}`} check={check} start={round ? undefined : test} planned={!!started} openCheck={id => { setStarted(undefined); openCheck(id); }}
-        back={{ label: !started ? check.skill : started.from, open: goBack }}
+        back={{ label: !started ? check.skill : started.from, open: () => (started ? goBack(plan) : openSkill(check.skill)) }}
         finish={(right, topics) => {
           update(draft => saveTopics(draft, check.skill, topics));
           const step = started?.step;
-          if (step && plan) setPlan(saveCheck(plan, step, `${right.filter(Boolean).length} of ${right.length} right`, topics.every(({ strong }) => strong)));
+          if (step && plan) setPlan(saveResult(plan, step, `${right.filter(Boolean).length} of ${right.length} right`, topics.every(({ strong }) => strong)));
         }} />
       {toast}
     </HomeContext>
   );
+  if (view === "speak") {
+    const { answer, listed, phase } = speaking;
+    const key = recordingKey(answer);
+    const tries = recordings[key] ?? [];
+    const place = ready.findIndex(({ id }) => id === answer.id);
+    const following = listed ? ready[place + 1] : undefined;
+    const leave = () => {
+      if (!started) { setView(listed ? "skills" : "examples"); return; }
+      const last = tries.at(-1);
+      goBack(started.step && plan && last?.date === today ? saveResult(plan, started.step, last.result, last.result === "Clear") : plan);
+    };
+    return (
+      <HomeContext value={actions}>
+        <SpeakingPractice key={`${answer.id}-${phase}`} answer={answer} examples={examples} start={phase} recordings={tries}
+          change={next => {
+            setRecordings({ ...recordings, [key]: next });
+            const { example } = answer;
+            if (example !== undefined && next.length > tries.length) setExamples(items => items.map((item, i) => (i === example ? { ...item, told: true } : item)));
+          }}
+          place={listed ? `Question ${place + 1} of ${ready.length}` : undefined} next={following && (() => startSpeaking(following, true))}
+          back={{ label: started ? started.from : listed ? "Skills" : "My examples", open: leave }} />
+        {toast}
+      </HomeContext>
+    );
+  }
   return (
     <HomeContext value={actions}>
       <PracticeShell tab="Skills" onTab={tab => { const route = tabRoute(tab, page); if (route) navigate(route); else actions.preview(tab); }}>
@@ -100,11 +139,11 @@ export function SkillsPage({ page, start = "skills", checkId, test }: { page: Ho
               </div>
               {view === "skills" ? (
                 <SkillList open={openSkill} examples={examples} results={results} write={index => { setExample(index); setView("examples"); }}
-                  practise={({ id }) => { setResults({ ...results, [id]: results[id] ? "Clear" : "Nearly there" }); show("Sample result added", "The speaking practice is not designed yet."); }} />
+                  practise={answer => startSpeaking(answer, true)} review={answer => startSpeaking(answer, true, "feedback")} />
               ) : (
                 <MyExamples start={example} examples={examples} speak={() => actions.preview("Speaking your example")}
                   save={(index, parts) => { setExamples(items => items.map((item, i) => (i === index ? { ...item, ...parts } : item))); show(partsDone(parts) === 3 ? "Your example is ready to use" : "Saved. You can finish it later."); }}
-                  tell={index => { setExamples(items => items.map((item, i) => (i === index ? { ...item, told: true } : item))); show("Sample result added", "The speaking practice is not designed yet."); }} />
+                  tell={index => { setExample(index); startSpeaking(answerForExample(examples, index), false); }} />
               )}
             </>
           )}

@@ -425,3 +425,16 @@ The skill test checks what the user really knows. It uses the full page under th
 - **After the test**, every question shows the user's answer, the right answer, the reason and its source. A topic that needs practice comes back in the plan after two days, with new questions.
 - Code always uses the Ask ResKit code colours (`CodeLine`).
 - Sample questions are in `data/checks.ts`. People must check every real question before it is used. Styles are in `pages/test.css` with the prefix `pht-`.
+
+### Practice Hub: Speaking practice
+
+The user answers one interview question out loud, reads the feedback and tries again. It uses the same full page as the skill test (`Split`), with the question on the left.
+
+- **Each case is its own page:** get ready, the user speaks, microphone is off, type instead, the three results, and saved recordings.
+- **Notes, not a script.** A question with an example shows the facts that the user wrote in My examples. Other questions show three parts to cover. The notes can be hidden, and they start closed after the first try.
+- **The transcript shows live** while the user speaks, and they can hide it. In the feedback it shows the time of each line, marks on the exact words, and a quiet mark on words such as "um". The user can listen, copy the text, and correct a word that ResKit heard wrong.
+- **Feedback comes straight after each answer:** Clear, Nearly there or Needs work, never a score. It shows which parts were said, one thing to change, and what went well.
+- **Recordings are saved** with their transcript, so the user can come back to every try. They can delete a try at any time, and ResKit asks once before it does. The screen says this before the user speaks.
+- **Typing always works** for users who can't speak now, or whose microphone is off.
+- It opens from Practise your answers, My examples, Home and the Practice plan, and it leads back to where it started. An answer that is not clear yet comes back in the plan after two days.
+- The sample answers are in `data/speaking.ts`, and styles are in `pages/speaking.css` with the prefix `phv-`.

@@ -32,7 +32,7 @@ export type HomeState = {
 };
 
 /** What one page passes to the next, for example after "I've finished my interview". */
-export type Handover = { finishedToday?: boolean; nextRound?: boolean; waiting?: boolean; message?: string; /** The plan a new user just made. */ plan?: PlanState; /** The user wrote down what they were asked. */ asked?: boolean; /** Opens a check, and says where it was started. */ check?: { id: string; from: "Home" | "Practice plan"; /** The step of the plan. */ step?: string } };
+export type Handover = { finishedToday?: boolean; nextRound?: boolean; waiting?: boolean; message?: string; /** The plan a new user just made. */ plan?: PlanState; /** The user wrote down what they were asked. */ asked?: boolean; /** Opens a check, and says where it was started. */ check?: { id: string; from: "Home" | "Practice plan"; /** The step of the plan. */ step?: string }; /** Opens the speaking practice for a step, and says where it was started. */ speak?: { name: string; from: "Home" | "Practice plan"; step?: string } };
 
 const job = (role: string, company: string, rest: Partial<Job> = {}): Job =>
   ({ role, company, stage: "", round: "", date: "", time: "", done: [], practisedToday: false, finished: false, ...rest });
