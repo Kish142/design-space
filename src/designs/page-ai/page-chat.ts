@@ -1,16 +1,18 @@
 import type { ResumeDocument, SectionKind } from "../resume-studio/resume.types";
 
 export type Edit = { before: string; after: string; why: string };
-export type Reply = { text: string; edit?: Edit; points?: string[] };
+export type Reply = { text: string; edit?: Edit; points?: string[]; letter?: string; followUp?: { before: string; after: string }; jobs?: { id: string; label: string; note: string }[] };
+/** What a page tells its chat: what it is looking at, what to suggest and how to answer. */
+export type ChatTopic = { title: string; noun: string; heading: string; reading: string; suggestions: { question: string; note: string }[]; replyTo: (question: string) => Reply };
 export type ChatMessage = { id: number; question: string; reply?: Reply; fromAsk?: boolean };
 
-export const suggestions = ["Make my first bullet stronger", "Shorten my summary", "What is missing from my resume?"];
+const suggestions = ["Make my first bullet stronger", "Shorten my summary", "What is missing from my resume?"];
 
 // Sample rewrites. Each one uses only facts that are already in the sample resume.
 const bullet: Edit = {
   before: "Built reusable React components for customer-facing products.",
   after: "Built reusable, accessible React and TypeScript components for customer-facing products.",
-  why: "It names TypeScript and accessibility. Both are in your summary, but not in this job.",
+  why: "It adds two skills that are already in your summary.",
 };
 const summary: Edit = {
   before: "Frontend developer with 4+ years of experience building scalable web applications. Skilled in React, TypeScript, and creating accessible interfaces with a focus on performance and user experience.",
@@ -23,15 +25,29 @@ const optional: [SectionKind, string][] = [
   ["links", "Links: your portfolio"],
 ];
 
-export function replyTo(question: string, doc: ResumeDocument): Reply {
+function replyTo(question: string, doc: ResumeDocument): Reply {
   const q = question.toLowerCase();
-  if (/bullet|stronger/.test(q)) return { text: "Here's a stronger version of your first bullet at Northstar Labs.", edit: bullet };
+  if (/bullet|stronger/.test(q)) return { text: "Here's a stronger first bullet for Northstar Labs.", edit: bullet };
   if (/summary|shorte/.test(q)) return { text: "Here's a shorter summary.", edit: summary };
   if (/missing|add/.test(q)) {
     const points = optional.filter(([kind]) => !doc.sections.some(s => s.kind === kind && s.visible)).map(([, label]) => label);
     return points.length ? { text: "These are in your career profile, but not in this resume:", points } : { text: "Your projects, certifications and links are all turned on in this resume." };
   }
   return { text: "This is a design preview, so I can only answer the suggested questions for now." };
+}
+
+export const resumeTopic = (doc: ResumeDocument): ChatTopic => ({
+  title: doc.title, noun: "resume", heading: "What should we improve?", reading: "Reading your resume",
+  suggestions: suggestions.map(question => ({ question, note: suggestionNote(question, doc) })),
+  replyTo: question => replyTo(question, doc),
+});
+
+/** The line under each suggestion: what it would work on. */
+function suggestionNote(question: string, doc: ResumeDocument) {
+  const first = (kind: SectionKind) => doc.sections.find(s => s.kind === kind)?.records[0]?.values;
+  if (question === suggestions[0]) { const job = first("experience"); return [job?.title, job?.organization].filter(Boolean).join(", "); }
+  if (question === suggestions[1]) return `${(first("summary")?.description ?? "").split(/\s+/).filter(Boolean).length} words now`;
+  return "Checked against your career profile";
 }
 
 export const resumeHas = (doc: ResumeDocument, text: string) => doc.sections.some(s => s.records.some(r => r.values.description?.includes(text)));

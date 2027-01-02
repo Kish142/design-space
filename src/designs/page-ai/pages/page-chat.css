@@ -3,9 +3,8 @@
 .pc button { cursor:pointer; }
 .pc button:disabled { cursor:default; opacity:.5; }
 .pc :is(button,input):focus-visible { outline:2px solid var(--secondary); outline-offset:2px; }
-.app-shell-content:has(> .pc) { position:relative; }
 /* Keeps the preview note clear of the button */
-.app-shell-content:has(> .pc) .rs-preview-footer { padding-right:150px; }
+.rs-workspace:has(> .pc:is([data-look=first],[data-look=round],[data-look=beside])) .rs-preview-footer { padding-right:150px; }
 
 .pc-button { flex:none; display:flex; align-items:center; gap:9px; height:48px; padding:0 20px 0 16px; border:1px solid var(--primary-200); border-radius:999px; background:var(--primary); color:var(--text-inverse); font:600 14px/20px var(--font-body); box-shadow:0 6px 18px #04463540; transition:transform 160ms ease-out; }
 .pc-button:hover { background:var(--primary-100); transform:translateY(-1px); }
@@ -61,3 +60,22 @@
 @keyframes pc-open { from { opacity:0; transform:translateY(8px) scale(.98); } }
 @media (prefers-reduced-motion:reduce) { .pc-window, .pc-logo path, .pc-logo line { animation:none !important; } .pc-button { transition:none; } }
 @media print { .pc { display:none; } }
+
+/* On pages that scroll, the chat sits over the page area instead of inside it */
+.app-shell-main:has(> .pc) { position:relative; }
+.app-shell-main > .pc[data-corner] { right:28px; bottom:22px; height:calc(100% - 196px); }
+.app-shell-main:has(> .pc) .ja-page { padding-bottom:92px; }
+.pc-window header small > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.pc-window header small > svg { flex:none; }
+.pc .pc-jobs { gap:0; padding:0; list-style:none; border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; background:var(--surface-card); }
+.pc-jobs li + li { border-top:1px solid var(--border-default); }
+.pc-jobs a { display:flex; align-items:center; gap:10px; padding:9px 12px; color:var(--text-secondary); text-decoration:none; }
+.pc-jobs a:hover { background:var(--surface-tint); color:var(--primary); }
+.pc-jobs a:focus-visible { outline:2px solid var(--secondary); outline-offset:-3px; border-radius:12px; }
+.pc-jobs span { flex:1; min-width:0; }
+.pc-jobs strong { display:block; font-size:13px; line-height:19px; font-weight:600; color:var(--text-primary); }
+.pc-jobs small { display:block; font-size:12px; line-height:17px; }
+.pc-edit .pc-letter { padding:10px 12px; border:1px solid var(--border-strong); border-radius:12px; white-space:pre-line; color:var(--text-primary); }
+.pc-apply:has(svg) { display:inline-flex; align-items:center; gap:7px; }
+/* Saved messages show beside the chat button, not over it */
+.app-shell-main:has(> .pc) .ja-toast { right:auto; left:50%; transform:translateX(-50%); }
