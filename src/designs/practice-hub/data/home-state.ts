@@ -32,7 +32,7 @@ export type HomeState = {
 };
 
 /** What one page passes to the next, for example after "I've finished my interview". */
-export type Handover = { finishedToday?: boolean; nextRound?: boolean; waiting?: boolean; message?: string; /** The plan a new user just made. */ plan?: PlanState };
+export type Handover = { finishedToday?: boolean; nextRound?: boolean; waiting?: boolean; message?: string; /** The plan a new user just made. */ plan?: PlanState; /** The user wrote down what they were asked. */ asked?: boolean };
 
 const job = (role: string, company: string, rest: Partial<Job> = {}): Job =>
   ({ role, company, stage: "", round: "", date: "", time: "", done: [], practisedToday: false, finished: false, ...rest });
@@ -55,7 +55,7 @@ const wrote: PastPractice = { kind: "example", name: "Example: a project you led
 
 const openCheck: Unfinished = { art: "test", name: "TypeScript check", note: "Question 4 of 10", part: 0.3 };
 const openMock: Unfinished = { art: "chat", name: "Mock interview with Kofi", note: "Question 2 of 3", part: 0.33 };
-const openExample: Unfinished = { art: "note", name: "Example: a mistake you made", note: "Part 2 of 4", part: 0.25 };
+const openExample: Unfinished = { art: "note", name: "Example: a mistake you made", note: "Part 2 of 3", part: 0.33 };
 
 /** What changes from case to case, and how much was practised in each skill. */
 const samples: Record<HomeCase, () => Pick<HomeState, "jobs"> & Partial<HomeState> & { practised?: [skill: string, times: number][] }> = {
@@ -88,6 +88,7 @@ export function startHome(page: HomeCase, handover: Handover = {}): HomeState {
   startWheel(state);
   practised.forEach(([skill, times]) => { for (let i = 0; i < times; i++) act(state, skill); });
 
+  if (handover.asked) { state.wheel.asked.React = [12]; state.wheel.reasons.React[12] = "asked"; }
   if (handover.finishedToday) state.jobs[0].date = today;
   if (handover.nextRound) {
     Object.assign(state.jobs[0], { round: "Hiring manager round", date: "2026-11-04", time: "14:00", done: [], practisedToday: false });

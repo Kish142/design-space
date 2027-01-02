@@ -399,3 +399,15 @@ The tab is called Practice plan, not My plan, because "My plan" can be read as t
 - Two interviews: the nearest one comes first, and a step that both need is done once.
 - The day never goes over the chosen minutes unless an interview is near, and then the page says so.
 - The rules are in `data/schedule.ts` and the steps in `data/plan.ts`. Styles are in `pages/my-plan.css`, with the Home classes as the base.
+
+### Practice Hub: Skills
+
+Skills answers two questions: what am I good at, and what should I practise next. The Practice plan chooses for the user, and here the user can see everything and choose.
+
+- **Each case is its own page:** new user, no interview yet, interview in 4 days, interview today, after the interview, one skill, and My examples with and without saved examples.
+- **One skill to work on now.** A question from a real interview comes first, then a mistake, then the skill that is furthest along. On the interview day nothing new is suggested.
+- **"For" changes the whole tab.** With all profiles it shows all 14 skills. With a job it shows only the skills that count for that job.
+- **One skill page** uses the same topic wheel as Home (`TopicWheel solo`), with every topic below it in three groups.
+- **Practise your answers** follows the chosen job, its next round and the resume. Each question says why it is there. Results are Clear, Nearly there or Needs work, never a score.
+- **My examples** are five real moments in three parts: what happened, what I did, the result. ResKit asks a question to help, and the user always writes the facts. A question that needs an unwritten example shows "Write example" first.
+- The rules are in `data/skills.ts`, and styles are in `pages/skills.css` with the prefix `phs-`.

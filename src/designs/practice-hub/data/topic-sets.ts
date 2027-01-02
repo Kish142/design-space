@@ -47,7 +47,7 @@ const jobTag = (state: HomeState) => jobTags[currentJob(state).role] ?? "p";
 export function progress(state: HomeState, skill: string) {
   const needed = neededTopics(skillLibrary[skill], jobTag(state));
   const strong = needed.filter(i => isStrong(state, skill, i)).length;
-  return { strong, needed: needed.length, share: strong / needed.length };
+  return { strong, needed: needed.length, share: needed.length ? strong / needed.length : 0 };
 }
 
 export const levels = ["Not checked", "Starting", "Developing", "Ready"] as const;

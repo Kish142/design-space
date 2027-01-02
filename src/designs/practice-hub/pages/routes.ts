@@ -1,4 +1,6 @@
 import type { HomeCase } from "../data/home-state";
+import { homeCase } from "../data/schedule";
+import type { PlanCase } from "../data/schedule";
 
 const pages = (tab: string): Record<HomeCase, string> => ({
   new: `/designs/practice-hub/${tab}-new-user`,
@@ -9,4 +11,12 @@ const pages = (tab: string): Record<HomeCase, string> => ({
 });
 
 export const homeRoutes = { ...pages("home"), ready: "/designs/practice-hub/home-plan-ready" };
+export const skillRoutes = pages("skills");
+
 export const planRoutes = { ...pages("plan"), new: "/designs/practice-hub/plan-first-questions", ready: "/designs/practice-hub/plan-ready", found: "/designs/practice-hub/plan-interview-found" };
+
+/** The page behind a tab. Mock interviews is not designed yet. */
+export function tabRoute(tab: string, page: PlanCase) {
+  const home = homeCase(page);
+  return tab === "Home" ? homeRoutes[home] : tab === "Practice plan" ? planRoutes[home] : tab === "Skills" ? skillRoutes[home] : undefined;
+}

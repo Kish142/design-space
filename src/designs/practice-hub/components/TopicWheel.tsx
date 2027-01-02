@@ -35,7 +35,7 @@ function slice(i: number, count: number, radius: number, gap: number, centre: nu
 }
 const tick = { stroke: "#fff", fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-function MiniWheel({ results, size, children }: { results: Shown[]; size: number; children?: ReactNode }) {
+export function MiniWheel({ results, size, children }: { results: Shown[]; size: number; children?: ReactNode }) {
   return (
     <svg className="phh-mini" width={size} height={size} viewBox="0 0 50 50" aria-hidden="true">
       {results.map((result, i) => <path key={i} d={slice(i, results.length, 21, results.length > 1 ? 0.09 : 0.01, 25)} stroke={colour[result]} strokeWidth="6" fill="none" />)}
@@ -156,7 +156,7 @@ function NextCard({ skill, old }: { skill: string; old: boolean }) {
 }
 
 /** Skill assessment: the skills on the left, one set of up to 8 topics as a wheel, and the next step on the right. */
-export function TopicWheel() {
+export function TopicWheel({ solo }: { /** Only the open skill, for its own page in the Skills tab. */ solo?: boolean }) {
   const { state, update, preview } = useHome();
   const { wheel } = state;
   const { skill } = wheel;
@@ -171,9 +171,9 @@ export function TopicWheel() {
     ? `${ready} of ${names.length} skills ready for ${isJob(state) ? currentJob(state).company : "your profiles"}`
     : `${profileSkillCount} skills from your profile, none checked yet`;
   return (
-    <Section id="skills" title="Skill assessment" note={note} aside={<ul className="phh-wheel-key">{(["strong", "weak", "unchecked"] as const).map(result => <li key={result}><i style={{ background: colour[result] }} />{label[result]}</li>)}</ul>}>
-      <div className="phh-wheel-grid">
-        <div>
+    <Section id="skills" title={solo ? "Topics" : "Skill assessment"} note={solo ? "Press a topic to practise it" : note} aside={<ul className="phh-wheel-key">{(["strong", "weak", "unchecked"] as const).map(result => <li key={result}><i style={{ background: colour[result] }} />{label[result]}</li>)}</ul>}>
+      <div className={`phh-wheel-grid ${solo ? "phh-is-solo" : ""}`}>
+        {!solo && <div>
           <ul className="phh-wheel-skills">
             {names.map(name => (
               <li key={name}>
@@ -185,7 +185,7 @@ export function TopicWheel() {
             ))}
           </ul>
           <button type="button" className="phh-link phh-wheel-all" onClick={() => preview("The Skills tab")}>See all {profileSkillCount} skills</button>
-        </div>
+        </div>}
         <div className="phh-wheel-main">
           <ol className="phh-wheel-sets" aria-label="Sets">
             {sets.map((set, i) => {

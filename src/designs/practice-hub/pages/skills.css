@@ -1,0 +1,541 @@
+/* Skills. It uses the Practice Hub classes from practice-home.css. */
+.phs [data-level="0"] {
+  --level: #b9c8c2;
+  --level-text: #5b6e65;
+  --level-soft: #eef2f0;
+}
+.phs [data-level="1"] {
+  --level: #eba63e;
+  --level-text: #74480a;
+  --level-soft: #fdefd6;
+}
+.phs [data-level="2"] {
+  --level: #4b9ccd;
+  --level-text: var(--info-100);
+  --level-soft: var(--info-300);
+}
+.phs [data-level="3"] {
+  --level: #1c8a5a;
+  --level-text: var(--success-100);
+  --level-soft: var(--success-300);
+}
+.phs em[data-level] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--level-soft);
+  color: var(--level-text);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.phh .phs-switch {
+  align-self: flex-start;
+  justify-self: start;
+  width: fit-content;
+}
+.phh .phs-switch button {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 14.5px;
+}
+.phs .phh-segment em {
+  margin-left: 4px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Top card */
+.phs-levels {
+  padding-bottom: 18px;
+}
+.phs-stack {
+  display: flex;
+  gap: 4px;
+  margin: 4px 20px 16px;
+}
+.phs-stack i {
+  flex: 1 1 0;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--level);
+}
+.phs-levels ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 30px;
+  padding: 0 20px;
+}
+.phs-levels li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.phs-levels li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--level);
+}
+.phh .phs-levels li b {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+/* Skill cards */
+.phs-for {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.phs-for select {
+  max-width: 300px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: 600 13.5px var(--font-body);
+}
+.phh .phs-filter {
+  width: fit-content;
+  margin-bottom: 14px;
+}
+.phs-skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.phh .phs-skills button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 13px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 15px 16px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface-card);
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.phh .phs-skills button:hover {
+  border-color: var(--primary);
+  box-shadow: 0 16px 26px -24px #172923;
+}
+.phh .phs-skills b {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+}
+.phs-skills small {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.phs-skills em {
+  align-self: start;
+}
+.phs-next {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 13px;
+  border-top: 1px solid var(--divider);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Speaking */
+.phs-speak li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+}
+.phs-speak li + li {
+  border-top: 1px solid var(--divider);
+}
+.phh .phs-speak .phh-art {
+  width: 46px;
+  height: 46px;
+}
+.phs-speak div {
+  flex: 1;
+  min-width: 0;
+}
+.phh .phs-speak b {
+  font-size: 15.5px;
+  line-height: 22px;
+}
+.phh .phs-speak p {
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.phs-none {
+  font-size: 13px;
+  font-style: normal;
+  color: var(--text-secondary);
+}
+.phh .phs-speak .phh-btn-plain {
+  min-width: 138px;
+}
+
+/* One skill */
+.phh .phs-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  width: fit-content;
+  gap: 4px;
+}
+.phs-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.phs-title > div {
+  flex: 1;
+  min-width: 0;
+}
+.phh .phs-title h2 {
+  margin: 0;
+  font-size: 27px;
+  line-height: 34px;
+}
+.phh .phs-title p {
+  font-size: 14px;
+  line-height: 20px;
+}
+.phh .phs-title em {
+  padding: 5px 14px;
+  font-size: 14px;
+}
+.phh .phh-wheel-grid.phh-is-solo {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 28px;
+}
+.phs-topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.phs-topics section {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f6f9f8;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.phh .phs-topics h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  font-size: 14.5px;
+  line-height: 20px;
+}
+.phs-topics h4 i {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  background: #b9c8c2;
+}
+.phs-topics [data-result="weak"] h4 i {
+  background: #eba63e;
+}
+.phs-topics [data-result="strong"] h4 i {
+  background: #1c8a5a;
+}
+.phs-topics h4 b {
+  margin-left: auto;
+}
+.phh .phs-topics button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  margin-top: 6px;
+  border: 1px solid var(--divider);
+  border-radius: 11px;
+  background: var(--surface-card);
+  text-align: left;
+}
+.phh .phs-topics button:hover {
+  border-color: var(--primary);
+}
+.phh .phs-topics button b {
+  font-size: 14px;
+}
+.phs-topics small {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.phs-topics section > span {
+  display: block;
+  margin-top: 9px;
+}
+.phh .phs-more {
+  margin-top: 10px;
+}
+
+/* My examples */
+.phh .phs-examples {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  overflow: hidden;
+  padding: 0;
+}
+.phs-examples > aside {
+  padding: 22px 14px;
+  background: radial-gradient(420px 300px at 0 0, #d3e6f8, transparent 75%), #edf4fb;
+}
+.phs-examples aside header {
+  padding: 0 8px 14px;
+}
+.phh .phs-examples aside h3 {
+  font-size: 18px;
+  line-height: 25px;
+}
+.phh .phs-examples aside p {
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.phh .phs-examples aside button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+}
+.phh .phs-examples aside button:hover {
+  background: #ffffff8c;
+}
+.phh .phs-examples aside [aria-pressed="true"] {
+  border-color: #b8d4ea;
+  background: var(--surface-card);
+  box-shadow: 0 12px 20px -18px #172923;
+}
+.phs-examples aside i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #a9bfce;
+  border-radius: 50%;
+  color: var(--text-inverse);
+}
+.phs-examples aside [data-parts="1"] {
+  border-color: #eba63e;
+  background: conic-gradient(#eba63e 33%, transparent 0);
+}
+.phs-examples aside [data-parts="2"] {
+  border-color: #eba63e;
+  background: conic-gradient(#eba63e 66%, transparent 0);
+}
+.phs-examples aside [data-parts="3"] {
+  border-color: #1c8a5a;
+  background: #1c8a5a;
+}
+.phh .phs-examples aside b {
+  display: block;
+  font-size: 15px;
+  line-height: 21px;
+}
+.phs-examples aside small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.phs-example {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  padding: 24px 28px;
+}
+.phs-example > header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.phh .phs-example .phh-art {
+  width: 58px;
+  height: 58px;
+}
+.phh .phs-example h2 {
+  margin: 0;
+  font-size: 23px;
+  line-height: 30px;
+}
+.phh .phs-example header p {
+  font-size: 14px;
+  line-height: 20px;
+}
+.phs-hint {
+  padding: 12px 16px;
+  border-radius: 13px;
+  background: #f3effc;
+  font-size: 14px;
+  line-height: 20px;
+}
+.phh .phs-hint p {
+  font-size: 14px;
+  line-height: 20px;
+}
+.phs-example textarea {
+  min-height: 72px;
+  resize: vertical;
+  line-height: 21px;
+}
+.phs-example footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.phh .phs-example footer button {
+  gap: 8px;
+  min-height: 44px;
+}
+.phh .phs-example .phh-btn-main:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.phs-parts {
+  position: relative;
+  display: grid;
+  gap: 18px;
+}
+.phs-parts li {
+  position: relative;
+  padding-left: 28px;
+}
+.phs-parts li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #1c8a5a;
+}
+.phs-parts li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 21px;
+  bottom: -20px;
+  left: 8px;
+  width: 1.5px;
+  background: #b9d8ca;
+}
+.phh .phs-parts b {
+  font-size: 14px;
+  line-height: 22px;
+}
+.phh .phs-parts p {
+  font-size: 15.5px;
+  line-height: 23px;
+  color: var(--text-primary);
+}
+.phs-works {
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+  font-size: 14px;
+}
+.phs-works ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.phs-works li {
+  padding: 6px 13px;
+  border-radius: 10px;
+  background: #eef4f1;
+  font-size: 13.5px;
+}
+
+@container phh (max-width: 900px) {
+  .phs-skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container phh (max-width: 640px) {
+  .phs-skills,
+  .phs-topics,
+  .phh .phs-examples,
+  .phh .phh-wheel-grid.phh-is-solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phh .phs-filter {
+    width: 100%;
+  }
+  .phh .phs-filter button {
+    flex: 1;
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
+  .phs-for,
+  .phs-for select {
+    width: 100%;
+    max-width: none;
+  }
+  .phs-levels ul {
+    gap: 10px 18px;
+  }
+  .phs-speak li {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 14px 0;
+  }
+  .phs-speak div {
+    flex: 1 0 calc(100% - 70px);
+  }
+  .phh .phs-speak .phh-btn-plain {
+    margin-left: auto;
+  }
+  .phs-title {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .phs-title > div {
+    flex: 1 0 calc(100% - 90px);
+  }
+  .phs-example {
+    padding: 18px 16px;
+  }
+  .phh .phs-example footer .phh-btn-main {
+    width: 100%;
+  }
+}

@@ -10,7 +10,7 @@ import { startHome } from "../data/home-state";
 import type { Handover, HomeCase } from "../data/home-state";
 import { startPlan } from "../data/schedule";
 import { refit } from "../data/topic-sets";
-import { homeRoutes, planRoutes } from "./routes";
+import { homeRoutes, planRoutes, skillRoutes } from "./routes";
 import "./practice-home.css";
 
 type Notice = { id: number; title: string; description?: string };
@@ -30,11 +30,12 @@ export function PracticeHomePage({ page }: { page: HomeCase | "ready" }) {
     change(next);
     return next;
   });
+  const openSkills = () => navigate(skillRoutes[state.page]);
   const home: HomeActions = {
     state,
     update,
     selectJob: index => update(draft => { draft.current = index; draft.waiting = false; refit(draft); }),
-    preview: screen => show(screen, "This screen is not designed yet."),
+    preview: screen => (screen === "The Skills tab" ? openSkills() : show(screen, "This screen is not designed yet.")),
     notify: message => show(message),
     openCase: (next, details) => navigate(homeRoutes[next], { state: details }),
   };
@@ -43,7 +44,7 @@ export function PracticeHomePage({ page }: { page: HomeCase | "ready" }) {
 
   return (
     <HomeContext value={home}>
-      <PracticeShell tab="Home" onTab={tab => (tab === "Practice plan" ? openPlan() : home.preview(tab))}>
+      <PracticeShell tab="Home" onTab={tab => (tab === "Practice plan" ? openPlan() : tab === "Skills" ? openSkills() : home.preview(tab))}>
         {page === "new" || page === "ready" ? <NewUserHome plan={plan} openPlan={openPlan} /> : page === "none" ? <NoInterviewHome /> : <InterviewHome />}
       </PracticeShell>
       {notice && <div className="phh-toast"><AuroraToast key={notice.id} tone="info" label="Preview" title={notice.title} description={notice.description} duration={4000} onClose={() => setNotice(undefined)} /></div>}

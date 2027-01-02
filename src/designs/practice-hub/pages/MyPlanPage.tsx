@@ -14,7 +14,7 @@ import type { Handover } from "../data/home-state";
 import { stepScreen } from "../data/plan";
 import { addedText, arrange, cancelInterview, homeCase, interviewsOf, makePlan, minutesOn, openItems, outcomeText, saveInterview, startPlan, whenText } from "../data/schedule";
 import type { PlanCase, PlanItem, PlanState } from "../data/schedule";
-import { homeRoutes } from "./routes";
+import { homeRoutes, skillRoutes } from "./routes";
 import "./practice-home.css";
 import "./my-plan.css";
 
@@ -90,7 +90,7 @@ export function MyPlanPage({ page }: { page: PlanCase }) {
 
   return (
     <>
-      <PracticeShell tab="Practice plan" onTab={tab => (tab === "Home" ? goHome() : preview(tab))}>
+      <PracticeShell tab="Practice plan" onTab={tab => (tab === "Home" ? goHome() : tab === "Skills" ? navigate(skillRoutes[homeCase(page)]) : preview(tab))}>
         <div className="phh-home">
           {asking ? (
             <PlanSetup answers={state.answers} jobs={state.jobs.filter(job => job.company)} only={asking === "all" ? undefined : asking}
