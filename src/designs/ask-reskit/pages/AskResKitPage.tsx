@@ -7,7 +7,8 @@ import { readApplications } from "../../job-applications/application-store";
 import { attachDocument, companyAssociation, completeResponse, formatSize, initialAskState, makeId, previewFile, readAskState, responseVersionIndex, responseVersions, saveAskState, saveLibraryDocument } from "../../ask-ai/ask-data";
 import type { AskState, Attachment, Chat, ChatMessage, ResponseBlock, ToolMode } from "../../ask-ai/ask-data";
 import { initialKnowledge, readKnowledge, resolveAnswer, saveKnowledge, suggestions } from "../ask-answers";
-import type { AnswerKind, Resolved, Suggestion } from "../ask-answers";
+import type { PageOffer } from "../../page-ai/from-ask";
+import type { Answer, Resolved, Suggestion } from "../ask-answers";
 import { AnswerCard, CodeBlock, MemoryCard, UsedLine, WebLine } from "./AskAnswerCards";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { Art, Backdrop } from "./AskArt";
@@ -82,7 +83,7 @@ const withChat = (state: AskState, chat?: Chat): AskState => chat ? { ...state, 
 
 export type AskStart = { ask?: string[]; file?: string; panel?: Panel; newUser?: boolean; /** How many times the answer fails before it works. */ fail?: number; /** A conversation that began on another page. It opens as it was. */ chat?: Chat };
 
-export function AskResKitPage({ start, wash, header, pageOffer }: { /** Offers to continue these answers in the chat on the page they are about. */ pageOffer?: { kinds: AnswerKind[]; title: string; label: string; onClick: () => void }; start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean; /** Colour of the answer header. Green when not set. */ header?: "purple" }) {
+export function AskResKitPage({ start, wash, header, pageOffer }: { /** Offers to continue these answers in the chat on the page they are about. */ pageOffer?: (answer: Answer) => PageOffer | undefined; start?: AskStart; /** The chosen Home look. Case pages still use the first one. */ wash?: boolean; /** Colour of the answer header. Green when not set. */ header?: "purple" }) {
   const [state, setState] = useState(() => start ? { ...withChat(initialAskState(), start.chat), ...(start.newUser && { chats: [], projects: [], files: [], folders: [] }) } : readAskState());
   const [activeId, setActiveId] = useState<string | null>(start?.chat?.id ?? null);
   const [draft, setDraft] = useState("");
@@ -284,6 +285,7 @@ export function AskResKitPage({ start, wash, header, pageOffer }: { /** Offers t
               const a = m.answer;
               const asking = a?.kind === "career" && !a.role && !(m.ui?.lead && m.ui?.time);
               const card = a && a.kind !== "general" && a.kind !== "memory" && a.kind !== "web";
+              const offer = m.state === "done" && a ? pageOffer?.(a) : undefined;
               const saved = !!a?.memoryId && knowledge.memory.some(x => x.id === a.memoryId);
               return <article key={m.id} className="an-msg an-ai" aria-label="ResKit AI reply">
                 {wash ? <LookMark thinking={m.state === "generating"} /> : <Orb size="sm" thinking={m.state === "generating"} />}
@@ -295,7 +297,7 @@ export function AskResKitPage({ start, wash, header, pageOffer }: { /** Offers t
                       : a?.kind === "memory" && m.state === "done" ? <MemoryCard text={m.text} saved={saved} busy={busy} onAsk={send} onOpen={() => { setPanel("knows"); setLastPanel("knows"); }}
                         onUndo={() => setKnowledge(k => ({ ...k, memory: k.memory.filter(x => x.id !== a.memoryId) }))} onSave={() => setKnowledge(k => ({ ...k, memory: [{ id: a.memoryId ?? m.id, text: m.text, from: chat.title }, ...k.memory] }))} />
                       : blocks.map((b, j) => <BlockView key={j} b={b} onAction={send} />)}</div>}
-                  {pageOffer && m.state === "done" && a && pageOffer.kinds.includes(a.kind) && <div className="an-page-offer"><div><strong>{pageOffer.title}</strong><small>This chat opens there with you.</small></div><button type="button" className="ac-btn" onClick={pageOffer.onClick}>{pageOffer.label} <ArrowRight size={15} /></button></div>}
+                  {offer && <div className="an-page-offer"><div><strong>{offer.title}</strong><small>This chat opens there with you.</small></div><button type="button" className="ac-btn" onClick={offer.onClick}>{offer.label} <ArrowRight size={15} /></button></div>}
                   {m.state === "done" && a && !asking && <WebLine answer={a} />}
                   <div className="an-ai-foot">{m.state === "done" && a && <UsedLine items={a.used} />}
                   {m.state !== "generating" && !!blocks.length && a?.kind !== "error" && a?.kind !== "which-resume" && a?.kind !== "which-job" && <div className="an-tools" role="group" aria-label="Reply actions">

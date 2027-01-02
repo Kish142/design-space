@@ -31,11 +31,11 @@ function Words({ text }: { text: string }) {
   return <p>{text.split(" ").map((word, i) => <span key={i}><span className="pc-word" style={{ animationDelay: `${i * wordMs}ms` }}>{word}</span> </span>)}</p>;
 }
 
-export function PageChat({ topic, renderExtra, Icon = FileText, look = "first", start, onOpenChange, onAskResKit }: { topic: ChatTopic; /** Cards and buttons under an answer. They belong to the page, because they change it. */ renderExtra?: (reply: Reply) => ReactNode; Icon?: ComponentType<{ size?: number }>; look?: ChatLook; start: ChatStart; onOpenChange?: (open: boolean) => void; onAskResKit: (questions: string[], messages: ChatMessage[]) => void }) {
+export function PageChat({ ask, topic, renderExtra, Icon = FileText, look = "first", start, onOpenChange, onAskResKit }: { /** The question to start with. The first suggestion when not set. */ ask?: string; topic: ChatTopic; /** Cards and buttons under an answer. They belong to the page, because they change it. */ renderExtra?: (reply: Reply) => ReactNode; Icon?: ComponentType<{ size?: number }>; look?: ChatLook; start: ChatStart; onOpenChange?: (open: boolean) => void; onAskResKit: (questions: string[], messages: ChatMessage[]) => void }) {
   const [open, setOpen] = useState(start !== "button");
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     if (start === "button" || start === "open") return [];
-    const question = topic.suggestions[0].question;
+    const question = ask ?? topic.suggestions[0].question;
     return [{ id: 0, question, fromAsk: start === "continued", reply: start === "thinking" ? undefined : topic.replyTo(question) }];
   });
   const [draft, setDraft] = useState("");
